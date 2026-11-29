@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linear Algebra I · Sheet 2: Rings and Fields (Uni Passau WiSe 2026/27)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% OFFLINE, ZERO CDN)
+       ========================================================================= */
+    :root {
+      --bg-page: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0f2f6;
+      --bg-code: #f4f5f8;
+      --border: #dde2ea;
+      --border-strong: #c3cbd8;
+      --text-main: #18202c;
+      --text-muted: #526074;
+      --text-soft: #6d7b8f;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+
+      --cyan: #0e7490;
+      --cyan-bg: #ecfeff;
+      --cyan-border: #a5f3fc;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0f141c;
+      --bg-surface: #171e29;
+      --bg-subtle: #1f2836;
+      --bg-code: #121822;
+      --border: #2b3648;
+      --border-strong: #3d4c63;
+      --text-main: #edf2f7;
+      --text-muted: #a8b5c8;
+      --text-soft: #8594aa;
+
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-soft: #17253d;
+      --accent-border: #1e3a5f;
+
+      --green: #4ade80;
+      --green-bg: #0f291c;
+      --green-border: #1d4d32;
+
+      --amber: #fbbf24;
+      --amber-bg: #2b210d;
+      --amber-border: #574115;
+
+      --red: #f87171;
+      --red-bg: #2c1517;
+      --red-border: #5c2529;
+
+      --purple: #a78bfa;
+      --purple-bg: #211836;
+      --purple-border: #3d2c66;
+
+      --cyan: #22d3ee;
+      --cyan-bg: #0e2932;
+      --cyan-border: #164e63;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    /* =========================================================================
+       2. RESET & BASE LAYOUT
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      font-size: 15.5px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 12px 64px;
+    }
+    @media (min-width: 640px) {
+      .app-shell { padding: 20px 24px 72px; }
+    }
+
+    /* =========================================================================
+       3. TYPOGRAPHY & MATHEMATICAL NOTATION (PURE HTML/CSS)
+       ========================================================================= */
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.06em;
+      letter-spacing: 0.01em;
+    }
+    .math-var { font-style: italic; }
+    .mathbb { font-family: var(--font-serif); font-style: normal; font-weight: 700; }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.16em;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+    .frac-num { border-bottom: 1.25px solid currentColor; padding: 0 0.24em 0.08em; text-align: center; }
+    .frac-den { padding: 0.1em 0.24em 0; text-align: center; }
+
+    .math-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-family: var(--font-serif);
+      font-size: 1.06rem;
+      line-height: 1.85;
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+
+    .ax-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      vertical-align: middle;
+      margin: 0 2px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .ax-tag.purple { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-border); }
+    .ax-tag.green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .ax-tag.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .ax-tag.red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+
+    .hl-blue { background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; font-weight: 600; }
+    .hl-green { background: var(--green-bg); color: var(--green); padding: 1px 6px; border-radius: 5px; font-weight: 600; }
+    .hl-amber { background: var(--amber-bg); color: var(--amber); padding: 1px 6px; border-radius: 5px; font-weight: 600; }
+    .hl-red { background: var(--red-bg); color: var(--red); padding: 1px 6px; border-radius: 5px; font-weight: 600; }
+    .hl-purple { background: var(--purple-bg); color: var(--purple); padding: 1px 6px; border-radius: 5px; font-weight: 600; }
+
+    /* =========================================================================
+       4. TOP CONTROL BAR
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .course-badge { display: flex; flex-direction: column; gap: 2px; }
+    .course-title { font-weight: 800; font-size: 1.02rem; color: var(--text-main); letter-spacing: -0.01em; }
+    .course-meta { font-size: 0.78rem; color: var(--text-muted); }
+    .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      min-height: 42px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, color 0.15s ease;
+      touch-action: manipulation;
+    }
+    button:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; }
+    .btn-mode-quiz { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple); }
+    .btn-mode-study { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .btn-sm { min-height: 40px; padding: 6px 11px; font-size: 0.82rem; }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .kbd-hints {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    kbd {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-main);
+    }
+
+    /* =========================================================================
+       5. EXERCISE TABS
+       ========================================================================= */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 760px) {
+      .tabs-bar { grid-template-columns: repeat(4, 1fr); }
+    }
+    .tab-btn {
+      justify-content: flex-start;
+      text-align: left;
+      padding: 10px 12px;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      flex-direction: row;
+      align-items: center;
+      gap: 9px;
+    }
+    .tab-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .tab-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--border-strong); }
+    .tab-dot.solo { background: var(--green); }
+    .tab-dot.hints { background: var(--amber); }
+    .tab-dot.redrill { background: var(--red); }
+    .tab-label-wrap { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+    .tab-title { font-size: 0.85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tab-sub { font-size: 0.73rem; color: var(--text-soft); font-weight: 500; }
+    .tab-btn.active .tab-sub { color: var(--accent); opacity: 0.85; }
+
+    /* =========================================================================
+       6. EXERCISE PANEL & HEADER CONTROLS
+       ========================================================================= */
+    .exercise-panel { display: none; }
+    .exercise-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .ex-header-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ex-header-title { margin: 0; font-size: 1.24rem; font-weight: 800; letter-spacing: -0.015em; }
+    .ex-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .tracker-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tracker-btn {
+      min-height: 40px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .tracker-btn:hover { background: var(--bg-surface); }
+    .tracker-btn.active-solo { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .tracker-btn.active-hints { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .tracker-btn.active-redrill { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+
+    /* =========================================================================
+       7. 6-SECTION CARDS
+       ========================================================================= */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .sec-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .ocr-details {
+      margin-top: 10px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .ocr-details summary {
+      padding: 8px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--amber);
+      cursor: pointer;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    .ocr-details summary::-webkit-details-marker { display: none; }
+    .ocr-body {
+      padding: 8px 12px 10px;
+      font-size: 0.84rem;
+      color: var(--text-main);
+      border-top: 1px solid var(--amber-border);
+    }
+
+    /* Deconstruction */
+    .decon-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .decon-grid { grid-template-columns: 1fr 1fr; } }
+    .decon-box { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 13px 15px; }
+    .decon-box.full { grid-column: 1 / -1; }
+    .decon-label { font-size: 0.77rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 6px; }
+    .notation-list { margin: 0; padding-left: 18px; }
+    .notation-list li { margin-bottom: 5px; }
+
+    /* Tools */
+    .recall-prompt {
+      background: var(--purple-bg);
+      border: 1px dashed var(--purple-border);
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      color: var(--purple);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tools-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 680px) { .tools-grid { grid-template-columns: 1fr 1fr; } }
+    .tool-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      padding: 12px 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .tool-card.masked { cursor: pointer; border-style: dashed; border-color: var(--purple-border); background: var(--bg-surface); }
+    .tool-card.masked:hover { background: var(--purple-bg); }
+    .tool-title { font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 4px; }
+    .tool-mask-msg { font-size: 0.84rem; color: var(--purple); font-weight: 600; display: flex; align-items: center; justify-content: space-between; min-height: 36px; gap: 8px; }
+    .tool-body { font-size: 0.88rem; color: var(--text-muted); }
+
+    /* Traps */
+    .trap-list { display: flex; flex-direction: column; gap: 10px; }
+    .trap-item {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-left: 4px solid var(--red);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.9rem;
+    }
+    .trap-item strong { color: var(--red); }
+
+    /* =========================================================================
+       8. STEP-BY-STEP INTERACTIVE CARDS
+       ========================================================================= */
+    .steps-container { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+    .step-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      padding: 15px 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .step-card.kbd-focused { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .step-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .step-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .checkpoint-box {
+      background: var(--bg-subtle);
+      border-left: 3.5px solid var(--purple);
+      border-radius: 6px;
+      padding: 10px 13px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+    .checkpoint-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--purple);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .step-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .hint-box {
+      display: none;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      margin: 8px 0;
+      font-size: 0.89rem;
+    }
+    .hint-box.visible { display: block; }
+    .solution-box {
+      display: none;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 8px;
+      font-size: 0.93rem;
+    }
+    .solution-box.visible { display: block; }
+
+    /* =========================================================================
+       9. TABLES & INTERACTIVE SANDBOXES
+       ========================================================================= */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .data-table th, .data-table td {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .data-table th { background: var(--bg-code); font-weight: 700; color: var(--text-muted); }
+    .data-table tr.row-hl td { background: var(--accent-soft); font-weight: 700; color: var(--accent); }
+    .cell-hl-neutral { background: var(--accent-soft) !important; color: var(--accent) !important; font-weight: 800; }
+    .cell-hl-inv { background: var(--green-bg) !important; color: var(--green) !important; font-weight: 800; }
+    .cell-hl-zero { background: var(--red-bg) !important; color: var(--red) !important; font-weight: 800; }
+    .cell-hl-sym { background: var(--purple-bg) !important; color: var(--purple) !important; }
+    .cell-hl-active { outline: 2.5px solid var(--accent); outline-offset: -2px; font-weight: 800; }
+    .cayley-cell { cursor: pointer; min-width: 36px; transition: background 0.12s ease; }
+    .cayley-cell:hover { background: var(--bg-subtle); }
+
+    .cayley-pair {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin: 10px 0;
+    }
+    @media (min-width: 640px) { .cayley-pair { grid-template-columns: 1fr 1fr; } }
+
+    .sandbox-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 18px;
+    }
+    .sandbox-title { margin: 0 0 12px; font-size: 0.98rem; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+    .subtab-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .sandbox-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+    }
+    .stepper-group label { font-weight: 700; font-size: 0.86rem; }
+    .num-input, .sel-input {
+      min-height: 38px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 4px 8px;
+    }
+    .num-input { width: 88px; text-align: center; }
+
+    .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+    .stat-tile { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .stat-label { font-size: 0.73rem; text-transform: uppercase; font-weight: 700; color: var(--text-soft); margin-bottom: 3px; }
+    .stat-val { font-size: 0.98rem; font-weight: 800; }
+
+    .badge-true { color: var(--green); background: var(--green-bg); border: 1px solid var(--green-border); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+    .badge-false { color: var(--red); background: var(--red-bg); border: 1px solid var(--red-border); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+
+    .alert-banner { margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.89rem; }
+    .alert-red { background: var(--red-bg); border: 1.5px solid var(--red); color: var(--red); }
+    .alert-green { background: var(--green-bg); border: 1.5px solid var(--green); color: var(--green); }
+    .alert-amber { background: var(--amber-bg); border: 1.5px solid var(--amber); color: var(--amber); }
+
+    /* =========================================================================
+       10. EXAM-READY WRITE-UP
+       ========================================================================= */
+    .writeup-details { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-subtle); overflow: hidden; }
+    .writeup-details summary {
+      padding: 13px 16px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 46px;
+      color: var(--text-main);
+    }
+    .writeup-details summary::-webkit-details-marker { display: none; }
+    .writeup-content { padding: 14px 18px 18px; background: var(--bg-surface); border-top: 1px solid var(--border); font-size: 0.93rem; line-height: 1.72; }
+    .qed { float: right; font-weight: 800; font-size: 1.05rem; }
+    .clearfix::after { content: ""; display: table; clear: both; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================================
+         GLOBAL HEADER & CONTROLS
+         ======================================================================= -->
+    <header class="top-bar" role="banner">
+      <div class="top-bar-row">
+        <div class="course-badge">
+          <div class="course-title">Linear Algebra I · Sheet 2: Rings and Fields</div>
+          <div class="course-meta">Uni Passau · WiSe 2026/27 · Prof. Dr. Jens Zumbrägel · M. Reif, J. Epperlein, Q. Chen, J. Kotschenreuther · Due Thu, 29 Oct, 14:00</div>
+        </div>
+        <div class="controls-group">
+          <button id="modeToggleBtn" class="btn-mode-quiz" type="button" aria-pressed="true">
+            <span id="modeIcon">🧠</span>
+            <span id="modeLabel">Quiz Mode: ON</span>
+          </button>
+          <button id="themeToggleBtn" type="button" aria-label="Toggle Light and Dark Theme">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Dark</span>
+          </button>
+        </div>
+      </div>
+      <div class="top-bar-row">
+        <div class="progress-pill" aria-live="polite">
+          <span>Mastery:</span>
+          <span id="progressText">0/4 Solved Solo</span>
+        </div>
+        <div class="kbd-hints">
+          <span>Shortcuts:</span>
+          <span><kbd>1</kbd>–<kbd>4</kbd> tab</span>
+          <span>·</span>
+          <span><kbd>←</kbd>/<kbd>→</kbd> step</span>
+          <span>·</span>
+          <span><kbd>H</kbd> hint / reveal</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         TOP-LEVEL EXERCISE TABS
+         ======================================================================= -->
+    <nav class="tabs-bar" role="tablist" aria-label="Exercise Tabs">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="ex1">
+        <span class="tab-dot" id="dot-ex1"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Ex 1: Different ors</span>
+          <span class="tab-sub">4 pts · Operations &amp; Inverses</span>
+        </span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ex2">
+        <span class="tab-dot" id="dot-ex2"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Ex 2: Prime divisors</span>
+          <span class="tab-sub">4 pts · Contradiction &amp; Euclid</span>
+        </span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ex3">
+        <span class="tab-dot" id="dot-ex3"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Ex 3: Division w/ rem.</span>
+          <span class="tab-sub">4 pts · ℤₙ Rings &amp; Fields</span>
+        </span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ex4">
+        <span class="tab-dot" id="dot-ex4"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Ex 4: Calculation rules</span>
+          <span class="tab-sub">4 pts · Ring &amp; Field Axioms</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- =======================================================================
+         EXERCISE 1: DIFFERENT ORS (4 POINTS)
+         ======================================================================= -->
+    <section class="exercise-panel active" id="panel-ex1" data-ex="ex1" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 1 (Different ors) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex1">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex1')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex1')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- 1. Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p>Let <span class="math"><span class="math-var">M</span> = {false, true}</span> and consider the following operations:</p>
+        <div class="math-block math-scroll">
+          ∨ : <span class="math-var">M</span> × <span class="math-var">M</span> → <span class="math-var">M</span>, &nbsp; (<span class="math-var">A</span>, <span class="math-var">B</span>) ↦ <span class="math-var">A</span> ∨ <span class="math-var">B</span> &nbsp;&nbsp;(inclusive or)<br />
+          ⊻ : <span class="math-var">M</span> × <span class="math-var">M</span> → <span class="math-var">M</span>, &nbsp; (<span class="math-var">A</span>, <span class="math-var">B</span>) ↦ <span class="math-var">A</span> ⊻ <span class="math-var">B</span> &nbsp;&nbsp;(exclusive or)
+        </div>
+        <p><strong>a)</strong> Use truth tables to show that both <span class="math">∨</span> and <span class="math">⊻</span> are associative and commutative.</p>
+        <p><strong>b)</strong> Show that there is a neutral element for each of the two operations (which one?).</p>
+        <p><strong>c)</strong> Which elements in <span class="math"><span class="math-var">M</span></span> have an inverse element?</p>
+        <p style="margin-bottom:0;"><em>Hint.</em> The exclusive or <span class="math">⊻</span> is defined as <span class="math"><span class="math-var">A</span> ⊻ <span class="math-var">B</span> := (<span class="math-var">A</span> ∧ ¬<span class="math-var">B</span>) ∨ (¬<span class="math-var">A</span> ∧ <span class="math-var">B</span>)</span>.</p>
+        <details class="ocr-details">
+          <summary><span>📝 OCR Verification Callout</span><span>▾</span></summary>
+          <div class="ocr-body">PDF text extraction misread <code>∨</code> as capital <code>V</code> and misread exclusive-or (typeset as <code>∨̇</code> or <code>⊻</code>) as <code>▽</code> / <code>∨</code> / <code>V</code>. The Hint unambiguously confirms the two operations are inclusive OR (<code>∨</code>) and exclusive OR (<code>⊻</code>, also written <code>∨̇</code> or <code>⊕</code>).</div>
+        </details>
+      </article>
+
+      <!-- 2. Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            Finite 2-element set <span class="math"><span class="math-var">M</span> = {false, true}</span> (abbreviated F, T) with two binary operations <span class="math">∨</span> and <span class="math">⊻</span> on <span class="math"><span class="math-var">M</span> × <span class="math-var">M</span> → <span class="math-var">M</span></span>.
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            <strong>(a)</strong> Verify commutativity (4 pairs) and associativity (8 triples) via truth tables.<br />
+            <strong>(b)</strong> Find and justify the neutral element for each operation.<br />
+            <strong>(c)</strong> Classify all invertible elements in <span class="math"><span class="math-var">M</span></span> for <span class="math">∨</span> and <span class="math">⊻</span>.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            <span class="math">∨</span> acts like <code>max</code> on <span class="math">{0, 1}</span>: it is "sticky" at <code>true</code>, so once you hit <code>true</code> you can never undo it back to <code>false</code>. By contrast, <span class="math">⊻</span> acts like addition modulo 2 (<span class="math">+</span> in <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span>): flipping parity twice always returns to <code>false</code>, so every element is its own inverse!
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="math"><span class="math-var">M</span></span> (set of truth values) vs. <span class="math"><span class="math-var">M</span> × <span class="math-var">M</span></span> (ordered pairs, <span class="ax-tag">Def. 2.1</span>).</li>
+              <li><span class="math">∨</span> (inclusive OR: true if at least one is true) vs. <span class="math">⊻</span> (exclusive OR: true if <em>exactly one</em> is true).</li>
+              <li><span class="math"><span class="math-var">e</span></span> (generic neutral element in <span class="ax-tag">Def. 2.3a</span>) — turns out <span class="math"><span class="math-var">e</span> = false</span> for <em>both</em> operations, NOT <code>true</code>!</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Tools -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 Before peeking: Which definitions, axioms, or propositions from Prof. Zumbrägel's Sec. 2 apply here? Click each card to check.</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 2.1 — Cartesian Product</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Def. 2.1 (Zumbrägel Sec. 2)</div>
+              <div class="tool-body"><span class="math"><span class="math-var">A</span> × <span class="math-var">B</span> := {(<span class="math-var">a</span>, <span class="math-var">b</span>) | <span class="math-var">a</span> ∈ <span class="math-var">A</span>, <span class="math-var">b</span> ∈ <span class="math-var">B</span>}</span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 2.2 — Operation, Assoc. &amp; Comm.</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Def. 2.2 (Zumbrägel Sec. 2)</div>
+              <div class="tool-body"><span class="math">* : <span class="math-var">M</span> × <span class="math-var">M</span> → <span class="math-var">M</span></span> is <strong>associative</strong> iff <span class="math"><span class="math-var">a</span>*(<span class="math-var">b</span>*<span class="math-var">c</span>) = (<span class="math-var">a</span>*<span class="math-var">b</span>)*<span class="math-var">c</span></span>; <strong>commutative</strong> iff <span class="math"><span class="math-var">a</span>*<span class="math-var">b</span> = <span class="math-var">b</span>*<span class="math-var">a</span></span> for all <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span>, <span class="math-var">c</span> ∈ <span class="math-var">M</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 2.3 — Neutral &amp; Inverse Elements</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Def. 2.3 (Zumbrägel Sec. 2)</div>
+              <div class="tool-body"><strong>Neutral</strong> <span class="math"><span class="math-var">e</span> ∈ <span class="math-var">M</span></span> satisfies <span class="math"><span class="math-var">e</span>*<span class="math-var">a</span> = <span class="math-var">a</span> = <span class="math-var">a</span>*<span class="math-var">e</span> ∀<span class="math-var">a</span> ∈ <span class="math-var">M</span></span>. <strong>Inverse</strong> <span class="math"><span class="math-var">b</span></span> of <span class="math"><span class="math-var">a</span></span> satisfies <span class="math"><span class="math-var">a</span>*<span class="math-var">b</span> = <span class="math-var">e</span> = <span class="math-var">b</span>*<span class="math-var">a</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Prop. 2.4 — Uniqueness</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Prop. 2.4 (Zumbrägel Sec. 2)</div>
+              <div class="tool-body">At most one neutral element exists; if <span class="math">*</span> is associative with neutral element, each element has at most one inverse.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Suppl. Kaiser I §1.3, §1.5, §1.7</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Supplementary: Truth Tables (Kaiser I §1)</div>
+              <div class="tool-body">Standard truth tables for <span class="math">∧, ∨, ¬</span> and inclusive vs. exclusive disjunction.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Traps -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Checking only 4 rows for associativity:</strong> Associativity involves THREE variables <span class="math">(<span class="math-var">A</span>, <span class="math-var">B</span>, <span class="math-var">C</span>) ∈ <span class="math-var">M</span><sup>3</sup></span>, so you MUST check all <span class="math">2<sup>3</sup> = 8</span> rows!</div>
+          <div class="trap-item"><strong>Trap 2 — Guessing <code>true</code> is neutral for ∨:</strong> Since <span class="math">true ∨ <span class="math-var">A</span> = true</span>, <code>true</code> is an <em>absorbing</em> element, NOT neutral! Neutral must return <span class="math"><span class="math-var">A</span></span> unchanged (<span class="math">false ∨ <span class="math-var">A</span> = <span class="math-var">A</span></span>).</div>
+          <div class="trap-item"><strong>Trap 3 — Solving A ∨ B = true instead of A ∨ B = e:</strong> Inverses are ALWAYS defined relative to the neutral element <span class="math"><span class="math-var">e</span> = false</span>. Finding <span class="math">true ∨ <span class="math-var">B</span> = true</span> does NOT make <code>true</code> invertible!</div>
+        </div>
+      </article>
+
+      <!-- 5. Step-by-Step Resolution + Sandbox -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 1 — Base Truth Tables for ∨ and ⊻</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Evaluate <span class="math"><span class="math-var">A</span> ⊻ <span class="math-var">B</span> := (<span class="math-var">A</span> ∧ ¬<span class="math-var">B</span>) ∨ (¬<span class="math-var">A</span> ∧ <span class="math-var">B</span>)</span> for all 4 pairs <span class="math">(<span class="math-var">A</span>, <span class="math-var">B</span>) ∈ <span class="math-var">M</span> × <span class="math-var">M</span></span>. Where does it differ from <span class="math"><span class="math-var">A</span> ∨ <span class="math-var">B</span></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Check the row <span class="math"><span class="math-var">A</span> = T, <span class="math-var">B</span> = T</span>: both <span class="math">¬<span class="math-var">B</span></span> and <span class="math">¬<span class="math-var">A</span></span> are F.</div>
+            <div class="solution-box">
+              <div class="math-scroll">
+                <table class="data-table">
+                  <thead><tr><th>A</th><th>B</th><th>A ∨ B</th><th>A ∧ ¬B</th><th>¬A ∧ B</th><th>A ⊻ B</th></tr></thead>
+                  <tbody>
+                    <tr><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td></tr>
+                    <tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td></tr>
+                    <tr><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td></tr>
+                    <tr class="row-hl"><td>T</td><td>T</td><td>T</td><td>F</td><td>F</td><td>F</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              They differ <em>only</em> at <span class="math">(T, T)</span>: <span class="math">T ∨ T = T</span>, whereas <span class="math">T ⊻ T = F</span>.
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 2 · Part (a) — Commutativity of ∨ and ⊻</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Verify <span class="math"><span class="math-var">A</span> ∨ <span class="math-var">B</span> = <span class="math-var">B</span> ∨ <span class="math-var">A</span></span> and <span class="math"><span class="math-var">A</span> ⊻ <span class="math-var">B</span> = <span class="math-var">B</span> ⊻ <span class="math-var">A</span></span> across all 4 pairs <span class="math">(<span class="math-var">A</span>, <span class="math-var">B</span>)</span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Compare the columns <span class="math"><span class="math-var">A</span> * <span class="math-var">B</span></span> and <span class="math"><span class="math-var">B</span> * <span class="math-var">A</span></span> row-by-row (<span class="ax-tag">Def. 2.2</span>).</div>
+            <div class="solution-box">
+              <div class="math-scroll">
+                <table class="data-table">
+                  <thead><tr><th>A</th><th>B</th><th>A ∨ B</th><th>B ∨ A</th><th>A ⊻ B</th><th>B ⊻ A</th></tr></thead>
+                  <tbody>
+                    <tr><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td></tr>
+                    <tr><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+                    <tr><td>T</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+                    <tr><td>T</td><td>T</td><td>T</td><td>T</td><td>F</td><td>F</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              Since the paired columns match in all 4 rows, both <span class="math">∨</span> and <span class="math">⊻</span> are <strong>commutative</strong> <span class="ax-tag">Def. 2.2</span>.
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 3 · Part (a) — Associativity of ∨ (8 rows)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Build the 8-row truth table for <span class="math">(<span class="math-var">A</span> ∨ <span class="math-var">B</span>) ∨ <span class="math-var">C</span></span> vs. <span class="math"><span class="math-var">A</span> ∨ (<span class="math-var">B</span> ∨ <span class="math-var">C</span>)</span>. When is either expression <code>F</code>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Both expressions are F only when all three inputs are F!</div>
+            <div class="solution-box">
+              <div class="math-scroll">
+                <table class="data-table">
+                  <thead><tr><th>A</th><th>B</th><th>C</th><th>A ∨ B</th><th>(A ∨ B) ∨ C</th><th>B ∨ C</th><th>A ∨ (B ∨ C)</th></tr></thead>
+                  <tbody>
+                    <tr><td>F</td><td>F</td><td>F</td><td>F</td><td><strong>F</strong></td><td>F</td><td><strong>F</strong></td></tr>
+                    <tr><td>F</td><td>F</td><td>T</td><td>F</td><td><strong>T</strong></td><td>T</td><td><strong>T</strong></td></tr>
+                    <tr><td>F</td><td>T</td><td>F</td><td>T</td><td><strong>T</strong></td><td>T</td><td><strong>T</strong></td></tr>
+                    <tr><td>F</td><td>T</td><td>T</td><td>T</td><td><strong>T</strong></td><td>T</td><td><strong>T</strong></td></tr>
+                    <tr><td>T</td><td>F</td><td>F</td><td>T</td><td><strong>T</strong></td><td>F</td><td><strong>T</strong></td></tr>
+                    <tr><td>T</td><td>F</td><td>T</td><td>T</td><td><strong>T</strong></td><td>T</td><td><strong>T</strong></td></tr>
+                    <tr><td>T</td><td>T</td><td>F</td><td>T</td><td><strong>T</strong></td><td>T</td><td><strong>T</strong></td></tr>
+                    <tr><td>T</td><td>T</td><td>T</td><td>T</td><td><strong>T</strong></td><td>T</td><td><strong>T</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              The bold columns match in all 8 rows ⇒ <span class="math">∨</span> is <strong>associative</strong> <span class="ax-tag">Def. 2.2</span>.
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 4 · Part (a) — Associativity of ⊻ (8 rows)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Build the 8-row truth table for <span class="math">(<span class="math-var">A</span> ⊻ <span class="math-var">B</span>) ⊻ <span class="math-var">C</span></span> vs. <span class="math"><span class="math-var">A</span> ⊻ (<span class="math-var">B</span> ⊻ <span class="math-var">C</span>)</span>. What parity pattern do you see?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Check the count of <code>T</code>s in <span class="math">(<span class="math-var">A</span>, <span class="math-var">B</span>, <span class="math-var">C</span>)</span>: odd count → T, even count → F!</div>
+            <div class="solution-box">
+              <div class="math-scroll">
+                <table class="data-table">
+                  <thead><tr><th>A</th><th>B</th><th>C</th><th>A ⊻ B</th><th>(A ⊻ B) ⊻ C</th><th>B ⊻ C</th><th>A ⊻ (B ⊻ C)</th></tr></thead>
+                  <tbody>
+                    <tr><td>F</td><td>F</td><td>F</td><td>F</td><td><strong>F</strong></td><td>F</td><td><strong>F</strong></td></tr>
+                    <tr><td>F</td><td>F</td><td>T</td><td>F</td><td><strong>T</strong></td><td>T</td><td><strong>T</strong></td></tr>
+                    <tr><td>F</td><td>T</td><td>F</td><td>T</td><td><strong>T</strong></td><td>T</td><td><strong>T</strong></td></tr>
+                    <tr><td>F</td><td>T</td><td>T</td><td>T</td><td><strong>F</strong></td><td>F</td><td><strong>F</strong></td></tr>
+                    <tr><td>T</td><td>F</td><td>F</td><td>T</td><td><strong>T</strong></td><td>F</td><td><strong>T</strong></td></tr>
+                    <tr><td>T</td><td>F</td><td>T</td><td>T</td><td><strong>F</strong></td><td>T</td><td><strong>F</strong></td></tr>
+                    <tr><td>T</td><td>T</td><td>F</td><td>F</td><td><strong>F</strong></td><td>T</td><td><strong>F</strong></td></tr>
+                    <tr><td>T</td><td>T</td><td>T</td><td>F</td><td><strong>T</strong></td><td>F</td><td><strong>T</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              Both bold columns equal <code>T</code> iff an <em>odd</em> number of inputs are <code>T</code>, matching in all 8 rows ⇒ <span class="math">⊻</span> is <strong>associative</strong> <span class="ax-tag">Def. 2.2</span>.
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 5 · Part (b) — Neutral Elements</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Which element <span class="math"><span class="math-var">e</span> ∈ <span class="math-var">M</span></span> satisfies <span class="math"><span class="math-var">e</span> * <span class="math-var">A</span> = <span class="math-var">A</span> = <span class="math-var">A</span> * <span class="math-var">e</span></span> for all <span class="math"><span class="math-var">A</span> ∈ <span class="math-var">M</span></span>? Why don't we need to check the right-hand side separately?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Test <span class="math"><span class="math-var">e</span> = false</span> in row 1 &amp; 2 of the truth table, and invoke commutativity from part (a).</div>
+            <div class="solution-box">
+              For <strong>both</strong> <span class="math">∨</span> and <span class="math">⊻</span>, the neutral element is <span class="hl-green"><span class="math"><span class="math-var">e</span> = false</span></span>:<br />
+              • <span class="math">false ∨ false = false</span> and <span class="math">false ∨ true = true</span>.<br />
+              • <span class="math">false ⊻ false = false</span> and <span class="math">false ⊻ true = true</span>.<br />
+              Since both operations are commutative (part a), <span class="math"><span class="math-var">A</span> * false = false * <span class="math-var">A</span> = <span class="math-var">A</span></span> holds automatically <span class="ax-tag">Def. 2.3a</span>. By <span class="ax-tag purple">Prop. 2.4</span>, <code>false</code> is the <em>unique</em> neutral element for each operation.
+            </div>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 6 · Part (c) — Inverse Elements</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Solve <span class="math"><span class="math-var">A</span> * <span class="math-var">B</span> = false</span> for each <span class="math"><span class="math-var">A</span> ∈ {false, true}</span> under <span class="math">∨</span> and under <span class="math">⊻</span>. Which elements are invertible?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Check both candidates <span class="math"><span class="math-var">B</span> = false</span> and <span class="math"><span class="math-var">B</span> = true</span> when <span class="math"><span class="math-var">A</span> = true</span>.</div>
+            <div class="solution-box">
+              By <span class="ax-tag">Def. 2.3b</span> (and commutativity), <span class="math"><span class="math-var">B</span></span> is an inverse of <span class="math"><span class="math-var">A</span></span> iff <span class="math"><span class="math-var">A</span> * <span class="math-var">B</span> = false</span>:<br />
+              • <strong>For <span class="math">∨</span>:</strong> <span class="math">false ∨ false = false</span> ⇒ <code>false</code> is invertible (inverse: <code>false</code>). However, <span class="math">true ∨ false = true ≠ false</span> and <span class="math">true ∨ true = true ≠ false</span> ⇒ <span class="hl-red"><code>true</code> has NO inverse</span>.<br />
+              • <strong>For <span class="math">⊻</span>:</strong> <span class="math">false ⊻ false = false</span> and <span class="math">true ⊻ true = false</span> ⇒ <span class="hl-green">BOTH <code>false</code> and <code>true</code> are invertible</span> (each is its own unique inverse by <span class="ax-tag purple">Prop. 2.4</span>).
+            </div>
+          </div>
+        </div>
+
+        <!-- Sandbox 1 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 1 — Boolean Algebra &amp; Truth-Table Lab</h3>
+          <div class="sandbox-controls">
+            <div class="tracker-group">
+              <button type="button" class="tracker-btn active-solo" id="ex1OpOr" onclick="setEx1Op('or')">Operation: ∨ (Inclusive OR)</button>
+              <button type="button" class="tracker-btn" id="ex1OpXor" onclick="setEx1Op('xor')">Operation: ⊻ (Exclusive OR)</button>
+            </div>
+            <div class="stepper-group">
+              <label>Inputs:</label>
+              <button type="button" class="btn-sm" id="ex1BtnA" onclick="toggleEx1Var('A')">A = F</button>
+              <button type="button" class="btn-sm" id="ex1BtnB" onclick="toggleEx1Var('B')">B = T</button>
+              <button type="button" class="btn-sm" id="ex1BtnC" onclick="toggleEx1Var('C')">C = T</button>
+            </div>
+          </div>
+          <div id="ex1BracketEval" class="math-block math-scroll"></div>
+          <div class="math-scroll" id="ex1TruthTableWrap"></div>
+          <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;">
+            <div class="stat-tile">
+              <div class="stat-label">Test Neutral Candidate e</div>
+              <div class="preset-row" style="margin:6px 0;">
+                <button type="button" class="btn-sm" onclick="testEx1Neutral(false)">Test e = false</button>
+                <button type="button" class="btn-sm" onclick="testEx1Neutral(true)">Test e = true</button>
+              </div>
+              <div id="ex1NeutralOut" style="font-size:0.86rem;"></div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Test Inverse of Element A (target e = false)</div>
+              <div class="preset-row" style="margin:6px 0;">
+                <button type="button" class="btn-sm" onclick="testEx1Inverse(false)">A = false</button>
+                <button type="button" class="btn-sm" onclick="testEx1Inverse(true)">A = true</button>
+              </div>
+              <div id="ex1InverseOut" style="font-size:0.86rem;"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 1</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p><strong>a)</strong> Abbreviating <code>false</code> as F and <code>true</code> as T, the 4-row truth table confirms <span class="math"><span class="math-var">A</span> ∨ <span class="math-var">B</span> = <span class="math-var">B</span> ∨ <span class="math-var">A</span></span> and <span class="math"><span class="math-var">A</span> ⊻ <span class="math-var">B</span> = <span class="math-var">B</span> ⊻ <span class="math-var">A</span></span> for all <span class="math">(<span class="math-var">A</span>, <span class="math-var">B</span>) ∈ <span class="math-var">M</span> × <span class="math-var">M</span></span>, so both operations are commutative (Def. 2.2). The two 8-row truth tables over <span class="math">(<span class="math-var">A</span>, <span class="math-var">B</span>, <span class="math-var">C</span>) ∈ <span class="math-var">M</span><sup>3</sup></span> show <span class="math">(<span class="math-var">A</span> ∨ <span class="math-var">B</span>) ∨ <span class="math-var">C</span> = <span class="math-var">A</span> ∨ (<span class="math-var">B</span> ∨ <span class="math-var">C</span>)</span> (F only at (F,F,F)) and <span class="math">(<span class="math-var">A</span> ⊻ <span class="math-var">B</span>) ⊻ <span class="math-var">C</span> = <span class="math-var">A</span> ⊻ (<span class="math-var">B</span> ⊻ <span class="math-var">C</span>)</span> (T iff an odd number of inputs are T), so both operations are associative (Def. 2.2).</p>
+            <p><strong>b)</strong> For both <span class="math">∨</span> and <span class="math">⊻</span>, <span class="math"><span class="math-var">e</span> = false</span> is the unique neutral element (Def. 2.3a, Prop. 2.4), since <span class="math">false ∨ <span class="math-var">A</span> = <span class="math-var">A</span></span> and <span class="math">false ⊻ <span class="math-var">A</span> = <span class="math-var">A</span></span> for both <span class="math"><span class="math-var">A</span> ∈ {false, true}</span>, and <span class="math"><span class="math-var">A</span> * false = <span class="math-var">A</span></span> follows by commutativity.</p>
+            <p><strong>c)</strong> By Def. 2.3b and commutativity, <span class="math"><span class="math-var">B</span></span> is inverse to <span class="math"><span class="math-var">A</span></span> iff <span class="math"><span class="math-var">A</span> * <span class="math-var">B</span> = false</span>. For <span class="math">∨</span>, only <code>false</code> has an inverse (namely <code>false</code>), because <span class="math">true ∨ false = true ≠ false</span> and <span class="math">true ∨ true = true ≠ false</span>. For <span class="math">⊻</span>, both <code>false</code> and <code>true</code> are invertible, each being its own unique inverse (Prop. 2.4), since <span class="math">false ⊻ false = false</span> and <span class="math">true ⊻ true = false</span>. <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         EXERCISE 2: PRIME DIVISORS (4 POINTS)
+         ======================================================================= -->
+    <section class="exercise-panel" id="panel-ex2" data-ex="ex2" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 2 (Prime divisors) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex2">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex2')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex2')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- 1. Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p><strong>a)</strong> Show by contradiction that every natural number <span class="math"><span class="math-var">n</span> ≥ 2</span> has a prime divisor, i.e., <span class="math"><span class="math-var">n</span> = <span class="math-var">pk</span></span> for a prime number <span class="math"><span class="math-var">p</span> ∈ <span class="mathbb">ℕ</span></span> and some <span class="math"><span class="math-var">k</span> ∈ <span class="mathbb">ℕ</span></span>.</p>
+        <p><strong>b)</strong> Prove by contradiction that there are infinitely many prime numbers.</p>
+        <p style="margin-bottom:0;"><em>Hint.</em> If the statement in a) is false, then there exists a minimal counterexample <span class="math"><span class="math-var">n</span></span>. What can you conclude if <span class="math"><span class="math-var">n</span></span> is not a prime number?</p>
+      </article>
+
+      <!-- 2. Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            Natural numbers <span class="math"><span class="mathbb">ℕ</span> = {0, 1, 2, …}</span> (course convention) and prime numbers (<span class="math"><span class="math-var">p</span> ≥ 2</span> whose only positive divisors are <span class="math">1</span> and <span class="math"><span class="math-var">p</span></span>).
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            <strong>(a)</strong> Prove by contradiction (minimal counterexample) that <span class="math">∀<span class="math-var">n</span> ≥ 2 ∃ prime <span class="math-var">p</span>, ∃<span class="math-var">k</span> ∈ <span class="mathbb">ℕ</span> : <span class="math-var">n</span> = <span class="math-var">pk</span></span>.<br />
+            <strong>(b)</strong> Prove by contradiction (Euclid's theorem) that there are infinitely many primes.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            <strong>(a)</strong> If some numbers ≥ 2 lack a prime factor, pick the <em>smallest</em> such criminal <span class="math"><span class="math-var">n</span></span>. It can't be prime (or it divides itself), so it splits into strictly smaller factors <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ≥ 2</span>. Since <span class="math"><span class="math-var">a</span> &lt; <span class="math-var">n</span></span>, <span class="math"><span class="math-var">a</span></span> is NOT a criminal, so <span class="math"><span class="math-var">a</span></span> has a prime divisor <span class="math"><span class="math-var">p</span></span>, which automatically divides <span class="math"><span class="math-var">n</span></span> — contradiction!<br />
+            <strong>(b)</strong> If all primes fit in a finite list <span class="math"><span class="math-var">p</span><sub>1</sub>, …, <span class="math-var">p</span><sub><span class="math-var">r</span></sub></span>, then <span class="math"><span class="math-var">N</span> = <span class="math-var">p</span><sub>1</sub>···<span class="math-var">p</span><sub><span class="math-var">r</span></sub> + 1</span> leaves remainder 1 upon division by every <span class="math"><span class="math-var">p</span><sub><span class="math-var">i</span></sub></span>, yet by (a) <span class="math"><span class="math-var">N</span> ≥ 2</span> must have <em>some</em> prime divisor — contradiction!
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="math"><span class="mathbb">ℕ</span> = {0, 1, 2, …}</span> vs. <span class="math"><span class="mathbb">ℕ</span><sub>&gt;0</sub> = {1, 2, …}</span>.</li>
+              <li><span class="math"><span class="math-var">p</span> | <span class="math-var">n</span></span> ("<span class="math"><span class="math-var">p</span></span> divides <span class="math"><span class="math-var">n</span></span>"): <span class="math">∃<span class="math-var">k</span> ∈ <span class="mathbb">ℕ</span></span> with <span class="math"><span class="math-var">n</span> = <span class="math-var">pk</span></span> (Kaiser II §3 Def. 3.3).</li>
+              <li><span class="math"><span class="math-var">C</span></span>: hypothetical non-empty set of counterexamples in part (a).</li>
+              <li><span class="math"><span class="math-var">N</span> = <span class="math-var">p</span><sub>1</sub>···<span class="math-var">p</span><sub><span class="math-var">r</span></sub> + 1</span>: an integer ≥ 3 that may be prime OR composite — we NEVER claim <span class="math"><span class="math-var">N</span></span> is prime!</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Tools -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 Before peeking: Which proof principles and definitions from Zumbrägel's script (and Kaiser) apply here?</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Sec. 1 — Proof by Contradiction</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Zumbrägel Sec. 1</div>
+              <div class="tool-body">Assume <span class="math">¬<span class="math-var">P</span></span> and derive a logical contradiction (e.g., <span class="math">1 ≥ 2</span> or <span class="math"><span class="math-var">n</span> ∈ <span class="math-var">C</span> ∧ <span class="math-var">n</span> ∉ <span class="math-var">C</span></span>), concluding <span class="math"><span class="math-var">P</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Suppl. Kaiser I §4.1 — Well-Ordering</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Principle of the Smallest Element (Kaiser I §4.1)</div>
+              <div class="tool-body">Every non-empty subset <span class="math"><span class="math-var">C</span> ⊆ <span class="mathbb">ℕ</span></span> has a smallest element <span class="math">min(<span class="math-var">C</span>)</span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Suppl. Kaiser II §3 Def. 3.3 &amp; 3.22</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Divisibility &amp; Prime Numbers</div>
+              <div class="tool-body"><span class="math"><span class="math-var">d</span> | <span class="math-var">n</span> ⇔ ∃<span class="math-var">k</span>: <span class="math-var">n</span> = <span class="math-var">dk</span></span>; <span class="math"><span class="math-var">p</span> ∈ <span class="mathbb">ℕ</span></span> is prime iff <span class="math"><span class="math-var">p</span> ≥ 2</span> and its only positive divisors are <span class="math">1</span> and <span class="math"><span class="math-var">p</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Ex. 2a (for part b)</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Existence of a Prime Divisor</div>
+              <div class="tool-body">Every natural number <span class="math"><span class="math-var">N</span> ≥ 2</span> has at least one prime divisor <span class="math"><span class="math-var">p</span></span>.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Traps -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — The #1 Euclid Trap:</strong> Claiming in (b) that <span class="math"><span class="math-var">N</span> = <span class="math-var">p</span><sub>1</sub>···<span class="math-var">p</span><sub><span class="math-var">r</span></sub> + 1</span> must itself be prime! FALSE: <span class="math">2·3·5·7·11·13 + 1 = 30031 = 59 × 509</span> is composite. You MUST invoke part (a) to extract a prime divisor <span class="math"><span class="math-var">p</span></span> of <span class="math"><span class="math-var">N</span></span>.</div>
+          <div class="trap-item"><strong>Trap 2 — Forgetting to check N ≥ 2 in (b):</strong> Note explicitly that the set of primes is non-empty (e.g., <span class="math">2</span> is prime, so <span class="math"><span class="math-var">r</span> ≥ 1</span>), hence <span class="math"><span class="math-var">N</span> = <span class="math-var">p</span><sub>1</sub>···<span class="math-var">p</span><sub><span class="math-var">r</span></sub> + 1 ≥ 3 ≥ 2</span>, so part (a) applies!</div>
+          <div class="trap-item"><strong>Trap 3 — Forgetting 1 &lt; a &lt; n in (a):</strong> When splitting a composite <span class="math"><span class="math-var">n</span> = <span class="math-var">ab</span></span>, explicitly state <span class="math">2 ≤ <span class="math-var">a</span> &lt; <span class="math-var">n</span></span> so that (i) <span class="math"><span class="math-var">a</span> ≥ 2</span> qualifies for the theorem and (ii) <span class="math"><span class="math-var">a</span> &lt; <span class="math-var">n</span></span> lets you use minimality of <span class="math"><span class="math-var">n</span></span>.</div>
+        </div>
+      </article>
+
+      <!-- 5. Step-by-Step Resolution + Sandbox -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 1 · Part (a) — Setup Minimal Counterexample</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Define the counterexample set <span class="math"><span class="math-var">C</span></span> and justify why a smallest element <span class="math"><span class="math-var">n</span> = min(<span class="math-var">C</span>)</span> exists if part (a) is false.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Use the Principle of the Smallest Element (Well-Ordering of <span class="mathbb">ℕ</span>).</div>
+            <div class="solution-box">
+              Assume for contradiction that part (a) is false. Then <span class="math"><span class="math-var">C</span> := {<span class="math-var">m</span> ∈ <span class="mathbb">ℕ</span> | <span class="math-var">m</span> ≥ 2 and <span class="math-var">m</span> has no prime divisor}</span> is a non-empty subset of <span class="mathbb">ℕ</span>.
+              By the Principle of the Smallest Element <span class="ax-tag purple">Kaiser I §4.1</span>, <span class="math"><span class="math-var">C</span></span> has a minimal element <span class="hl-blue"><span class="math"><span class="math-var">n</span> := min(<span class="math-var">C</span>) ≥ 2</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 2 · Part (a) — Rule Out n Being Prime</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Why can <span class="math"><span class="math-var">n</span> = min(<span class="math-var">C</span>)</span> NOT be a prime number?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Write <span class="math"><span class="math-var">n</span> = <span class="math-var">n</span> · 1</span>.</div>
+            <div class="solution-box">
+              If <span class="math"><span class="math-var">n</span></span> were prime, then <span class="math"><span class="math-var">n</span> = <span class="math-var">n</span> · 1</span> shows <span class="math"><span class="math-var">p</span> = <span class="math-var">n</span></span> is a prime divisor of <span class="math"><span class="math-var">n</span></span> (with <span class="math"><span class="math-var">k</span> = 1 ∈ <span class="mathbb">ℕ</span></span>), contradicting <span class="math"><span class="math-var">n</span> ∈ <span class="math-var">C</span></span>. Hence <span class="math"><span class="math-var">n</span></span> is <strong>not prime</strong>.
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 3 · Part (a) — Factor n &amp; Use Minimality</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Since <span class="math"><span class="math-var">n</span> ≥ 2</span> is not prime, what factorization <span class="math"><span class="math-var">n</span> = <span class="math-var">ab</span></span> exists, and what does minimality of <span class="math"><span class="math-var">n</span></span> tell us about <span class="math"><span class="math-var">a</span></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Check the strict bounds <span class="math">1 &lt; <span class="math-var">a</span> &lt; <span class="math-var">n</span></span> so that <span class="math"><span class="math-var">a</span> ≥ 2</span> and <span class="math"><span class="math-var">a</span> ∉ <span class="math-var">C</span></span>.</div>
+            <div class="solution-box">
+              Because <span class="math"><span class="math-var">n</span> ≥ 2</span> is composite, there exist <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span></span> with <span class="math"><span class="math-var">n</span> = <span class="math-var">ab</span></span> and <span class="hl-amber"><span class="math">1 &lt; <span class="math-var">a</span> &lt; <span class="math-var">n</span></span></span>, <span class="math">1 &lt; <span class="math-var">b</span> &lt; <span class="math-var">n</span></span>.
+              Since <span class="math">2 ≤ <span class="math-var">a</span> &lt; <span class="math-var">n</span> = min(<span class="math-var">C</span>)</span>, we have <span class="math"><span class="math-var">a</span> ∉ <span class="math-var">C</span></span>. Therefore <span class="math"><span class="math-var">a</span></span> has a prime divisor <span class="math"><span class="math-var">p</span></span>: <span class="math"><span class="math-var">a</span> = <span class="math-var">pm</span></span> for some <span class="math"><span class="math-var">m</span> ∈ <span class="mathbb">ℕ</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 4 · Part (a) — Close the Contradiction</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Substitute <span class="math"><span class="math-var">a</span> = <span class="math-var">pm</span></span> into <span class="math"><span class="math-var">n</span> = <span class="math-var">ab</span></span> to complete the contradiction.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Use associativity of multiplication to group <span class="math"><span class="math-var">k</span> := <span class="math-var">mb</span> ∈ <span class="mathbb">ℕ</span></span>.</div>
+            <div class="solution-box">
+              <span class="math"><span class="math-var">n</span> = <span class="math-var">ab</span> = (<span class="math-var">pm</span>)<span class="math-var">b</span> = <span class="math-var">p</span>(<span class="math-var">mb</span>)</span> with <span class="math"><span class="math-var">k</span> := <span class="math-var">mb</span> ∈ <span class="mathbb">ℕ</span></span>. Thus <span class="math"><span class="math-var">p</span></span> is a prime divisor of <span class="math"><span class="math-var">n</span></span>, contradicting <span class="math"><span class="math-var">n</span> ∈ <span class="math-var">C</span></span>! Hence <span class="math"><span class="math-var">C</span> = ∅</span>. <span class="ax-tag green">Ex. 2a ✓</span>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 5 · Part (b) — Assume Finitely Many Primes &amp; Build N</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Assume there are only finitely many primes <span class="math"><span class="math-var">p</span><sub>1</sub>, …, <span class="math-var">p</span><sub><span class="math-var">r</span></sub></span>. How do you construct <span class="math"><span class="math-var">N</span></span> and verify <span class="math"><span class="math-var">N</span> ≥ 2</span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Multiply all primes in the list and add 1; note <span class="math"><span class="math-var">r</span> ≥ 1</span> since <span class="math">2</span> is prime.</div>
+            <div class="solution-box">
+              Suppose there are only finitely many primes <span class="math"><span class="math-var">p</span><sub>1</sub>, …, <span class="math-var">p</span><sub><span class="math-var">r</span></sub></span> (<span class="math"><span class="math-var">r</span> ≥ 1</span> since <span class="math">2</span> is prime).
+              Define <span class="hl-blue"><span class="math"><span class="math-var">N</span> := <span class="math-var">p</span><sub>1</sub> · <span class="math-var">p</span><sub>2</sub> ··· <span class="math-var">p</span><sub><span class="math-var">r</span></sub> + 1</span></span>. Since each <span class="math"><span class="math-var">p</span><sub><span class="math-var">i</span></sub> ≥ 2</span>, we have <span class="math"><span class="math-var">N</span> ≥ 2 + 1 = 3 ≥ 2</span>.
+            </div>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 6 · Part (b) — Apply Part (a) &amp; Derive Contradiction</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Apply part (a) to <span class="math"><span class="math-var">N</span></span> to get a prime divisor <span class="math"><span class="math-var">p</span><sub><span class="math-var">i</span></sub></span>. How do you derive <span class="math">1 ≥ 2</span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Write <span class="math"><span class="math-var">N</span> = <span class="math-var">p</span><sub><span class="math-var">i</span></sub><span class="math-var">k</span></span> and <span class="math"><span class="math-var">P</span> := <span class="math-var">p</span><sub>1</sub>···<span class="math-var">p</span><sub><span class="math-var">r</span></sub> = <span class="math-var">p</span><sub><span class="math-var">i</span></sub><span class="math-var">m</span></span>, then compute <span class="math"><span class="math-var">N</span> − <span class="math-var">P</span></span>.</div>
+            <div class="solution-box">
+              By <span class="ax-tag green">Ex. 2a</span>, <span class="math"><span class="math-var">N</span> ≥ 2</span> has a prime divisor <span class="math"><span class="math-var">p</span></span>. Since <span class="math"><span class="math-var">p</span><sub>1</sub>, …, <span class="math-var">p</span><sub><span class="math-var">r</span></sub></span> lists all primes, <span class="math"><span class="math-var">p</span> = <span class="math-var">p</span><sub><span class="math-var">i</span></sub></span> for some <span class="math"><span class="math-var">i</span> ∈ {1, …, <span class="math-var">r</span>}</span>.
+              Write <span class="math"><span class="math-var">N</span> = <span class="math-var">p</span><sub><span class="math-var">i</span></sub><span class="math-var">k</span></span> and <span class="math"><span class="math-var">P</span> := <span class="math-var">p</span><sub>1</sub>···<span class="math-var">p</span><sub><span class="math-var">r</span></sub> = <span class="math-var">p</span><sub><span class="math-var">i</span></sub><span class="math-var">m</span></span> (where <span class="math"><span class="math-var">m</span> = ∏<sub><span class="math-var">j</span>≠<span class="math-var">i</span></sub> <span class="math-var">p</span><sub><span class="math-var">j</span></sub> ∈ <span class="mathbb">ℕ</span></span>). Subtracting gives:
+              <div class="math-block math-scroll">1 = <span class="math-var">N</span> − <span class="math-var">P</span> = <span class="math-var">p</span><sub><span class="math-var">i</span></sub>(<span class="math-var">k</span> − <span class="math-var">m</span>).</div>
+              Since <span class="math"><span class="math-var">N</span> &gt; <span class="math-var">P</span></span>, we have <span class="math"><span class="math-var">k</span> − <span class="math-var">m</span> ≥ 1</span>, and <span class="math"><span class="math-var">p</span><sub><span class="math-var">i</span></sub> ≥ 2</span>, yielding <span class="hl-red"><span class="math">1 = <span class="math-var">p</span><sub><span class="math-var">i</span></sub>(<span class="math-var">k</span> − <span class="math-var">m</span>) ≥ 2</span></span> — contradiction! Hence there are infinitely many primes.
+            </div>
+          </div>
+        </div>
+
+        <!-- Sandbox 2 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 2 — Minimal Counterexample &amp; Euclid's Trap Lab</h3>
+          <div class="subtab-row">
+            <button type="button" class="btn-sm btn-primary" id="ex2SubA" onclick="setEx2Sub('a')">(a) Minimal Counterexample Collapse</button>
+            <button type="button" class="btn-sm" id="ex2SubB" onclick="setEx2Sub('b')">(b) Euclid's N = p₁···pᵣ + 1 Trap Detector</button>
+          </div>
+          <div id="ex2PaneA">
+            <div class="preset-row">
+              <button type="button" class="btn-sm" onclick="setEx2N(12)">n = 12</button>
+              <button type="button" class="btn-sm" onclick="setEx2N(49)">n = 49</button>
+              <button type="button" class="btn-sm" onclick="setEx2N(91)">n = 91</button>
+              <button type="button" class="btn-sm" onclick="setEx2N(30031)">n = 30031</button>
+            </div>
+            <div class="sandbox-controls">
+              <div class="stepper-group">
+                <label for="ex2InputN">Test n ≥ 2:</label>
+                <input id="ex2InputN" class="num-input" type="number" min="2" max="999999" value="91" />
+              </div>
+            </div>
+            <div id="ex2OutA"></div>
+          </div>
+          <div id="ex2PaneB" style="display:none;">
+            <div class="preset-row">
+              <button type="button" class="btn-sm" onclick="renderEuclid(1)">r = 1</button>
+              <button type="button" class="btn-sm" onclick="renderEuclid(2)">r = 2</button>
+              <button type="button" class="btn-sm" onclick="renderEuclid(3)">r = 3</button>
+              <button type="button" class="btn-sm" onclick="renderEuclid(4)">r = 4</button>
+              <button type="button" class="btn-sm" onclick="renderEuclid(5)">r = 5</button>
+              <button type="button" class="btn-sm btn-primary" onclick="renderEuclid(6)">r = 6 (TRAP!)</button>
+              <button type="button" class="btn-sm" onclick="renderEuclid(7)">r = 7 (TRAP!)</button>
+            </div>
+            <div id="ex2OutB"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 2</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p><strong>a)</strong> Assume for contradiction that the set <span class="math"><span class="math-var">C</span> := {<span class="math-var">m</span> ∈ <span class="mathbb">ℕ</span> | <span class="math-var">m</span> ≥ 2 and <span class="math-var">m</span> has no prime divisor}</span> is non-empty. By the Principle of the Smallest Element, let <span class="math"><span class="math-var">n</span> := min(<span class="math-var">C</span>)</span>. If <span class="math"><span class="math-var">n</span></span> were prime, then <span class="math"><span class="math-var">n</span> = <span class="math-var">n</span> · 1</span> would make <span class="math"><span class="math-var">n</span></span> a prime divisor of itself, contradicting <span class="math"><span class="math-var">n</span> ∈ <span class="math-var">C</span></span>. Hence <span class="math"><span class="math-var">n</span></span> is composite, so <span class="math"><span class="math-var">n</span> = <span class="math-var">ab</span></span> for some <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span></span> with <span class="math">2 ≤ <span class="math-var">a</span> &lt; <span class="math-var">n</span></span>. By minimality of <span class="math"><span class="math-var">n</span></span>, <span class="math"><span class="math-var">a</span> ∉ <span class="math-var">C</span></span>, so <span class="math"><span class="math-var">a</span> = <span class="math-var">pm</span></span> for some prime <span class="math"><span class="math-var">p</span></span> and <span class="math"><span class="math-var">m</span> ∈ <span class="mathbb">ℕ</span></span>. Then <span class="math"><span class="math-var">n</span> = <span class="math-var">p</span>(<span class="math-var">mb</span>)</span> with <span class="math"><span class="math-var">mb</span> ∈ <span class="mathbb">ℕ</span></span>, so <span class="math"><span class="math-var">p</span></span> is a prime divisor of <span class="math"><span class="math-var">n</span></span>, contradicting <span class="math"><span class="math-var">n</span> ∈ <span class="math-var">C</span></span>. Thus <span class="math"><span class="math-var">C</span> = ∅</span>.</p>
+            <p><strong>b)</strong> Assume for contradiction that there are only finitely many primes <span class="math"><span class="math-var">p</span><sub>1</sub>, …, <span class="math-var">p</span><sub><span class="math-var">r</span></sub></span> (<span class="math"><span class="math-var">r</span> ≥ 1</span> since <span class="math">2</span> is prime). Let <span class="math"><span class="math-var">P</span> := <span class="math-var">p</span><sub>1</sub>···<span class="math-var">p</span><sub><span class="math-var">r</span></sub></span> and <span class="math"><span class="math-var">N</span> := <span class="math-var">P</span> + 1 ≥ 3</span>. By part (a), <span class="math"><span class="math-var">N</span></span> has a prime divisor <span class="math"><span class="math-var">p</span></span>, which must equal <span class="math"><span class="math-var">p</span><sub><span class="math-var">i</span></sub></span> for some <span class="math">1 ≤ <span class="math-var">i</span> ≤ <span class="math-var">r</span></span>. Writing <span class="math"><span class="math-var">N</span> = <span class="math-var">p</span><sub><span class="math-var">i</span></sub><span class="math-var">k</span></span> and <span class="math"><span class="math-var">P</span> = <span class="math-var">p</span><sub><span class="math-var">i</span></sub><span class="math-var">m</span></span> gives <span class="math">1 = <span class="math-var">N</span> − <span class="math-var">P</span> = <span class="math-var">p</span><sub><span class="math-var">i</span></sub>(<span class="math-var">k</span> − <span class="math-var">m</span>)</span>. Since <span class="math"><span class="math-var">k</span> − <span class="math-var">m</span> ≥ 1</span> and <span class="math"><span class="math-var">p</span><sub><span class="math-var">i</span></sub> ≥ 2</span>, we obtain <span class="math">1 ≥ 2</span>, a contradiction. Hence there are infinitely many primes. <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         EXERCISE 3: DIVISION WITH REMAINDER (4 POINTS)
+         ======================================================================= -->
+    <section class="exercise-panel" id="panel-ex3" data-ex="ex3" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 3 (Division with remainder) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex3">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex3')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex3')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- 1. Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p>Let <span class="math"><span class="math-var">n</span> ∈ <span class="mathbb">ℕ</span><sub>&gt;0</sub></span> be a positive natural number. Every <span class="math"><span class="math-var">x</span> ∈ <span class="mathbb">ℤ</span></span> has a unique representation <span class="math"><span class="math-var">x</span> = <span class="math-var">kn</span> + <span class="math-var">r</span></span> with <span class="math"><span class="math-var">k</span> ∈ <span class="mathbb">ℤ</span></span> and <span class="math"><span class="math-var">r</span> ∈ {0, …, <span class="math-var">n</span> − 1}</span>. The number <span class="math"><span class="math-var">r</span></span> is called <span class="math"><span class="math-var">x</span></span> modulo <span class="math"><span class="math-var">n</span></span>, or <span class="math"><span class="math-var">x</span> mod <span class="math-var">n</span></span> for short. Consider the set <span class="math"><span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub> := {0, …, <span class="math-var">n</span> − 1}</span> with the operations:</p>
+        <div class="math-block math-scroll">
+          + : <span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub> × <span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub> → <span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub>, &nbsp; (<span class="math-var">x</span>, <span class="math-var">y</span>) ↦ (<span class="math-var">x</span> + <span class="math-var">y</span>) mod <span class="math-var">n</span><br />
+          · : <span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub> × <span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub> → <span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub>, &nbsp; (<span class="math-var">x</span>, <span class="math-var">y</span>) ↦ (<span class="math-var">x</span> · <span class="math-var">y</span>) mod <span class="math-var">n</span>
+        </div>
+        <p><strong>a)</strong> Establish the Cayley tables of <span class="math">+</span> and <span class="math">·</span> for <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span>, <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span>, and <span class="math"><span class="mathbb">ℤ</span><sub>4</sub></span>.</p>
+        <p><strong>b)</strong> Show that <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span> and <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span> are rings.</p>
+        <p><strong>c)</strong> Which of the rings <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span>, <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span>, and <span class="math"><span class="mathbb">ℤ</span><sub>4</sub></span> are fields?</p>
+        <p style="margin-bottom:0;"><em>Hint.</em> What properties can already be deduced from the Cayley tables?</p>
+        <details class="ocr-details">
+          <summary><span>📝 OCR Verification Callout</span><span>▾</span></summary>
+          <div class="ocr-body">PDF extraction dropped <code>↦</code> and <code>·</code> in the multiplication map <code>(x, y) ↦ (x · y) mod n</code> and dropped <code>·</code> in part (a) ("Cayley tables of + and · for ℤ₂, ℤ₃, and ℤ₄").</div>
+        </details>
+      </article>
+
+      <!-- 2. Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            Positive integer <span class="math"><span class="math-var">n</span> ∈ <span class="mathbb">ℕ</span><sub>&gt;0</sub></span>, unique division with remainder, and finite set <span class="math"><span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub> = {0, …, <span class="math-var">n</span> − 1}</span> with modular <span class="math">+</span> and <span class="math">·</span>.
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            <strong>(a)</strong> Write all 6 Cayley tables (<span class="math">+, ·</span> for <span class="math"><span class="math-var">n</span> = 2, 3, 4</span>).<br />
+            <strong>(b)</strong> Verify all 7 ring axioms <span class="ax-tag">R1–R7</span> for <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span> and <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span> (plus <span class="ax-tag">R8</span>).<br />
+            <strong>(c)</strong> Determine which of <span class="math"><span class="mathbb">ℤ</span><sub>2</sub>, <span class="mathbb">ℤ</span><sub>3</sub>, <span class="mathbb">ℤ</span><sub>4</sub></span> satisfy <span class="ax-tag">R9</span> and <span class="math">1 ≠ 0</span>.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            <span class="math"><span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub></span> wraps the integers around an <span class="math"><span class="math-var">n</span></span>-hour clock. Commutativity, neutral elements, and inverses are <em>visible patterns</em> in the Cayley tables (symmetry, copied header row/col, presence of 0 or 1 in every row). Associativity and distributivity aren't visible at a glance, so we prove a tiny 3-line remainder lemma that lifts <span class="ax-tag">R1</span>, <span class="ax-tag">R5</span>, <span class="ax-tag">R7</span> straight from <span class="mathbb">ℤ</span>! In <span class="math"><span class="mathbb">ℤ</span><sub>4</sub></span>, <span class="math">2 · 2 = 0</span> breaks invertibility.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="math">+<sub><span class="mathbb">ℤ</span></sub>, ·<sub><span class="mathbb">ℤ</span></sub></span> inside <span class="math">(<span class="math-var">x</span> + <span class="math-var">y</span>) mod <span class="math-var">n</span></span>: ordinary integer operations in <span class="mathbb">ℤ</span>.</li>
+              <li><span class="math">+<sub><span class="math-var">n</span></sub>, ·<sub><span class="math-var">n</span></sub></span>: the new modular operations on <span class="math"><span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub></span> (e.g., in <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span>, <span class="math">2 +<sub>3</sub> 2 = 1</span>, NOT 4).</li>
+              <li><span class="math">0, 1 ∈ <span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub></span>: remainders acting as additive and multiplicative neutral elements.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Tools -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 Before peeking: Which definitions and propositions from Prof. Zumbrägel's Sec. 2 apply here?</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 2.5 — Ring Axioms (R1–R8)</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Def. 2.5 (Zumbrägel Sec. 2)</div>
+              <div class="tool-body">(R1) + assoc, (R2) 0 neutral, (R3) −a exists, (R4) + comm, (R5) · assoc, (R6) 1 neutral, (R7) distributive; commutative ring adds (R8) · comm.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 2.7 — Field Axiom (R9)</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Def. 2.7 (Zumbrägel Sec. 2)</div>
+              <div class="tool-body">A <strong>field</strong> is a commutative ring with <span class="math">1 ≠ 0</span> where every <span class="math"><span class="math-var">a</span> ≠ 0</span> has a multiplicative inverse <span class="math"><span class="math-var">a</span><sup>−1</sup></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Prop. 2.8a — No Zero Divisors</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Prop. 2.8a (Zumbrägel Sec. 2)</div>
+              <div class="tool-body">In a field, <span class="math"><span class="math-var">ab</span> = 0 ⇒ <span class="math-var">a</span> = 0</span> or <span class="math"><span class="math-var">b</span> = 0</span> (immediately disqualifies <span class="math"><span class="mathbb">ℤ</span><sub>4</sub></span> via <span class="math">2 · 2 = 0</span>!).</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Suppl. Kaiser II §3 Thm. 3.9, 3.23</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Supplementary: ℤ/mℤ Ring &amp; Field Criterion</div>
+              <div class="tool-body"><span class="math"><span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub></span> is always a commutative ring with unit, and is a field iff <span class="math"><span class="math-var">n</span></span> is prime.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Traps -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Claiming (R1), (R5), (R7) "can be read off from the Cayley table":</strong> NO! Cayley tables directly reveal <span class="ax-tag">R2</span>, <span class="ax-tag">R3</span>, <span class="ax-tag">R4</span>, <span class="ax-tag">R6</span>, <span class="ax-tag">R8</span>, <span class="ax-tag">R9</span>, NOT associativity or distributivity — those require the remainder reduction lemma (or checking all triples)!</div>
+          <div class="trap-item"><strong>Trap 2 — Forgetting 1 ≠ 0 and (R8) for a field:</strong> <span class="ax-tag">Def. 2.7</span> requires a <em>commutative</em> ring with <span class="math">1 ≠ 0</span> AND <span class="ax-tag">R9</span>. Mention all three!</div>
+          <div class="trap-item"><strong>Trap 3 — Not linking 2 · 2 = 0 to (R9) or Prop. 2.8a:</strong> To prove <span class="math"><span class="mathbb">ℤ</span><sub>4</sub></span> is not a field, either show row 2 of <span class="math">·</span> (<span class="math">{0, 2, 0, 2}</span>) has no 1 (so 2 has no inverse) OR cite <span class="ax-tag purple">Prop. 2.8a</span> (<span class="math">2 ≠ 0</span> yet <span class="math">2 · 2 = 0</span>).</div>
+        </div>
+      </article>
+
+      <!-- 5. Step-by-Step Resolution + Sandbox -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 1 · Part (a) — Cayley Tables for ℤ₂, ℤ₃, ℤ₄</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Compute the <span class="math">+</span> and <span class="math">·</span> Cayley tables for <span class="math"><span class="mathbb">ℤ</span><sub>2</sub>, <span class="mathbb">ℤ</span><sub>3</sub>, <span class="mathbb">ℤ</span><sub>4</sub></span>. Which row in <span class="math"><span class="mathbb">ℤ</span><sub>4</sub></span>'s multiplication table has NO <code>1</code>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Compute <span class="math">2 · 0, 2 · 1, 2 · 2, 2 · 3</span> mod 4.</div>
+            <div class="solution-box">
+              <div class="cayley-pair">
+                <div class="math-scroll"><strong>ℤ₂ (+)</strong><table class="data-table"><thead><tr><th>+</th><th>0</th><th>1</th></tr></thead><tbody><tr><th>0</th><td>0</td><td>1</td></tr><tr><th>1</th><td>1</td><td>0</td></tr></tbody></table></div>
+                <div class="math-scroll"><strong>ℤ₂ (·)</strong><table class="data-table"><thead><tr><th>·</th><th>0</th><th>1</th></tr></thead><tbody><tr><th>0</th><td>0</td><td>0</td></tr><tr><th>1</th><td>0</td><td class="cell-hl-inv">1</td></tr></tbody></table></div>
+                <div class="math-scroll"><strong>ℤ₃ (+)</strong><table class="data-table"><thead><tr><th>+</th><th>0</th><th>1</th><th>2</th></tr></thead><tbody><tr><th>0</th><td>0</td><td>1</td><td>2</td></tr><tr><th>1</th><td>1</td><td>2</td><td>0</td></tr><tr><th>2</th><td>2</td><td>0</td><td>1</td></tr></tbody></table></div>
+                <div class="math-scroll"><strong>ℤ₃ (·)</strong><table class="data-table"><thead><tr><th>·</th><th>0</th><th>1</th><th>2</th></tr></thead><tbody><tr><th>0</th><td>0</td><td>0</td><td>0</td></tr><tr><th>1</th><td>0</td><td class="cell-hl-inv">1</td><td>2</td></tr><tr><th>2</th><td>0</td><td>2</td><td class="cell-hl-inv">1</td></tr></tbody></table></div>
+                <div class="math-scroll"><strong>ℤ₄ (+)</strong><table class="data-table"><thead><tr><th>+</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody><tr><th>0</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>1</th><td>1</td><td>2</td><td>3</td><td>0</td></tr><tr><th>2</th><td>2</td><td>3</td><td>0</td><td>1</td></tr><tr><th>3</th><td>3</td><td>0</td><td>1</td><td>2</td></tr></tbody></table></div>
+                <div class="math-scroll"><strong>ℤ₄ (·)</strong><table class="data-table"><thead><tr><th>·</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody><tr><th>0</th><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><th>1</th><td>0</td><td class="cell-hl-inv">1</td><td>2</td><td>3</td></tr><tr><th>2</th><td>0</td><td>2</td><td class="cell-hl-zero">0</td><td>2</td></tr><tr><th>3</th><td>0</td><td>3</td><td>2</td><td class="cell-hl-inv">1</td></tr></tbody></table></div>
+              </div>
+              Row <code>2</code> of <span class="math"><span class="mathbb">ℤ</span><sub>4</sub> (·)</span> is <span class="math">{0, 2, 0, 2}</span> — no <code>1</code> appears, and <span class="hl-red"><span class="math">2 · 2 = 0</span></span>!
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 2 · Part (b) — Reading (R2), (R3), (R4), (R6), (R8) from Tables</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Which ring axioms can be read directly off the Cayley tables of <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span> and <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span>, and how?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Check row/col 0 of <span class="math">+</span>, presence of 0 in every row of <span class="math">+</span>, diagonal symmetry, and row/col 1 of <span class="math">·</span>.</div>
+            <div class="solution-box">
+              • <span class="ax-tag">R2</span> Row 0 &amp; col 0 of <span class="math">+</span> repeat the headers ⇒ <span class="math">0</span> is additive neutral.<br />
+              • <span class="ax-tag">R3</span> Every row of <span class="math">+</span> contains <code>0</code>: in <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span>, <span class="math">−0=0, −1=1</span>; in <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span>, <span class="math">−0=0, −1=2, −2=1</span>.<br />
+              • <span class="ax-tag">R4</span> &amp; <span class="ax-tag">R8</span> Both <span class="math">+</span> and <span class="math">·</span> tables are symmetric across the main diagonal ⇒ both operations are commutative.<br />
+              • <span class="ax-tag">R6</span> Row 1 &amp; col 1 of <span class="math">·</span> repeat the headers ⇒ <span class="math">1</span> is multiplicative neutral.
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 3 · Part (b) — The Remainder Reduction Lemma</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Prove in 3 lines that for all <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span>, <span class="math">((<span class="math-var">a</span> mod <span class="math-var">n</span>) + <span class="math-var">b</span>) mod <span class="math-var">n</span> = (<span class="math-var">a</span> + <span class="math-var">b</span>) mod <span class="math-var">n</span></span> and <span class="math">((<span class="math-var">a</span> mod <span class="math-var">n</span>) · <span class="math-var">b</span>) mod <span class="math-var">n</span> = (<span class="math-var">a</span> · <span class="math-var">b</span>) mod <span class="math-var">n</span></span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Write <span class="math"><span class="math-var">a</span> = <span class="math-var">kn</span> + <span class="math-var">r</span></span> where <span class="math"><span class="math-var">r</span> = <span class="math-var">a</span> mod <span class="math-var">n</span></span>, and <span class="math"><span class="math-var">r</span> + <span class="math-var">b</span> = <span class="math-var">qn</span> + <span class="math-var">s</span></span> with <span class="math">0 ≤ <span class="math-var">s</span> &lt; <span class="math-var">n</span></span>.</div>
+            <div class="solution-box">
+              Write <span class="math"><span class="math-var">a</span> = <span class="math-var">kn</span> + <span class="math-var">r</span></span> (<span class="math"><span class="math-var">r</span> = <span class="math-var">a</span> mod <span class="math-var">n</span></span>) and <span class="math"><span class="math-var">r</span> + <span class="math-var">b</span> = <span class="math-var">qn</span> + <span class="math-var">s</span></span> (<span class="math">0 ≤ <span class="math-var">s</span> &lt; <span class="math-var">n</span></span>). Then
+              <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> = (<span class="math-var">k</span> + <span class="math-var">q</span>)<span class="math-var">n</span> + <span class="math-var">s</span></span>. By uniqueness of division with remainder, <span class="hl-green"><span class="math">(<span class="math-var">a</span> + <span class="math-var">b</span>) mod <span class="math-var">n</span> = <span class="math-var">s</span> = ((<span class="math-var">a</span> mod <span class="math-var">n</span>) + <span class="math-var">b</span>) mod <span class="math-var">n</span></span></span>.<br />
+              Similarly, if <span class="math"><span class="math-var">rb</span> = <span class="math-var">q</span>'<span class="math-var">n</span> + <span class="math-var">s</span>'</span> (<span class="math">0 ≤ <span class="math-var">s</span>' &lt; <span class="math-var">n</span></span>), then <span class="math"><span class="math-var">ab</span> = (<span class="math-var">kb</span> + <span class="math-var">q</span>')<span class="math-var">n</span> + <span class="math-var">s</span>'</span>, so <span class="hl-green"><span class="math">(<span class="math-var">ab</span>) mod <span class="math-var">n</span> = <span class="math-var">s</span>' = ((<span class="math-var">a</span> mod <span class="math-var">n</span>) · <span class="math-var">b</span>) mod <span class="math-var">n</span></span></span>.
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 4 · Part (b) — Lifting (R1), (R5), (R7) from ℤ to ℤₙ</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Use Step 3 and the ring axioms of <span class="mathbb">ℤ</span> to prove <span class="ax-tag">R1</span>, <span class="ax-tag">R5</span>, and <span class="ax-tag">R7</span> in <span class="math"><span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub></span> simultaneously for <span class="math"><span class="math-var">n</span> = 2, 3, 4</span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Strip the inner <code>mod n</code> using Step 3, apply the corresponding law in <span class="mathbb">ℤ</span>, then re-wrap!</div>
+            <div class="solution-box">
+              For all <span class="math"><span class="math-var">x</span>, <span class="math-var">y</span>, <span class="math-var">z</span> ∈ <span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub></span>:<br />
+              • <span class="ax-tag">R1</span> <span class="math">(<span class="math-var">x</span> +<sub><span class="math-var">n</span></sub> <span class="math-var">y</span>) +<sub><span class="math-var">n</span></sub> <span class="math-var">z</span> = ((<span class="math-var">x</span>+<span class="math-var">y</span>) mod <span class="math-var">n</span> + <span class="math-var">z</span>) mod <span class="math-var">n</span> = (<span class="math-var">x</span>+<span class="math-var">y</span>+<span class="math-var">z</span>) mod <span class="math-var">n</span> = <span class="math-var">x</span> +<sub><span class="math-var">n</span></sub> (<span class="math-var">y</span> +<sub><span class="math-var">n</span></sub> <span class="math-var">z</span>)</span>.<br />
+              • <span class="ax-tag">R5</span> <span class="math">(<span class="math-var">x</span> ·<sub><span class="math-var">n</span></sub> <span class="math-var">y</span>) ·<sub><span class="math-var">n</span></sub> <span class="math-var">z</span> = (<span class="math-var">x</span><span class="math-var">y</span><span class="math-var">z</span>) mod <span class="math-var">n</span> = <span class="math-var">x</span> ·<sub><span class="math-var">n</span></sub> (<span class="math-var">y</span> ·<sub><span class="math-var">n</span></sub> <span class="math-var">z</span>)</span>.<br />
+              • <span class="ax-tag">R7</span> <span class="math"><span class="math-var">x</span> ·<sub><span class="math-var">n</span></sub> (<span class="math-var">y</span> +<sub><span class="math-var">n</span></sub> <span class="math-var">z</span>) = (<span class="math-var">x</span>(<span class="math-var">y</span>+<span class="math-var">z</span>)) mod <span class="math-var">n</span> = (<span class="math-var">xy</span> + <span class="math-var">xz</span>) mod <span class="math-var">n</span> = (<span class="math-var">x</span> ·<sub><span class="math-var">n</span></sub> <span class="math-var">y</span>) +<sub><span class="math-var">n</span></sub> (<span class="math-var">x</span> ·<sub><span class="math-var">n</span></sub> <span class="math-var">z</span>)</span> (right-distributivity follows by <span class="ax-tag">R8</span>).<br />
+              Thus <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span> and <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span> (and indeed all <span class="math"><span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub></span>) are commutative rings!
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 5 · Part (c) — Field Verdicts for ℤ₂, ℤ₃, ℤ₄</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Which of <span class="math"><span class="mathbb">ℤ</span><sub>2</sub>, <span class="mathbb">ℤ</span><sub>3</sub>, <span class="mathbb">ℤ</span><sub>4</sub></span> satisfy <span class="ax-tag">Def. 2.7</span> (commutative ring, <span class="math">1 ≠ 0</span>, and <span class="ax-tag">R9</span>)?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Check every non-zero row of each multiplication table for a <code>1</code>.</div>
+            <div class="solution-box">
+              • <span class="hl-green"><strong><span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span> is a field:</strong></span> Commutative ring, <span class="math">1 ≠ 0</span>, and <span class="math">1<sup>−1</sup> = 1</span>.<br />
+              • <span class="hl-green"><strong><span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span> is a field:</strong></span> Commutative ring, <span class="math">1 ≠ 0</span>, <span class="math">1<sup>−1</sup> = 1</span>, and <span class="math">2<sup>−1</sup> = 2</span> (since <span class="math">2 · 2 = 4 ≡ 1</span>).<br />
+              • <span class="hl-red"><strong><span class="math"><span class="mathbb">ℤ</span><sub>4</sub></span> is NOT a field:</strong></span> Row 2 of <span class="math">·</span> is <span class="math">{0, 2, 0, 2}</span>, so <span class="math">2 ≠ 0</span> has no inverse (equivalently, <span class="math">2 · 2 = 0</span> contradicts <span class="ax-tag purple">Prop. 2.8a</span>).
+            </div>
+          </div>
+        </div>
+
+        <!-- Sandbox 3 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 3 — ℤₙ Cayley Table &amp; Field Diagnostic Lab</h3>
+          <div class="preset-row" id="ex3ModBtns">
+            <button type="button" class="btn-sm" data-mod="2">ℤ₂</button>
+            <button type="button" class="btn-sm" data-mod="3">ℤ₃</button>
+            <button type="button" class="btn-sm btn-primary" data-mod="4">ℤ₄</button>
+            <button type="button" class="btn-sm" data-mod="5">ℤ₅</button>
+            <button type="button" class="btn-sm" data-mod="6">ℤ₆</button>
+            <button type="button" class="btn-sm" data-mod="7">ℤ₇</button>
+            <button type="button" class="btn-sm" data-mod="8">ℤ₈</button>
+          </div>
+          <div class="preset-row" id="ex3OverlayBtns">
+            <button type="button" class="btn-sm" data-ov="none">Overlay: None</button>
+            <button type="button" class="btn-sm" data-ov="neutral">Neutral (R2/R6)</button>
+            <button type="button" class="btn-sm" data-ov="sym">Symmetry (R4/R8)</button>
+            <button type="button" class="btn-sm" data-ov="addinv">Add. Inverses (R3)</button>
+            <button type="button" class="btn-sm" data-ov="mulinv">Mult. Inverses (R9)</button>
+            <button type="button" class="btn-sm" data-ov="zerodiv">Zero Divisors (Prop. 2.8a)</button>
+          </div>
+          <div class="cayley-pair" id="ex3Tables"></div>
+          <div id="ex3CellDetail" class="math-block math-scroll" style="font-size:0.94rem;">Click any cell (x, y) in either Cayley table to inspect division with remainder.</div>
+          <div id="ex3Verdict"></div>
+        </div>
+      </article>
+
+      <!-- 6. Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 3</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p><strong>a)</strong> The 6 Cayley tables for <span class="math"><span class="mathbb">ℤ</span><sub>2</sub>, <span class="mathbb">ℤ</span><sub>3</sub>, <span class="mathbb">ℤ</span><sub>4</sub></span> are as listed in Step 1 above.</p>
+            <p><strong>b)</strong> From the Cayley tables of <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span> and <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span>, we directly read off (R2) neutral <span class="math">0</span>, (R3) additive inverses (each row of <span class="math">+</span> contains <span class="math">0</span>), (R4) &amp; (R8) commutativity (diagonal symmetry), and (R6) neutral <span class="math">1</span>. For (R1), (R5), (R7), write <span class="math"><span class="math-var">a</span> = <span class="math-var">kn</span> + <span class="math-var">r</span></span> (<span class="math"><span class="math-var">r</span> = <span class="math-var">a</span> mod <span class="math-var">n</span></span>); by uniqueness of division with remainder, <span class="math">((<span class="math-var">a</span> mod <span class="math-var">n</span>) + <span class="math-var">b</span>) mod <span class="math-var">n</span> = (<span class="math-var">a</span> + <span class="math-var">b</span>) mod <span class="math-var">n</span></span> and <span class="math">((<span class="math-var">a</span> mod <span class="math-var">n</span>) · <span class="math-var">b</span>) mod <span class="math-var">n</span> = (<span class="math-var">ab</span>) mod <span class="math-var">n</span></span>. Applying this lemma lifts associativity of <span class="math">+</span>, associativity of <span class="math">·</span>, and distributivity directly from <span class="mathbb">ℤ</span> to <span class="math"><span class="mathbb">ℤ</span><sub><span class="math-var">n</span></sub></span>. Hence <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span> and <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span> are commutative rings (Def. 2.5).</p>
+            <p><strong>c)</strong> <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span> and <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span> are fields (commutative rings with <span class="math">1 ≠ 0</span>, and every non-zero element has a multiplicative inverse: <span class="math">1<sup>−1</sup> = 1</span> in <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span>; <span class="math">1<sup>−1</sup> = 1, 2<sup>−1</sup> = 2</span> in <span class="math"><span class="mathbb">ℤ</span><sub>3</sub></span>; Def. 2.7). <span class="math"><span class="mathbb">ℤ</span><sub>4</sub></span> is <em>not</em> a field because <span class="math">2 ≠ 0</span> has no multiplicative inverse (row 2 of <span class="math">·</span> contains no <span class="math">1</span>; equivalently <span class="math">2 · 2 = 0</span> contradicts Prop. 2.8a). <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         EXERCISE 4: SOME CALCULATION RULES (4 POINTS)
+         ======================================================================= -->
+    <section class="exercise-panel" id="panel-ex4" data-ex="ex4" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 4 (Some calculation rules) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex4">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex4')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex4')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- 1. Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p><strong>a)</strong> Let <span class="math">(<span class="math-var">R</span>, +, ·)</span> be a ring with zero <span class="math">0<sub><span class="math-var">R</span></sub></span>, unit <span class="math">1<sub><span class="math-var">R</span></sub></span>, and let <span class="math">2<sub><span class="math-var">R</span></sub> := 1<sub><span class="math-var">R</span></sub> + 1<sub><span class="math-var">R</span></sub></span>. Show: <span class="math">2<sub><span class="math-var">R</span></sub> = 0<sub><span class="math-var">R</span></sub></span> if and only if <span class="math"><span class="math-var">a</span> = −<span class="math-var">a</span></span> for all <span class="math"><span class="math-var">a</span> ∈ <span class="math-var">R</span></span>.</p>
+        <p><strong>b)</strong> Prove the following computation rules for fields, where <span class="math"><span class="math-var">b</span>, <span class="math-var">d</span> ≠ 0</span>:</p>
+        <div class="math-block math-scroll">
+          (<span class="math-var">a</span> · <span class="math-var">b</span><sup>−1</sup>) · (<span class="math-var">c</span> · <span class="math-var">d</span><sup>−1</sup>) = (<span class="math-var">a</span> · <span class="math-var">c</span>) · (<span class="math-var">b</span> · <span class="math-var">d</span>)<sup>−1</sup><br />
+          (<span class="math-var">a</span> · <span class="math-var">b</span><sup>−1</sup>) + (<span class="math-var">c</span> · <span class="math-var">d</span><sup>−1</sup>) = (<span class="math-var">a</span> · <span class="math-var">d</span> + <span class="math-var">b</span> · <span class="math-var">c</span>) · (<span class="math-var">b</span> · <span class="math-var">d</span>)<sup>−1</sup>
+        </div>
+        <details class="ocr-details">
+          <summary><span>📝 OCR Verification Callout</span><span>▾</span></summary>
+          <div class="ocr-body">PDF extraction shifted <code>2_R := 1_R + 1_R</code> onto a line above part (a) and dropped <code>·</code> from <code>(R, +, ·)</code>.</div>
+        </details>
+      </article>
+
+      <!-- 2. Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            <strong>(a)</strong> An <em>arbitrary</em> ring <span class="math">(<span class="math-var">R</span>, +, ·)</span> (NOT assumed commutative, NOT a field!) with <span class="math">2<sub><span class="math-var">R</span></sub> := 1<sub><span class="math-var">R</span></sub> + 1<sub><span class="math-var">R</span></sub></span>.<br />
+            <strong>(b)</strong> A field <span class="math">(<span class="math-var">K</span>, +, ·)</span> and <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span>, <span class="math-var">c</span>, <span class="math-var">d</span> ∈ <span class="math-var">K</span></span> with <span class="math"><span class="math-var">b</span> ≠ 0, <span class="math-var">d</span> ≠ 0</span>.
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            <strong>(a)</strong> Prove logical equivalence <span class="math">⇔</span> (both <span class="math">⇒</span> and <span class="math">⇐</span>).<br />
+            <strong>(b)</strong> Prove both fraction arithmetic identities strictly from field axioms without assuming fraction rules!
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            <strong>(a)</strong> <span class="math">2<sub><span class="math-var">R</span></sub> = 0<sub><span class="math-var">R</span></sub></span> means the ring has characteristic 2 (like <span class="math"><span class="mathbb">ℤ</span><sub>2</sub></span> or XOR): adding anything to itself gives <span class="math">0<sub><span class="math-var">R</span></sub></span>, so every element is its own negative. Conversely, if EVERY element equals its own negative, that applies to <span class="math">1<sub><span class="math-var">R</span></sub></span>, forcing <span class="math">1<sub><span class="math-var">R</span></sub> + 1<sub><span class="math-var">R</span></sub> = 0<sub><span class="math-var">R</span></sub></span>.<br />
+            <strong>(b)</strong> In abstract fields, <span class="math"><span class="math-var">a</span>/<span class="math-var">b</span></span> is just shorthand for <span class="math"><span class="math-var">a</span> · <span class="math-var">b</span><sup>−1</sup></span>. Multiplying and adding fractions follow from <span class="math">(<span class="math-var">bd</span>)<sup>−1</sup> = <span class="math-var">b</span><sup>−1</sup><span class="math-var">d</span><sup>−1</sup></span> and multiplying by <span class="math">1 = <span class="math-var">d</span> · <span class="math-var">d</span><sup>−1</sup></span> / <span class="math">1 = <span class="math-var">b</span> · <span class="math-var">b</span><sup>−1</sup></span> (the abstract common denominator!).
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="math">2<sub><span class="math-var">R</span></sub> := 1<sub><span class="math-var">R</span></sub> + 1<sub><span class="math-var">R</span></sub> ∈ <span class="math-var">R</span></span>: ring element, NOT necessarily the integer <span class="math">2 ∈ <span class="mathbb">ℤ</span></span>.</li>
+              <li><span class="math">−<span class="math-var">a</span></span>: additive inverse of <span class="math"><span class="math-var">a</span></span> <span class="ax-tag">R3</span>; <span class="math"><span class="math-var">b</span><sup>−1</sup></span>: multiplicative inverse of <span class="math"><span class="math-var">b</span> ≠ 0</span> <span class="ax-tag">R9</span>.</li>
+              <li><span class="math">(<span class="math-var">b</span> · <span class="math-var">d</span>)<sup>−1</sup></span>: inverse of the product <span class="math"><span class="math-var">b</span> · <span class="math-var">d</span></span> — ONLY exists once we verify <span class="math"><span class="math-var">b</span> · <span class="math-var">d</span> ≠ 0</span>!</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Tools -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 Before peeking: Which definitions, axioms, and propositions from Prof. Zumbrägel's Sec. 2 apply here?</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 2.5 — Ring Axioms (R1–R8)</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Def. 2.5 (Zumbrägel Sec. 2)</div>
+              <div class="tool-body"><span class="ax-tag">R1–R7</span> for part (a); <span class="ax-tag">R1–R8</span> for part (b).</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Prop. 2.4 — Uniqueness of Inverses</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Prop. 2.4 (Zumbrägel Sec. 2)</div>
+              <div class="tool-body">Additive inverse <span class="math">−<span class="math-var">a</span></span> and multiplicative inverse <span class="math"><span class="math-var">x</span><sup>−1</sup></span> are unique.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Prop. 2.6a &amp; 2.6b — Ring Rules</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Prop. 2.6 (Zumbrägel Sec. 2)</div>
+              <div class="tool-body">Cancellation (<span class="math"><span class="math-var">a</span>+<span class="math-var">b</span>=<span class="math-var">a</span>+<span class="math-var">c</span> ⇒ <span class="math-var">b</span>=<span class="math-var">c</span></span>), <span class="math">0<sub><span class="math-var">R</span></sub> · <span class="math-var">a</span> = 0<sub><span class="math-var">R</span></sub></span>, and <span class="math">(−1<sub><span class="math-var">R</span></sub>) · <span class="math-var">a</span> = −<span class="math-var">a</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 2.7 (R9) &amp; Prop. 2.8a</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Field Inverses &amp; No Zero Divisors</div>
+              <div class="tool-body"><span class="ax-tag">R9</span> <span class="math"><span class="math-var">x</span> ≠ 0 ⇒ ∃<span class="math-var">x</span><sup>−1</sup></span>; <span class="ax-tag purple">Prop. 2.8a</span> <span class="math"><span class="math-var">b</span>, <span class="math-var">d</span> ≠ 0 ⇒ <span class="math-var">b</span> · <span class="math-var">d</span> ≠ 0</span>.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Traps -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Assuming R is commutative or a field in (a):</strong> You CANNOT divide by <span class="math"><span class="math-var">a</span></span> or assume <span class="math"><span class="math-var">ab</span> = <span class="math-var">ba</span></span> in (a)! Use only <span class="ax-tag">R1–R7</span> and <span class="ax-tag purple">Prop. 2.4 / 2.6</span>.</div>
+          <div class="trap-item"><strong>Trap 2 — The Quantifier Trap (∀a ∈ R vs. ∃a ∈ R) in (a):</strong> In <span class="math"><span class="mathbb">ℤ</span><sub>4</sub></span>, <span class="math">2 = −2</span> holds for <span class="math"><span class="math-var">a</span> = 2</span>, yet <span class="math">2<sub><span class="math-var">R</span></sub> = 2 ≠ 0</span>! Part (a) requires <span class="math"><span class="math-var">a</span> = −<span class="math-var">a</span></span> for <strong>all</strong> <span class="math"><span class="math-var">a</span> ∈ <span class="math-var">R</span></span> so we can plug in <span class="math"><span class="math-var">a</span> = 1<sub><span class="math-var">R</span></sub></span>!</div>
+          <div class="trap-item"><strong>Trap 3 — Forgetting to prove b · d ≠ 0 in (b):</strong> Writing <span class="math">(<span class="math-var">b</span> · <span class="math-var">d</span>)<sup>−1</sup></span> before proving <span class="math"><span class="math-var">b</span> · <span class="math-var">d</span> ≠ 0</span> via <span class="ax-tag purple">Prop. 2.8a</span> is a classic exam deduction. Also prove <span class="math">(<span class="math-var">bd</span>)<sup>−1</sup> = <span class="math-var">b</span><sup>−1</sup><span class="math-var">d</span><sup>−1</sup></span> via <span class="ax-tag purple">Prop. 2.4</span>!</div>
+        </div>
+      </article>
+
+      <!-- 5. Step-by-Step Resolution + Sandbox -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 1 · Part (a), (⇒) — Assume 2_R = 0_R, prove a = −a</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Given <span class="math">1<sub><span class="math-var">R</span></sub> + 1<sub><span class="math-var">R</span></sub> = 0<sub><span class="math-var">R</span></sub></span> and an arbitrary <span class="math"><span class="math-var">a</span> ∈ <span class="math-var">R</span></span>, compute <span class="math"><span class="math-var">a</span> + <span class="math-var">a</span></span> using <span class="ax-tag">R6</span>, <span class="ax-tag">R7</span>, and <span class="ax-tag purple">Prop. 2.6b</span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Write <span class="math"><span class="math-var">a</span> + <span class="math-var">a</span> = 1<sub><span class="math-var">R</span></sub> · <span class="math-var">a</span> + 1<sub><span class="math-var">R</span></sub> · <span class="math-var">a</span></span> and factor out <span class="math"><span class="math-var">a</span></span> on the right.</div>
+            <div class="solution-box">
+              <div class="math-block math-scroll">
+                <span class="math-var">a</span> + <span class="math-var">a</span> = 1<sub><span class="math-var">R</span></sub>·<span class="math-var">a</span> + 1<sub><span class="math-var">R</span></sub>·<span class="math-var">a</span> <span class="ax-tag">R6</span> = (1<sub><span class="math-var">R</span></sub> + 1<sub><span class="math-var">R</span></sub>)·<span class="math-var">a</span> <span class="ax-tag">R7</span> = 2<sub><span class="math-var">R</span></sub>·<span class="math-var">a</span> = 0<sub><span class="math-var">R</span></sub>·<span class="math-var">a</span> = 0<sub><span class="math-var">R</span></sub> <span class="ax-tag purple">Prop. 2.6b</span>.
+              </div>
+              Since <span class="math"><span class="math-var">a</span> + <span class="math-var">a</span> = 0<sub><span class="math-var">R</span></sub> = <span class="math-var">a</span> + (−<span class="math-var">a</span>)</span> <span class="ax-tag">R3</span>, uniqueness of additive inverse <span class="ax-tag purple">Prop. 2.4</span> (or cancellation <span class="ax-tag purple">Prop. 2.6a</span>) gives <span class="hl-green"><span class="math"><span class="math-var">a</span> = −<span class="math-var">a</span></span></span>.<br />
+              <em>Bonus shortcut:</em> <span class="math">1<sub><span class="math-var">R</span></sub> + 1<sub><span class="math-var">R</span></sub> = 0<sub><span class="math-var">R</span></sub> ⇒ 1<sub><span class="math-var">R</span></sub> = −1<sub><span class="math-var">R</span></sub> ⇒ <span class="math-var">a</span> = 1<sub><span class="math-var">R</span></sub>·<span class="math-var">a</span> = (−1<sub><span class="math-var">R</span></sub>)·<span class="math-var">a</span> = −<span class="math-var">a</span></span> <span class="ax-tag purple">Prop. 2.6b</span>.
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 2 · Part (a), (⇐) — Assume ∀a ∈ R: a = −a, prove 2_R = 0_R</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Which specific element <span class="math"><span class="math-var">a</span> ∈ <span class="math-var">R</span></span> should you plug into <span class="math"><span class="math-var">a</span> = −<span class="math-var">a</span></span> to immediately obtain <span class="math">2<sub><span class="math-var">R</span></sub> = 0<sub><span class="math-var">R</span></sub></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Set <span class="math"><span class="math-var">a</span> := 1<sub><span class="math-var">R</span></sub></span>!</div>
+            <div class="solution-box">
+              Choose <span class="math"><span class="math-var">a</span> := 1<sub><span class="math-var">R</span></sub> ∈ <span class="math-var">R</span></span>. By assumption, <span class="math">1<sub><span class="math-var">R</span></sub> = −1<sub><span class="math-var">R</span></sub></span>. Therefore:
+              <span class="hl-green"><span class="math">2<sub><span class="math-var">R</span></sub> = 1<sub><span class="math-var">R</span></sub> + 1<sub><span class="math-var">R</span></sub> = 1<sub><span class="math-var">R</span></sub> + (−1<sub><span class="math-var">R</span></sub>) = 0<sub><span class="math-var">R</span></sub></span></span> <span class="ax-tag">R3</span>.
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 3 · Part (b) — Existence of (b·d)⁻¹ &amp; Product-Inverse Lemma</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Why does <span class="math">(<span class="math-var">b</span> · <span class="math-var">d</span>)<sup>−1</sup></span> exist, and how do we prove <span class="math">(<span class="math-var">b</span> · <span class="math-var">d</span>)<sup>−1</sup> = <span class="math-var">b</span><sup>−1</sup> · <span class="math-var">d</span><sup>−1</sup></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Use <span class="ax-tag purple">Prop. 2.8a</span> for <span class="math"><span class="math-var">bd</span> ≠ 0</span>, then multiply <span class="math">(<span class="math-var">b</span>·<span class="math-var">d</span>)·(<span class="math-var">b</span><sup>−1</sup>·<span class="math-var">d</span><sup>−1</sup>)</span> and invoke <span class="ax-tag purple">Prop. 2.4</span>.</div>
+            <div class="solution-box">
+              Since <span class="math"><span class="math-var">b</span> ≠ 0</span> and <span class="math"><span class="math-var">d</span> ≠ 0</span> in a field, <span class="math"><span class="math-var">b</span> · <span class="math-var">d</span> ≠ 0</span> by <span class="ax-tag purple">Prop. 2.8a</span>, so <span class="math">(<span class="math-var">b</span> · <span class="math-var">d</span>)<sup>−1</sup></span> exists by <span class="ax-tag">R9</span>. Moreover:
+              <div class="math-block math-scroll">
+                (<span class="math-var">b</span>·<span class="math-var">d</span>)·(<span class="math-var">b</span><sup>−1</sup>·<span class="math-var">d</span><sup>−1</sup>) = (<span class="math-var">b</span>·<span class="math-var">b</span><sup>−1</sup>)·(<span class="math-var">d</span>·<span class="math-var">d</span><sup>−1</sup>) <span class="ax-tag">R5, R8</span> = 1 · 1 <span class="ax-tag">R9</span> = 1 <span class="ax-tag">R6</span>.
+              </div>
+              By <span class="ax-tag">R8</span> and uniqueness of multiplicative inverse <span class="ax-tag purple">Prop. 2.4</span>, <span class="hl-blue"><span class="math">(<span class="math-var">b</span> · <span class="math-var">d</span>)<sup>−1</sup> = <span class="math-var">b</span><sup>−1</sup> · <span class="math-var">d</span><sup>−1</sup></span></span>.
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 4 · Part (b) — Rule 1: Multiplying Fractions</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Prove <span class="math">(<span class="math-var">a</span> · <span class="math-var">b</span><sup>−1</sup>) · (<span class="math-var">c</span> · <span class="math-var">d</span><sup>−1</sup>) = (<span class="math-var">a</span> · <span class="math-var">c</span>) · (<span class="math-var">b</span> · <span class="math-var">d</span>)<sup>−1</sup></span> using Step 3, <span class="ax-tag">R5</span>, and <span class="ax-tag">R8</span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Re-associate and commute <span class="math"><span class="math-var">b</span><sup>−1</sup></span> past <span class="math"><span class="math-var">c</span></span>, then substitute Step 3.</div>
+            <div class="solution-box">
+              <div class="math-block math-scroll">
+                (<span class="math-var">a</span>·<span class="math-var">b</span><sup>−1</sup>)·(<span class="math-var">c</span>·<span class="math-var">d</span><sup>−1</sup>) = <span class="math-var">a</span>·((<span class="math-var">b</span><sup>−1</sup>·<span class="math-var">c</span>)·<span class="math-var">d</span><sup>−1</sup>) <span class="ax-tag">R5</span> = <span class="math-var">a</span>·((<span class="math-var">c</span>·<span class="math-var">b</span><sup>−1</sup>)·<span class="math-var">d</span><sup>−1</sup>) <span class="ax-tag">R8</span> = (<span class="math-var">a</span>·<span class="math-var">c</span>)·(<span class="math-var">b</span><sup>−1</sup>·<span class="math-var">d</span><sup>−1</sup>) <span class="ax-tag">R5</span> = <span class="hl-green">(<span class="math-var">a</span>·<span class="math-var">c</span>)·(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup></span> <span class="ax-tag green">Step 3</span>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 5 · Part (b) — Rule 2: Adding Fractions (Common Denominator)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              How do you introduce a common denominator <span class="math">(<span class="math-var">b</span> · <span class="math-var">d</span>)<sup>−1</sup></span> into <span class="math">(<span class="math-var">a</span> · <span class="math-var">b</span><sup>−1</sup>) + (<span class="math-var">c</span> · <span class="math-var">d</span><sup>−1</sup>)</span> using <span class="ax-tag">R6</span> and <span class="ax-tag">R9</span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Multiply the first term by <span class="math">1 = <span class="math-var">d</span>·<span class="math-var">d</span><sup>−1</sup></span> and the second term by <span class="math">1 = <span class="math-var">b</span>·<span class="math-var">b</span><sup>−1</sup></span>, then factor out <span class="math">(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup></span> via <span class="ax-tag">R7</span>!</div>
+            <div class="solution-box">
+              <div class="math-block math-scroll">
+                (<span class="math-var">a</span>·<span class="math-var">b</span><sup>−1</sup>) + (<span class="math-var">c</span>·<span class="math-var">d</span><sup>−1</sup>)<br />
+                = (<span class="math-var">a</span>·<span class="math-var">b</span><sup>−1</sup>)·1 + (<span class="math-var">c</span>·<span class="math-var">d</span><sup>−1</sup>)·1 <span class="ax-tag">R6</span><br />
+                = (<span class="math-var">a</span>·<span class="math-var">b</span><sup>−1</sup>)·(<span class="math-var">d</span>·<span class="math-var">d</span><sup>−1</sup>) + (<span class="math-var">c</span>·<span class="math-var">d</span><sup>−1</sup>)·(<span class="math-var">b</span>·<span class="math-var">b</span><sup>−1</sup>) <span class="ax-tag">R9</span><br />
+                = (<span class="math-var">a</span>·<span class="math-var">d</span>)·(<span class="math-var">b</span><sup>−1</sup>·<span class="math-var">d</span><sup>−1</sup>) + (<span class="math-var">b</span>·<span class="math-var">c</span>)·(<span class="math-var">b</span><sup>−1</sup>·<span class="math-var">d</span><sup>−1</sup>) <span class="ax-tag">R5, R8</span><br />
+                = (<span class="math-var">a</span>·<span class="math-var">d</span>)·(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup> + (<span class="math-var">b</span>·<span class="math-var">c</span>)·(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup> <span class="ax-tag green">Step 3</span><br />
+                = <span class="hl-green">(<span class="math-var">a</span>·<span class="math-var">d</span> + <span class="math-var">b</span>·<span class="math-var">c</span>)·(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup></span> <span class="ax-tag">R7</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sandbox 4 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 4 — Char-2 Ring Tester &amp; Field Fraction Verifier</h3>
+          <div class="subtab-row">
+            <button type="button" class="btn-sm btn-primary" id="ex4SubA" onclick="setEx4Sub('a')">(a) Characteristic-2 Ring Tester</button>
+            <button type="button" class="btn-sm" id="ex4SubB" onclick="setEx4Sub('b')">(b) Field Fraction Rule Verifier</button>
+          </div>
+          <div id="ex4PaneA">
+            <div class="preset-row" id="ex4RingBtns">
+              <button type="button" class="btn-sm" data-ring="Z2">ℤ₂</button>
+              <button type="button" class="btn-sm" data-ring="Z3">ℤ₃</button>
+              <button type="button" class="btn-sm btn-primary" data-ring="Z4">ℤ₄ (Trap!)</button>
+              <button type="button" class="btn-sm" data-ring="Z5">ℤ₅</button>
+              <button type="button" class="btn-sm" data-ring="Z6">ℤ₆</button>
+              <button type="button" class="btn-sm" data-ring="BOOL">(M, ⊻, ∧)</button>
+            </div>
+            <div id="ex4RingOut"></div>
+          </div>
+          <div id="ex4PaneB" style="display:none;">
+            <div class="sandbox-controls">
+              <div class="stepper-group">
+                <label for="ex4FieldSel">Field:</label>
+                <select id="ex4FieldSel" class="sel-input">
+                  <option value="2">ℤ₂</option>
+                  <option value="3">ℤ₃</option>
+                  <option value="5" selected>ℤ₅</option>
+                  <option value="7">ℤ₇</option>
+                  <option value="Q">ℚ (rationals)</option>
+                </select>
+              </div>
+              <div class="stepper-group"><label for="ex4A">a=</label><input id="ex4A" class="num-input" style="width:60px;" type="number" value="2" /></div>
+              <div class="stepper-group"><label for="ex4B">b=</label><input id="ex4B" class="num-input" style="width:60px;" type="number" value="3" /></div>
+              <div class="stepper-group"><label for="ex4C">c=</label><input id="ex4C" class="num-input" style="width:60px;" type="number" value="4" /></div>
+              <div class="stepper-group"><label for="ex4D">d=</label><input id="ex4D" class="num-input" style="width:60px;" type="number" value="2" /></div>
+            </div>
+            <div id="ex4FieldOut"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 4</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p><strong>a)</strong> (<span class="math">⇒</span>) Assume <span class="math">2<sub><span class="math-var">R</span></sub> = 0<sub><span class="math-var">R</span></sub></span>, and let <span class="math"><span class="math-var">a</span> ∈ <span class="math-var">R</span></span>. By (R6), (R7), and Prop. 2.6b,
+            <span class="math"><span class="math-var">a</span> + <span class="math-var">a</span> = 1<sub><span class="math-var">R</span></sub>·<span class="math-var">a</span> + 1<sub><span class="math-var">R</span></sub>·<span class="math-var">a</span> = (1<sub><span class="math-var">R</span></sub> + 1<sub><span class="math-var">R</span></sub>)·<span class="math-var">a</span> = 0<sub><span class="math-var">R</span></sub>·<span class="math-var">a</span> = 0<sub><span class="math-var">R</span></sub></span>.
+            Since <span class="math"><span class="math-var">a</span> + (−<span class="math-var">a</span>) = 0<sub><span class="math-var">R</span></sub></span> (R3), uniqueness of the additive inverse (Prop. 2.4) yields <span class="math"><span class="math-var">a</span> = −<span class="math-var">a</span></span>.<br />
+            (<span class="math">⇐</span>) Assume <span class="math"><span class="math-var">a</span> = −<span class="math-var">a</span></span> for all <span class="math"><span class="math-var">a</span> ∈ <span class="math-var">R</span></span>. Setting <span class="math"><span class="math-var">a</span> = 1<sub><span class="math-var">R</span></sub></span> gives <span class="math">1<sub><span class="math-var">R</span></sub> = −1<sub><span class="math-var">R</span></sub></span>, hence <span class="math">2<sub><span class="math-var">R</span></sub> = 1<sub><span class="math-var">R</span></sub> + 1<sub><span class="math-var">R</span></sub> = 1<sub><span class="math-var">R</span></sub> + (−1<sub><span class="math-var">R</span></sub>) = 0<sub><span class="math-var">R</span></sub></span> (R3).</p>
+            <p><strong>b)</strong> Let <span class="math"><span class="math-var">K</span></span> be a field and <span class="math"><span class="math-var">b</span>, <span class="math-var">d</span> ≠ 0</span>. By Prop. 2.8a, <span class="math"><span class="math-var">b</span>·<span class="math-var">d</span> ≠ 0</span>, so <span class="math">(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup></span> exists (R9). Since <span class="math">(<span class="math-var">b</span>·<span class="math-var">d</span>)·(<span class="math-var">b</span><sup>−1</sup>·<span class="math-var">d</span><sup>−1</sup>) = (<span class="math-var">b</span>·<span class="math-var">b</span><sup>−1</sup>)·(<span class="math-var">d</span>·<span class="math-var">d</span><sup>−1</sup>) = 1·1 = 1</span> (R5, R8, R9, R6), uniqueness of inverses (Prop. 2.4) gives <span class="math">(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup> = <span class="math-var">b</span><sup>−1</sup>·<span class="math-var">d</span><sup>−1</sup></span>.<br />
+            <em>Rule 1:</em> <span class="math">(<span class="math-var">a</span>·<span class="math-var">b</span><sup>−1</sup>)·(<span class="math-var">c</span>·<span class="math-var">d</span><sup>−1</sup>) = (<span class="math-var">a</span>·<span class="math-var">c</span>)·(<span class="math-var">b</span><sup>−1</sup>·<span class="math-var">d</span><sup>−1</sup>) = (<span class="math-var">a</span>·<span class="math-var">c</span>)·(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup></span> (R5, R8).<br />
+            <em>Rule 2:</em> <span class="math">(<span class="math-var">a</span>·<span class="math-var">b</span><sup>−1</sup>) + (<span class="math-var">c</span>·<span class="math-var">d</span><sup>−1</sup>) = (<span class="math-var">a</span>·<span class="math-var">b</span><sup>−1</sup>)·(<span class="math-var">d</span>·<span class="math-var">d</span><sup>−1</sup>) + (<span class="math-var">c</span>·<span class="math-var">d</span><sup>−1</sup>)·(<span class="math-var">b</span>·<span class="math-var">b</span><sup>−1</sup>) = (<span class="math-var">a</span>·<span class="math-var">d</span>)·(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup> + (<span class="math-var">b</span>·<span class="math-var">c</span>)·(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup> = (<span class="math-var">a</span>·<span class="math-var">d</span> + <span class="math-var">b</span>·<span class="math-var">c</span>)·(<span class="math-var">b</span>·<span class="math-var">d</span>)<sup>−1</sup></span> (R6, R9, R5, R8, R7). <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+  </div>
+
+  <!-- =========================================================================
+       VANILLA JAVASCRIPT (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const THEME_KEY = 'linalg1_sheet02_theme';
+      const TRACKER_KEY = 'linalg1_sheet02_tracker';
+      const EX_IDS = ['ex1', 'ex2', 'ex3', 'ex4'];
+
+      let quizMode = true;
+      let activeEx = 'ex1';
+      let focusedStepIdx = -1;
+      let trackerState = {};
+
+      /* -----------------------------------------------------------------------
+         THEME & GLOBAL MODE
+         ----------------------------------------------------------------------- */
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        themeIcon.textContent = t === 'dark' ? '☀️' : '🌙';
+        themeLabel.textContent = t === 'dark' ? 'Light' : 'Dark';
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+      applyTheme((() => { try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } })());
+      themeToggleBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      const modeIcon = document.getElementById('modeIcon');
+      const modeLabel = document.getElementById('modeLabel');
+
+      function updateModeUI() {
+        modeToggleBtn.className = quizMode ? 'btn-mode-quiz' : 'btn-mode-study';
+        modeToggleBtn.setAttribute('aria-pressed', quizMode ? 'true' : 'false');
+        modeIcon.textContent = quizMode ? '🧠' : '📖';
+        modeLabel.textContent = quizMode ? 'Quiz Mode: ON' : 'Study Mode: ON';
+
+        document.querySelectorAll('[data-tool]').forEach((card) => {
+          const rev = card.getAttribute('data-revealed') === 'true';
+          const mask = card.querySelector('.tool-mask-msg');
+          const content = card.querySelector('.tool-content');
+          if (!quizMode || rev) {
+            card.classList.remove('masked');
+            mask.style.display = 'none';
+            content.style.display = 'block';
+          } else {
+            card.classList.add('masked');
+            mask.style.display = 'flex';
+            content.style.display = 'none';
+          }
+        });
+
+        document.querySelectorAll('.recall-prompt').forEach((el) => { el.style.display = quizMode ? 'block' : 'none'; });
+
+        document.querySelectorAll('[data-step]').forEach((card) => {
+          const solRev = card.getAttribute('data-sol-revealed') === 'true';
+          const hintRev = card.getAttribute('data-hint-revealed') === 'true';
+          card.querySelector('.solution-box').classList.toggle('visible', !quizMode || solRev);
+          card.querySelector('[data-toggle-sol]').textContent = (!quizMode || solRev) ? '🙈 Hide Step' : '👁 Reveal Step';
+          card.querySelector('.hint-box').classList.toggle('visible', hintRev);
+          card.querySelector('[data-toggle-hint]').textContent = hintRev ? '💡 Hide Hint' : '💡 Show Hint';
+        });
+      }
+
+      modeToggleBtn.addEventListener('click', () => { quizMode = !quizMode; updateModeUI(); });
+
+      document.querySelectorAll('[data-tool]').forEach((card) => {
+        card.addEventListener('click', () => {
+          if (card.classList.contains('masked')) { card.setAttribute('data-revealed', 'true'); updateModeUI(); }
+        });
+      });
+
+      document.querySelectorAll('[data-step]').forEach((card) => {
+        card.querySelector('[data-toggle-hint]').addEventListener('click', () => {
+          card.setAttribute('data-hint-revealed', card.getAttribute('data-hint-revealed') === 'true' ? 'false' : 'true');
+          updateModeUI();
+        });
+        card.querySelector('[data-toggle-sol]').addEventListener('click', () => {
+          card.setAttribute('data-sol-revealed', card.getAttribute('data-sol-revealed') === 'true' ? 'false' : 'true');
+          updateModeUI();
+        });
+      });
+
+      window.revealAllInExercise = function (exId) {
+        const p = document.getElementById('panel-' + exId);
+        if (!p) return;
+        p.querySelectorAll('[data-tool]').forEach((c) => c.setAttribute('data-revealed', 'true'));
+        p.querySelectorAll('[data-step]').forEach((c) => { c.setAttribute('data-hint-revealed', 'true'); c.setAttribute('data-sol-revealed', 'true'); });
+        updateModeUI();
+      };
+
+      window.resetAllInExercise = function (exId) {
+        const p = document.getElementById('panel-' + exId);
+        if (!p) return;
+        p.querySelectorAll('[data-tool]').forEach((c) => c.setAttribute('data-revealed', 'false'));
+        p.querySelectorAll('[data-step]').forEach((c) => { c.setAttribute('data-hint-revealed', 'false'); c.setAttribute('data-sol-revealed', 'false'); });
+        if (!quizMode) quizMode = true;
+        updateModeUI();
+      };
+
+      /* -----------------------------------------------------------------------
+         TABS, TRACKER & KEYBOARD SHORTCUTS
+         ----------------------------------------------------------------------- */
+      function loadTracker() {
+        try { trackerState = JSON.parse(localStorage.getItem(TRACKER_KEY) || '{}'); } catch (e) { trackerState = {}; }
+      }
+      function saveTracker() {
+        try { localStorage.setItem(TRACKER_KEY, JSON.stringify(trackerState)); } catch (e) {}
+      }
+      function renderTrackerUI() {
+        let solo = 0;
+        EX_IDS.forEach((id) => {
+          const st = trackerState[id] || '';
+          if (st === 'solo') solo++;
+          const dot = document.getElementById('dot-' + id);
+          if (dot) dot.className = 'tab-dot' + (st ? ' ' + st : '');
+          const g = document.querySelector(`[data-tracker="${id}"]`);
+          if (g) g.querySelectorAll('.tracker-btn').forEach((b) => {
+            const s = b.getAttribute('data-status');
+            b.classList.remove('active-solo', 'active-hints', 'active-redrill');
+            if (s === st) b.classList.add('active-' + s);
+          });
+        });
+        document.getElementById('progressText').textContent = `${solo}/4 Solved Solo`;
+      }
+
+      document.querySelectorAll('[data-tracker]').forEach((g) => {
+        const id = g.getAttribute('data-tracker');
+        g.querySelectorAll('.tracker-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            const s = b.getAttribute('data-status');
+            trackerState[id] = trackerState[id] === s ? '' : s;
+            saveTracker();
+            renderTrackerUI();
+          });
+        });
+      });
+
+      function switchTab(id) {
+        activeEx = id;
+        focusedStepIdx = -1;
+        document.querySelectorAll('.step-card.kbd-focused').forEach((el) => el.classList.remove('kbd-focused'));
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const m = b.getAttribute('data-tab') === id;
+          b.classList.toggle('active', m);
+          b.setAttribute('aria-selected', m ? 'true' : 'false');
+        });
+        document.querySelectorAll('.exercise-panel').forEach((p) => p.classList.toggle('active', p.getAttribute('data-ex') === id));
+      }
+      document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key >= '1' && e.key <= '4') { switchTab('ex' + e.key); return; }
+        const steps = Array.from(document.querySelectorAll(`#panel-${activeEx} [data-step]`));
+        if (!steps.length) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          focusedStepIdx = e.key === 'ArrowRight' ? Math.min(steps.length - 1, focusedStepIdx + 1) : Math.max(0, focusedStepIdx - 1);
+          document.querySelectorAll('.step-card.kbd-focused').forEach((el) => el.classList.remove('kbd-focused'));
+          steps[focusedStepIdx].classList.add('kbd-focused');
+          steps[focusedStepIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (e.key === 'h' || e.key === 'H') {
+          if (focusedStepIdx < 0) focusedStepIdx = 0;
+          const card = steps[focusedStepIdx];
+          if (card.getAttribute('data-hint-revealed') !== 'true') card.setAttribute('data-hint-revealed', 'true');
+          else if (card.getAttribute('data-sol-revealed') !== 'true') card.setAttribute('data-sol-revealed', 'true');
+          updateModeUI();
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 1: BOOLEAN ALGEBRA & TRUTH-TABLE LAB
+         ----------------------------------------------------------------------- */
+      let ex1Op = 'or';
+      const ex1Vars = { A: false, B: true, C: true };
+      const bStr = (v) => v ? 'T' : 'F';
+      const applyOp = (op, x, y) => op === 'or' ? (x || y) : (x !== y);
+
+      function renderEx1Sandbox() {
+        const sym = ex1Op === 'or' ? '∨' : '⊻';
+        document.getElementById('ex1OpOr').classList.toggle('active-solo', ex1Op === 'or');
+        document.getElementById('ex1OpXor').classList.toggle('active-solo', ex1Op === 'xor');
+        document.getElementById('ex1BtnA').textContent = 'A = ' + bStr(ex1Vars.A);
+        document.getElementById('ex1BtnB').textContent = 'B = ' + bStr(ex1Vars.B);
+        document.getElementById('ex1BtnC').textContent = 'C = ' + bStr(ex1Vars.C);
+
+        const ab = applyOp(ex1Op, ex1Vars.A, ex1Vars.B);
+        const lhs = applyOp(ex1Op, ab, ex1Vars.C);
+        const bc = applyOp(ex1Op, ex1Vars.B, ex1Vars.C);
+        const rhs = applyOp(ex1Op, ex1Vars.A, bc);
+
+        document.getElementById('ex1BracketEval').innerHTML = `
+          <strong>LHS:</strong> (${bStr(ex1Vars.A)} ${sym} ${bStr(ex1Vars.B)}) ${sym} ${bStr(ex1Vars.C)} = ${bStr(ab)} ${sym} ${bStr(ex1Vars.C)} = <span class="hl-green">${bStr(lhs)}</span> &nbsp;|&nbsp;
+          <strong>RHS:</strong> ${bStr(ex1Vars.A)} ${sym} (${bStr(ex1Vars.B)} ${sym} ${bStr(ex1Vars.C)}) = ${bStr(ex1Vars.A)} ${sym} ${bStr(bc)} = <span class="hl-green">${bStr(rhs)}</span> ✓
+        `;
+
+        let rows = '';
+        for (let i = 0; i < 8; i++) {
+          const a = !!(i & 4), b = !!(i & 2), c = !!(i & 1);
+          const rAb = applyOp(ex1Op, a, b), rL = applyOp(ex1Op, rAb, c);
+          const rBc = applyOp(ex1Op, b, c), rR = applyOp(ex1Op, a, rBc);
+          const match = (a === ex1Vars.A && b === ex1Vars.B && c === ex1Vars.C);
+          rows += `<tr class="${match ? 'row-hl' : ''}"><td>${bStr(a)}</td><td>${bStr(b)}</td><td>${bStr(c)}</td><td>${bStr(rAb)}</td><td><strong>${bStr(rL)}</strong></td><td>${bStr(rBc)}</td><td><strong>${bStr(rR)}</strong></td></tr>`;
+        }
+        document.getElementById('ex1TruthTableWrap').innerHTML = `
+          <table class="data-table">
+            <thead><tr><th>A</th><th>B</th><th>C</th><th>A ${sym} B</th><th>(A ${sym} B) ${sym} C</th><th>B ${sym} C</th><th>A ${sym} (B ${sym} C)</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+        testEx1Neutral(false);
+        testEx1Inverse(true);
+      }
+
+      window.setEx1Op = function (op) { ex1Op = op; renderEx1Sandbox(); };
+      window.toggleEx1Var = function (k) { ex1Vars[k] = !ex1Vars[k]; renderEx1Sandbox(); };
+
+      window.testEx1Neutral = function (eVal) {
+        const sym = ex1Op === 'or' ? '∨' : '⊻';
+        const rF = applyOp(ex1Op, eVal, false);
+        const rT = applyOp(ex1Op, eVal, true);
+        const ok = (rF === false && rT === true);
+        document.getElementById('ex1NeutralOut').innerHTML = `
+          ${eVal} ${sym} false = ${rF} (${rF === false ? '✓' : '✗'}), &nbsp; ${eVal} ${sym} true = ${rT} (${rT === true ? '✓' : '✗'})<br />
+          ${ok ? '<span class="badge-true">Neutral Element ✓</span>' : '<span class="badge-false">NOT Neutral ✗</span>'}
+        `;
+      };
+
+      window.testEx1Inverse = function (aVal) {
+        const sym = ex1Op === 'or' ? '∨' : '⊻';
+        const rF = applyOp(ex1Op, aVal, false);
+        const rT = applyOp(ex1Op, aVal, true);
+        const inv = rF === false ? 'false' : (rT === false ? 'true' : null);
+        document.getElementById('ex1InverseOut').innerHTML = `
+          ${aVal} ${sym} false = ${rF}, &nbsp; ${aVal} ${sym} true = ${rT}<br />
+          ${inv ? `<span class="badge-true">Inverse = ${inv} ✓</span>` : '<span class="badge-false">NO Inverse ✗</span>'}
+        `;
+      };
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 2: MINIMAL COUNTEREXAMPLE & EUCLID'S TRAP LAB
+         ----------------------------------------------------------------------- */
+      function smallestPrimeFactor(n) {
+        if (n % 2 === 0) return 2;
+        for (let d = 3; d * d <= n; d += 2) { if (n % d === 0) return d; }
+        return n;
+      }
+
+      function factorize(n) {
+        const factors = [];
+        let rem = n;
+        while (rem > 1) {
+          const p = smallestPrimeFactor(rem);
+          factors.push(p);
+          rem = Math.floor(rem / p);
+        }
+        return factors;
+      }
+
+      window.setEx2Sub = function (which) {
+        document.getElementById('ex2SubA').classList.toggle('btn-primary', which === 'a');
+        document.getElementById('ex2SubB').classList.toggle('btn-primary', which === 'b');
+        document.getElementById('ex2PaneA').style.display = which === 'a' ? 'block' : 'none';
+        document.getElementById('ex2PaneB').style.display = which === 'b' ? 'block' : 'none';
+      };
+
+      function renderEx2A() {
+        const n = Math.max(2, Math.min(999999, parseInt(document.getElementById('ex2InputN').value, 10) || 2));
+        const p = smallestPrimeFactor(n);
+        const k = n / p;
+        const out = document.getElementById('ex2OutA');
+        if (p === n) {
+          out.innerHTML = `<div class="alert-banner alert-green">✅ n = ${n} is PRIME! It divides itself: ${n} = ${n} · 1 (so n ∉ C).</div>`;
+        } else {
+          out.innerHTML = `<div class="math-block">
+            <strong>Split:</strong> ${n} = <span class="hl-amber">${p}</span> × ${k} (with 2 ≤ ${p} &lt; ${n})<br />
+            <strong>Smallest prime divisor:</strong> p = <span class="hl-green">${p}</span>, with k = ${k} ∈ ℕ (${n} = ${p} · ${k}).<br />
+            <strong>Full factorization:</strong> ${n} = ${factorize(n).join(' × ')}
+          </div>`;
+        }
+      }
+
+      window.setEx2N = function (v) { document.getElementById('ex2InputN').value = v; renderEx2A(); };
+      document.getElementById('ex2InputN').addEventListener('input', renderEx2A);
+
+      const FIRST_PRIMES = [2, 3, 5, 7, 11, 13, 17];
+      window.renderEuclid = function (r) {
+        const list = FIRST_PRIMES.slice(0, r);
+        const prod = list.reduce((a, b) => a * b, 1);
+        const N = prod + 1;
+        const facs = factorize(N);
+        const isPrime = facs.length === 1;
+        const newPrimes = [...new Set(facs)];
+        const out = document.getElementById('ex2OutB');
+        out.innerHTML = `
+          <div class="math-block math-scroll">
+            <strong>Assumed finite list:</strong> {${list.join(', ')}}<br />
+            <strong>N = ${list.join('·')} + 1 = ${N}</strong><br />
+            <strong>Prime factorization of N:</strong> ${facs.join(' × ')}
+          </div>
+          ${isPrime
+            ? `<div class="alert-banner alert-green">✅ Here N = ${N} happens to be prime itself (and ${N} ∉ {${list.join(', ')}}).</div>`
+            : `<div class="alert-banner alert-red">🚨 EUCLID TRAP TRIGGERED! N = ${N} is COMPOSITE (${facs.join(' × ')})! That's why we MUST invoke Ex. 2a to extract a prime divisor (${newPrimes.join(' or ')}), which is NOT in {${list.join(', ')}}!</div>`
+          }
+        `;
+      };
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 3: ℤₙ CAYLEY TABLE & FIELD DIAGNOSTIC LAB
+         ----------------------------------------------------------------------- */
+      let ex3Mod = 4;
+      let ex3Overlay = 'none';
+      let ex3Selected = null;
+
+      function isPrime(n) {
+        if (n < 2) return false;
+        for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
+        return true;
+      }
+
+      function renderEx3Sandbox() {
+        const n = ex3Mod;
+        document.querySelectorAll('#ex3ModBtns button').forEach((b) => b.classList.toggle('btn-primary', parseInt(b.getAttribute('data-mod'), 10) === n));
+        document.querySelectorAll('#ex3OverlayBtns button').forEach((b) => b.classList.toggle('btn-primary', b.getAttribute('data-ov') === ex3Overlay));
+
+        function buildTable(op) {
+          const sym = op === 'add' ? '+' : '·';
+          let html = `<div class="math-scroll"><strong>ℤ<sub>${n}</sub> (${sym})</strong><table class="data-table"><thead><tr><th>${sym}</th>`;
+          for (let j = 0; j < n; j++) html += `<th>${j}</th>`;
+          html += `</tr></thead><tbody>`;
+          for (let i = 0; i < n; i++) {
+            html += `<tr><th>${i}</th>`;
+            for (let j = 0; j < n; j++) {
+              const val = op === 'add' ? (i + j) % n : (i * j) % n;
+              let cls = 'cayley-cell';
+              if (ex3Overlay === 'neutral' && ((op === 'add' && (i === 0 || j === 0)) || (op === 'mul' && (i === 1 || j === 1)))) cls += ' cell-hl-neutral';
+              if (ex3Overlay === 'sym' && i !== j) cls += ' cell-hl-sym';
+              if (ex3Overlay === 'addinv' && op === 'add' && val === 0) cls += ' cell-hl-inv';
+              if (ex3Overlay === 'mulinv' && op === 'mul' && val === 1) cls += ' cell-hl-inv';
+              if (ex3Overlay === 'zerodiv' && op === 'mul' && i > 0 && j > 0 && val === 0) cls += ' cell-hl-zero';
+              if (ex3Selected && ex3Selected.i === i && ex3Selected.j === j) cls += ' cell-hl-active';
+              html += `<td class="${cls}" onclick="selectEx3Cell(${i},${j})">${val}</td>`;
+            }
+            html += `</tr>`;
+          }
+          html += `</tbody></table></div>`;
+          return html;
+        }
+
+        document.getElementById('ex3Tables').innerHTML = buildTable('add') + buildTable('mul');
+        const prime = isPrime(n);
+        document.getElementById('ex3Verdict').innerHTML = prime
+          ? `<div class="alert-banner alert-green">✅ ℤ<sub>${n}</sub> is a FIELD (n = ${n} is prime; every non-zero element has a multiplicative inverse).</div>`
+          : `<div class="alert-banner alert-red">❌ ℤ<sub>${n}</sub> is a RING ONLY, NOT a field (n = ${n} is composite; zero divisors exist, breaking Prop. 2.8a and R9).</div>`;
+      }
+
+      window.selectEx3Cell = function (i, j) {
+        ex3Selected = { i, j };
+        const n = ex3Mod;
+        const sum = i + j, qS = Math.floor(sum / n), rS = sum % n;
+        const prod = i * j, qP = Math.floor(prod / n), rP = prod % n;
+        document.getElementById('ex3CellDetail').innerHTML = `
+          <strong>Selected (x, y) = (${i}, ${j}) in ℤ<sub>${n}</sub>:</strong><br />
+          Addition: ${i} + ${j} = ${sum} = ${qS}·${n} + <span class="hl-blue">${rS}</span> ⇒ ${i} +<sub>${n}</sub> ${j} = ${rS}<br />
+          Multiplication: ${i} · ${j} = ${prod} = ${qP}·${n} + <span class="hl-green">${rP}</span> ⇒ ${i} ·<sub>${n}</sub> ${j} = ${rP}
+        `;
+        renderEx3Sandbox();
+      };
+
+      document.querySelectorAll('#ex3ModBtns button').forEach((b) => b.addEventListener('click', () => { ex3Mod = parseInt(b.getAttribute('data-mod'), 10); ex3Selected = null; renderEx3Sandbox(); }));
+      document.querySelectorAll('#ex3OverlayBtns button').forEach((b) => b.addEventListener('click', () => { ex3Overlay = b.getAttribute('data-ov'); renderEx3Sandbox(); }));
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 4: CHAR-2 RING TESTER & FIELD FRACTION VERIFIER
+         ----------------------------------------------------------------------- */
+      let ex4Ring = 'Z4';
+
+      window.setEx4Sub = function (which) {
+        document.getElementById('ex4SubA').classList.toggle('btn-primary', which === 'a');
+        document.getElementById('ex4SubB').classList.toggle('btn-primary', which === 'b');
+        document.getElementById('ex4PaneA').style.display = which === 'a' ? 'block' : 'none';
+        document.getElementById('ex4PaneB').style.display = which === 'b' ? 'block' : 'none';
+      };
+
+      function renderEx4Ring() {
+        document.querySelectorAll('#ex4RingBtns button').forEach((b) => b.classList.toggle('btn-primary', b.getAttribute('data-ring') === ex4Ring));
+        let rows = '', twoR = '', isChar2 = false, note = '';
+        if (ex4Ring === 'BOOL') {
+          twoR = 'true ⊻ true = false (0_R)';
+          isChar2 = true;
+          rows = `<tr><td>false</td><td>false</td><td><span class="badge-true">a = −a ✓</span></td></tr>
+                  <tr><td>true</td><td>true</td><td><span class="badge-true">a = −a ✓</span></td></tr>`;
+        } else {
+          const n = parseInt(ex4Ring.slice(1), 10);
+          const tVal = 2 % n;
+          twoR = `1 + 1 ≡ ${tVal} (mod ${n})`;
+          isChar2 = (tVal === 0);
+          for (let a = 0; a < n; a++) {
+            const negA = (n - a) % n;
+            const eq = (a === negA);
+            rows += `<tr><td>${a}</td><td>${negA}</td><td>${eq ? '<span class="badge-true">a = −a ✓</span>' : '<span class="badge-false">a ≠ −a ✗</span>'}</td></tr>`;
+          }
+          if (n === 4) note = `<div class="alert-banner alert-amber">⚠️ Quantifier Trap in ℤ₄: Notice 2 = −2 holds for ONE element, yet 1 ≠ −1 (3), so ∀a: a = −a is FALSE, matching 2_R = 2 ≠ 0!</div>`;
+        }
+        document.getElementById('ex4RingOut').innerHTML = `
+          <div class="math-block"><strong>2<sub>R</sub> = 1<sub>R</sub> + 1<sub>R</sub> =</strong> ${twoR} &nbsp;→&nbsp; ${isChar2 ? '<span class="badge-true">2_R = 0_R</span>' : '<span class="badge-false">2_R ≠ 0_R</span>'}</div>
+          <div class="math-scroll"><table class="data-table"><thead><tr><th>a ∈ R</th><th>−a</th><th>a = −a?</th></tr></thead><tbody>${rows}</tbody></table></div>
+          ${note}
+        `;
+      }
+      document.querySelectorAll('#ex4RingBtns button').forEach((b) => b.addEventListener('click', () => { ex4Ring = b.getAttribute('data-ring'); renderEx4Ring(); }));
+
+      function gcd(x, y) { x = Math.abs(x); y = Math.abs(y); while (y) { const t = y; y = x % y; x = t; } return x || 1; }
+      function fmtFrac(num, den) {
+        if (den < 0) { num = -num; den = -den; }
+        const g = gcd(num, den);
+        num /= g; den /= g;
+        return den === 1 ? `${num}` : `${num}/${den}`;
+      }
+      function modInv(x, p) {
+        x = ((x % p) + p) % p;
+        for (let i = 1; i < p; i++) if ((x * i) % p === 1) return i;
+        return null;
+      }
+
+      function renderEx4Field() {
+        const f = document.getElementById('ex4FieldSel').value;
+        let a = parseInt(document.getElementById('ex4A').value, 10) || 0;
+        let b = parseInt(document.getElementById('ex4B').value, 10) || 0;
+        let c = parseInt(document.getElementById('ex4C').value, 10) || 0;
+        let d = parseInt(document.getElementById('ex4D').value, 10) || 0;
+        const out = document.getElementById('ex4FieldOut');
+
+        if (f === 'Q') {
+          if (b === 0 || d === 0) {
+            out.innerHTML = `<div class="alert-banner alert-red">🚨 Domain Guard (Def. 2.7 / Prop. 2.8a): b and d must be non-zero so b⁻¹, d⁻¹, and (b·d)⁻¹ exist!</div>`;
+            return;
+          }
+          const r1 = fmtFrac(a * c, b * d);
+          const r2 = fmtFrac(a * d + b * c, b * d);
+          out.innerHTML = `<div class="math-block math-scroll">
+            <strong>In ℚ:</strong> b·d = ${b * d} ≠ 0 (Prop. 2.8a ✓)<br />
+            <strong>Rule 1:</strong> (${a}/${b})·(${c}/${d}) = <span class="hl-green">${r1}</span> = (${a * c})/(${b * d}) ✓<br />
+            <strong>Rule 2:</strong> (${a}/${b}) + (${c}/${d}) = <span class="hl-green">${r2}</span> = (${a * d + b * c})/(${b * d}) ✓
+          </div>`;
+        } else {
+          const p = parseInt(f, 10);
+          a = ((a % p) + p) % p; b = ((b % p) + p) % p; c = ((c % p) + p) % p; d = ((d % p) + p) % p;
+          if (b === 0 || d === 0) {
+            out.innerHTML = `<div class="alert-banner alert-red">🚨 Domain Guard (Def. 2.7 / Prop. 2.8a): In ℤ<sub>${p}</sub>, b ≡ ${b} and d ≡ ${d}. Both must be ≠ 0!</div>`;
+            return;
+          }
+          const bi = modInv(b, p), di = modInv(d, p), bd = (b * d) % p, bdi = modInv(bd, p);
+          const lhs1 = (((a * bi) % p) * ((c * di) % p)) % p;
+          const rhs1 = (((a * c) % p) * bdi) % p;
+          const lhs2 = (((a * bi) % p) + ((c * di) % p)) % p;
+          const rhs2 = ((((a * d + b * c) % p) * bdi)) % p;
+          out.innerHTML = `<div class="math-block math-scroll">
+            <strong>In ℤ<sub>${p}</sub>:</strong> a=${a}, b=${b} (b⁻¹=${bi}), c=${c}, d=${d} (d⁻¹=${di}), b·d=${bd} ≠ 0, (b·d)⁻¹=${bdi} = b⁻¹·d⁻¹ ✓<br />
+            <strong>Rule 1:</strong> (${a}·${bi})·(${c}·${di}) = <span class="hl-green">${lhs1}</span> &nbsp;=&nbsp; (${a}·${c})·${bdi} = <span class="hl-green">${rhs1}</span> ✓<br />
+            <strong>Rule 2:</strong> (${a}·${bi}) + (${c}·${di}) = <span class="hl-green">${lhs2}</span> &nbsp;=&nbsp; (${a}·${d} + ${b}·${c})·${bdi} = <span class="hl-green">${rhs2}</span> ✓
+          </div>`;
+        }
+      }
+
+      ['ex4FieldSel', 'ex4A', 'ex4B', 'ex4C', 'ex4D'].forEach((id) => document.getElementById(id).addEventListener('input', renderEx4Field));
+
+      /* -----------------------------------------------------------------------
+         INITIALIZE
+         ----------------------------------------------------------------------- */
+      loadTracker();
+      renderTrackerUI();
+      updateModeUI();
+      renderEx1Sandbox();
+      renderEx2A();
+      renderEuclid(6);
+      renderEx3Sandbox();
+      renderEx4Ring();
+      renderEx4Field();
+    })();
+  </script>
+</body>
+</html>
