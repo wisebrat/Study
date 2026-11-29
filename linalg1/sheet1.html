@@ -1,0 +1,2858 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linear Algebra I · Sheet 1 — Propositions &amp; Proofs (Uni Passau WiSe 2026/27)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% OFFLINE, ZERO CDN)
+       ========================================================================= */
+    :root {
+      --bg-page: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0f2f6;
+      --bg-elevated: #ffffff;
+      --bg-code: #f4f5f8;
+      --border: #dde2ea;
+      --border-strong: #c3cbd8;
+      --text-main: #18202c;
+      --text-muted: #526074;
+      --text-soft: #6d7b8f;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0f141c;
+      --bg-surface: #171e29;
+      --bg-subtle: #1f2836;
+      --bg-elevated: #1c2432;
+      --bg-code: #121822;
+      --border: #2b3648;
+      --border-strong: #3d4c63;
+      --text-main: #edf2f7;
+      --text-muted: #a8b5c8;
+      --text-soft: #8594aa;
+
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-soft: #17253d;
+      --accent-border: #1e3a5f;
+
+      --green: #4ade80;
+      --green-bg: #0f291c;
+      --green-border: #1d4d32;
+
+      --amber: #fbbf24;
+      --amber-bg: #2b210d;
+      --amber-border: #574115;
+
+      --red: #f87171;
+      --red-bg: #2c1517;
+      --red-border: #5c2529;
+
+      --purple: #a78bfa;
+      --purple-bg: #211836;
+      --purple-border: #3d2c66;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    /* =========================================================================
+       2. RESET & BASE LAYOUT
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      font-size: 15.5px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 14px 64px;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 20px 24px 72px;
+      }
+    }
+
+    /* =========================================================================
+       3. TYPOGRAPHY & MATHEMATICAL NOTATION (PURE HTML/CSS)
+       ========================================================================= */
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.06em;
+      letter-spacing: 0.01em;
+    }
+
+    .math-var {
+      font-style: italic;
+    }
+
+    .mathbb {
+      font-family: var(--font-serif);
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.16em;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+
+    .frac-num {
+      border-bottom: 1.25px solid currentColor;
+      padding: 0 0.24em 0.08em;
+      text-align: center;
+    }
+
+    .frac-den {
+      padding: 0.1em 0.24em 0;
+      text-align: center;
+    }
+
+    .sum-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      margin: 0 0.2em;
+    }
+
+    .sum-top, .sum-bot {
+      font-size: 0.68em;
+      line-height: 1.1;
+    }
+
+    .sum-sym {
+      font-size: 1.35em;
+      line-height: 1;
+    }
+
+    .math-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      line-height: 1.8;
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+
+    .hl-blue {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl-green {
+      background: var(--green-bg);
+      color: var(--green);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl-red {
+      background: var(--red-bg);
+      color: var(--red);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .hl-purple {
+      background: var(--purple-bg);
+      color: var(--purple);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .strike-cancel {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: var(--red);
+      opacity: 0.65;
+    }
+
+    /* =========================================================================
+       4. TOP CONTROL BAR & CONVENTION BANNER
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .course-badge {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .course-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .course-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      min-height: 44px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-mode-quiz {
+      background: var(--purple-bg);
+      border-color: var(--purple-border);
+      color: var(--purple);
+    }
+
+    .btn-mode-study {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .kbd-hints {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    kbd {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-main);
+    }
+
+    /* Convention Banner */
+    .convention-banner {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .convention-banner summary {
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+    }
+
+    .convention-banner summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .convention-body {
+      padding: 0 16px 14px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      border-top: 1px solid var(--accent-border);
+      padding-top: 10px;
+    }
+
+    /* =========================================================================
+       5. EXERCISE TABS
+       ========================================================================= */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 760px) {
+      .tabs-bar {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .tab-btn {
+      justify-content: flex-start;
+      text-align: left;
+      padding: 10px 13px;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      flex-direction: row;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .tab-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tab-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--border-strong);
+    }
+
+    .tab-dot.solo { background: var(--green); }
+    .tab-dot.hints { background: var(--amber); }
+    .tab-dot.redrill { background: var(--red); }
+
+    .tab-label-wrap {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .tab-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-sub {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .tab-btn.active .tab-sub {
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    /* =========================================================================
+       6. EXERCISE PANEL & HEADER CONTROLS
+       ========================================================================= */
+    .exercise-panel {
+      display: none;
+    }
+
+    .exercise-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ex-header-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ex-header-title {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .ex-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tracker-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tracker-btn {
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .tracker-btn:hover {
+      background: var(--bg-surface);
+    }
+
+    .tracker-btn.active-solo {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .tracker-btn.active-hints {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .tracker-btn.active-redrill {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    /* =========================================================================
+       7. 6-SECTION CARDS
+       ========================================================================= */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .sec-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .ocr-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Deconstruction grid */
+    .decon-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .decon-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .decon-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .decon-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .decon-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .notation-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .notation-list li {
+      margin-bottom: 5px;
+    }
+
+    /* Tools at Your Disposal */
+    .recall-prompt {
+      background: var(--purple-bg);
+      border: 1px dashed var(--purple-border);
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      color: var(--purple);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .tools-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .tool-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      padding: 12px 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tool-card.masked {
+      cursor: pointer;
+      border-style: dashed;
+      border-color: var(--purple-border);
+      background: var(--bg-surface);
+    }
+
+    .tool-card.masked:hover {
+      background: var(--purple-bg);
+    }
+
+    .tool-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tool-mask-msg {
+      font-size: 0.84rem;
+      color: var(--purple);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+    }
+
+    .tool-body {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Traps */
+    .trap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trap-item {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-left: 4px solid var(--red);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.9rem;
+    }
+
+    .trap-item strong {
+      color: var(--red);
+    }
+
+    /* =========================================================================
+       8. STEP-BY-STEP INTERACTIVE CARDS
+       ========================================================================= */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .step-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      padding: 15px 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .step-card.kbd-focused {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .checkpoint-box {
+      background: var(--bg-subtle);
+      border-left: 3.5px solid var(--purple);
+      border-radius: 6px;
+      padding: 10px 13px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+
+    .checkpoint-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--purple);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .step-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .hint-box {
+      display: none;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      margin: 8px 0;
+      font-size: 0.89rem;
+      color: var(--text-main);
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    .solution-box {
+      display: none;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 8px;
+      font-size: 0.94rem;
+    }
+
+    .solution-box.visible {
+      display: block;
+    }
+
+    /* =========================================================================
+       9. INTERACTIVE SANDBOXES
+       ========================================================================= */
+    .sandbox-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 18px;
+    }
+
+    .sandbox-title {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sandbox-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+    }
+
+    .stepper-group label {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-right: 2px;
+    }
+
+    .num-input {
+      width: 68px;
+      min-height: 36px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 4px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .badge-true {
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .badge-false {
+      color: var(--red);
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .alert-banner {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .alert-red {
+      background: var(--red-bg);
+      border: 1.5px solid var(--red);
+      color: var(--red);
+    }
+
+    .alert-green {
+      background: var(--green-bg);
+      border: 1.5px solid var(--green);
+      color: var(--green);
+    }
+
+    .alert-amber {
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber);
+      color: var(--amber);
+    }
+
+    /* Tables in sandboxes */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .data-table th, .data-table td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .data-table th {
+      background: var(--bg-code);
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .row-valid { background: var(--green-bg); }
+    .row-reject { background: var(--amber-bg); }
+    .row-invalid { opacity: 0.72; }
+
+    /* Fibonacci strip */
+    .fib-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 2px 10px;
+    }
+
+    .fib-chip {
+      min-width: 56px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .fib-chip.curr {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .fib-chip.prev {
+      border-color: var(--purple);
+      background: var(--purple-bg);
+      color: var(--purple);
+      font-weight: 700;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0 12px;
+      flex-wrap: wrap;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 160px;
+      accent-color: var(--accent);
+      height: 28px;
+    }
+
+    /* SVG Container */
+    .svg-stage {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .domino-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .domino {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .domino.ok { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .domino.broken { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+    .domino.unknown { background: var(--bg-subtle); color: var(--text-muted); }
+
+    /* =========================================================================
+       10. EXAM-READY WRITE-UP COLLAPSIBLE
+       ========================================================================= */
+    .writeup-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .writeup-details summary {
+      padding: 13px 16px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 46px;
+      color: var(--text-main);
+    }
+
+    .writeup-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .writeup-content {
+      padding: 14px 18px 18px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      font-size: 0.94rem;
+      line-height: 1.72;
+    }
+
+    .qed {
+      float: right;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .clearfix::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================================
+         TOP CONTROL BAR
+         ======================================================================= -->
+    <header class="top-bar" role="banner">
+      <div class="top-bar-row">
+        <div class="course-badge">
+          <div class="course-title">Linear Algebra I · Sheet 1 — Propositions &amp; Proofs · Uni Passau WiSe 2026/27</div>
+          <div class="course-meta">Prof. Dr. Jens Zumbrägel · Assistants: M. Reif, J. Epperlein, Q. Chen, J. Kotschenreuther · Due Thu, 22 Oct, 14:00 (groups up to 3)</div>
+        </div>
+        <div class="controls-group">
+          <button id="modeToggleBtn" class="btn-mode-quiz" type="button" aria-pressed="true">
+            <span id="modeIcon">🧠</span>
+            <span id="modeLabel">Quiz Mode: ON</span>
+          </button>
+          <button id="themeToggleBtn" type="button" aria-label="Toggle Light and Dark Theme">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Dark</span>
+          </button>
+        </div>
+      </div>
+      <div class="top-bar-row">
+        <div class="progress-pill" id="globalProgressPill" aria-live="polite">
+          <span>Progress:</span>
+          <span id="progressText">0/4 Solo</span>
+        </div>
+        <div class="kbd-hints">
+          <span>Shortcuts:</span>
+          <span><kbd>1</kbd>–<kbd>4</kbd> exercise</span>
+          <span>·</span>
+          <span><kbd>←</kbd>/<kbd>→</kbd> step cards</span>
+          <span>·</span>
+          <span><kbd>H</kbd> hint / reveal</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         ℕ CONVENTION & LECTURE GROUNDING BANNER
+         ======================================================================= -->
+    <details class="convention-banner">
+      <summary>
+        <span>📘 Important ℕ Convention &amp; Lecture Script Grounding (Zumbrägel WiSe 2026/27 vs. Kaiser)</span>
+        <span style="font-size: 0.8rem; opacity: 0.85;">Click to expand ▾</span>
+      </summary>
+      <div class="convention-body">
+        <p style="margin-top: 0;">
+          <strong>Zero in <span class="mathbb">ℕ</span>:</strong> In Prof. Zumbrägel's WiSe 2026/27 course (Sheet 1),
+          <span class="hl-blue"><span class="math">0 ∈ <span class="mathbb">ℕ</span></span></span>, i.e.,
+          <span class="math"><span class="mathbb">ℕ</span> = {0, 1, 2, …}</span>. That is why Exercise 2b explicitly writes
+          <span class="math"><span class="mathbb">ℕ</span><sub>&gt;0</sub> = {1, 2, 3, …}</span> and Exercise 3b asks for all
+          <span class="math"><span class="math-var">n</span> ∈ <span class="mathbb">ℕ</span></span> starting at <span class="math"><span class="math-var">F</span><sub>0</sub> = 0</span>.
+        </p>
+        <p style="margin-bottom: 0;">
+          <strong>Cross-Reference:</strong> Kaiser's supplementary <em>Linear Algebra I</em> script (I §2 2.1) uses
+          <span class="math"><span class="mathbb">ℕ</span> = {1, 2, …}</span> and <span class="math"><span class="mathbb">ℕ</span><sub>0</sub> = {0, 1, …}</span>.
+          All proofs below are grounded in <strong>Zumbrägel Sec. 1 (Statements and Proofs, Thms. 1.1–1.5)</strong> and cross-referenced with
+          <strong>Kaiser I §1 (Logic), I §2 (Sets &amp; Quantifiers), I §4 (Induction &amp; Summation), and II §3 (Divisibility)</strong>.
+        </p>
+      </div>
+    </details>
+
+    <!-- =======================================================================
+         TOP-LEVEL EXERCISE TABS
+         ======================================================================= -->
+    <nav class="tabs-bar" role="tablist" aria-label="Exercise Tabs">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="ex1" id="tab-ex1">
+        <span class="tab-dot" id="dot-ex1"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Exercise 1: Odd sums</span>
+          <span class="tab-sub">4 pts · Logic &amp; Converse</span>
+        </span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ex2" id="tab-ex2">
+        <span class="tab-dot" id="dot-ex2"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Exercise 2: Diff. of squares</span>
+          <span class="tab-sub">4 pts · Existence &amp; Contradiction</span>
+        </span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ex3" id="tab-ex3">
+        <span class="tab-dot" id="dot-ex3"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Exercise 3: Fibonacci formulas</span>
+          <span class="tab-sub">4 pts · Strong &amp; Std. Induction</span>
+        </span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ex4" id="tab-ex4">
+        <span class="tab-dot" id="dot-ex4"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Exercise 4: A wrong proof</span>
+          <span class="tab-sub">4 pts · Induction Fallacy</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- =======================================================================
+         TAB 1: EXERCISE 1 (ODD SUMS)
+         ======================================================================= -->
+    <section class="exercise-panel active" id="panel-ex1" data-ex="ex1" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 1 (Odd sums) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex1">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex1')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex1')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- 1. Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p>
+          <strong>a)</strong> Let <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span> and
+          <span class="math"><span class="math-var">s</span> := <span class="math-var">a</span> + <span class="math-var">b</span></span>.
+          Show: If <span class="math"><span class="math-var">a</span></span> and <span class="math"><span class="math-var">b</span></span> are two consecutive odd numbers, then their sum <span class="math"><span class="math-var">s</span></span> is a multiple of <span class="math">4</span>.
+        </p>
+        <p style="margin-bottom: 6px;">
+          <strong>b)</strong> The converse of a proposition <span class="math"><span class="math-var">A</span> ⇒ <span class="math-var">B</span></span> is the proposition <span class="math"><span class="math-var">B</span> ⇒ <span class="math-var">A</span></span>.
+          State the converse of the proposition in a) and justify whether it is true or false.
+        </p>
+        <div class="ocr-note">📝 Printed/OCR typo check: original sheet wrote "wether" for "whether".</div>
+      </article>
+
+      <!-- 2. Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            Integers <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span> and their sum <span class="math"><span class="math-var">s</span> := <span class="math-var">a</span> + <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span>.
+            In (a), hypothesis <span class="math"><span class="math-var">A</span></span> is that <span class="math"><span class="math-var">a</span></span> and <span class="math"><span class="math-var">b</span></span> are two consecutive odd integers.
+            In (b), the logical definition of the converse of <span class="math"><span class="math-var">A</span> ⇒ <span class="math-var">B</span></span> as <span class="math"><span class="math-var">B</span> ⇒ <span class="math-var">A</span></span>.
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            <strong>(a)</strong> Prove <span class="math"><span class="math-var">A</span> ⇒ <span class="math-var">B</span></span>, i.e., <span class="math">4 | <span class="math-var">s</span></span> (there exists <span class="math"><span class="math-var">q</span> ∈ <span class="mathbb">ℤ</span></span> with <span class="math"><span class="math-var">s</span> = 4<span class="math-var">q</span></span>).<br />
+            <strong>(b)</strong> Explicitly formulate <span class="math"><span class="math-var">B</span> ⇒ <span class="math-var">A</span></span> and prove it is <strong>false</strong> via a concrete counterexample.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            Every odd integer sits halfway between two consecutive even integers. Two consecutive odd integers straddle a single even integer (their midpoint, <span class="math">2<span class="math-var">k</span> + 2 = 2(<span class="math-var">k</span> + 1)</span>). Since their sum is twice their midpoint, twice an even integer is <em>always</em> a multiple of 4! Conversely, hitting a sum divisible by 4 is easy without being consecutive odd numbers (e.g., <span class="math">2 + 2 = 4</span>, or non-consecutive odd numbers like <span class="math">1 + 7 = 8</span>).
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="math"><span class="math-var">a</span>, <span class="math-var">b</span>, <span class="math-var">s</span> ∈ <span class="mathbb">ℤ</span></span>: integers (can be negative, zero, or positive).</li>
+              <li><span class="math"><span class="math-var">A</span>, <span class="math-var">B</span></span>: mathematical statements with truth values <strong>t</strong> or <strong>f</strong> (Zumbrägel Sec. 1; Kaiser I §1 1.1).</li>
+              <li><span class="math"><span class="math-var">A</span> ⇒ <span class="math-var">B</span></span> vs. <span class="math"><span class="math-var">B</span> ⇒ <span class="math-var">A</span></span>: implication vs. its converse (not equivalent in general; Kaiser I §1 1.9, 1.11).</li>
+              <li><span class="math">4 | <span class="math-var">s</span></span> ("<span class="math"><span class="math-var">s</span></span> is a multiple of 4"): <span class="math">∃<span class="math-var">q</span> ∈ <span class="mathbb">ℤ</span></span> such that <span class="math"><span class="math-var">s</span> = 4<span class="math-var">q</span></span> (Kaiser II §3 3.3); <strong>not</strong> the fraction <span class="math">4/<span class="math-var">s</span></span>!</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Tools at Your Disposal -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 Active Recall: What definitions, axioms, or theorems from the lecture script apply here? Click each card to check your memory.</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 1: Odd Integer Definition</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Definition of Even/Odd (Zumbrägel Sec. 1, p. 1)</div>
+              <div class="tool-body">An integer <span class="math"><span class="math-var">m</span> ∈ <span class="mathbb">ℤ</span></span> is <strong>odd</strong> iff <span class="math">∃<span class="math-var">r</span> ∈ <span class="mathbb">ℤ</span></span> with <span class="math"><span class="math-var">m</span> = 2<span class="math-var">r</span> + 1</span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 2: Multiple / Divisibility</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Definition of Multiple (Kaiser II §3 3.3)</div>
+              <div class="tool-body"><span class="math"><span class="math-var">s</span> ∈ <span class="mathbb">ℤ</span></span> is a multiple of <span class="math">4</span> (written <span class="math">4 | <span class="math-var">s</span></span>) iff <span class="math">∃<span class="math-var">q</span> ∈ <span class="mathbb">ℤ</span></span> with <span class="math"><span class="math-var">s</span> = 4<span class="math-var">q</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 3: Direct Proof &amp; Case Distinction</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Direct Proof &amp; WLOG (Zumbrägel Sec. 1; Kaiser I §1 1.15(5))</div>
+              <div class="tool-body">Assume premise <span class="math"><span class="math-var">A</span></span> and derive <span class="math"><span class="math-var">B</span></span> directly; handle ordering (<span class="math"><span class="math-var">b</span> = <span class="math-var">a</span> + 2</span> vs. <span class="math"><span class="math-var">b</span> = <span class="math-var">a</span> − 2</span>) via commutativity (WLOG <span class="math"><span class="math-var">a</span> &lt; <span class="math-var">b</span></span>) or two cases.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 4: Disproving Universal Implications</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Truth Table &amp; Counterexamples (Kaiser I §1 1.9; I §2 2.6)</div>
+              <div class="tool-body"><span class="math">∀<span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span> (<span class="math-var">B</span> ⇒ <span class="math-var">A</span>)</span> is false iff <span class="math">∃<span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span> such that <span class="math"><span class="math-var">B</span></span> is true and <span class="math"><span class="math-var">A</span></span> is false.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Traps and Edge Cases -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Unstated ordering of a and b:</strong> The problem does NOT say <span class="math"><span class="math-var">a</span> &lt; <span class="math-var">b</span></span>! If you write <span class="math"><span class="math-var">b</span> = <span class="math-var">a</span> + 2</span>, justify it by saying <em>"Without loss of generality (since <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> = <span class="math-var">b</span> + <span class="math-var">a</span></span>), assume <span class="math"><span class="math-var">a</span> &lt; <span class="math-var">b</span></span>"</em> or check both <span class="math"><span class="math-var">b</span> = <span class="math-var">a</span> ± 2</span>.</div>
+          <div class="trap-item"><strong>Trap 2 — Thinking 0 isn't a multiple of 4:</strong> For <span class="math"><span class="math-var">a</span> = −1</span> and <span class="math"><span class="math-var">b</span> = 1</span> (consecutive odd numbers!), <span class="math"><span class="math-var">s</span> = 0 = 4 · 0</span> <strong>is</strong> a multiple of 4.</div>
+          <div class="trap-item"><strong>Trap 3 — Confusing Converse with Contrapositive:</strong> The converse of <span class="math"><span class="math-var">A</span> ⇒ <span class="math-var">B</span></span> is <span class="math"><span class="math-var">B</span> ⇒ <span class="math-var">A</span></span> (NOT <span class="math">¬<span class="math-var">B</span> ⇒ ¬<span class="math-var">A</span></span>, which is the logically equivalent contrapositive).</div>
+        </div>
+      </article>
+
+      <!-- 5. Step-by-Step Interactive Resolution -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header">
+              <span class="step-badge">Step 1 · Part (a) — Parameterize consecutive odd numbers</span>
+            </div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              How do you parameterize two consecutive odd integers <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span> without silently assuming <span class="math"><span class="math-var">a</span> &lt; <span class="math-var">b</span></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Use Zumbrägel Sec. 1: <span class="math"><span class="math-var">a</span> = 2<span class="math-var">k</span> + 1</span> for some <span class="math"><span class="math-var">k</span> ∈ <span class="mathbb">ℤ</span></span>. What are the two odd neighbors of <span class="math"><span class="math-var">a</span></span>, or why can you invoke WLOG?</div>
+            <div class="solution-box">
+              Since addition in <span class="mathbb">ℤ</span> is commutative (<span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> = <span class="math-var">b</span> + <span class="math-var">a</span></span>), we may assume <strong>without loss of generality (WLOG)</strong> that <span class="math"><span class="math-var">a</span> &lt; <span class="math-var">b</span></span>.
+              By the definition of odd integers (Zumbrägel Sec. 1), there exists <span class="math"><span class="math-var">k</span> ∈ <span class="mathbb">ℤ</span></span> such that <span class="hl-blue"><span class="math"><span class="math-var">a</span> = 2<span class="math-var">k</span> + 1</span></span>.
+              The next consecutive odd integer is then <span class="hl-purple"><span class="math"><span class="math-var">b</span> = <span class="math-var">a</span> + 2 = (2<span class="math-var">k</span> + 1) + 2 = 2<span class="math-var">k</span> + 3</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header">
+              <span class="step-badge">Step 2 · Part (a) — Compute s and factor out 4</span>
+            </div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Add <span class="math"><span class="math-var">a</span> = 2<span class="math-var">k</span> + 1</span> and <span class="math"><span class="math-var">b</span> = 2<span class="math-var">k</span> + 3</span>, simplify, and justify explicitly why the result satisfies the definition of "multiple of 4".
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Combine like terms and factor <span class="math">4</span> out of <span class="math">4<span class="math-var">k</span> + 4</span>. Don't forget to state which set <span class="math"><span class="math-var">k</span> + 1</span> belongs to!</div>
+            <div class="solution-box">
+              <div class="math-block math-scroll">
+                <span class="math-var">s</span> = <span class="math-var">a</span> + <span class="math-var">b</span> = (2<span class="math-var">k</span> + 1) + (2<span class="math-var">k</span> + 3) = 4<span class="math-var">k</span> + 4 = <span class="hl-green">4 · (<span class="math-var">k</span> + 1)</span>.
+              </div>
+              Since <span class="math"><span class="math-var">k</span> ∈ <span class="mathbb">ℤ</span></span>, we have <span class="math"><span class="math-var">q</span> := <span class="math-var">k</span> + 1 ∈ <span class="mathbb">ℤ</span></span>. Thus <span class="math"><span class="math-var">s</span> = 4<span class="math-var">q</span></span> is a multiple of 4.
+              (If instead <span class="math"><span class="math-var">b</span> = <span class="math-var">a</span> − 2 = 2<span class="math-var">k</span> − 1</span>, then <span class="math"><span class="math-var">s</span> = 4<span class="math-var">k</span></span>, also a multiple of 4.)
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header">
+              <span class="step-badge">Step 3 · Part (b) — State the converse B ⇒ A</span>
+            </div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Identify statements <span class="math"><span class="math-var">A</span></span> and <span class="math"><span class="math-var">B</span></span> precisely, then write the converse <span class="math"><span class="math-var">B</span> ⇒ <span class="math-var">A</span></span> in clean mathematical English.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Swap hypothesis and conclusion while keeping the shared setup ("Let <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span> and <span class="math"><span class="math-var">s</span> := <span class="math-var">a</span> + <span class="math-var">b</span></span>").</div>
+            <div class="solution-box">
+              <span class="math"><span class="math-var">A</span></span> = "<span class="math"><span class="math-var">a</span></span> and <span class="math"><span class="math-var">b</span></span> are two consecutive odd numbers";
+              <span class="math"><span class="math-var">B</span></span> = "<span class="math"><span class="math-var">s</span> = <span class="math-var">a</span> + <span class="math-var">b</span></span> is a multiple of 4".<br />
+              <strong>Converse (<span class="math"><span class="math-var">B</span> ⇒ <span class="math-var">A</span></span>):</strong>
+              <em>"Let <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span> and <span class="math"><span class="math-var">s</span> := <span class="math-var">a</span> + <span class="math-var">b</span></span>. If <span class="math"><span class="math-var">s</span></span> is a multiple of 4, then <span class="math"><span class="math-var">a</span></span> and <span class="math"><span class="math-var">b</span></span> are two consecutive odd numbers."</em>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header">
+              <span class="step-badge">Step 4 · Part (b) — Disprove the converse with a counterexample</span>
+            </div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Is <span class="math"><span class="math-var">B</span> ⇒ <span class="math-var">A</span></span> true or false? What is the minimum proof needed to justify your verdict?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Find a single pair <span class="math">(<span class="math-var">a</span>, <span class="math-var">b</span>) ∈ <span class="mathbb">ℤ</span>²</span> with <span class="math">4 | (<span class="math-var">a</span> + <span class="math-var">b</span>)</span> where <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span></span> are NOT consecutive odd integers. Bonus: can you find a counterexample where both ARE odd?</div>
+            <div class="solution-box">
+              <span class="hl-red">False.</span> One counterexample suffices to disprove a universal implication (Kaiser I §1 1.9 / I §2 2.6):<br />
+              • <strong>Counterexample 1 (even):</strong> <span class="math"><span class="math-var">a</span> = 2, <span class="math-var">b</span> = 2 ⇒ <span class="math-var">s</span> = 4 = 4 · 1</span> (<span class="math"><span class="math-var">B</span></span> holds), but <span class="math">2</span> is even, not odd (<span class="math"><span class="math-var">A</span></span> fails).<br />
+              • <strong>Counterexample 2 (odd, non-consecutive):</strong> <span class="math"><span class="math-var">a</span> = 1, <span class="math-var">b</span> = 7 ⇒ <span class="math-var">s</span> = 8 = 4 · 2</span> (<span class="math"><span class="math-var">B</span></span> holds), both are odd, yet <span class="math">|7 − 1| = 6 ≠ 2</span> so they are not consecutive odd numbers (<span class="math"><span class="math-var">A</span></span> fails).
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Sandbox 1 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 1 — Odd Sum &amp; Converse Lab</h3>
+          <div class="preset-row">
+            <button type="button" class="btn-sm" onclick="setEx1(3, 5)">(3, 5) Consecutive Odd</button>
+            <button type="button" class="btn-sm" onclick="setEx1(-1, 1)">(−1, 1) Straddling Zero</button>
+            <button type="button" class="btn-sm" onclick="setEx1(2, 2)">(2, 2) Even Counterexample</button>
+            <button type="button" class="btn-sm" onclick="setEx1(1, 7)">(1, 7) Odd Non-Consecutive</button>
+            <button type="button" class="btn-sm" onclick="setEx1(5, 3)">(5, 3) Reversed Order</button>
+          </div>
+          <div class="sandbox-controls">
+            <div class="stepper-group">
+              <label for="ex1A">a =</label>
+              <button type="button" class="btn-sm" onclick="stepEx1('a', -1)">−</button>
+              <input id="ex1A" class="num-input" type="number" min="-20" max="20" value="3" />
+              <button type="button" class="btn-sm" onclick="stepEx1('a', 1)">+</button>
+            </div>
+            <div class="stepper-group">
+              <label for="ex1B">b =</label>
+              <button type="button" class="btn-sm" onclick="stepEx1('b', -1)">−</button>
+              <input id="ex1B" class="num-input" type="number" min="-20" max="20" value="5" />
+              <button type="button" class="btn-sm" onclick="stepEx1('b', 1)">+</button>
+            </div>
+          </div>
+          <div class="status-grid" id="ex1Stats"></div>
+          <div id="ex1Alert"></div>
+        </div>
+      </article>
+
+      <!-- 6. Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 1</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p><strong>a)</strong> Let <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span> be two consecutive odd integers and <span class="math"><span class="math-var">s</span> := <span class="math-var">a</span> + <span class="math-var">b</span></span>.
+            Since <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> = <span class="math-var">b</span> + <span class="math-var">a</span></span>, we may assume without loss of generality that <span class="math"><span class="math-var">a</span> &lt; <span class="math-var">b</span></span>.
+            By the definition of odd integers (Zumbrägel Sec. 1), there exists <span class="math"><span class="math-var">k</span> ∈ <span class="mathbb">ℤ</span></span> such that <span class="math"><span class="math-var">a</span> = 2<span class="math-var">k</span> + 1</span>, and since <span class="math"><span class="math-var">b</span></span> is the next consecutive odd integer, <span class="math"><span class="math-var">b</span> = <span class="math-var">a</span> + 2 = 2<span class="math-var">k</span> + 3</span>. Therefore,
+            <span class="math"><span class="math-var">s</span> = (2<span class="math-var">k</span> + 1) + (2<span class="math-var">k</span> + 3) = 4<span class="math-var">k</span> + 4 = 4(<span class="math-var">k</span> + 1)</span>.
+            As <span class="math"><span class="math-var">k</span> + 1 ∈ <span class="mathbb">ℤ</span></span>, <span class="math"><span class="math-var">s</span></span> is a multiple of <span class="math">4</span>.</p>
+            <p><strong>b)</strong> <em>Converse:</em> Let <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span> and <span class="math"><span class="math-var">s</span> := <span class="math-var">a</span> + <span class="math-var">b</span></span>. If <span class="math"><span class="math-var">s</span></span> is a multiple of <span class="math">4</span>, then <span class="math"><span class="math-var">a</span></span> and <span class="math"><span class="math-var">b</span></span> are two consecutive odd numbers.<br />
+            This converse is <strong>false</strong>. Consider <span class="math"><span class="math-var">a</span> = 2</span> and <span class="math"><span class="math-var">b</span> = 2</span>. Then <span class="math"><span class="math-var">s</span> = 4 = 4 · 1</span> is a multiple of <span class="math">4</span>, so the premise holds, yet <span class="math"><span class="math-var">a</span></span> and <span class="math"><span class="math-var">b</span></span> are even (not consecutive odd numbers), so the conclusion fails. <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: EXERCISE 2 (DIFFERENCES OF SQUARES)
+         ======================================================================= -->
+    <section class="exercise-panel" id="panel-ex2" data-ex="ex2" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 2 (Differences of squares) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex2">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex2')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex2')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- 1. Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p>
+          <strong>a)</strong> Are there natural numbers <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span></span> such that
+          <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 105</span> holds?
+        </p>
+        <p style="margin-bottom: 0;">
+          <strong>b)</strong> Show that there are no positive integers <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span><sub>&gt;0</sub></span> satisfying
+          <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 1</span>.
+        </p>
+      </article>
+
+      <!-- 2. Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            <strong>(a)</strong> Equation <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 105</span> over <span class="math"><span class="mathbb">ℕ</span> = {0, 1, 2, …}</span>.<br />
+            <strong>(b)</strong> Equation <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 1</span> over <span class="math"><span class="mathbb">ℕ</span><sub>&gt;0</sub> = {1, 2, 3, …}</span>.
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            <strong>(a)</strong> Decide existence (<span class="math">∃<span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span> : <span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 105</span>) and prove by exhibiting a valid pair (bonus: find all 4).<br />
+            <strong>(b)</strong> Prove non-existence (<span class="math">∀<span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span><sub>&gt;0</sub> : <span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> ≠ 1</span>).
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            Factoring turns a quadratic equation into a multiplication puzzle: <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = (<span class="math-var">a</span> − <span class="math-var">b</span>)(<span class="math-var">a</span> + <span class="math-var">b</span>)</span>.
+            For <span class="math">105</span>, any odd factorization <span class="math"><span class="math-var">u</span> · <span class="math-var">v</span> = 105</span> yields integer solutions <span class="math"><span class="math-var">a</span> = (<span class="math-var">v</span> + <span class="math-var">u</span>)/2</span>, <span class="math"><span class="math-var">b</span> = (<span class="math-var">v</span> − <span class="math-var">u</span>)/2</span>.
+            For <span class="math">1</span>, the only positive factorization is <span class="math">1 · 1 = 1</span>, forcing <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> = 1</span> — impossible when <span class="math"><span class="math-var">a</span> ≥ 1</span> and <span class="math"><span class="math-var">b</span> ≥ 1</span>! Equivalently, the smallest gap between two distinct positive squares is <span class="math">2<sup>2</sup> − 1<sup>2</sup> = 3 &gt; 1</span>.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="math"><span class="mathbb">ℕ</span> = {0, 1, 2, …}</span> (Zumbrägel's convention, includes 0) vs. <span class="math"><span class="mathbb">ℕ</span><sub>&gt;0</sub> = {1, 2, 3, …}</span> (strictly positive).</li>
+              <li><span class="math">∃</span> (existential: ONE verified example suffices) vs. <span class="math">¬∃ / ∀</span> (non-existence: must rule out EVERY pair in <span class="math"><span class="mathbb">ℕ</span><sub>&gt;0</sub><sup>2</sup></span>).</li>
+              <li><span class="math"><span class="math-var">u</span> = <span class="math-var">a</span> − <span class="math-var">b</span></span>, <span class="math"><span class="math-var">v</span> = <span class="math-var">a</span> + <span class="math-var">b</span></span>: factors of <span class="math"><span class="math-var">N</span> = <span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup></span> sharing the same parity (<span class="math"><span class="math-var">u</span> ≡ <span class="math-var">v</span> (mod 2)</span>).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Tools at Your Disposal -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 Active Recall: What definitions, axioms, or theorems from the lecture script apply here? Click each card to check your memory.</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 1: Difference of Squares Identity</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Third Binomial Formula (Kaiser I §5 / Zumbrägel Sec. 2)</div>
+              <div class="tool-body"><span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = (<span class="math-var">a</span> − <span class="math-var">b</span>)(<span class="math-var">a</span> + <span class="math-var">b</span>)</span> by distributive &amp; commutative laws.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 2: Existential vs. Contradiction</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Proof Methods (Zumbrägel Sec. 1)</div>
+              <div class="tool-body">One verified pair proves <span class="math">∃</span>; assuming a solution exists and deriving a contradiction proves <span class="math">¬∃</span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 3: Ordering Axioms</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Ordering on ℤ / ℝ (Kaiser I §5)</div>
+              <div class="tool-body"><span class="math"><span class="math-var">a</span> ≥ 1, <span class="math-var">b</span> ≥ 1 ⇒ <span class="math-var">a</span> + <span class="math-var">b</span> ≥ 2</span>; and <span class="math"><span class="math-var">a</span> &gt; <span class="math-var">b</span> &gt; 0 ⇒ <span class="math-var">a</span> ≥ <span class="math-var">b</span> + 1 ⇒ <span class="math-var">a</span><sup>2</sup> ≥ (<span class="math-var">b</span> + 1)<sup>2</sup></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 4: Units of ℤ</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Integer Divisors of 1</div>
+              <div class="tool-body">The only integer pairs <span class="math">(<span class="math-var">u</span>, <span class="math-var">v</span>) ∈ <span class="mathbb">ℤ</span><sup>2</sup></span> with <span class="math"><span class="math-var">u</span> · <span class="math-var">v</span> = 1</span> are <span class="math">(1, 1)</span> and <span class="math">(−1, −1)</span>.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Traps and Edge Cases -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Forgetting why ℕ<sub>&gt;0</sub> matters in (b):</strong> In <span class="math"><span class="mathbb">ℕ</span> = {0, 1, 2, …}</span>, the pair <span class="math">(<span class="math-var">a</span>, <span class="math-var">b</span>) = (1, 0)</span> DOES satisfy <span class="math">1<sup>2</sup> − 0<sup>2</sup> = 1</span>! Your proof MUST explicitly use <span class="math"><span class="math-var">b</span> ≥ 1</span> (or <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ≥ 1</span>).</div>
+          <div class="trap-item"><strong>Trap 2 — Missing negative factors in (a−b)(a+b) = 1:</strong> Over <span class="mathbb">ℤ</span>, <span class="math"><span class="math-var">uv</span> = 1</span> has TWO factorizations: <span class="math">(1, 1)</span> and <span class="math">(−1, −1)</span>. Noting <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> ≥ 2</span> rules out both <span class="math">1</span> and <span class="math">−1</span> in one stroke!</div>
+          <div class="trap-item"><strong>Trap 3 — Parity failure when generalizing (a):</strong> Not every <span class="math"><span class="math-var">N</span> = <span class="math-var">uv</span></span> yields integer <span class="math">(<span class="math-var">a</span>, <span class="math-var">b</span>)</span>; you need <span class="math"><span class="math-var">u</span></span> and <span class="math"><span class="math-var">v</span></span> to have the same parity so <span class="math">(<span class="math-var">v</span> ± <span class="math-var">u</span>)/2 ∈ <span class="mathbb">ℤ</span></span>. (For odd <span class="math">105</span>, all divisors are odd, so every factor pair works!)</div>
+        </div>
+      </article>
+
+      <!-- 5. Step-by-Step Interactive Resolution -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header">
+              <span class="step-badge">Step 1 · Part (a) — Factorize a² − b² = 105</span>
+            </div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Rewrite <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 105</span> as a product of two integer factors. Why must both factors be positive?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Use the third binomial formula. Since <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span></span> and <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 105 &gt; 0</span>, compare <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span></span> with <span class="math">0</span>.</div>
+            <div class="solution-box">
+              <span class="hl-blue"><span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = (<span class="math-var">a</span> − <span class="math-var">b</span>)(<span class="math-var">a</span> + <span class="math-var">b</span>) = 105</span></span>.
+              Since <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ≥ 0</span> and <span class="math"><span class="math-var">a</span><sup>2</sup> &gt; <span class="math-var">b</span><sup>2</sup></span>, we have <span class="math"><span class="math-var">a</span> &gt; <span class="math-var">b</span> ≥ 0</span>, so both <span class="math"><span class="math-var">u</span> := <span class="math-var">a</span> − <span class="math-var">b</span> &gt; 0</span> and <span class="math"><span class="math-var">v</span> := <span class="math-var">a</span> + <span class="math-var">b</span> &gt; 0</span> with <span class="math"><span class="math-var">u</span> ≤ <span class="math-var">v</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header">
+              <span class="step-badge">Step 2 · Part (a) — Solve for (a, b) from factor pairs of 105</span>
+            </div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Given <span class="math"><span class="math-var">u</span> = <span class="math-var">a</span> − <span class="math-var">b</span></span> and <span class="math"><span class="math-var">v</span> = <span class="math-var">a</span> + <span class="math-var">b</span></span> with <span class="math"><span class="math-var">u</span> · <span class="math-var">v</span> = 105</span>, solve for <span class="math"><span class="math-var">a</span></span> and <span class="math"><span class="math-var">b</span></span> in terms of <span class="math"><span class="math-var">u</span>, <span class="math-var">v</span></span>, and find at least one valid pair (or all 4!).
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Add and subtract <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> = <span class="math-var">v</span></span> and <span class="math"><span class="math-var">a</span> − <span class="math-var">b</span> = <span class="math-var">u</span></span>. Factor <span class="math">105 = 3 · 5 · 7</span>.</div>
+            <div class="solution-box">
+              Adding gives <span class="math">2<span class="math-var">a</span> = <span class="math-var">v</span> + <span class="math-var">u</span> ⇒ <span class="math-var">a</span> = <span class="frac"><span class="frac-num"><span class="math-var">v</span> + <span class="math-var">u</span></span><span class="frac-den">2</span></span></span>; subtracting gives <span class="math">2<span class="math-var">b</span> = <span class="math-var">v</span> − <span class="math-var">u</span> ⇒ <span class="math-var">b</span> = <span class="frac"><span class="frac-num"><span class="math-var">v</span> − <span class="math-var">u</span></span><span class="frac-den">2</span></span></span>.<br />
+              All 4 positive factor pairs of <span class="math">105 = 3 · 5 · 7</span>:<br />
+              • <span class="math">(7, 15) ⇒ <span class="hl-green"><span class="math-var">a</span> = 11, <span class="math-var">b</span> = 4</span></span> (<span class="math">121 − 16 = 105</span>)<br />
+              • <span class="math">(5, 21) ⇒ <span class="hl-green"><span class="math-var">a</span> = 13, <span class="math-var">b</span> = 8</span></span> (<span class="math">169 − 64 = 105</span>)<br />
+              • <span class="math">(3, 35) ⇒ <span class="hl-green"><span class="math-var">a</span> = 19, <span class="math-var">b</span> = 16</span></span> (<span class="math">361 − 256 = 105</span>)<br />
+              • <span class="math">(1, 105) ⇒ <span class="hl-green"><span class="math-var">a</span> = 53, <span class="math-var">b</span> = 52</span></span> (<span class="math">2809 − 2704 = 105</span>)<br />
+              <strong>Answer: Yes!</strong> Exhibiting any single verified pair (e.g., <span class="math"><span class="math-var">a</span> = 11, <span class="math-var">b</span> = 4</span>) proves existence.
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header">
+              <span class="step-badge">Step 3 · Part (b) — Set up contradiction &amp; use ℕ<sub>&gt;0</sub></span>
+            </div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Assume for contradiction that <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span><sub>&gt;0</sub></span> satisfy <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 1</span>. What lower bound can you immediately place on <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">What is the smallest possible value of an element in <span class="math"><span class="mathbb">ℕ</span><sub>&gt;0</sub></span>?</div>
+            <div class="solution-box">
+              Suppose <span class="math">∃<span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span><sub>&gt;0</sub></span> with <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 1</span>. Factoring gives <span class="math">(<span class="math-var">a</span> − <span class="math-var">b</span>)(<span class="math-var">a</span> + <span class="math-var">b</span>) = 1</span>.
+              Since <span class="math"><span class="math-var">a</span> ≥ 1</span> and <span class="math"><span class="math-var">b</span> ≥ 1</span>, we have <span class="hl-amber"><span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> ≥ 1 + 1 = 2</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header">
+              <span class="step-badge">Step 4 · Part (b) — Derive contradiction (+ Inequality Alternative)</span>
+            </div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              How does <span class="math">(<span class="math-var">a</span> − <span class="math-var">b</span>)(<span class="math-var">a</span> + <span class="math-var">b</span>) = 1</span> contradict <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> ≥ 2</span>? (Bonus: how would a direct gap-between-squares inequality also finish this?)
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">What are the only integer divisors of <span class="math">1</span>? Or compare <span class="math"><span class="math-var">a</span><sup>2</sup></span> with <span class="math">(<span class="math-var">b</span> + 1)<sup>2</sup></span>.</div>
+            <div class="solution-box">
+              Since <span class="math"><span class="math-var">a</span> − <span class="math-var">b</span>, <span class="math-var">a</span> + <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span> and <span class="math">(<span class="math-var">a</span> − <span class="math-var">b</span>)(<span class="math-var">a</span> + <span class="math-var">b</span>) = 1</span>, the factor <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span></span> must be a divisor of <span class="math">1</span> in <span class="mathbb">ℤ</span>, so <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> ∈ {−1, 1}</span>.
+              This directly contradicts <span class="hl-red"><span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> ≥ 2</span></span>!<br /><br />
+              <em>Alternative (Monotonicity):</em> <span class="math"><span class="math-var">a</span><sup>2</sup> = <span class="math-var">b</span><sup>2</sup> + 1 &gt; <span class="math-var">b</span><sup>2</sup></span> with <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> &gt; 0 ⇒ <span class="math-var">a</span> &gt; <span class="math-var">b</span> ⇒ <span class="math-var">a</span> ≥ <span class="math-var">b</span> + 1</span>.
+              Hence <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> ≥ (<span class="math-var">b</span> + 1)<sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 2<span class="math-var">b</span> + 1 ≥ 3 &gt; 1</span>, contradiction!
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Sandbox 2 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 2 — Difference of Squares Factorizer</h3>
+          <div class="preset-row">
+            <button type="button" class="btn-sm" onclick="setEx2(105)">N = 105</button>
+            <button type="button" class="btn-sm" onclick="setEx2(1)">N = 1</button>
+            <button type="button" class="btn-sm" onclick="setEx2(15)">N = 15</button>
+            <button type="button" class="btn-sm" onclick="setEx2(2)">N = 2 (no integer sol.)</button>
+            <button type="button" class="btn-sm" onclick="setEx2(16)">N = 16</button>
+          </div>
+          <div class="sandbox-controls">
+            <div class="stepper-group">
+              <label for="ex2N">Target N =</label>
+              <input id="ex2N" class="num-input" type="number" min="1" max="5000" value="105" />
+            </div>
+            <div class="tracker-group">
+              <button type="button" class="tracker-btn active-solo" id="ex2DomN0" onclick="setEx2Domain('N0')">ℕ = {0, 1, 2, …}</button>
+              <button type="button" class="tracker-btn" id="ex2DomNpos" onclick="setEx2Domain('Npos')">ℕ<sub>&gt;0</sub> = {1, 2, 3, …}</button>
+            </div>
+          </div>
+          <div class="math-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Factor Pair (u, v)</th>
+                  <th>u + v even?</th>
+                  <th>a = (v+u)/2</th>
+                  <th>b = (v−u)/2</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="ex2TableBody"></tbody>
+            </table>
+          </div>
+          <div id="ex2Summary"></div>
+        </div>
+      </article>
+
+      <!-- 6. Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 2</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p><strong>a)</strong> <strong>Yes.</strong> Choose <span class="math"><span class="math-var">a</span> = 11 ∈ <span class="mathbb">ℕ</span></span> and <span class="math"><span class="math-var">b</span> = 4 ∈ <span class="mathbb">ℕ</span></span>. Then
+            <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 11<sup>2</sup> − 4<sup>2</sup> = 121 − 16 = 105</span>.
+            (In fact, factoring <span class="math">(<span class="math-var">a</span> − <span class="math-var">b</span>)(<span class="math-var">a</span> + <span class="math-var">b</span>) = 105</span> yields all four solutions <span class="math">(11, 4), (13, 8), (19, 16), (53, 52)</span>.)</p>
+            <p><strong>b)</strong> Assume for contradiction that there exist <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span><sub>&gt;0</sub></span> with <span class="math"><span class="math-var">a</span><sup>2</sup> − <span class="math-var">b</span><sup>2</sup> = 1</span>.
+            Factoring gives <span class="math">(<span class="math-var">a</span> − <span class="math-var">b</span>)(<span class="math-var">a</span> + <span class="math-var">b</span>) = 1</span>. Since <span class="math"><span class="math-var">a</span> − <span class="math-var">b</span>, <span class="math-var">a</span> + <span class="math-var">b</span> ∈ <span class="mathbb">ℤ</span></span>, the integer <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span></span> must divide <span class="math">1</span>, so <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> ∈ {−1, 1}</span>.
+            However, <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ≥ 1</span> implies <span class="math"><span class="math-var">a</span> + <span class="math-var">b</span> ≥ 2</span>, a contradiction. Hence no such <span class="math"><span class="math-var">a</span>, <span class="math-var">b</span> ∈ <span class="mathbb">ℕ</span><sub>&gt;0</sub></span> exist. <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: EXERCISE 3 (FIBONACCI FORMULAS)
+         ======================================================================= -->
+    <section class="exercise-panel" id="panel-ex3" data-ex="ex3" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 3 (Fibonacci formulas) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex3">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex3')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex3')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- 1. Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p>
+          The Fibonacci numbers are defined by <span class="math"><span class="math-var">F</span><sub>0</sub> := 0</span>,
+          <span class="math"><span class="math-var">F</span><sub>1</sub> := 1</span>, and
+          <span class="math"><span class="math-var">F</span><sub><span class="math-var">n</span></sub> := <span class="math-var">F</span><sub><span class="math-var">n</span>−1</sub> + <span class="math-var">F</span><sub><span class="math-var">n</span>−2</sub></span> for all <span class="math"><span class="math-var">n</span> ≥ 2</span>.
+        </p>
+        <p><strong>a)</strong> Calculate <span class="math"><span class="math-var">F</span><sub>2</sub>, <span class="math-var">F</span><sub>3</sub>, <span class="math-var">F</span><sub>4</sub>, <span class="math-var">F</span><sub>5</sub>, <span class="math-var">F</span><sub>6</sub></span>, and <span class="math"><span class="math-var">F</span><sub>7</sub></span>.</p>
+        <p><strong>b)</strong> Show that for all <span class="math"><span class="math-var">n</span> ∈ <span class="mathbb">ℕ</span></span>, the following holds:</p>
+        <div class="math-block math-scroll">
+          <span class="math-var">F</span><sub><span class="math-var">n</span></sub> =
+          <span class="frac"><span class="frac-num">1</span><span class="frac-den">√5</span></span>
+          <span style="font-size:1.25em;">(</span><span class="frac"><span class="frac-num">1 + √5</span><span class="frac-den">2</span></span><span style="font-size:1.25em;">)</span><sup><span class="math-var">n</span></sup>
+          −
+          <span class="frac"><span class="frac-num">1</span><span class="frac-den">√5</span></span>
+          <span style="font-size:1.25em;">(</span><span class="frac"><span class="frac-num">1 − √5</span><span class="frac-den">2</span></span><span style="font-size:1.25em;">)</span><sup><span class="math-var">n</span></sup>
+        </div>
+        <p style="margin-bottom: 6px;"><strong>c)</strong> Find a formula for the sum <span class="math"><span class="math-var">F</span><sub>0</sub> + <span class="math-var">F</span><sub>2</sub> + <span class="math-var">F</span><sub>4</sub> + … + <span class="math-var">F</span><sub>2<span class="math-var">n</span>−2</sub> + <span class="math-var">F</span><sub>2<span class="math-var">n</span></sub></span> and prove your conjecture.</p>
+        <div class="ocr-note">📝 OCR check: <code>F6</code> lacked subscript formatting in raw OCR text; verified as <span class="math"><span class="math-var">F</span><sub>6</sub></span>.</div>
+      </article>
+
+      <!-- 2. Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            Recursive sequence <span class="math">(<span class="math-var">F</span><sub><span class="math-var">n</span></sub>)<sub><span class="math-var">n</span>∈<span class="mathbb">ℕ</span></sub></span> with <span class="math"><span class="math-var">F</span><sub>0</sub> = 0</span>, <span class="math"><span class="math-var">F</span><sub>1</sub> = 1</span>, and order-2 recurrence <span class="math"><span class="math-var">F</span><sub><span class="math-var">n</span></sub> = <span class="math-var">F</span><sub><span class="math-var">n</span>−1</sub> + <span class="math-var">F</span><sub><span class="math-var">n</span>−2</sub></span> for <span class="math"><span class="math-var">n</span> ≥ 2</span>.
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            <strong>(a)</strong> Compute <span class="math"><span class="math-var">F</span><sub>2</sub></span> through <span class="math"><span class="math-var">F</span><sub>7</sub></span>.<br />
+            <strong>(b)</strong> Prove Binet's closed-form formula for all <span class="math"><span class="math-var">n</span> ∈ <span class="mathbb">ℕ</span></span> (starting at <span class="math"><span class="math-var">n</span> = 0</span>).<br />
+            <strong>(c)</strong> Conjecture a closed formula for <span class="math"><span class="sum-stack"><span class="sum-top"><span class="math-var">n</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="math-var">k</span>=0</span></span><span class="math-var">F</span><sub>2<span class="math-var">k</span></sub></span> and prove it by induction.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            <strong>(b)</strong> Even though <span class="math">φ = (1+√5)/2</span> and <span class="math">ψ = (1−√5)/2</span> are irrational, both obey the <em>exact same</em> self-referential rule as Fibonacci numbers: <span class="math"><span class="math-var">x</span><sup>2</sup> = <span class="math-var">x</span> + 1</span>, hence <span class="math"><span class="math-var">x</span><sup><span class="math-var">n</span></sup> = <span class="math-var">x</span><sup><span class="math-var">n</span>−1</sup> + <span class="math-var">x</span><sup><span class="math-var">n</span>−2</sup></span>! Matching the first two values (<span class="math"><span class="math-var">n</span> = 0, 1</span>) locks in ALL values forever.<br />
+            <strong>(c)</strong> Every even Fibonacci number can be rewritten as a difference of two consecutive odd Fibonacci numbers: <span class="math"><span class="math-var">F</span><sub>2<span class="math-var">k</span></sub> = <span class="math-var">F</span><sub>2<span class="math-var">k</span>+1</sub> − <span class="math-var">F</span><sub>2<span class="math-var">k</span>−1</sub></span>, so adding them telescopes down to <span class="math"><span class="math-var">F</span><sub>2<span class="math-var">n</span>+1</sub> − <span class="math-var">F</span><sub>1</sub> = <span class="math-var">F</span><sub>2<span class="math-var">n</span>+1</sub> − 1</span>!
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="math"><span class="math-var">n</span> ∈ <span class="mathbb">ℕ</span> = {0, 1, 2, …}</span>: index variable vs. <span class="math"><span class="math-var">F</span><sub><span class="math-var">n</span></sub> ∈ <span class="mathbb">ℕ</span></span>: sequence value.</li>
+              <li><span class="math">φ := (1+√5)/2</span>, <span class="math">ψ := (1−√5)/2 ∈ <span class="mathbb">ℝ</span> \ <span class="mathbb">ℚ</span></span>: irrational roots of <span class="math"><span class="math-var">x</span><sup>2</sup> − <span class="math-var">x</span> − 1 = 0</span>, yet <span class="math">(φ<sup><span class="math-var">n</span></sup> − ψ<sup><span class="math-var">n</span></sup>)/√5 ∈ <span class="mathbb">ℤ</span></span>!</li>
+              <li><span class="math"><span class="sum-stack"><span class="sum-top"><span class="math-var">n</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="math-var">k</span>=0</span></span><span class="math-var">F</span><sub>2<span class="math-var">k</span></sub></span> (Kaiser I §4 4.11): dummy index <span class="math"><span class="math-var">k</span></span> runs <span class="math">0, …, <span class="math-var">n</span></span>; upper limit <span class="math"><span class="math-var">n</span></span> is free.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Tools at Your Disposal -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 Active Recall: What definitions, axioms, or theorems from the lecture script apply here? Click each card to check your memory.</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 1: Recursive Definition of Fₙ</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Fibonacci Recurrence</div>
+              <div class="tool-body"><span class="math"><span class="math-var">F</span><sub>0</sub> = 0, <span class="math-var">F</span><sub>1</sub> = 1</span>, and <span class="math"><span class="math-var">F</span><sub><span class="math-var">n</span></sub> = <span class="math-var">F</span><sub><span class="math-var">n</span>−1</sub> + <span class="math-var">F</span><sub><span class="math-var">n</span>−2</sub></span> (<span class="math"><span class="math-var">n</span> ≥ 2</span>).</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 2: Strong / Complete Induction</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Induction Variant (C) (Kaiser I §4 4.5; Zumbrägel Sec. 1)</div>
+              <div class="tool-body">Verify base cases <span class="math"><span class="math-var">n</span> = 0</span> and <span class="math"><span class="math-var">n</span> = 1</span>; assume <span class="math"><span class="math-var">A</span>(<span class="math-var">k</span>)</span> holds for all <span class="math"><span class="math-var">k</span> &lt; <span class="math-var">n</span></span> (specifically <span class="math"><span class="math-var">n</span> − 2</span> and <span class="math"><span class="math-var">n</span> − 1</span>) to prove <span class="math"><span class="math-var">A</span>(<span class="math-var">n</span>)</span> for <span class="math"><span class="math-var">n</span> ≥ 2</span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 3: Standard Induction</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Induction Variant (A) (Kaiser I §4 4.2, 4.5; Zumbrägel Thm. 1.4)</div>
+              <div class="tool-body">Verify base case <span class="math"><span class="math-var">A</span>(0)</span>; assume <span class="math"><span class="math-var">A</span>(<span class="math-var">n</span>)</span> and prove <span class="math"><span class="math-var">A</span>(<span class="math-var">n</span> + 1)</span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 4: Characteristic Quadratic</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Golden Ratio Identities</div>
+              <div class="tool-body"><span class="math">φ<sup>2</sup> = φ + 1</span>, <span class="math">ψ<sup>2</sup> = ψ + 1</span>, and <span class="math">φ − ψ = √5</span>.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Traps and Edge Cases -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Only checking ONE base case in (b):</strong> Because <span class="math"><span class="math-var">F</span><sub><span class="math-var">n</span></sub> = <span class="math-var">F</span><sub><span class="math-var">n</span>−1</sub> + <span class="math-var">F</span><sub><span class="math-var">n</span>−2</sub></span> reaches TWO steps back, checking only <span class="math"><span class="math-var">n</span> = 0</span> leaves <span class="math"><span class="math-var">n</span> = 1</span> unproved! You MUST verify BOTH <span class="math"><span class="math-var">n</span> = 0</span> and <span class="math"><span class="math-var">n</span> = 1</span>.</div>
+          <div class="trap-item"><strong>Trap 2 — Brute-forcing binomial expansions:</strong> Don't expand <span class="math">((1 ± √5)/2)<sup><span class="math-var">n</span></sup></span>! Factor out <span class="math">φ<sup><span class="math-var">n</span>−2</sup></span> and <span class="math">ψ<sup><span class="math-var">n</span>−2</sup></span> and apply <span class="math">φ + 1 = φ<sup>2</sup></span> and <span class="math">ψ + 1 = ψ<sup>2</sup></span>.</div>
+          <div class="trap-item"><strong>Trap 3 — Index slip in (c) at n → n + 1:</strong> For <span class="math"><span class="math-var">n</span> = 0</span>, the sum is <span class="math"><span class="math-var">F</span><sub>0</sub> = 0 = <span class="math-var">F</span><sub>1</sub> − 1</span>. In the induction step <span class="math"><span class="math-var">n</span> → <span class="math-var">n</span> + 1</span>, the target is <span class="math"><span class="math-var">F</span><sub>2(<span class="math-var">n</span>+1)+1</sub> − 1 = <span class="math-var">F</span><sub>2<span class="math-var">n</span>+3</sub> − 1</span> (NOT <span class="math"><span class="math-var">F</span><sub>2<span class="math-var">n</span>+2</sub> − 1</span>!).</div>
+        </div>
+      </article>
+
+      <!-- 5. Step-by-Step Interactive Resolution -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 1 · Part (a) — Compute F₂ through F₇</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Apply <span class="math"><span class="math-var">F</span><sub><span class="math-var">n</span></sub> = <span class="math-var">F</span><sub><span class="math-var">n</span>−1</sub> + <span class="math-var">F</span><sub><span class="math-var">n</span>−2</sub></span> step-by-step from <span class="math"><span class="math-var">F</span><sub>0</sub> = 0, <span class="math-var">F</span><sub>1</sub> = 1</span>. What are <span class="math"><span class="math-var">F</span><sub>2</sub>, …, <span class="math-var">F</span><sub>7</sub></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Each term is the sum of the two previous terms: <span class="math">0, 1, 1, 2, …</span></div>
+            <div class="solution-box">
+              <span class="math"><span class="math-var">F</span><sub>2</sub> = 1 + 0 = <strong>1</strong></span>,
+              <span class="math"><span class="math-var">F</span><sub>3</sub> = 1 + 1 = <strong>2</strong></span>,
+              <span class="math"><span class="math-var">F</span><sub>4</sub> = 2 + 1 = <strong>3</strong></span>,
+              <span class="math"><span class="math-var">F</span><sub>5</sub> = 3 + 2 = <strong>5</strong></span>,
+              <span class="math"><span class="math-var">F</span><sub>6</sub> = 5 + 3 = <strong>8</strong></span>,
+              <span class="math"><span class="math-var">F</span><sub>7</sub> = 8 + 5 = <strong>13</strong></span>.
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 2 · Part (b) — Helper identities for φ and ψ</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Let <span class="math">φ := (1 + √5)/2</span> and <span class="math">ψ := (1 − √5)/2</span>. Verify <span class="math">φ<sup>2</sup> = φ + 1</span>, <span class="math">ψ<sup>2</sup> = ψ + 1</span>, and <span class="math">φ − ψ = √5</span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Square <span class="math">(1 ± √5)/2</span> directly: <span class="math">(1 ± √5)<sup>2</sup> = 1 ± 2√5 + 5 = 6 ± 2√5</span>.</div>
+            <div class="solution-box">
+              <div class="math-block math-scroll">
+                φ<sup>2</sup> = <span class="frac"><span class="frac-num">(1 + √5)<sup>2</sup></span><span class="frac-den">4</span></span>
+                = <span class="frac"><span class="frac-num">6 + 2√5</span><span class="frac-den">4</span></span>
+                = <span class="frac"><span class="frac-num">3 + √5</span><span class="frac-den">2</span></span>
+                = <span class="frac"><span class="frac-num">1 + √5</span><span class="frac-den">2</span></span> + 1 = <span class="hl-blue">φ + 1</span>.
+              </div>
+              Analogously, <span class="math">ψ<sup>2</sup> = (6 − 2√5)/4 = (3 − √5)/2 = <span class="hl-purple">ψ + 1</span></span>.
+              And <span class="math">φ − ψ = ((1 + √5) − (1 − √5))/2 = 2√5 / 2 = <span class="hl-green">√5</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 3 · Part (b) — Strong Induction: Two Base Cases</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Why do we need TWO base cases here, and how do we verify Binet's formula at <span class="math"><span class="math-var">n</span> = 0</span> and <span class="math"><span class="math-var">n</span> = 1</span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Plug <span class="math"><span class="math-var">n</span> = 0</span> (using <span class="math"><span class="math-var">x</span><sup>0</sup> = 1</span>) and <span class="math"><span class="math-var">n</span> = 1</span> (using <span class="math">φ − ψ = √5</span>) into <span class="math">(1/√5)(φ<sup><span class="math-var">n</span></sup> − ψ<sup><span class="math-var">n</span></sup>)</span>.</div>
+            <div class="solution-box">
+              The recurrence has depth 2, so we verify:<br />
+              • <strong><span class="math"><span class="math-var">n</span> = 0</span>:</strong> <span class="math">(1/√5)(φ<sup>0</sup> − ψ<sup>0</sup>) = (1/√5)(1 − 1) = 0 = <span class="math-var">F</span><sub>0</sub></span> ✓<br />
+              • <strong><span class="math"><span class="math-var">n</span> = 1</span>:</strong> <span class="math">(1/√5)(φ<sup>1</sup> − ψ<sup>1</sup>) = (1/√5) · √5 = 1 = <span class="math-var">F</span><sub>1</sub></span> ✓
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 4 · Part (b) — Strong Induction Step (n ≥ 2)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Assume Binet's formula holds for all <span class="math"><span class="math-var">k</span> &lt; <span class="math-var">n</span></span> (specifically <span class="math"><span class="math-var">n</span> − 1</span> and <span class="math"><span class="math-var">n</span> − 2</span>). Substitute into <span class="math"><span class="math-var">F</span><sub><span class="math-var">n</span></sub> = <span class="math-var">F</span><sub><span class="math-var">n</span>−1</sub> + <span class="math-var">F</span><sub><span class="math-var">n</span>−2</sub></span> and simplify.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Group the <span class="math">φ</span>-terms together and the <span class="math">ψ</span>-terms together, factor out <span class="math">φ<sup><span class="math-var">n</span>−2</sup></span> and <span class="math">ψ<sup><span class="math-var">n</span>−2</sup></span>, then replace <span class="math">(φ + 1)</span> with <span class="math">φ<sup>2</sup></span>.</div>
+            <div class="solution-box">
+              <div class="math-block math-scroll">
+                <span class="math-var">F</span><sub><span class="math-var">n</span></sub> = <span class="math-var">F</span><sub><span class="math-var">n</span>−1</sub> + <span class="math-var">F</span><sub><span class="math-var">n</span>−2</sub><br />
+                = <span class="frac"><span class="frac-num">1</span><span class="frac-den">√5</span></span>(φ<sup><span class="math-var">n</span>−1</sup> − ψ<sup><span class="math-var">n</span>−1</sup>) + <span class="frac"><span class="frac-num">1</span><span class="frac-den">√5</span></span>(φ<sup><span class="math-var">n</span>−2</sup> − ψ<sup><span class="math-var">n</span>−2</sup>) &nbsp;&nbsp;<span style="font-size:0.8em;color:var(--text-soft);">[by IH]</span><br />
+                = <span class="frac"><span class="frac-num">1</span><span class="frac-den">√5</span></span><span style="font-size:1.15em;">[</span> φ<sup><span class="math-var">n</span>−2</sup><span class="hl-blue">(φ + 1)</span> − ψ<sup><span class="math-var">n</span>−2</sup><span class="hl-purple">(ψ + 1)</span> <span style="font-size:1.15em;">]</span><br />
+                = <span class="frac"><span class="frac-num">1</span><span class="frac-den">√5</span></span><span style="font-size:1.15em;">[</span> φ<sup><span class="math-var">n</span>−2</sup> · <span class="hl-blue">φ<sup>2</sup></span> − ψ<sup><span class="math-var">n</span>−2</sup> · <span class="hl-purple">ψ<sup>2</sup></span> <span style="font-size:1.15em;">]</span> = <span class="hl-green"><span class="frac"><span class="frac-num">1</span><span class="frac-den">√5</span></span>(φ<sup><span class="math-var">n</span></sup> − ψ<sup><span class="math-var">n</span></sup>)</span>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 5 · Part (c) — Spot the pattern &amp; state conjecture</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Compute <span class="math"><span class="math-var">S</span><sub><span class="math-var">n</span></sub> = <span class="math-var">F</span><sub>0</sub> + <span class="math-var">F</span><sub>2</sub> + … + <span class="math-var">F</span><sub>2<span class="math-var">n</span></sub></span> for <span class="math"><span class="math-var">n</span> = 0, 1, 2, 3</span> and compare with <span class="math"><span class="math-var">F</span><sub>1</sub>, <span class="math-var">F</span><sub>3</sub>, <span class="math-var">F</span><sub>5</sub>, <span class="math-var">F</span><sub>7</sub></span>. What is the formula?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box"><span class="math"><span class="math-var">S</span><sub>0</sub> = 0</span> (vs <span class="math"><span class="math-var">F</span><sub>1</sub> = 1</span>), <span class="math"><span class="math-var">S</span><sub>1</sub> = 1</span> (vs <span class="math"><span class="math-var">F</span><sub>3</sub> = 2</span>), <span class="math"><span class="math-var">S</span><sub>2</sub> = 4</span> (vs <span class="math"><span class="math-var">F</span><sub>5</sub> = 5</span>), <span class="math"><span class="math-var">S</span><sub>3</sub> = 12</span> (vs <span class="math"><span class="math-var">F</span><sub>7</sub> = 13</span>).</div>
+            <div class="solution-box">
+              Every partial sum is <span class="math">1</span> less than the next odd-indexed Fibonacci number!<br />
+              <strong>Conjecture:</strong> <span class="hl-green"><span class="math"><span class="sum-stack"><span class="sum-top"><span class="math-var">n</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="math-var">k</span>=0</span></span><span class="math-var">F</span><sub>2<span class="math-var">k</span></sub> = <span class="math-var">F</span><sub>2<span class="math-var">n</span>+1</sub> − 1</span></span> for all <span class="math"><span class="math-var">n</span> ∈ <span class="mathbb">ℕ</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 6 · Part (c) — Prove the conjecture by induction</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Execute the base case (<span class="math"><span class="math-var">n</span> = 0</span>) and induction step (<span class="math"><span class="math-var">n</span> → <span class="math-var">n</span> + 1</span>) for <span class="math"><span class="sum-stack"><span class="sum-top"><span class="math-var">n</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="math-var">k</span>=0</span></span><span class="math-var">F</span><sub>2<span class="math-var">k</span></sub> = <span class="math-var">F</span><sub>2<span class="math-var">n</span>+1</sub> − 1</span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Split off the last term <span class="math"><span class="math-var">F</span><sub>2(<span class="math-var">n</span>+1)</sub> = <span class="math-var">F</span><sub>2<span class="math-var">n</span>+2</sub></span>, apply IH to the first <span class="math"><span class="math-var">n</span> + 1</span> terms, then combine <span class="math"><span class="math-var">F</span><sub>2<span class="math-var">n</span>+1</sub> + <span class="math-var">F</span><sub>2<span class="math-var">n</span>+2</sub></span> via the Fibonacci recurrence!</div>
+            <div class="solution-box">
+              <strong>Base case (<span class="math"><span class="math-var">n</span> = 0</span>):</strong> LHS = <span class="math"><span class="math-var">F</span><sub>0</sub> = 0</span>; RHS = <span class="math"><span class="math-var">F</span><sub>1</sub> − 1 = 1 − 1 = 0</span> ✓.<br />
+              <strong>IH:</strong> Assume <span class="math"><span class="sum-stack"><span class="sum-top"><span class="math-var">n</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="math-var">k</span>=0</span></span><span class="math-var">F</span><sub>2<span class="math-var">k</span></sub> = <span class="math-var">F</span><sub>2<span class="math-var">n</span>+1</sub> − 1</span> for a fixed <span class="math"><span class="math-var">n</span> ∈ <span class="mathbb">ℕ</span></span>.<br />
+              <strong>IS (<span class="math"><span class="math-var">n</span> → <span class="math-var">n</span> + 1</span>):</strong>
+              <div class="math-block math-scroll">
+                <span class="sum-stack"><span class="sum-top"><span class="math-var">n</span>+1</span><span class="sum-sym">∑</span><span class="sum-bot"><span class="math-var">k</span>=0</span></span><span class="math-var">F</span><sub>2<span class="math-var">k</span></sub>
+                = <span style="font-size:1.15em;">(</span><span class="sum-stack"><span class="sum-top"><span class="math-var">n</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="math-var">k</span>=0</span></span><span class="math-var">F</span><sub>2<span class="math-var">k</span></sub><span style="font-size:1.15em;">)</span> + <span class="math-var">F</span><sub>2<span class="math-var">n</span>+2</sub>
+                = (<span class="math-var">F</span><sub>2<span class="math-var">n</span>+1</sub> − 1) + <span class="math-var">F</span><sub>2<span class="math-var">n</span>+2</sub>
+                = (<span class="math-var">F</span><sub>2<span class="math-var">n</span>+2</sub> + <span class="math-var">F</span><sub>2<span class="math-var">n</span>+1</sub>) − 1
+                = <span class="hl-green"><span class="math-var">F</span><sub>2<span class="math-var">n</span>+3</sub> − 1</span> = <span class="math-var">F</span><sub>2(<span class="math-var">n</span>+1)+1</sub> − 1. ✓
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Sandbox 3 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 3 — Binet Cancellation &amp; Even-Sum Telescope Explorer</h3>
+          <div style="margin-bottom: 16px;">
+            <strong>Panel A — Binet Dissector</strong>
+            <div class="slider-row">
+              <label for="fibNRange"><strong>n = <span id="fibNVal">5</span></strong></label>
+              <input id="fibNRange" type="range" min="0" max="12" value="5" />
+            </div>
+            <div class="fib-strip" id="fibStrip"></div>
+            <div class="status-grid" id="binetStats"></div>
+          </div>
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;" />
+          <div>
+            <strong>Panel B — Even-Sum &amp; Telescope Checker</strong>
+            <div class="slider-row">
+              <label for="fibMRange"><strong>m = <span id="fibMVal">3</span></strong></label>
+              <input id="fibMRange" type="range" min="0" max="6" value="3" />
+            </div>
+            <div id="evenSumDisplay"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 3</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p><strong>a)</strong> <span class="math"><span class="math-var">F</span><sub>2</sub> = 1, <span class="math-var">F</span><sub>3</sub> = 2, <span class="math-var">F</span><sub>4</sub> = 3, <span class="math-var">F</span><sub>5</sub> = 5, <span class="math-var">F</span><sub>6</sub> = 8, <span class="math-var">F</span><sub>7</sub> = 13</span>.</p>
+            <p><strong>b)</strong> Set <span class="math">φ := (1 + √5)/2</span> and <span class="math">ψ := (1 − √5)/2</span>. Direct calculation shows <span class="math">φ<sup>2</sup> = (6 + 2√5)/4 = φ + 1</span>, <span class="math">ψ<sup>2</sup> = ψ + 1</span>, and <span class="math">φ − ψ = √5</span>. We prove <span class="math"><span class="math-var">F</span><sub><span class="math-var">n</span></sub> = (1/√5)(φ<sup><span class="math-var">n</span></sup> − ψ<sup><span class="math-var">n</span></sup>)</span> by strong induction on <span class="math"><span class="math-var">n</span> ∈ <span class="mathbb">ℕ</span></span> (Kaiser I §4 4.5(C)).<br />
+            <em>Base cases:</em> For <span class="math"><span class="math-var">n</span> = 0</span>, <span class="math">(1/√5)(1 − 1) = 0 = <span class="math-var">F</span><sub>0</sub></span>. For <span class="math"><span class="math-var">n</span> = 1</span>, <span class="math">(1/√5)(φ − ψ) = √5/√5 = 1 = <span class="math-var">F</span><sub>1</sub></span>.<br />
+            <em>Induction step:</em> Let <span class="math"><span class="math-var">n</span> ≥ 2</span> and assume the formula holds for all <span class="math"><span class="math-var">k</span> &lt; <span class="math-var">n</span></span>. Then
+            <span class="math"><span class="math-var">F</span><sub><span class="math-var">n</span></sub> = <span class="math-var">F</span><sub><span class="math-var">n</span>−1</sub> + <span class="math-var">F</span><sub><span class="math-var">n</span>−2</sub> = (1/√5)[φ<sup><span class="math-var">n</span>−2</sup>(φ + 1) − ψ<sup><span class="math-var">n</span>−2</sup>(ψ + 1)] = (1/√5)(φ<sup><span class="math-var">n</span></sup> − ψ<sup><span class="math-var">n</span></sup>)</span>.</p>
+            <p><strong>c)</strong> <em>Conjecture:</em> <span class="math"><span class="sum-stack"><span class="sum-top"><span class="math-var">n</span></span><span class="sum-sym">∑</span><span class="sum-bot"><span class="math-var">k</span>=0</span></span><span class="math-var">F</span><sub>2<span class="math-var">k</span></sub> = <span class="math-var">F</span><sub>2<span class="math-var">n</span>+1</sub> − 1</span> for all <span class="math"><span class="math-var">n</span> ∈ <span class="mathbb">ℕ</span></span>.<br />
+            <em>Proof by induction:</em> For <span class="math"><span class="math-var">n</span> = 0</span>, <span class="math"><span class="math-var">F</span><sub>0</sub> = 0 = <span class="math-var">F</span><sub>1</sub> − 1</span>. Assuming the identity for <span class="math"><span class="math-var">n</span></span>, we obtain
+            <span class="math"><span class="sum-stack"><span class="sum-top"><span class="math-var">n</span>+1</span><span class="sum-sym">∑</span><span class="sum-bot"><span class="math-var">k</span>=0</span></span><span class="math-var">F</span><sub>2<span class="math-var">k</span></sub> = (<span class="math-var">F</span><sub>2<span class="math-var">n</span>+1</sub> − 1) + <span class="math-var">F</span><sub>2<span class="math-var">n</span>+2</sub> = <span class="math-var">F</span><sub>2<span class="math-var">n</span>+3</sub> − 1 = <span class="math-var">F</span><sub>2(<span class="math-var">n</span>+1)+1</sub> − 1</span>. <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: EXERCISE 4 (A WRONG PROOF)
+         ======================================================================= -->
+    <section class="exercise-panel" id="panel-ex4" data-ex="ex4" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 4 (A wrong proof) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex4">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex4')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex4')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- 1. Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p>We "prove" the following statement using mathematical induction. What is wrong here?</p>
+        <blockquote style="margin: 10px 0; padding: 12px 16px; border-left: 4px solid var(--accent); background: var(--bg-subtle); border-radius: 0 8px 8px 0;">
+          <p style="margin-top: 0;">Let <span class="math"><span class="math-var">l</span><sub>1</sub>, …, <span class="math-var">l</span><sub><span class="math-var">n</span></sub></span> for <span class="math"><span class="math-var">n</span> ≥ 2</span> be distinct lines in the plane, no two of which are parallel. Then all of these lines have a point in common.</p>
+          <p style="margin-bottom: 0;"><em>Proof.</em> The statement holds for <span class="math"><span class="math-var">n</span> = 2</span>, because two non-parallel lines intersect.<br />
+          Now suppose that the statement holds for <span class="math"><span class="math-var">n</span></span>, and that <span class="math"><span class="math-var">l</span><sub>1</sub>, …, <span class="math-var">l</span><sub><span class="math-var">n</span>+1</sub></span> are <span class="math"><span class="math-var">n</span> + 1</span> pairwise non-parallel lines. By the induction hypothesis, the <span class="math"><span class="math-var">n</span></span> lines <span class="math"><span class="math-var">l</span><sub>1</sub>, …, <span class="math-var">l</span><sub><span class="math-var">n</span></sub></span> have a point <span class="math"><span class="math-var">x</span></span> in common, and likewise the <span class="math"><span class="math-var">n</span></span> lines <span class="math"><span class="math-var">l</span><sub>2</sub>, …, <span class="math-var">l</span><sub><span class="math-var">n</span>+1</sub></span> share a point <span class="math"><span class="math-var">y</span></span>.<br />
+          Therefore the lines <span class="math"><span class="math-var">l</span><sub>2</sub></span> and <span class="math"><span class="math-var">l</span><sub><span class="math-var">n</span></sub></span> contain both <span class="math"><span class="math-var">x</span></span> and <span class="math"><span class="math-var">y</span></span>. However, since they are not parallel, they intersect at exactly one point <span class="math"><span class="math-var">x</span> = <span class="math-var">y</span></span>. Consequently, all <span class="math"><span class="math-var">n</span> + 1</span> lines have this point in common.</p>
+        </blockquote>
+        <details style="margin-top: 10px;">
+          <summary style="cursor: pointer; font-size: 0.84rem; font-weight: 700; color: var(--amber);">📝 OCR Verification Callout (Click to inspect)</summary>
+          <div style="font-size: 0.84rem; color: var(--text-muted); padding: 8px 12px; background: var(--amber-bg); border-radius: 6px; margin-top: 6px;">
+            Raw PDF OCR occasionally drops italic <span class="math"><span class="math-var">x</span></span> in "have a point <em>x</em> in common" and "contain both <em>x</em> and <em>y</em>". The next sentence explicitly writes <span class="math"><span class="math-var">x</span> = <span class="math-var">y</span></span>, confirming the exact mathematical reading above.
+          </div>
+        </details>
+      </article>
+
+      <!-- 2. Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            A flawed induction "proof" claiming that for every <span class="math"><span class="math-var">n</span> ≥ 2</span>, any <span class="math"><span class="math-var">n</span></span> distinct pairwise non-parallel lines <span class="math"><span class="math-var">l</span><sub>1</sub>, …, <span class="math-var">l</span><sub><span class="math-var">n</span></sub></span> in the plane share a common point.
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            Pinpoint the <strong>exact logical error</strong> in the induction argument (and demonstrate that the claimed theorem is false for <span class="math"><span class="math-var">n</span> ≥ 3</span>).
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            Think of induction as a row of dominoes: the base case knocks over domino #2, and the induction step must ensure domino <span class="math"><span class="math-var">k</span></span> knocks over domino <span class="math"><span class="math-var">k</span> + 1</span> for <strong>every</strong> <span class="math"><span class="math-var">k</span> ≥ 2</span>. Here, domino #2 falls (true!), and domino #3 WOULD knock over #4, #4 → #5, etc. — EXCEPT the bridge from #2 to #3 is broken! The proof relies on two overlapping lines <span class="math"><span class="math-var">l</span><sub>2</sub></span> and <span class="math"><span class="math-var">l</span><sub><span class="math-var">n</span></sub></span> being <em>distinct</em> to force <span class="math"><span class="math-var">x</span> = <span class="math-var">y</span></span>, but at <span class="math"><span class="math-var">n</span> = 2</span> both labels point to the <strong>exact same single line <span class="math"><span class="math-var">l</span><sub>2</sub></span></strong>!
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="math"><span class="math-var">l</span><sub>1</sub>, …, <span class="math-var">l</span><sub><span class="math-var">n</span></sub> ⊂ <span class="mathbb">ℝ</span><sup>2</sup></span>: distinct straight lines (infinite sets of points in the plane).</li>
+              <li><span class="math"><span class="math-var">x</span>, <span class="math-var">y</span> ∈ <span class="mathbb">ℝ</span><sup>2</sup></span>: individual points in the plane.</li>
+              <li><span class="math"><span class="math-var">A</span>(<span class="math-var">n</span>)</span>: statement "Any <span class="math"><span class="math-var">n</span></span> distinct pairwise non-parallel lines have a common point".</li>
+              <li><span class="math">{<span class="math-var">l</span><sub>2</sub>, …, <span class="math-var">l</span><sub><span class="math-var">n</span></sub>}</span>: overlap of <span class="math">{<span class="math-var">l</span><sub>1</sub>, …, <span class="math-var">l</span><sub><span class="math-var">n</span></sub>}</span> and <span class="math">{<span class="math-var">l</span><sub>2</sub>, …, <span class="math-var">l</span><sub><span class="math-var">n</span>+1</sub>}</span>, which has cardinality <strong><span class="math"><span class="math-var">n</span> − 1</span></strong> (size 1 when <span class="math"><span class="math-var">n</span> = 2</span>; size ≥ 2 when <span class="math"><span class="math-var">n</span> ≥ 3</span>).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Tools at Your Disposal -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 Active Recall: What definitions, axioms, or theorems from the lecture script apply here? Click each card to check your memory.</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 1: Induction from n₀ = 2</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Induction Variant (A) (Kaiser I §4 4.5; Zumbrägel Sec. 1)</div>
+              <div class="tool-body">Requires BOTH (1) Base case <span class="math"><span class="math-var">A</span>(2)</span>, AND (2) Induction step <span class="math"><span class="math-var">A</span>(<span class="math-var">n</span>) ⇒ <span class="math-var">A</span>(<span class="math-var">n</span> + 1)</span> valid for <strong>ALL</strong> <span class="math"><span class="math-var">n</span> ≥ 2</span> (in particular for <span class="math"><span class="math-var">n</span> = 2</span>!).</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 2: Plane Incidence Geometry</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Intersection of Lines in ℝ²</div>
+              <div class="tool-body">Two <em>distinct</em> non-parallel lines intersect in a unique point; a <em>single</em> line contains infinitely many distinct points (<span class="math"><span class="math-var">x</span>, <span class="math-var">y</span> ∈ <span class="math-var">l</span><sub>2</sub></span> does NOT imply <span class="math"><span class="math-var">x</span> = <span class="math-var">y</span></span>).</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Tool 3: Counterexample</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Triangle Counterexample for n = 3</div>
+              <div class="tool-body">Three pairwise non-parallel lines forming a triangle (e.g., <span class="math"><span class="math-var">y</span> = 0</span>, <span class="math"><span class="math-var">x</span> = 0</span>, <span class="math"><span class="math-var">x</span> + <span class="math-var">y</span> = 1</span>) disprove <span class="math"><span class="math-var">A</span>(3)</span>.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Traps and Edge Cases -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Saying "the induction hypothesis assumes what we want to prove":</strong> WRONG! Assuming <span class="math"><span class="math-var">A</span>(<span class="math-var">n</span>)</span> to prove <span class="math"><span class="math-var">A</span>(<span class="math-var">n</span> + 1)</span> is completely legal in induction (Kaiser I §4 4.4). That is NOT the bug!</div>
+          <div class="trap-item"><strong>Trap 2 — Claiming the induction step fails for all n:</strong> The step <span class="math"><span class="math-var">A</span>(<span class="math-var">n</span>) ⇒ <span class="math-var">A</span>(<span class="math-var">n</span> + 1)</span> IS genuinely valid for all <span class="math"><span class="math-var">n</span> ≥ 3</span> because <span class="math"><span class="math-var">l</span><sub>2</sub> ≠ <span class="math-var">l</span><sub><span class="math-var">n</span></sub></span>. The flaw happens <em>exclusively</em> at <span class="math"><span class="math-var">n</span> = 2 → 3</span>.</div>
+          <div class="trap-item"><strong>Trap 3 — Giving only a counterexample without pinpointing the broken line:</strong> A triangle proves the <em>statement</em> is false, but the question asks <em>"What is wrong here?"</em> — you must identify <span class="math"><span class="math-var">l</span><sub>2</sub> = <span class="math-var">l</span><sub><span class="math-var">n</span></sub></span> at <span class="math"><span class="math-var">n</span> = 2</span>.</div>
+        </div>
+      </article>
+
+      <!-- 5. Step-by-Step Interactive Resolution -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 1 — Check whether the claim is true (n = 3)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Before dissecting the proof, is the claim even true for <span class="math"><span class="math-var">n</span> = 3</span>? Construct three distinct pairwise non-parallel lines in <span class="math"><span class="mathbb">ℝ</span><sup>2</sup></span> with no common point.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Draw a triangle!</div>
+            <div class="solution-box">
+              <strong>False for <span class="math"><span class="math-var">n</span> = 3</span>.</strong> Counterexample: <span class="math"><span class="math-var">l</span><sub>1</sub>: <span class="math-var">y</span> = 0</span>, <span class="math"><span class="math-var">l</span><sub>2</sub>: <span class="math-var">x</span> = 0</span>, <span class="math"><span class="math-var">l</span><sub>3</sub>: <span class="math-var">x</span> + <span class="math-var">y</span> = 1</span>.
+              They are pairwise non-parallel, yet <span class="math"><span class="math-var">l</span><sub>1</sub> ∩ <span class="math-var">l</span><sub>2</sub> = {(0,0)}</span>, <span class="math"><span class="math-var">l</span><sub>1</sub> ∩ <span class="math-var">l</span><sub>3</sub> = {(1,0)}</span>, <span class="math"><span class="math-var">l</span><sub>2</sub> ∩ <span class="math-var">l</span><sub>3</sub> = {(0,1)}</span>, so <span class="math"><span class="math-var">l</span><sub>1</sub> ∩ <span class="math-var">l</span><sub>2</sub> ∩ <span class="math-var">l</span><sub>3</sub> = ∅</span>.
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 2 — Audit the Base Case (n = 2)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Is there any error in the base case <span class="math"><span class="math-var">n</span> = 2</span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Can two distinct non-parallel lines in the Euclidean plane fail to intersect?</div>
+            <div class="solution-box">
+              <span class="hl-green">No error here.</span> Any two distinct non-parallel lines in the plane intersect at exactly one point. So <span class="math"><span class="math-var">A</span>(2)</span> is true.
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 3 — Audit the Induction Step at n = 2 (n → 3)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Plug <span class="math"><span class="math-var">n</span> = 2</span> explicitly into every sentence of the induction step. Which exact claim collapses?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Look at the overlap of <span class="math">{<span class="math-var">l</span><sub>1</sub>, <span class="math-var">l</span><sub>2</sub>}</span> and <span class="math">{<span class="math-var">l</span><sub>2</sub>, <span class="math-var">l</span><sub>3</sub>}</span>, and compare the indices in "the lines <span class="math"><span class="math-var">l</span><sub>2</sub></span> and <span class="math"><span class="math-var">l</span><sub><span class="math-var">n</span></sub></span>".</div>
+            <div class="solution-box">
+              When <span class="math"><span class="math-var">n</span> = 2</span>, the two subsets are <span class="math">{<span class="math-var">l</span><sub>1</sub>, <span class="math-var">l</span><sub>2</sub>}</span> (meeting at <span class="math"><span class="math-var">x</span></span>) and <span class="math">{<span class="math-var">l</span><sub>2</sub>, <span class="math-var">l</span><sub>3</sub>}</span> (meeting at <span class="math"><span class="math-var">y</span></span>).
+              Their overlap is <span class="math">{<span class="math-var">l</span><sub>2</sub>}</span> — a <strong>single line</strong>!
+              The proof claims <em>"the lines <span class="math"><span class="math-var">l</span><sub>2</sub></span> and <span class="math"><span class="math-var">l</span><sub><span class="math-var">n</span></sub></span> contain both <span class="math"><span class="math-var">x</span></span> and <span class="math"><span class="math-var">y</span></span>. Since they are not parallel, they intersect at exactly one point <span class="math"><span class="math-var">x</span> = <span class="math-var">y</span></span>."</em>
+              For <span class="math"><span class="math-var">n</span> = 2</span>, <span class="hl-red"><span class="math"><span class="math-var">l</span><sub>2</sub></span> and <span class="math"><span class="math-var">l</span><sub><span class="math-var">n</span></sub></span> are the exact same line (<span class="math"><span class="math-var">l</span><sub>2</sub> = <span class="math-var">l</span><sub>2</sub></span>)</span>! Knowing <span class="math"><span class="math-var">x</span>, <span class="math-var">y</span> ∈ <span class="math-var">l</span><sub>2</sub></span> does NOT force <span class="math"><span class="math-var">x</span> = <span class="math-var">y</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 4 — Why this breaks the entire induction</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Why does this single failure at <span class="math"><span class="math-var">n</span> = 2</span> invalidate the entire induction proof?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Recall Variant (A) of induction (Kaiser I §4 4.5): what quantifier governs <span class="math"><span class="math-var">n</span></span> in the induction step?</div>
+            <div class="solution-box">
+              Induction requires <span class="math"><span class="math-var">A</span>(<span class="math-var">n</span>) ⇒ <span class="math-var">A</span>(<span class="math-var">n</span> + 1)</span> to hold for <strong>every</strong> <span class="math"><span class="math-var">n</span> ≥ 2</span>.
+              Because the argument silently assumes <span class="math"><span class="math-var">n</span> ≥ 3</span> (so that <span class="math"><span class="math-var">l</span><sub>2</sub> ≠ <span class="math-var">l</span><sub><span class="math-var">n</span></sub></span>), the chain breaks at the very first step <span class="math"><span class="math-var">A</span>(2) ⇏ <span class="math-var">A</span>(3)</span>.
+              Thus <span class="math"><span class="math-var">A</span>(3)</span> is never established, and none of <span class="math"><span class="math-var">A</span>(3), <span class="math-var">A</span>(4), …</span> follow! (Classic Pólya "all horses have the same color" fallacy.)
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Sandbox 4 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 4 — Line-Overlap SVG Proof Debugger</h3>
+          <div class="preset-row">
+            <button type="button" class="btn-sm btn-primary" id="ex4Btn2" onclick="renderEx4(2)">n = 2 (3 lines — BROKEN!)</button>
+            <button type="button" class="btn-sm" id="ex4Btn3" onclick="renderEx4(3)">n = 3 (4 lines — overlap ≥ 2)</button>
+            <button type="button" class="btn-sm" id="ex4Btn4" onclick="renderEx4(4)">n = 4 (5 lines — overlap ≥ 2)</button>
+          </div>
+          <div class="svg-stage" id="ex4SvgStage"></div>
+          <div id="ex4Diagnostic"></div>
+          <div class="domino-chain" aria-label="Induction Domino Chain">
+            <span class="domino ok">A(2) ✓</span>
+            <span style="color: var(--red); font-weight: 900;">—✗→</span>
+            <span class="domino broken">A(3) ?</span>
+            <span>→</span>
+            <span class="domino unknown">A(4)</span>
+            <span>→</span>
+            <span class="domino unknown">A(5)</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam answer for Exercise 4</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p>The induction step fails for <span class="math"><span class="math-var">n</span> = 2</span> (the transition from <span class="math"><span class="math-var">n</span> = 2</span> to <span class="math"><span class="math-var">n</span> + 1 = 3</span>).</p>
+            <p>Specifically, the proof claims that <span class="math"><span class="math-var">l</span><sub>2</sub></span> and <span class="math"><span class="math-var">l</span><sub><span class="math-var">n</span></sub></span> are two non-parallel lines containing both <span class="math"><span class="math-var">x</span></span> and <span class="math"><span class="math-var">y</span></span>, and therefore intersect at a unique point <span class="math"><span class="math-var">x</span> = <span class="math-var">y</span></span>. However, when <span class="math"><span class="math-var">n</span> = 2</span>, we have <span class="math"><span class="math-var">l</span><sub>2</sub> = <span class="math-var">l</span><sub><span class="math-var">n</span></sub></span>: the overlap of <span class="math">{<span class="math-var">l</span><sub>1</sub>, <span class="math-var">l</span><sub>2</sub>}</span> and <span class="math">{<span class="math-var">l</span><sub>2</sub>, <span class="math-var">l</span><sub>3</sub>}</span> consists of only the single line <span class="math"><span class="math-var">l</span><sub>2</sub></span>. Since a single line contains infinitely many distinct points, <span class="math"><span class="math-var">x</span>, <span class="math-var">y</span> ∈ <span class="math-var">l</span><sub>2</sub></span> does not imply <span class="math"><span class="math-var">x</span> = <span class="math-var">y</span></span>.</p>
+            <p>By the principle of mathematical induction (Kaiser I §4 4.5), the step <span class="math"><span class="math-var">A</span>(<span class="math-var">n</span>) ⇒ <span class="math-var">A</span>(<span class="math-var">n</span> + 1)</span> must hold for <em>all</em> <span class="math"><span class="math-var">n</span> ≥ 2</span>. Because it breaks at <span class="math"><span class="math-var">n</span> = 2</span>, the proof is invalid. Indeed, the statement is false for <span class="math"><span class="math-var">n</span> = 3</span>, as shown by the triangle formed by <span class="math"><span class="math-var">y</span> = 0</span>, <span class="math"><span class="math-var">x</span> = 0</span>, and <span class="math"><span class="math-var">x</span> + <span class="math-var">y</span> = 1</span>. <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+  </div>
+
+  <!-- =========================================================================
+       VANILLA JAVASCRIPT (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         STATE & PERSISTENCE KEYS
+         ----------------------------------------------------------------------- */
+      const THEME_KEY = 'linalg1_sheet01_theme';
+      const TRACKER_KEY = 'linalg1_sheet01_tracker';
+      const EX_IDS = ['ex1', 'ex2', 'ex3', 'ex4'];
+
+      let quizMode = true; // Quiz Mode ON by default
+      let activeEx = 'ex1';
+      let focusedStepIdx = -1;
+      let ex2Domain = 'N0'; // 'N0' or 'Npos'
+      let trackerState = {};
+
+      /* -----------------------------------------------------------------------
+         THEME TOGGLE
+         ----------------------------------------------------------------------- */
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+          themeIcon.textContent = '☀️';
+          themeLabel.textContent = 'Light';
+        } else {
+          themeIcon.textContent = '🌙';
+          themeLabel.textContent = 'Dark';
+        }
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+
+      const savedTheme = (() => {
+        try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; }
+      })();
+      applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+      themeToggleBtn.addEventListener('click', () => {
+        const curr = document.documentElement.getAttribute('data-theme');
+        applyTheme(curr === 'dark' ? 'light' : 'dark');
+      });
+
+      /* -----------------------------------------------------------------------
+         GLOBAL QUIZ MODE / STUDY MODE TOGGLE
+         ----------------------------------------------------------------------- */
+      const modeToggleBtn = document.getElementById('modeToggleBtn');
+      const modeIcon = document.getElementById('modeIcon');
+      const modeLabel = document.getElementById('modeLabel');
+
+      function updateModeUI() {
+        if (quizMode) {
+          modeToggleBtn.className = 'btn-mode-quiz';
+          modeToggleBtn.setAttribute('aria-pressed', 'true');
+          modeIcon.textContent = '🧠';
+          modeLabel.textContent = 'Quiz Mode: ON';
+        } else {
+          modeToggleBtn.className = 'btn-mode-study';
+          modeToggleBtn.setAttribute('aria-pressed', 'false');
+          modeIcon.textContent = '📖';
+          modeLabel.textContent = 'Study Mode: ON';
+        }
+
+        // Sync Tools cards
+        document.querySelectorAll('[data-tool]').forEach((card) => {
+          const isRevealed = card.getAttribute('data-revealed') === 'true';
+          const mask = card.querySelector('.tool-mask-msg');
+          const content = card.querySelector('.tool-content');
+          if (!quizMode || isRevealed) {
+            card.classList.remove('masked');
+            mask.style.display = 'none';
+            content.style.display = 'block';
+          } else {
+            card.classList.add('masked');
+            mask.style.display = 'flex';
+            content.style.display = 'none';
+          }
+        });
+
+        // Sync Recall prompts
+        document.querySelectorAll('.recall-prompt').forEach((el) => {
+          el.style.display = quizMode ? 'block' : 'none';
+        });
+
+        // Sync Step cards
+        document.querySelectorAll('[data-step]').forEach((card) => {
+          const solRevealed = card.getAttribute('data-sol-revealed') === 'true';
+          const hintRevealed = card.getAttribute('data-hint-revealed') === 'true';
+          const solBox = card.querySelector('.solution-box');
+          const hintBox = card.querySelector('.hint-box');
+          const solBtn = card.querySelector('[data-toggle-sol]');
+          const hintBtn = card.querySelector('[data-toggle-hint]');
+
+          if (!quizMode || solRevealed) {
+            solBox.classList.add('visible');
+            solBtn.textContent = '🙈 Hide Step';
+          } else {
+            solBox.classList.remove('visible');
+            solBtn.textContent = '👁 Reveal Step';
+          }
+
+          if (hintRevealed) {
+            hintBox.classList.add('visible');
+            hintBtn.textContent = '💡 Hide Hint';
+          } else {
+            hintBox.classList.remove('visible');
+            hintBtn.textContent = '💡 Show Hint';
+          }
+        });
+      }
+
+      modeToggleBtn.addEventListener('click', () => {
+        quizMode = !quizMode;
+        updateModeUI();
+      });
+
+      /* -----------------------------------------------------------------------
+         TOOLS & STEP CARD INTERACTIONS
+         ----------------------------------------------------------------------- */
+      document.querySelectorAll('[data-tool]').forEach((card) => {
+        card.addEventListener('click', () => {
+          if (card.classList.contains('masked')) {
+            card.setAttribute('data-revealed', 'true');
+            updateModeUI();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-step]').forEach((card) => {
+        const hintBtn = card.querySelector('[data-toggle-hint]');
+        const solBtn = card.querySelector('[data-toggle-sol]');
+
+        hintBtn.addEventListener('click', () => {
+          const curr = card.getAttribute('data-hint-revealed') === 'true';
+          card.setAttribute('data-hint-revealed', curr ? 'false' : 'true');
+          updateModeUI();
+        });
+
+        solBtn.addEventListener('click', () => {
+          const curr = card.getAttribute('data-sol-revealed') === 'true';
+          card.setAttribute('data-sol-revealed', curr ? 'false' : 'true');
+          updateModeUI();
+        });
+      });
+
+      window.revealAllInExercise = function (exId) {
+        const panel = document.getElementById('panel-' + exId);
+        if (!panel) return;
+        panel.querySelectorAll('[data-tool]').forEach((c) => c.setAttribute('data-revealed', 'true'));
+        panel.querySelectorAll('[data-step]').forEach((c) => {
+          c.setAttribute('data-hint-revealed', 'true');
+          c.setAttribute('data-sol-revealed', 'true');
+        });
+        updateModeUI();
+      };
+
+      window.resetAllInExercise = function (exId) {
+        const panel = document.getElementById('panel-' + exId);
+        if (!panel) return;
+        panel.querySelectorAll('[data-tool]').forEach((c) => c.setAttribute('data-revealed', 'false'));
+        panel.querySelectorAll('[data-step]').forEach((c) => {
+          c.setAttribute('data-hint-revealed', 'false');
+          c.setAttribute('data-sol-revealed', 'false');
+        });
+        if (!quizMode) quizMode = true;
+        updateModeUI();
+      };
+
+      /* -----------------------------------------------------------------------
+         TABS & CONFIDENCE TRACKER (LOCALSTORAGE)
+         ----------------------------------------------------------------------- */
+      function loadTracker() {
+        try {
+          const raw = localStorage.getItem(TRACKER_KEY);
+          trackerState = raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          trackerState = {};
+        }
+      }
+
+      function saveTracker() {
+        try { localStorage.setItem(TRACKER_KEY, JSON.stringify(trackerState)); } catch (e) {}
+      }
+
+      function renderTrackerUI() {
+        let soloCount = 0;
+        EX_IDS.forEach((exId) => {
+          const status = trackerState[exId] || '';
+          if (status === 'solo') soloCount++;
+
+          const dot = document.getElementById('dot-' + exId);
+          if (dot) {
+            dot.className = 'tab-dot' + (status ? ' ' + status : '');
+          }
+
+          const group = document.querySelector(`[data-tracker="${exId}"]`);
+          if (group) {
+            group.querySelectorAll('.tracker-btn').forEach((btn) => {
+              const s = btn.getAttribute('data-status');
+              btn.classList.remove('active-solo', 'active-hints', 'active-redrill');
+              if (s === status) {
+                btn.classList.add('active-' + s);
+              }
+            });
+          }
+        });
+        document.getElementById('progressText').textContent = `${soloCount}/4 Solo`;
+      }
+
+      document.querySelectorAll('[data-tracker]').forEach((group) => {
+        const exId = group.getAttribute('data-tracker');
+        group.querySelectorAll('.tracker-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const s = btn.getAttribute('data-status');
+            trackerState[exId] = trackerState[exId] === s ? '' : s;
+            saveTracker();
+            renderTrackerUI();
+          });
+        });
+      });
+
+      function switchTab(exId) {
+        activeEx = exId;
+        focusedStepIdx = -1;
+        clearStepFocus();
+
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const isMatch = b.getAttribute('data-tab') === exId;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+
+        document.querySelectorAll('.exercise-panel').forEach((p) => {
+          p.classList.toggle('active', p.getAttribute('data-ex') === exId);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      /* -----------------------------------------------------------------------
+         KEYBOARD SHORTCUTS (1–4, ←/→, H)
+         ----------------------------------------------------------------------- */
+      function getActiveSteps() {
+        const panel = document.getElementById('panel-' + activeEx);
+        return panel ? Array.from(panel.querySelectorAll('[data-step]')) : [];
+      }
+
+      function clearStepFocus() {
+        document.querySelectorAll('.step-card.kbd-focused').forEach((el) => el.classList.remove('kbd-focused'));
+      }
+
+      function focusStep(idx) {
+        const steps = getActiveSteps();
+        if (!steps.length) return;
+        focusedStepIdx = Math.max(0, Math.min(steps.length - 1, idx));
+        clearStepFocus();
+        const card = steps[focusedStepIdx];
+        card.classList.add('kbd-focused');
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.key >= '1' && e.key <= '4') {
+          switchTab('ex' + e.key);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          focusStep(focusedStepIdx + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          focusStep(focusedStepIdx <= 0 ? 0 : focusedStepIdx - 1);
+        } else if (e.key === 'h' || e.key === 'H') {
+          const steps = getActiveSteps();
+          if (focusedStepIdx < 0 || focusedStepIdx >= steps.length) {
+            focusStep(0);
+            return;
+          }
+          const card = steps[focusedStepIdx];
+          const hintRevealed = card.getAttribute('data-hint-revealed') === 'true';
+          const solRevealed = card.getAttribute('data-sol-revealed') === 'true';
+          if (!hintRevealed) {
+            card.setAttribute('data-hint-revealed', 'true');
+          } else if (!solRevealed) {
+            card.setAttribute('data-sol-revealed', 'true');
+          }
+          updateModeUI();
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 1: ODD SUM & CONVERSE LAB
+         ----------------------------------------------------------------------- */
+      const ex1A = document.getElementById('ex1A');
+      const ex1B = document.getElementById('ex1B');
+
+      function renderEx1() {
+        const a = parseInt(ex1A.value, 10) || 0;
+        const b = parseInt(ex1B.value, 10) || 0;
+        const s = a + b;
+        const mod4 = ((s % 4) + 4) % 4;
+
+        const aOdd = Math.abs(a % 2) === 1;
+        const bOdd = Math.abs(b % 2) === 1;
+        const A = aOdd && bOdd && Math.abs(a - b) === 2;
+        const B = mod4 === 0;
+        const AimpB = !A || B;
+        const BimpA = !B || A;
+
+        const badge = (v) => v ? '<span class="badge-true">TRUE</span>' : '<span class="badge-false">FALSE</span>';
+
+        document.getElementById('ex1Stats').innerHTML = `
+          <div class="stat-tile"><div class="stat-label">Sum s = a + b</div><div class="stat-val">${s} <span style="font-size:0.78rem;color:var(--text-soft);">(s mod 4 = ${mod4})</span></div></div>
+          <div class="stat-tile"><div class="stat-label">A (Consecutive Odd)</div><div class="stat-val">${badge(A)}</div></div>
+          <div class="stat-tile"><div class="stat-label">B (Multiple of 4)</div><div class="stat-val">${badge(B)}</div></div>
+          <div class="stat-tile"><div class="stat-label">A ⇒ B (Part a)</div><div class="stat-val">${badge(AimpB)}</div></div>
+          <div class="stat-tile"><div class="stat-label">B ⇒ A (Converse)</div><div class="stat-val">${badge(BimpA)}</div></div>
+        `;
+
+        const alertEl = document.getElementById('ex1Alert');
+        if (B && !A) {
+          alertEl.innerHTML = `<div class="alert-banner alert-red">🚨 COUNTEREXAMPLE FOUND! B is TRUE (4 | ${s}), but A is FALSE (${a} and ${b} are not consecutive odd integers). This disproves B ⇒ A!</div>`;
+        } else if (A && B) {
+          const low = Math.min(a, b);
+          const k = (low - 1) / 2;
+          alertEl.innerHTML = `<div class="alert-banner alert-green">✅ Consecutive odd numbers! With k = ${k}: ${low} = 2(${k})+1 and ${low + 2} = 2(${k})+3, so s = 4·(${k + 1}) = ${s}.</div>`;
+        } else {
+          alertEl.innerHTML = `<div class="alert-banner alert-amber">ℹ️ Neither a consecutive odd pair nor a counterexample to B ⇒ A (since B is false, B ⇒ A is vacuously true).</div>`;
+        }
+      }
+
+      window.setEx1 = function (a, b) {
+        ex1A.value = a;
+        ex1B.value = b;
+        renderEx1();
+      };
+
+      window.stepEx1 = function (which, delta) {
+        const el = which === 'a' ? ex1A : ex1B;
+        const v = Math.max(-20, Math.min(20, (parseInt(el.value, 10) || 0) + delta));
+        el.value = v;
+        renderEx1();
+      };
+
+      ex1A.addEventListener('input', renderEx1);
+      ex1B.addEventListener('input', renderEx1);
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 2: DIFFERENCE OF SQUARES FACTORIZER
+         ----------------------------------------------------------------------- */
+      const ex2N = document.getElementById('ex2N');
+
+      function renderEx2() {
+        const N = Math.max(1, Math.min(5000, parseInt(ex2N.value, 10) || 1));
+        const tbody = document.getElementById('ex2TableBody');
+        let rowsHtml = '';
+        let validCount = 0;
+
+        for (let u = 1; u * u <= N; u++) {
+          if (N % u !== 0) continue;
+          const v = N / u;
+          const evenSum = (u + v) % 2 === 0;
+          if (!evenSum) {
+            rowsHtml += `<tr class="row-invalid">
+              <td>(${u}, ${v})</td>
+              <td>No (${u + v} is odd)</td>
+              <td>${((v + u) / 2).toFixed(1)}</td>
+              <td>${((v - u) / 2).toFixed(1)}</td>
+              <td><span class="badge-false">Not integers</span></td>
+            </tr>`;
+          } else {
+            const a = (v + u) / 2;
+            const b = (v - u) / 2;
+            const domOk = ex2Domain === 'N0' ? b >= 0 : b >= 1;
+            if (domOk) {
+              validCount++;
+              rowsHtml += `<tr class="row-valid">
+                <td><strong>(${u}, ${v})</strong></td>
+                <td>Yes (${u + v})</td>
+                <td><strong>${a}</strong></td>
+                <td><strong>${b}</strong></td>
+                <td><span class="badge-true">✓ Valid (${a}² − ${b}² = ${N})</span></td>
+              </tr>`;
+            } else {
+              rowsHtml += `<tr class="row-reject">
+                <td>(${u}, ${v})</td>
+                <td>Yes (${u + v})</td>
+                <td>${a}</td>
+                <td>${b}</td>
+                <td><span class="badge-false">Rejected: b = 0 ∉ ℕ<sub>&gt;0</sub></span></td>
+              </tr>`;
+            }
+          }
+        }
+
+        tbody.innerHTML = rowsHtml;
+        const domText = ex2Domain === 'N0' ? 'ℕ = {0, 1, 2, …}' : 'ℕ_{>0} = {1, 2, 3, …}';
+        document.getElementById('ex2Summary').innerHTML = validCount > 0
+          ? `<div class="alert-banner alert-green">✅ Found ${validCount} valid solution(s) for a² − b² = ${N} in ${domText}.</div>`
+          : `<div class="alert-banner alert-red">❌ No solutions exist for a² − b² = ${N} in ${domText}.</div>`;
+      }
+
+      window.setEx2 = function (n) {
+        ex2N.value = n;
+        renderEx2();
+      };
+
+      window.setEx2Domain = function (dom) {
+        ex2Domain = dom;
+        document.getElementById('ex2DomN0').classList.toggle('active-solo', dom === 'N0');
+        document.getElementById('ex2DomNpos').classList.toggle('active-solo', dom === 'Npos');
+        renderEx2();
+      };
+
+      ex2N.addEventListener('input', renderEx2);
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 3: FIBONACCI, BINET & EVEN-SUM TELESCOPE
+         ----------------------------------------------------------------------- */
+      const FIB = [0, 1];
+      for (let i = 2; i <= 20; i++) FIB.push(FIB[i - 1] + FIB[i - 2]);
+
+      const fibNRange = document.getElementById('fibNRange');
+      const fibMRange = document.getElementById('fibMRange');
+
+      function renderBinet() {
+        const n = parseInt(fibNRange.value, 10);
+        document.getElementById('fibNVal').textContent = n;
+
+        const sqrt5 = Math.sqrt(5);
+        const phi = (1 + sqrt5) / 2;
+        const psi = (1 - sqrt5) / 2;
+        const t1 = Math.pow(phi, n) / sqrt5;
+        const t2 = -Math.pow(psi, n) / sqrt5;
+
+        let stripHtml = '';
+        for (let i = 0; i <= 12; i++) {
+          let cls = 'fib-chip';
+          if (i === n) cls += ' curr';
+          else if (n >= 2 && (i === n - 1 || i === n - 2)) cls += ' prev';
+          stripHtml += `<div class="${cls}"><div style="font-size:0.7rem;opacity:0.75;">F<sub>${i}</sub></div><div>${FIB[i]}</div></div>`;
+        }
+        document.getElementById('fibStrip').innerHTML = stripHtml;
+
+        document.getElementById('binetStats').innerHTML = `
+          <div class="stat-tile"><div class="stat-label">Exact F<sub>${n}</sub></div><div class="stat-val" style="color:var(--accent);">${FIB[n]}</div></div>
+          <div class="stat-tile"><div class="stat-label">+(1/√5)·φ<sup>${n}</sup></div><div class="stat-val">${t1.toFixed(6)}</div></div>
+          <div class="stat-tile"><div class="stat-label">−(1/√5)·ψ<sup>${n}</sup></div><div class="stat-val">${t2 >= 0 ? '+' : ''}${t2.toFixed(6)}</div></div>
+          <div class="stat-tile"><div class="stat-label">Exact Sum</div><div class="stat-val" style="color:var(--green);">${Math.round(t1 + t2)} ✓</div></div>
+        `;
+      }
+
+      function renderEvenSum() {
+        const m = parseInt(fibMRange.value, 10);
+        document.getElementById('fibMVal').textContent = m;
+
+        const terms = [];
+        let sum = 0;
+        for (let k = 0; k <= m; k++) {
+          terms.push(`F<sub>${2 * k}</sub>`);
+          sum += FIB[2 * k];
+        }
+        const formulaVal = FIB[2 * m + 1] - 1;
+
+        let teleHtml = '';
+        if (m === 0) {
+          teleHtml = `F<sub>0</sub> = 0 = F<sub>1</sub> − 1`;
+        } else {
+          const parts = ['0'];
+          for (let k = 1; k <= m; k++) {
+            const left = `F<sub>${2 * k + 1}</sub>`;
+            const right = `F<sub>${2 * k - 1}</sub>`;
+            const leftStyled = k < m ? `<span class="strike-cancel">${left}</span>` : `<span class="hl-green">${left}</span>`;
+            const rightStyled = k > 1 ? `<span class="strike-cancel">${right}</span>` : `<span class="hl-blue">${right}</span>`;
+            parts.push(`(${leftStyled} − ${rightStyled})`);
+          }
+          teleHtml = parts.join(' + ') + ` = <span class="hl-green">F<sub>${2 * m + 1}</sub></span> − <span class="hl-blue">F<sub>1</sub></span> = ${FIB[2 * m + 1]} − 1 = <strong>${formulaVal}</strong>`;
+        }
+
+        document.getElementById('evenSumDisplay').innerHTML = `
+          <div class="math-block math-scroll">
+            <div><strong>LHS:</strong> ${terms.join(' + ')} = <strong>${sum}</strong></div>
+            <div><strong>RHS:</strong> F<sub>${2 * m + 1}</sub> − 1 = ${FIB[2 * m + 1]} − 1 = <span class="hl-green">${formulaVal}</span></div>
+            <div style="margin-top:8px;font-size:0.95rem;"><strong>Telescope:</strong> ${teleHtml}</div>
+          </div>
+        `;
+      }
+
+      fibNRange.addEventListener('input', renderBinet);
+      fibMRange.addEventListener('input', renderEvenSum);
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 4: LINE-OVERLAP SVG PROOF DEBUGGER
+         ----------------------------------------------------------------------- */
+      window.renderEx4 = function (n) {
+        [2, 3, 4].forEach((k) => {
+          const b = document.getElementById('ex4Btn' + k);
+          if (b) b.classList.toggle('btn-primary', k === n);
+        });
+
+        const stage = document.getElementById('ex4SvgStage');
+        const diag = document.getElementById('ex4Diagnostic');
+
+        if (n === 2) {
+          stage.innerHTML = `
+            <svg viewBox="0 0 520 260" role="img" aria-label="Three non-parallel lines forming a triangle">
+              <!-- l1 (blue) -->
+              <line x1="70" y1="220" x2="290" y2="30" stroke="#2563eb" stroke-width="3" />
+              <text x="275" y="25" fill="#2563eb" font-weight="700" font-size="15">l₁ (Group 1)</text>
+              <!-- l3 (orange) -->
+              <line x1="450" y1="220" x2="230" y2="30" stroke="#ea580c" stroke-width="3" />
+              <text x="385" y="130" fill="#ea580c" font-weight="700" font-size="15">l₃ (Group 2)</text>
+              <!-- l2 (bold purple overlap) -->
+              <line x1="40" y1="195" x2="480" y2="195" stroke="#7c3aed" stroke-width="5" />
+              <text x="215" y="222" fill="#7c3aed" font-weight="800" font-size="15">l₂ = lₙ (ONLY overlap line!)</text>
+              <!-- Point x = l1 ∩ l2 -->
+              <circle cx="99" cy="195" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="72" y="182" fill="#2563eb" font-weight="800" font-size="16">x</text>
+              <!-- Point y = l2 ∩ l3 -->
+              <circle cx="421" cy="195" r="7" fill="#ea580c" stroke="#ffffff" stroke-width="2" />
+              <text x="434" y="182" fill="#ea580c" font-weight="800" font-size="16">y</text>
+            </svg>
+          `;
+          diag.innerHTML = `<div class="alert-banner alert-red">🚨 BROKEN AT n = 2: Overlap = {l₂} (size 1). Because l₂ = lₙ are the SAME line, x ∈ l₂ and y ∈ l₂ can be TWO DIFFERENT points (x ≠ y)!</div>`;
+        } else {
+          const overlapCount = n - 1;
+          const extraOverlapLine = n === 4
+            ? `<line x1="260" y1="25" x2="260" y2="235" stroke="#16a34a" stroke-width="4" />
+               <text x="268" y="42" fill="#16a34a" font-weight="800" font-size="14">l₃ (overlap)</text>`
+            : '';
+          stage.innerHTML = `
+            <svg viewBox="0 0 520 260" role="img" aria-label="Concurrent lines with overlap of at least two lines">
+              <!-- l1 (blue) -->
+              <line x1="60" y1="60" x2="460" y2="200" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,4" />
+              <text x="55" y="50" fill="#2563eb" font-weight="700" font-size="14">l₁ (Group 1 only)</text>
+              <!-- l_{n+1} (orange) -->
+              <line x1="60" y1="200" x2="460" y2="60" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6,4" />
+              <text x="365" y="50" fill="#ea580c" font-weight="700" font-size="14">l_${n + 1} (Group 2 only)</text>
+              <!-- Overlap l2 (green) -->
+              <line x1="60" y1="130" x2="460" y2="130" stroke="#16a34a" stroke-width="4" />
+              <text x="395" y="122" fill="#16a34a" font-weight="800" font-size="14">l₂ (overlap)</text>
+              <!-- Overlap l_n (purple) -->
+              <line x1="160" y1="25" x2="360" y2="235" stroke="#7c3aed" stroke-width="4" />
+              <text x="345" y="242" fill="#7c3aed" font-weight="800" font-size="14">l_${n} (overlap)</text>
+              ${extraOverlapLine}
+              <!-- Forced unique intersection x = y -->
+              <circle cx="260" cy="130" r="8" fill="#16a34a" stroke="#ffffff" stroke-width="2.5" />
+              <text x="275" y="152" fill="#16a34a" font-weight="900" font-size="16">x = y (forced!)</text>
+            </svg>
+          `;
+          diag.innerHTML = `<div class="alert-banner alert-amber">⚠️ For n = ${n}, the step A(${n}) ⇒ A(${n + 1}) IS logically valid (overlap has ${overlapCount} ≥ 2 distinct lines, so l₂ ≠ l_${n} forces x = y) — BUT the chain already snapped at n = 2 → 3!</div>`;
+        }
+      };
+
+      /* -----------------------------------------------------------------------
+         INITIALIZE APP
+         ----------------------------------------------------------------------- */
+      loadTracker();
+      renderTrackerUI();
+      updateModeUI();
+      renderEx1();
+      renderEx2();
+      renderBinet();
+      renderEvenSum();
+      renderEx4(2);
+    })();
+  </script>
+</body>
+</html>
