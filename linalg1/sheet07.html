@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linear Algebra I · Exercise Sheet 7: Dimension and rank (Uni Passau WiSe 2026/27)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% OFFLINE, ZERO CDN)
+       ========================================================================= */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #e2e8f0;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --accent: #4338ca;
+      --accent-hover: #3730a3;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --red: #be123c;
+      --red-bg: #fff1f2;
+      --red-border: #fecdd3;
+
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+
+      --teal: #0f766e;
+      --teal-bg: #f0fdfa;
+      --teal-border: #99f6e4;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-subtle: #273549;
+      --bg-code: #0b1120;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+
+      --accent: #818cf8;
+      --accent-hover: #a5b4fc;
+      --accent-soft: #1e1b4b;
+      --accent-border: #4338ca;
+
+      --green: #4ade80;
+      --green-bg: #052e16;
+      --green-border: #166534;
+
+      --amber: #fbbf24;
+      --amber-bg: #2e1d05;
+      --amber-border: #78350f;
+
+      --red: #fb7185;
+      --red-bg: #3b0a17;
+      --red-border: #881337;
+
+      --purple: #c4b5fd;
+      --purple-bg: #231540;
+      --purple-border: #5b21b6;
+
+      --teal: #2dd4bf;
+      --teal-bg: #0f2928;
+      --teal-border: #1d4f4c;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* =========================================================================
+       2. RESET & NORMAL-FLOW LAYOUT (STRICTLY NO FIXED OR STICKY HEADERS)
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.62;
+      font-size: 15.5px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 16px 56px;
+    }
+
+    /* =========================================================================
+       3. MATHEMATICAL TYPOGRAPHY (.frac, .vec, .mat, .aug-mat, .sum-op)
+       ========================================================================= */
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.06em;
+      letter-spacing: 0.01em;
+    }
+    .math-var { font-style: italic; }
+    .mathbb { font-family: var(--font-serif); font-style: normal; font-weight: 700; }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.16em;
+      font-size: 0.9em;
+      line-height: 1.15;
+    }
+    .frac-num { border-bottom: 1.25px solid currentColor; padding: 0 0.24em 0.08em; text-align: center; }
+    .frac-den { padding: 0.1em 0.24em 0; text-align: center; }
+
+    .sum-op {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      margin: 0 0.18em;
+    }
+    .sum-op .sum-top, .sum-op .sum-bot { font-size: 0.66em; line-height: 1.15; }
+    .sum-op .sum-sym { font-size: 1.32em; line-height: 1; }
+
+    .vec {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      position: relative;
+      padding: 3px 8px;
+      margin: 0 0.16em;
+      border-left: 1.7px solid currentColor;
+      border-right: 1.7px solid currentColor;
+      font-size: 0.93em;
+      line-height: 1.3;
+    }
+    .vec::before, .vec::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0;
+      height: 1.7px;
+      background: linear-gradient(to right, currentColor 0, currentColor 5px, transparent 5px, transparent calc(100% - 5px), currentColor calc(100% - 5px), currentColor 100%);
+    }
+    .vec::before { top: 0; }
+    .vec::after { bottom: 0; }
+
+    .mat-wrap {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      position: relative;
+      padding: 4px 8px;
+      margin: 4px 4px;
+      border-left: 1.8px solid currentColor;
+      border-right: 1.8px solid currentColor;
+    }
+    .mat-wrap::before, .mat-wrap::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0;
+      height: 1.8px;
+      background: linear-gradient(to right, currentColor 0, currentColor 7px, transparent 7px, transparent calc(100% - 7px), currentColor calc(100% - 7px), currentColor 100%);
+    }
+    .mat-wrap::before { top: 0; }
+    .mat-wrap::after { bottom: 0; }
+
+    .mat, .aug-mat {
+      border-collapse: collapse;
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+    }
+    .mat td, .aug-mat td {
+      padding: 4px 9px;
+      text-align: center;
+      white-space: nowrap;
+      border-radius: 4px;
+    }
+    .aug-mat td.aug-sep {
+      border-left: 2px solid var(--text-muted);
+    }
+    .mat tr.row-src td, .aug-mat tr.row-src td { background: var(--amber-bg); color: var(--amber); font-weight: 700; }
+    .mat tr.row-tgt td, .aug-mat tr.row-tgt td { background: var(--green-bg); color: var(--green); font-weight: 700; }
+    .mat td.pivot-cell, .aug-mat td.pivot-cell {
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      font-weight: 800;
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    .mat td.free-col, .aug-mat td.free-col {
+      background: var(--purple-bg);
+      color: var(--purple);
+      font-weight: 700;
+    }
+    .mat td.err-cell, .aug-mat td.err-cell {
+      background: var(--red-bg) !important;
+      color: var(--red) !important;
+      font-weight: 800;
+      outline: 2px solid var(--red);
+      outline-offset: -2px;
+    }
+
+    .math-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-family: var(--font-serif);
+      font-size: 1.03rem;
+      line-height: 1.85;
+    }
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+
+    /* Color-Coded Type Badges & Axiom Pills */
+    .ax-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      vertical-align: middle;
+      margin: 0 2px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .ax-tag.purple { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-border); }
+    .ax-tag.green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .ax-tag.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .ax-tag.red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .ax-tag.teal { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-border); }
+
+    .t-scal { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .t-vec { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .t-mat { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-border); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .t-sub { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .t-dim { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+
+    .hl-green { background: var(--green-bg); color: var(--green); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .hl-red { background: var(--red-bg); color: var(--red); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .hl-amber { background: var(--amber-bg); color: var(--amber); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .hl-purple { background: var(--purple-bg); color: var(--purple); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+
+    /* =========================================================================
+       4. TOP STATIC HEADER & CONTROLS (POSITION: STATIC)
+       ========================================================================= */
+    .top-bar {
+      position: static;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .course-badge { display: flex; flex-direction: column; gap: 2px; }
+    .course-meta { font-size: 0.79rem; color: var(--text-muted); font-weight: 600; }
+    .course-title { font-weight: 800; font-size: 1.12rem; color: var(--text-main); letter-spacing: -0.015em; }
+    .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      min-height: 40px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, color 0.15s ease;
+      touch-action: manipulation;
+    }
+    button:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; }
+    .btn-sm { min-height: 40px; padding: 6px 11px; font-size: 0.82rem; }
+
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      min-height: 36px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+    }
+    .seg-btn.active-quiz { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple); font-weight: 700; }
+    .seg-btn.active-study { background: var(--green-bg); border-color: var(--green-border); color: var(--green); font-weight: 700; }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      min-height: 36px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* =========================================================================
+       5. 4-TAB NAVIGATION BAR (POSITION: STATIC)
+       ========================================================================= */
+    .tabs-bar {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 740px) {
+      .tabs-bar { grid-template-columns: repeat(4, 1fr); }
+    }
+    .tab-btn {
+      justify-content: flex-start;
+      text-align: left;
+      padding: 10px 12px;
+      min-height: 54px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      flex-direction: row;
+      align-items: center;
+      gap: 9px;
+    }
+    .tab-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .tab-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--border-strong); }
+    .tab-dot.solo { background: var(--green); }
+    .tab-dot.hints { background: var(--amber); }
+    .tab-dot.redrill { background: var(--red); }
+    .tab-label-wrap { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+    .tab-title { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tab-sub { font-size: 0.73rem; color: var(--text-soft); font-weight: 500; }
+    .tab-btn.active .tab-sub { color: var(--accent); opacity: 0.85; }
+
+    /* =========================================================================
+       6. EXERCISE PANEL & TOOLBAR
+       ========================================================================= */
+    .exercise-panel { display: none; }
+    .exercise-panel.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .ex-header-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ex-header-title { margin: 0; font-size: 1.18rem; font-weight: 800; letter-spacing: -0.015em; }
+    .ex-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .tracker-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tracker-btn {
+      min-height: 40px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .tracker-btn:hover { background: var(--bg-surface); }
+    .tracker-btn.active-solo { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .tracker-btn.active-hints { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .tracker-btn.active-redrill { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+
+    /* =========================================================================
+       7. 6-SECTION CARDS
+       ========================================================================= */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .sec-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .decon-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .decon-grid { grid-template-columns: 1fr 1fr; } }
+    .decon-box { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 13px 15px; }
+    .decon-box.full { grid-column: 1 / -1; }
+    .decon-label { font-size: 0.77rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 6px; }
+    .notation-list { margin: 0; padding-left: 18px; }
+    .notation-list li { margin-bottom: 6px; }
+
+    .recall-prompt {
+      background: var(--purple-bg);
+      border: 1px dashed var(--purple-border);
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      color: var(--purple);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tools-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 680px) { .tools-grid { grid-template-columns: 1fr 1fr; } }
+    .tool-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      padding: 12px 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .tool-card.masked { cursor: pointer; border-style: dashed; border-color: var(--purple-border); background: var(--bg-surface); }
+    .tool-card.masked:hover { background: var(--purple-bg); }
+    .tool-title { font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 4px; }
+    .tool-mask-msg { font-size: 0.84rem; color: var(--purple); font-weight: 600; display: flex; align-items: center; justify-content: space-between; min-height: 40px; gap: 8px; }
+    .tool-body { font-size: 0.88rem; color: var(--text-muted); }
+
+    .trap-list { display: flex; flex-direction: column; gap: 10px; }
+    .trap-item {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-left: 4px solid var(--red);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.9rem;
+    }
+    .trap-item strong { color: var(--red); }
+
+    /* =========================================================================
+       8. STEP-BY-STEP INTERACTIVE CARDS
+       ========================================================================= */
+    .steps-container { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+    .step-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      padding: 15px 16px;
+    }
+    .step-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .step-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .checkpoint-box {
+      background: var(--bg-subtle);
+      border-left: 3.5px solid var(--purple);
+      border-radius: 6px;
+      padding: 10px 13px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+    .checkpoint-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--purple);
+      display: block;
+      margin-bottom: 3px;
+    }
+    .step-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .hint-box {
+      display: none;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      margin: 8px 0;
+      font-size: 0.89rem;
+    }
+    .hint-box.visible { display: block; }
+    .solution-box {
+      display: none;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 8px;
+      font-size: 0.93rem;
+    }
+    .solution-box.visible { display: block; }
+
+    /* =========================================================================
+       9. INTERACTIVE SANDBOXES, SVG PLOTS & MAGIC SQUARE GRID
+       ========================================================================= */
+    .sandbox-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 18px;
+    }
+    .sandbox-title { margin: 0 0 12px; font-size: 0.98rem; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .sandbox-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+    }
+    .stepper-group label { font-weight: 700; font-size: 0.85rem; }
+    .num-input, .sel-input {
+      min-height: 38px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 4px 8px;
+    }
+    .num-input { width: 58px; text-align: center; }
+
+    .slider-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; flex-wrap: wrap; }
+    input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--accent); height: 28px; }
+
+    .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin: 10px 0; }
+    .stat-tile { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .stat-label { font-size: 0.73rem; text-transform: uppercase; font-weight: 700; color: var(--text-soft); margin-bottom: 3px; }
+    .stat-val { font-size: 0.94rem; font-weight: 800; }
+
+    .badge-true { color: var(--green); background: var(--green-bg); border: 1px solid var(--green-border); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+    .badge-false { color: var(--red); background: var(--red-bg); border: 1px solid var(--red-border); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+    .badge-warn { color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-border); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+
+    .alert-banner { margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.89rem; }
+    .alert-red { background: var(--red-bg); border: 1.5px solid var(--red); color: var(--red); }
+    .alert-green { background: var(--green-bg); border: 1.5px solid var(--green); color: var(--green); }
+    .alert-amber { background: var(--amber-bg); border: 1.5px solid var(--amber); color: var(--amber); }
+
+    .svg-stage {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .svg-stage svg {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Magic Square 5×5 Grid (with sum badges) */
+    .magic-grid {
+      display: inline-grid;
+      grid-template-columns: repeat(4, minmax(66px, 84px));
+      gap: 6px;
+      margin: 10px auto;
+      font-family: var(--font-mono);
+    }
+    .mg-cell {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 62px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .mg-cell.center { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .mg-sum {
+      border-radius: 8px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1.5px solid var(--green-border);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .mg-sum.bad {
+      border-color: var(--red);
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .mg-edit-row {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .mg-mini-btn {
+      min-height: 24px;
+      padding: 0 7px;
+      font-size: 0.74rem;
+      border-radius: 5px;
+    }
+
+    /* =========================================================================
+       10. EXAM-READY WRITE-UP & FOOTER
+       ========================================================================= */
+    .writeup-details { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-subtle); overflow: hidden; }
+    .writeup-details summary {
+      padding: 13px 16px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 46px;
+      color: var(--text-main);
+    }
+    .writeup-details summary::-webkit-details-marker { display: none; }
+    .writeup-content { padding: 14px 18px 18px; background: var(--bg-surface); border-top: 1px solid var(--border); font-size: 0.93rem; line-height: 1.72; }
+    .qed { float: right; font-weight: 800; font-size: 1.05rem; }
+    .clearfix::after { content: ""; display: table; clear: both; }
+
+    .app-footer {
+      margin-top: 24px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    kbd {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =======================================================================
+         TOP STATIC HEADER (POSITION: STATIC — SCROLLS CLEANLY)
+         ======================================================================= -->
+    <header class="top-bar" role="banner">
+      <div class="top-bar-row">
+        <div class="course-badge">
+          <div class="course-meta">Linear Algebra I · WiSe 2026/27 · Prof. Dr. Jens Zumbrägel · University of Passau</div>
+          <div class="course-title">Exercise Sheet 7: Dimension and rank</div>
+        </div>
+        <div class="controls-group">
+          <div class="seg-toggle" role="group" aria-label="Learning Mode">
+            <button id="btnQuizMode" type="button" class="seg-btn active-quiz" aria-pressed="true">🧠 Quiz Mode</button>
+            <button id="btnStudyMode" type="button" class="seg-btn" aria-pressed="false">📖 Study Mode</button>
+          </div>
+          <button id="themeToggleBtn" type="button" aria-label="Toggle Light and Dark Theme">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">Dark</span>
+          </button>
+        </div>
+      </div>
+      <div class="top-bar-row">
+        <div class="progress-pill" aria-live="polite">
+          <span>Mastery:</span>
+          <span id="progressText">0 / 4 Solved Solo</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-soft);">Due Thu, 3 Dec, 14:00 · Grounded in Zumbrägel Script Sec. 1–7</div>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         4-TAB NAVIGATION BAR (POSITION: STATIC)
+         ======================================================================= -->
+    <nav class="tabs-bar" role="tablist" aria-label="Exercise Tabs">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="ex1">
+        <span class="tab-dot" id="dot-ex1"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Ex. 1 · Rank with parameter</span>
+          <span class="tab-sub">4 pts · REF &amp; Case Split</span>
+        </span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ex2">
+        <span class="tab-dot" id="dot-ex2"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Ex. 2 · Rank &amp; solution sets</span>
+          <span class="tab-sub">4 pts · dim(L) &amp; [A|b]</span>
+        </span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ex3">
+        <span class="tab-dot" id="dot-ex3"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Ex. 3 · Complementary subspaces</span>
+          <span class="tab-sub">4 pts · Basis Ext. &amp; Dim. Formula</span>
+        </span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ex4">
+        <span class="tab-dot" id="dot-ex4"></span>
+        <span class="tab-label-wrap">
+          <span class="tab-title">Ex. 4 · Magic squares</span>
+          <span class="tab-sub">4 pts · Subspace &amp; Basis</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- =======================================================================
+         EXERCISE 1: RANK WITH PARAMETER (4 POINTS)
+         ======================================================================= -->
+    <section class="exercise-panel active" id="panel-ex1" data-ex="ex1" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 1 (Rank with parameter) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex1">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex1')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex1')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- (1) Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p>Let <span class="math"><span class="math-var">a</span> ∈ <span class="mathbb">ℝ</span></span>. Determine the rank of the following real matrix.</p>
+        <div class="math-block math-scroll">
+          <span class="math-var">A</span> =
+          <span class="mat-wrap">
+            <table class="mat">
+              <tr><td>1</td><td>1</td><td>3</td><td>−1</td></tr>
+              <tr><td>1</td><td>0</td><td>−2</td><td>−2</td></tr>
+              <tr><td>1</td><td>2</td><td>8</td><td><span class="math-var">a</span><sup>2</sup> + 3<span class="math-var">a</span></td></tr>
+              <tr><td>−2</td><td>−1</td><td><span class="math-var">a</span></td><td>1</td></tr>
+            </table>
+          </span>
+        </div>
+      </article>
+
+      <!-- (2) Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            A real scalar parameter <span class="math"><span class="math-var">a</span> ∈ <span class="mathbb">ℝ</span></span> and a <span class="math">4 × 4</span> real matrix <span class="math"><span class="math-var">A</span>(<span class="math-var">a</span>) ∈ <span class="mathbb">ℝ</span><sup>4×4</sup></span>.
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            Determine <span class="math">rank(<span class="math-var">A</span>)</span> for <strong>every</strong> <span class="math"><span class="math-var">a</span> ∈ <span class="mathbb">ℝ</span></span> by splitting all critical parameter values.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            Elementary row operations (E1)–(E3) preserve the row space and hence the rank. We reduce <span class="math"><span class="math-var">A</span></span> to row echelon form (REF) using only operations valid for all <span class="math"><span class="math-var">a</span> ∈ <span class="mathbb">ℝ</span></span>, then inspect where potential pivots vanish. Crucially, if a pivot expression vanishes (<span class="math"><span class="math-var">a</span> = −1</span>), the matrix is <em>not yet in REF</em> and needs one more elimination step!
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="t-scal">a ∈ ℝ</span> (scalar parameter) &nbsp;|&nbsp; <span class="t-mat">A, Ã₁ ∈ ℝ⁴ˣ⁴</span> (matrices) &nbsp;|&nbsp; <span class="t-sub">R_A ⊆ ℝ⁴</span> (row space) &nbsp;|&nbsp; <span class="t-dim">rank(A) = dim(R_A) ∈ {0, 1, 2, 3, 4}</span>.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- (3) Tools -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 What definitions, propositions, or theorems from Prof. Zumbrägel's lecture script (Sec. 1–7) apply here? Click each card to check.</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 4.2, Def. 4.3 &amp; Thm. 4.4 — EROs &amp; REF</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Def. 4.2, Def. 4.3 &amp; Thm. 4.4</div>
+              <div class="tool-body">(E1) swap rows, (E2) scale row by <span class="math">λ ≠ 0</span>, (E3) add <span class="math">λ·<span class="math-var">R</span><sub><span class="math-var">j</span></sub></span> to <span class="math"><span class="math-var">R</span><sub><span class="math-var">i</span></sub></span> transform any matrix into REF (strictly increasing pivot columns, zero rows at bottom).</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Prop. 7.9 — Row Space Invariance</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Prop. 7.9 (Zumbrägel Sec. 7)</div>
+              <div class="tool-body">If <span class="math">Ã</span> is an REF of <span class="math"><span class="math-var">A</span></span>, then <span class="math"><span class="math-var">R</span><sub><span class="math-var">A</span></sub> = <span class="math-var">R</span><sub>Ã</sub></span> and the non-zero rows of <span class="math">Ã</span> form a basis of <span class="math"><span class="math-var">R</span><sub><span class="math-var">A</span></sub></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 7.10 &amp; Def. 7.12 — Rank of a Matrix</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Def. 7.10 &amp; Def. 7.12</div>
+              <div class="tool-body"><span class="math">rank(<span class="math-var">A</span>) := dim(<span class="math-var">R</span><sub><span class="math-var">A</span></sub>) = dim(<span class="math-var">C</span><sub><span class="math-var">A</span></sub>)</span> equals the number of non-zero rows (echelons) of an REF <span class="math">Ã</span>.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- (4) Traps -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Dividing by a parameter:</strong> Never scale a row by <span class="math">1/(<span class="math-var">a</span>+1)</span> or <span class="math">1/(<span class="math-var">a</span>(<span class="math-var">a</span>+3))</span> without first splitting cases (<span class="ax-tag">E2</span> requires <span class="math">λ ≠ 0</span>!).</div>
+          <div class="trap-item"><strong>Trap 2 — The <span class="math"><span class="math-var">a</span> = −1</span> false-REF trap:</strong> Plugging <span class="math"><span class="math-var">a</span> = −1</span> into <span class="math">Ã<sub>1</sub></span> leaves TWO rows with leading entry <span class="math">−2</span> in Column 4! It is NOT in REF until you do <span class="math"><span class="math-var">R</span><sub>4</sub> ← <span class="math-var">R</span><sub>4</sub> − <span class="math-var">R</span><sub>3</sub></span>, which zeros Row 4 and gives <strong>rank 3</strong> (pivots in Cols 1, 2, 4 — NOT rank 2 and NOT rank 4!).</div>
+          <div class="trap-item"><strong>Trap 3 — Out-of-scope determinants:</strong> Determinants are not covered in Sec. 7; moreover, <span class="math">det(<span class="math-var">A</span>) = 0</span> only tells you <span class="math">rank(<span class="math-var">A</span>) &lt; 4</span>, NOT whether the rank is 3, 2, or 1.</div>
+        </div>
+      </article>
+
+      <!-- (5) Step-by-Step Interactive Resolution + Sandbox 1 -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 1 — Clear Column 1 using R₁ (E3)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Apply <span class="math"><span class="math-var">R</span><sub>2</sub> ← <span class="math-var">R</span><sub>2</sub> − <span class="math-var">R</span><sub>1</sub></span>, <span class="math"><span class="math-var">R</span><sub>3</sub> ← <span class="math-var">R</span><sub>3</sub> − <span class="math-var">R</span><sub>1</sub></span>, and <span class="math"><span class="math-var">R</span><sub>4</sub> ← <span class="math-var">R</span><sub>4</sub> + 2<span class="math-var">R</span><sub>1</sub></span>. Why are these operations valid for ALL <span class="math"><span class="math-var">a</span> ∈ <span class="mathbb">ℝ</span></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">None of the multipliers (<span class="math">−1, −1, +2</span>) depend on <span class="math"><span class="math-var">a</span></span>. Watch <span class="math">(<span class="math-var">a</span><sup>2</sup>+3<span class="math-var">a</span>) − (−1) = <span class="math-var">a</span><sup>2</sup>+3<span class="math-var">a</span>+1</span>.</div>
+            <div class="solution-box">
+              <div class="math-scroll">
+                <span class="mat-wrap"><table class="mat">
+                  <tr class="row-src"><td class="pivot-cell">1</td><td>1</td><td>3</td><td>−1</td></tr>
+                  <tr class="row-tgt"><td>0</td><td>−1</td><td>−5</td><td>−1</td></tr>
+                  <tr class="row-tgt"><td>0</td><td>1</td><td>5</td><td><span class="math-var">a</span><sup>2</sup>+3<span class="math-var">a</span>+1</td></tr>
+                  <tr class="row-tgt"><td>0</td><td>1</td><td><span class="math-var">a</span>+6</td><td>−1</td></tr>
+                </table></span>
+              </div>
+              Valid for all <span class="math"><span class="math-var">a</span> ∈ <span class="mathbb">ℝ</span></span> (<span class="ax-tag">Def. 4.2 E3</span>).
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 2 — Clear Column 2 using R₂ (E3)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Apply <span class="math"><span class="math-var">R</span><sub>3</sub> ← <span class="math-var">R</span><sub>3</sub> + <span class="math-var">R</span><sub>2</sub></span> and <span class="math"><span class="math-var">R</span><sub>4</sub> ← <span class="math-var">R</span><sub>4</sub> + <span class="math-var">R</span><sub>2</sub></span>. What happens to Column 3 of Row 3?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box"><span class="math">5 + (−5) = 0</span> and <span class="math">(<span class="math-var">a</span><sup>2</sup>+3<span class="math-var">a</span>+1) + (−1) = <span class="math-var">a</span><sup>2</sup>+3<span class="math-var">a</span> = <span class="math-var">a</span>(<span class="math-var">a</span>+3)</span>!</div>
+            <div class="solution-box">
+              <div class="math-scroll">
+                <span class="mat-wrap"><table class="mat">
+                  <tr><td class="pivot-cell">1</td><td>1</td><td>3</td><td>−1</td></tr>
+                  <tr class="row-src"><td>0</td><td class="pivot-cell">−1</td><td>−5</td><td>−1</td></tr>
+                  <tr class="row-tgt"><td>0</td><td>0</td><td>0</td><td><span class="math-var">a</span>(<span class="math-var">a</span>+3)</td></tr>
+                  <tr class="row-tgt"><td>0</td><td>0</td><td><span class="math-var">a</span>+1</td><td>−2</td></tr>
+                </table></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 3 — Reorder (E1) &amp; Scale (E2) to Candidate REF Ã₁</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Swap <span class="math"><span class="math-var">R</span><sub>3</sub> ↔ <span class="math-var">R</span><sub>4</sub></span> and scale <span class="math"><span class="math-var">R</span><sub>2</sub> ← −<span class="math-var">R</span><sub>2</sub></span>. Which values of <span class="math"><span class="math-var">a</span> ∈ <span class="mathbb">ℝ</span></span> make a candidate pivot vanish?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Solve <span class="math"><span class="math-var">a</span> + 1 = 0</span> and <span class="math"><span class="math-var">a</span>(<span class="math-var">a</span> + 3) = 0</span>.</div>
+            <div class="solution-box">
+              <div class="math-scroll">
+                Ã₁ = <span class="mat-wrap"><table class="mat">
+                  <tr><td class="pivot-cell">1</td><td>1</td><td>3</td><td>−1</td></tr>
+                  <tr><td>0</td><td class="pivot-cell">1</td><td>5</td><td>1</td></tr>
+                  <tr><td>0</td><td>0</td><td class="hl-amber"><span class="math-var">a</span>+1</td><td>−2</td></tr>
+                  <tr><td>0</td><td>0</td><td>0</td><td class="hl-amber"><span class="math-var">a</span>(<span class="math-var">a</span>+3)</td></tr>
+                </table></span>
+              </div>
+              Critical parameter values: <span class="hl-amber"><span class="math"><span class="math-var">a</span> = −1</span></span> (from <span class="math"><span class="math-var">a</span>+1=0</span>) and <span class="hl-amber"><span class="math"><span class="math-var">a</span> ∈ {−3, 0}</span></span> (from <span class="math"><span class="math-var">a</span>(<span class="math-var">a</span>+3)=0</span>).
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 4 — Case 1: a ≠ −1</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              When <span class="math"><span class="math-var">a</span> ≠ −1</span>, why is <span class="math">Ã<sub>1</sub></span> already in REF (Def. 4.3)? Split into <span class="math"><span class="math-var">a</span> ∉ {−3, −1, 0}</span> vs. <span class="math"><span class="math-var">a</span> ∈ {−3, 0}</span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Count non-zero rows in <span class="math">Ã<sub>1</sub></span> using <span class="ax-tag purple">Prop. 7.9</span> and <span class="ax-tag purple">Def. 7.10/7.12</span>.</div>
+            <div class="solution-box">
+              Since <span class="math"><span class="math-var">a</span> + 1 ≠ 0</span>, entry <span class="math">(3,3)</span> is a pivot, so <span class="math">Ã<sub>1</sub></span> is in REF (<span class="ax-tag">Def. 4.3</span>):<br />
+              • <strong>Subcase 1a (<span class="math"><span class="math-var">a</span> ∉ {−3, −1, 0}</span>):</strong> <span class="math"><span class="math-var">a</span>(<span class="math-var">a</span>+3) ≠ 0</span> ⇒ 4 non-zero rows (pivots in cols 1, 2, 3, 4) ⇒ <span class="hl-green"><span class="math">rank(<span class="math-var">A</span>) = 4</span></span>.<br />
+              • <strong>Subcase 1b (<span class="math"><span class="math-var">a</span> = 0</span> or <span class="math"><span class="math-var">a</span> = −3</span>):</strong> <span class="math"><span class="math-var">a</span>(<span class="math-var">a</span>+3) = 0</span> ⇒ Row 4 is zero, 3 non-zero rows (pivots in cols 1, 2, 3) ⇒ <span class="hl-amber"><span class="math">rank(<span class="math-var">A</span>) = 3</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 5 — Case 2: a = −1 (The False-REF Trap!)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Plug <span class="math"><span class="math-var">a</span> = −1</span> into <span class="math">Ã<sub>1</sub></span>. Why is it NOT in REF yet, and what final row operation finishes it?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">At <span class="math"><span class="math-var">a</span> = −1</span>, <span class="math"><span class="math-var">a</span>(<span class="math-var">a</span>+3) = (−1)(2) = −2</span>, so Rows 3 and 4 are identical!</div>
+            <div class="solution-box">
+              <div class="math-scroll">
+                <span class="mat-wrap"><table class="mat">
+                  <tr><td class="pivot-cell">1</td><td>1</td><td>3</td><td>−1</td></tr>
+                  <tr><td>0</td><td class="pivot-cell">1</td><td>5</td><td>1</td></tr>
+                  <tr class="row-src"><td>0</td><td>0</td><td>0</td><td class="err-cell">−2</td></tr>
+                  <tr class="row-tgt"><td>0</td><td>0</td><td>0</td><td class="err-cell">−2</td></tr>
+                </table></span>
+                → (<span class="math"><span class="math-var">R</span><sub>4</sub> ← <span class="math-var">R</span><sub>4</sub> − <span class="math-var">R</span><sub>3</sub></span>) →
+                <span class="mat-wrap"><table class="mat">
+                  <tr><td class="pivot-cell">1</td><td>1</td><td>3</td><td>−1</td></tr>
+                  <tr><td>0</td><td class="pivot-cell">1</td><td>5</td><td>1</td></tr>
+                  <tr><td>0</td><td>0</td><td>0</td><td class="pivot-cell">−2</td></tr>
+                  <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                </table></span>
+              </div>
+              Now in REF with 3 non-zero rows (pivots in cols 1, 2, 4) ⇒ <span class="hl-amber"><span class="math">rank(<span class="math-var">A</span>) = 3</span></span>.<br />
+              <strong>Final Verdict:</strong> <span class="hl-green"><span class="math">rank(<span class="math-var">A</span>) = 4</span> if <span class="math"><span class="math-var">a</span> ∈ <span class="mathbb">ℝ</span> \ {−3, −1, 0}</span></span>, and <span class="hl-amber"><span class="math">rank(<span class="math-var">A</span>) = 3</span> if <span class="math"><span class="math-var">a</span> ∈ {−3, −1, 0}</span></span>.
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SANDBOX 1 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 1 — Parameter a Gaussian Elimination &amp; Pivot Lab</h3>
+          <div class="preset-row" id="s1Presets">
+            <button type="button" class="btn-sm btn-primary" onclick="setS1Param('sym')">Symbolic a</button>
+            <button type="button" class="btn-sm" onclick="setS1Param(-3)">a = −3 (crit)</button>
+            <button type="button" class="btn-sm" onclick="setS1Param(-1)">a = −1 (trap!)</button>
+            <button type="button" class="btn-sm" onclick="setS1Param(0)">a = 0 (crit)</button>
+            <button type="button" class="btn-sm" onclick="setS1Param(1)">a = 1 (generic)</button>
+            <button type="button" class="btn-sm" onclick="setS1Param(2)">a = 2</button>
+          </div>
+          <div class="slider-row">
+            <label for="s1Slider"><strong>Numeric a = <span id="s1ALbl">Symbolic</span></strong></label>
+            <input id="s1Slider" type="range" min="-5" max="5" step="0.5" value="1" />
+          </div>
+          <div class="preset-row" id="s1StepBtns">
+            <button type="button" class="btn-sm" data-st="0">Step 0: Original</button>
+            <button type="button" class="btn-sm" data-st="1">Step 1: Col 1</button>
+            <button type="button" class="btn-sm" data-st="2">Step 2: Col 2</button>
+            <button type="button" class="btn-sm" data-st="3">Step 3: Swap &amp; Scale</button>
+            <button type="button" class="btn-sm btn-primary" data-st="4">Step 4: Final REF</button>
+          </div>
+          <div id="s1OpBanner" class="math-block math-scroll" style="font-size:0.93rem;"></div>
+          <div id="s1MatStage" class="math-scroll" style="text-align:center;padding:6px 0;"></div>
+          <div id="s1Verdict"></div>
+        </div>
+      </article>
+
+      <!-- (6) Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 1</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p>Applying elementary row operations (Def. 4.2) valid for all <span class="math"><span class="math-var">a</span> ∈ <span class="mathbb">ℝ</span></span>:
+            (1) <span class="math"><span class="math-var">R</span><sub>2</sub> ← <span class="math-var">R</span><sub>2</sub>−<span class="math-var">R</span><sub>1</sub></span>, <span class="math"><span class="math-var">R</span><sub>3</sub> ← <span class="math-var">R</span><sub>3</sub>−<span class="math-var">R</span><sub>1</sub></span>, <span class="math"><span class="math-var">R</span><sub>4</sub> ← <span class="math-var">R</span><sub>4</sub>+2<span class="math-var">R</span><sub>1</sub></span>;
+            (2) <span class="math"><span class="math-var">R</span><sub>3</sub> ← <span class="math-var">R</span><sub>3</sub>+<span class="math-var">R</span><sub>2</sub></span>, <span class="math"><span class="math-var">R</span><sub>4</sub> ← <span class="math-var">R</span><sub>4</sub>+<span class="math-var">R</span><sub>2</sub></span>;
+            (3) <span class="math"><span class="math-var">R</span><sub>3</sub> ↔ <span class="math-var">R</span><sub>4</sub></span> (E1) and <span class="math"><span class="math-var">R</span><sub>2</sub> ← −<span class="math-var">R</span><sub>2</sub></span> (E2) transforms <span class="math"><span class="math-var">A</span></span> into
+            <span class="math">Ã<sub>1</sub> = [[1,1,3,−1],[0,1,5,1],[0,0,<span class="math-var">a</span>+1,−2],[0,0,0,<span class="math-var">a</span>(<span class="math-var">a</span>+3)]]</span>.</p>
+            <p>By Prop. 7.9, Def. 7.10, and Def. 7.12, <span class="math">rank(<span class="math-var">A</span>)</span> equals the number of non-zero rows of an REF of <span class="math"><span class="math-var">A</span></span>:<br />
+            • <strong>Case 1 (<span class="math"><span class="math-var">a</span> ≠ −1</span>):</strong> <span class="math"><span class="math-var">a</span>+1 ≠ 0</span>, so <span class="math">Ã<sub>1</sub></span> is in REF (Def. 4.3). If <span class="math"><span class="math-var">a</span> ∉ {−3, 0}</span>, then <span class="math"><span class="math-var">a</span>(<span class="math-var">a</span>+3) ≠ 0</span>, giving 4 non-zero rows (<span class="math">rank(<span class="math-var">A</span>) = 4</span>). If <span class="math"><span class="math-var">a</span> ∈ {−3, 0}</span>, then <span class="math"><span class="math-var">a</span>(<span class="math-var">a</span>+3) = 0</span>, giving 3 non-zero rows (<span class="math">rank(<span class="math-var">A</span>) = 3</span>).<br />
+            • <strong>Case 2 (<span class="math"><span class="math-var">a</span> = −1</span>):</strong> <span class="math">Ã<sub>1</sub> = [[1,1,3,−1],[0,1,5,1],[0,0,0,−2],[0,0,0,−2]]</span>. Applying <span class="math"><span class="math-var">R</span><sub>4</sub> ← <span class="math-var">R</span><sub>4</sub>−<span class="math-var">R</span><sub>3</sub></span> (E3) yields REF <span class="math">[[1,1,3,−1],[0,1,5,1],[0,0,0,−2],[0,0,0,0]]</span> with 3 non-zero rows, so <span class="math">rank(<span class="math-var">A</span>) = 3</span>.</p>
+            <p>In summary: <span class="math">rank(<span class="math-var">A</span>) = 4</span> for <span class="math"><span class="math-var">a</span> ∈ <span class="mathbb">ℝ</span> \ {−3, −1, 0}</span>, and <span class="math">rank(<span class="math-var">A</span>) = 3</span> for <span class="math"><span class="math-var">a</span> ∈ {−3, −1, 0}</span>. <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         EXERCISE 2: RANK AND SETS OF SOLUTIONS (4 POINTS)
+         ======================================================================= -->
+    <section class="exercise-panel" id="panel-ex2" data-ex="ex2" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 2 (Rank and sets of solutions) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex2">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex2')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex2')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- (1) Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p>Let <span class="math"><span class="math-var">A</span> = [<span class="math-var">a</span><sub><span class="math-var">ij</span></sub>]</span> be an <span class="math"><span class="math-var">m</span> × <span class="math-var">n</span></span>-matrix over some field <span class="math"><span class="math-var">K</span></span> and <span class="math"><span class="math-var">b</span> ∈ <span class="math-var">K</span><sup><span class="math-var">m</span></sup></span>. Explain why:</p>
+        <p style="margin-bottom:0;">
+          <strong>a)</strong> The set of solutions <span class="math"><span class="math-var">L</span> ⊆ <span class="math-var">K</span><sup><span class="math-var">n</span></sup></span> of the linear system <span class="math"><span class="math-var">A</span> · <span class="math-var">x</span> = 0</span> has dimension <span class="math"><span class="math-var">n</span> − rank(<span class="math-var">A</span>)</span>.<br />
+          <strong>b)</strong> The linear system <span class="math"><span class="math-var">A</span> · <span class="math-var">x</span> = <span class="math-var">b</span></span> is solvable if and only if <span class="math">rank(<span class="math-var">A</span>) = rank(<span class="math-var">A</span>')</span> holds, where <span class="math"><span class="math-var">A</span>' := [<span class="math-var">A</span> | <span class="math-var">b</span>]</span> is the corresponding augmented coefficient matrix.
+        </p>
+      </article>
+
+      <!-- (2) Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            Field <span class="math"><span class="math-var">K</span></span>, <span class="math"><span class="math-var">A</span> ∈ <span class="math-var">K</span><sup><span class="math-var">m</span>×<span class="math-var">n</span></sup></span>, <span class="math"><span class="math-var">b</span> ∈ <span class="math-var">K</span><sup><span class="math-var">m</span></sup></span>, homogeneous solution set <span class="math"><span class="math-var">L</span> = {<span class="math-var">x</span> ∈ <span class="math-var">K</span><sup><span class="math-var">n</span></sup> | <span class="math-var">A</span>·<span class="math-var">x</span> = 0}</span>, augmented matrix <span class="math"><span class="math-var">A</span>' = [<span class="math-var">A</span> | <span class="math-var">b</span>] ∈ <span class="math-var">K</span><sup><span class="math-var">m</span>×(<span class="math-var">n</span>+1)</sup></span>.
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            <strong>(a)</strong> Construct an explicit basis of <span class="math"><span class="math-var">L</span></span> of size <span class="math"><span class="math-var">n</span> − <span class="math-var">r</span></span> from RREF (no linear-map rank-nullity!). <strong>(b)</strong> Prove <span class="math">(∃<span class="math-var">x</span> : <span class="math-var">A</span>·<span class="math-var">x</span> = <span class="math-var">b</span>) ⇔ rank(<span class="math-var">A</span>) = rank(<span class="math-var">A</span>')</span>.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            <strong>(a)</strong> Each pivot column in RREF locks down one variable in terms of the <span class="math"><span class="math-var">s</span> = <span class="math-var">n</span> − <span class="math-var">r</span></span> free variables; setting one free variable to 1 and the rest to 0 produces <span class="math"><span class="math-var">s</span></span> canonical basis vectors of <span class="math"><span class="math-var">L</span></span>.<br />
+            <strong>(b)</strong> Solving <span class="math"><span class="math-var">A</span>·<span class="math-var">x</span> = <span class="math-var">b</span></span> asks whether <span class="math"><span class="math-var">b</span></span> is a linear combination of the columns of <span class="math"><span class="math-var">A</span></span> — i.e., whether appending <span class="math"><span class="math-var">b</span></span> leaves the column space <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span></sub></span> (and thus its dimension = rank) unchanged!
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="t-mat">A ∈ K^{m×n}, A' ∈ K^{m×(n+1)}</span> &nbsp;|&nbsp; <span class="t-vec">β₁,…,βₙ, b ∈ K^m</span> (columns) &nbsp;|&nbsp; <span class="t-vec">x, ξ, v^(ℓ) ∈ K^n</span> (solutions) &nbsp;|&nbsp; <span class="t-sub">L ⊆ K^n, C_A ⊆ C_{A'} ⊆ K^m</span> &nbsp;|&nbsp; <span class="t-dim">r = rank(A), s = n − r</span>.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- (3) Tools -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 What definitions, propositions, or theorems from Prof. Zumbrägel's lecture script (Sec. 1–7) apply here? Click each card to check.</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Lemma 3.7, Cor. 4.6 &amp; Thm. 4.7 — RREF &amp; Uniqueness</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Lemma 3.7, Cor. 4.6 &amp; Thm. 4.7</div>
+              <div class="tool-body"><span class="math"><span class="math-var">A</span></span> reduces to RREF <span class="math">Ã</span> with <span class="math"><span class="math-var">r</span></span> pivots and <span class="math"><span class="math-var">s</span> = <span class="math-var">n</span> − <span class="math-var">r</span></span> free variables <span class="math"><span class="math-var">k</span><sub>1</sub> &lt; … &lt; <span class="math-var">k</span><sub><span class="math-var">s</span></sub></span>; for every <span class="math">(<span class="math-var">t</span><sub>1</sub>,…,<span class="math-var">t</span><sub><span class="math-var">s</span></sub>)<sup>T</sup> ∈ <span class="math-var">K</span><sup><span class="math-var">s</span></sup></span> there is a UNIQUE <span class="math">ξ ∈ <span class="math-var">L</span></span> with <span class="math">ξ<sub><span class="math-var">k</span>ₚ</sub> = <span class="math-var">t</span><sub><span class="math-var">p</span></sub></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Thm. 5.5 &amp; Prop. 5.7 — Subspace &amp; Span</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Thm. 5.5 &amp; Prop. 5.7</div>
+              <div class="tool-body"><span class="math"><span class="math-var">L</span> = <span class="math-var">S</span><sub><span class="math-var">H</span></sub></span> is a subspace of <span class="math"><span class="math-var">K</span><sup><span class="math-var">n</span></sup></span>; <span class="math">span(<span class="math-var">S</span>)</span> is the smallest subspace containing <span class="math"><span class="math-var">S</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Cor. 7.6 — Equal Dimension ⇒ Equal Subspace</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Cor. 7.6 (Zumbrägel Sec. 7)</div>
+              <div class="tool-body">If <span class="math"><span class="math-var">U</span> ⊆ <span class="math-var">W</span></span> are finite-dimensional subspaces, then <span class="math">dim(<span class="math-var">U</span>) ≤ dim(<span class="math-var">W</span>)</span> with equality iff <span class="math"><span class="math-var">U</span> = <span class="math-var">W</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 7.8, Prop. 7.9, Thm. 7.11, Def. 7.12</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Row Rank = Column Rank = rank(A)</div>
+              <div class="tool-body"><span class="math">dim(<span class="math-var">R</span><sub><span class="math-var">A</span></sub>) = dim(<span class="math-var">C</span><sub><span class="math-var">A</span></sub>) = rank(<span class="math-var">A</span>)</span>, and <span class="math"><span class="math-var">r</span></span> equals the number of non-zero rows in RREF <span class="math">Ã</span>.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- (4) Traps -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Hand-waving "n − r free variables ⇒ dim = n − r":</strong> You MUST explicitly construct the <span class="math"><span class="math-var">s</span> = <span class="math-var">n</span> − <span class="math-var">r</span></span> basis vectors <span class="math"><span class="math-var">v</span><sup>(1)</sup>, …, <span class="math-var">v</span><sup>(<span class="math-var">s</span>)</sup> ∈ <span class="math-var">L</span></span>, prove linear independence &amp; spanning (via uniqueness in Thm. 4.7), and note the edge case <span class="math"><span class="math-var">s</span> = 0</span> (<span class="math"><span class="math-var">L</span> = {0}</span>, basis <span class="math">∅</span>, <span class="math">dim = 0</span>).</div>
+          <div class="trap-item"><strong>Trap 2 — Using linear maps / Rank-Nullity Theorem:</strong> Linear mappings (<span class="math">ker <span class="math-var">f</span><sub><span class="math-var">A</span></sub>, im <span class="math-var">f</span><sub><span class="math-var">A</span></sub></span>) are NOT in Sections 1–7! Stick strictly to RREF (Thm. 4.7) and row/column spaces (Sec. 7).</div>
+          <div class="trap-item"><strong>Trap 3 — Omitting <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span></sub> ⊆ <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub></span> in Part (b):</strong> Equal dimension only implies equal subspaces (<span class="ax-tag purple">Cor. 7.6</span>) BECAUSE <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span></sub> ⊆ <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub></span>!</div>
+        </div>
+      </article>
+
+      <!-- (5) Step-by-Step Interactive Resolution + Sandbox 2 -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 1 · Part (a) — RREF Setup &amp; Edge Case s = 0</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Reduce <span class="math"><span class="math-var">A</span></span> to RREF <span class="math">Ã</span>. How many pivot columns <span class="math"><span class="math-var">r</span></span> and free columns <span class="math"><span class="math-var">s</span></span> does <span class="math">Ã</span> have, and what happens if <span class="math"><span class="math-var">s</span> = 0</span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Cite <span class="ax-tag">Thm. 5.5</span>, <span class="ax-tag">Cor. 4.6</span>, <span class="ax-tag">Lemma 3.7</span>, <span class="ax-tag">Prop. 7.9</span>, <span class="ax-tag">Def. 7.10/7.12</span>.</div>
+            <div class="solution-box">
+              <span class="math"><span class="math-var">L</span> ⊆ <span class="math-var">K</span><sup><span class="math-var">n</span></sup></span> is a subspace (<span class="ax-tag">Thm. 5.5</span>). Reduce <span class="math"><span class="math-var">A</span></span> to RREF <span class="math">Ã</span> (<span class="ax-tag">Cor. 4.6</span>): same solution set <span class="math"><span class="math-var">L</span></span> (<span class="ax-tag">Lemma 3.7</span>) and <span class="math"><span class="math-var">r</span> = rank(<span class="math-var">A</span>)</span> non-zero rows (<span class="ax-tag">Prop. 7.9</span>, <span class="ax-tag">Def. 7.12</span>). Let <span class="math"><span class="math-var">j</span><sub>1</sub> &lt; … &lt; <span class="math-var">j</span><sub><span class="math-var">r</span></sub></span> be pivot columns and <span class="math">{<span class="math-var">k</span><sub>1</sub>,…,<span class="math-var">k</span><sub><span class="math-var">s</span></sub>} = {1,…,<span class="math-var">n</span>} \ {<span class="math-var">j</span><sub>1</sub>,…,<span class="math-var">j</span><sub><span class="math-var">r</span></sub>}</span> be free columns, so <span class="math"><span class="math-var">s</span> = <span class="math-var">n</span> − <span class="math-var">r</span></span>. If <span class="math"><span class="math-var">s</span> = 0</span>, then <span class="math"><span class="math-var">L</span> = {0}</span> has basis <span class="math">∅</span> and <span class="math">dim(<span class="math-var">L</span>) = 0 = <span class="math-var">n</span> − <span class="math-var">r</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 2 · Part (a) — Construct Candidate Basis B = {v^(1), …, v^(s)}</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              For <span class="math"><span class="math-var">s</span> ≥ 1</span>, how do you use <span class="ax-tag purple">Thm. 4.7</span> to define <span class="math"><span class="math-var">s</span></span> canonical vectors <span class="math"><span class="math-var">v</span><sup>(1)</sup>, …, <span class="math-var">v</span><sup>(<span class="math-var">s</span>)</sup> ∈ <span class="math-var">L</span></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Set one free variable <span class="math"><span class="math-var">k</span><sub>ℓ</sub></span> to 1 and all other free variables to 0!</div>
+            <div class="solution-box">
+              By <span class="ax-tag purple">Thm. 4.7</span>, for each <span class="math">ℓ ∈ {1, …, <span class="math-var">s</span>}</span>, define <span class="math"><span class="math-var">v</span><sup>(ℓ)</sup> ∈ <span class="math-var">L</span></span> as the unique solution with <span class="hl-green"><span class="math"><span class="math-var">v</span><sup>(ℓ)</sup><sub><span class="math-var">k</span><sub>ℓ</sub></sub> = 1</span></span> and <span class="math"><span class="math-var">v</span><sup>(ℓ)</sup><sub><span class="math-var">k</span><sub><span class="math-var">p</span></sub></sub> = 0</span> for <span class="math"><span class="math-var">p</span> ≠ ℓ</span> (its pivot entries are <span class="math"><span class="math-var">v</span><sup>(ℓ)</sup><sub><span class="math-var">j</span><sub><span class="math-var">i</span></sub></sub> = −ã<sub><span class="math-var">i</span>,<span class="math-var">k</span><sub>ℓ</sub></sub></span>).
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 3 · Part (a) — Prove Linear Independence &amp; Spanning</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              How do the <span class="math"><span class="math-var">k</span><sub><span class="math-var">p</span></sub></span>-th coordinates prove <span class="math"><span class="math-var">B</span></span> is linearly independent, and how does uniqueness in <span class="ax-tag purple">Thm. 4.7</span> prove <span class="math"><span class="math-var">B</span></span> spans <span class="math"><span class="math-var">L</span></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Compare <span class="math">ξ ∈ <span class="math-var">L</span></span> with <span class="math"><span class="math-var">w</span> := ∑<sub>ℓ=1</sub><sup><span class="math-var">s</span></sup> ξ<sub><span class="math-var">k</span><sub>ℓ</sub></sub> <span class="math-var">v</span><sup>(ℓ)</sup> ∈ <span class="math-var">L</span></span> at every free index <span class="math"><span class="math-var">k</span><sub><span class="math-var">p</span></sub></span>.</div>
+            <div class="solution-box">
+              • <strong>Linear independence (<span class="ax-tag">Def. 6.1</span>):</strong> If <span class="math">∑<sub>ℓ=1</sub><sup><span class="math-var">s</span></sup> λ<sub>ℓ</sub><span class="math-var">v</span><sup>(ℓ)</sup> = 0</span>, reading coordinate <span class="math"><span class="math-var">k</span><sub><span class="math-var">p</span></sub></span> yields <span class="math">λ<sub><span class="math-var">p</span></sub>·1 = 0 ⇒ λ<sub><span class="math-var">p</span></sub> = 0</span> for all <span class="math"><span class="math-var">p</span></span>.<br />
+              • <strong>Spanning:</strong> For any <span class="math">ξ ∈ <span class="math-var">L</span></span>, <span class="math"><span class="math-var">w</span> := ∑<sub>ℓ=1</sub><sup><span class="math-var">s</span></sup> ξ<sub><span class="math-var">k</span><sub>ℓ</sub></sub><span class="math-var">v</span><sup>(ℓ)</sup> ∈ <span class="math-var">L</span></span> (<span class="ax-tag">Thm. 5.5</span>) satisfies <span class="math"><span class="math-var">w</span><sub><span class="math-var">k</span><sub><span class="math-var">p</span></sub></sub> = ξ<sub><span class="math-var">k</span><sub><span class="math-var">p</span></sub></sub></span> for all <span class="math"><span class="math-var">p</span></span>. By uniqueness in <span class="ax-tag purple">Thm. 4.7</span>, <span class="math">ξ = <span class="math-var">w</span> ∈ span(<span class="math-var">B</span>)</span>.<br />
+              Hence <span class="math"><span class="math-var">B</span></span> is a basis of <span class="math"><span class="math-var">L</span></span> (<span class="ax-tag">Def. 6.3</span>), so <span class="hl-green"><span class="math">dim(<span class="math-var">L</span>) = |<span class="math-var">B</span>| = <span class="math-var">s</span> = <span class="math-var">n</span> − rank(<span class="math-var">A</span>)</span></span> (<span class="ax-tag">Def. 7.4</span>).
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 4 · Part (b) — Translate Solvability to Column Space</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Let <span class="math">β<sub>1</sub>, …, β<sub><span class="math-var">n</span></sub> ∈ <span class="math-var">K</span><sup><span class="math-var">m</span></sup></span> be the columns of <span class="math"><span class="math-var">A</span></span>. Rewrite <span class="math"><span class="math-var">A</span> · <span class="math-var">x</span> = <span class="math-var">b</span></span> in terms of <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span></sub></span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box"><span class="math"><span class="math-var">A</span> · <span class="math-var">x</span> = ∑<sub><span class="math-var">j</span>=1</sub><sup><span class="math-var">n</span></sup> <span class="math-var">x</span><sub><span class="math-var">j</span></sub>β<sub><span class="math-var">j</span></sub></span> (Def. 4.1b).</div>
+            <div class="solution-box">
+              <span class="math"><span class="math-var">A</span> · <span class="math-var">x</span> = <span class="math-var">b</span></span> is solvable <span class="math">⇔ ∃<span class="math-var">x</span><sub>1</sub>,…,<span class="math-var">x</span><sub><span class="math-var">n</span></sub> ∈ <span class="math-var">K</span> : ∑<sub><span class="math-var">j</span>=1</sub><sup><span class="math-var">n</span></sup> <span class="math-var">x</span><sub><span class="math-var">j</span></sub>β<sub><span class="math-var">j</span></sub> = <span class="math-var">b</span> ⇔ <span class="hl-green"><span class="math-var">b</span> ∈ span({β<sub>1</sub>,…,β<sub><span class="math-var">n</span></sub>}) = <span class="math-var">C</span><sub><span class="math-var">A</span></sub></span></span> (<span class="ax-tag">Def. 5.6</span>, <span class="ax-tag">Def. 7.8</span>).
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 5 · Part (b) — Equivalence via C_A ⊆ C_{A'} &amp; Cor. 7.6</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Why is <span class="math"><span class="math-var">b</span> ∈ <span class="math-var">C</span><sub><span class="math-var">A</span></sub> ⇔ <span class="math-var">C</span><sub><span class="math-var">A</span></sub> = <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub> ⇔ rank(<span class="math-var">A</span>) = rank(<span class="math-var">A</span>')</span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Use <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span></sub> ⊆ <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub></span>, <span class="ax-tag purple">Prop. 5.7</span>, <span class="ax-tag purple">Cor. 7.6</span>, <span class="ax-tag purple">Thm. 7.11</span>, and <span class="ax-tag purple">Def. 7.12</span>.</div>
+            <div class="solution-box">
+              Let <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span>'</sub> = span({β<sub>1</sub>,…,β<sub><span class="math-var">n</span></sub>, <span class="math-var">b</span>})</span>. Always <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span></sub> ⊆ <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub></span>. By <span class="ax-tag purple">Prop. 5.7</span>, <span class="math"><span class="math-var">b</span> ∈ <span class="math-var">C</span><sub><span class="math-var">A</span></sub> ⇔ <span class="math-var">C</span><sub><span class="math-var">A</span></sub> = <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub></span>. Since <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span></sub> ⊆ <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub> ⊆ <span class="math-var">K</span><sup><span class="math-var">m</span></sup></span> are finite-dimensional, <span class="ax-tag purple">Cor. 7.6</span> + <span class="ax-tag purple">Thm. 7.11</span> + <span class="ax-tag purple">Def. 7.12</span> give:
+              <div class="math-block math-scroll">
+                <span class="math-var">A</span>·<span class="math-var">x</span> = <span class="math-var">b</span> solvable ⇔ <span class="math-var">b</span> ∈ <span class="math-var">C</span><sub><span class="math-var">A</span></sub> ⇔ <span class="math-var">C</span><sub><span class="math-var">A</span></sub> = <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub> ⇔ dim(<span class="math-var">C</span><sub><span class="math-var">A</span></sub>) = dim(<span class="math-var">C</span><sub><span class="math-var">A</span>'</sub>) ⇔ <span class="hl-green">rank(<span class="math-var">A</span>) = rank(<span class="math-var">A</span>')</span>.
+              </div>
+              <em>Bonus REF row-rank view:</em> Reducing <span class="math">[<span class="math-var">A</span> | <span class="math-var">b</span>] → [Ã | b̃]</span> is solvable iff no contradiction row <span class="math">[0…0 | <span class="math-var">c</span> ≠ 0]</span> appears iff column <span class="math"><span class="math-var">n</span>+1</span> has no pivot iff <span class="math">rank(<span class="math-var">A</span>') = rank(<span class="math-var">A</span>)</span>.
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SANDBOX 2 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 2 — Rank–Solution Space &amp; Consistency Explorer</h3>
+          <div class="preset-row">
+            <button type="button" class="btn-sm btn-primary" id="s2TabA" onclick="setS2Tab('A')">Tab A: Homogeneous Basis Builder (Part a)</button>
+            <button type="button" class="btn-sm" id="s2TabB" onclick="setS2Tab('B')">Tab B: Solvability &amp; Rank Comparison (Part b)</button>
+          </div>
+          <div id="s2PaneA">
+            <div class="preset-row" id="s2PreBtns">
+              <button type="button" class="btn-sm btn-primary" data-pre="0">2×4, rank 2 (s = 2)</button>
+              <button type="button" class="btn-sm" data-pre="1">3×4, rank 2 (s = 2)</button>
+              <button type="button" class="btn-sm" data-pre="2">3×3, rank 3 (s = 0 edge case)</button>
+            </div>
+            <div id="s2RrefView" class="math-scroll" style="text-align:center;margin:8px 0;"></div>
+            <div id="s2Sliders" class="slider-row"></div>
+            <div id="s2BasisOut" class="math-block math-scroll"></div>
+          </div>
+          <div id="s2PaneB" style="display:none;">
+            <div class="preset-row">
+              <button type="button" class="btn-sm" onclick="setS2B(1,3,4)">b = [1, 3, 4]ᵀ (Solvable)</button>
+              <button type="button" class="btn-sm" onclick="setS2B(1,3,5)">b = [1, 3, 5]ᵀ (Inconsistent!)</button>
+              <button type="button" class="btn-sm" onclick="setS2B(0,0,0)">b = [0, 0, 0]ᵀ</button>
+            </div>
+            <div class="sandbox-controls">
+              <div class="stepper-group">
+                <label>b =</label>
+                <input id="s2B1" class="num-input" type="number" value="1" />
+                <input id="s2B2" class="num-input" type="number" value="3" />
+                <input id="s2B3" class="num-input" type="number" value="4" />
+              </div>
+            </div>
+            <div id="s2BStage" class="math-scroll" style="text-align:center;margin:8px 0;"></div>
+            <div id="s2BVerdict"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- (6) Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 2</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p><strong>a)</strong> By Thm. 5.5, <span class="math"><span class="math-var">L</span> ⊆ <span class="math-var">K</span><sup><span class="math-var">n</span></sup></span> is a linear subspace. Reduce <span class="math"><span class="math-var">A</span></span> to RREF <span class="math">Ã</span> (Cor. 4.6); <span class="math">Ã·<span class="math-var">x</span> = 0</span> has the same solution set <span class="math"><span class="math-var">L</span></span> (Lemma 3.7) and <span class="math"><span class="math-var">r</span> = rank(<span class="math-var">A</span>)</span> non-zero rows (Prop. 7.9, Def. 7.10, Def. 7.12). Let <span class="math"><span class="math-var">j</span><sub>1</sub> &lt; … &lt; <span class="math-var">j</span><sub><span class="math-var">r</span></sub></span> be the pivot columns and <span class="math">{<span class="math-var">k</span><sub>1</sub>,…,<span class="math-var">k</span><sub><span class="math-var">s</span></sub>} = {1,…,<span class="math-var">n</span>} \ {<span class="math-var">j</span><sub>1</sub>,…,<span class="math-var">j</span><sub><span class="math-var">r</span></sub>}</span> be the <span class="math"><span class="math-var">s</span> = <span class="math-var">n</span> − <span class="math-var">r</span></span> free columns. If <span class="math"><span class="math-var">s</span> = 0</span>, then <span class="math"><span class="math-var">L</span> = {0}</span> and <span class="math">dim(<span class="math-var">L</span>) = 0 = <span class="math-var">n</span> − <span class="math-var">r</span></span>. For <span class="math"><span class="math-var">s</span> ≥ 1</span>, by Thm. 4.7 let <span class="math"><span class="math-var">v</span><sup>(ℓ)</sup> ∈ <span class="math-var">L</span></span> (<span class="math">1 ≤ ℓ ≤ <span class="math-var">s</span></span>) be the unique solution with <span class="math"><span class="math-var">v</span><sup>(ℓ)</sup><sub><span class="math-var">k</span><sub>ℓ</sub></sub> = 1</span> and <span class="math"><span class="math-var">v</span><sup>(ℓ)</sup><sub><span class="math-var">k</span><sub><span class="math-var">p</span></sub></sub> = 0</span> for <span class="math"><span class="math-var">p</span> ≠ ℓ</span>. If <span class="math">∑<sub>ℓ=1</sub><sup><span class="math-var">s</span></sup> λ<sub>ℓ</sub><span class="math-var">v</span><sup>(ℓ)</sup> = 0</span>, the <span class="math"><span class="math-var">k</span><sub><span class="math-var">p</span></sub></span>-th entry gives <span class="math">λ<sub><span class="math-var">p</span></sub> = 0</span>, so <span class="math"><span class="math-var">B</span> = {<span class="math-var">v</span><sup>(1)</sup>,…,<span class="math-var">v</span><sup>(<span class="math-var">s</span>)</sup>}</span> is linearly independent (Def. 6.1). For any <span class="math">ξ ∈ <span class="math-var">L</span></span>, <span class="math"><span class="math-var">w</span> := ∑<sub>ℓ=1</sub><sup><span class="math-var">s</span></sup> ξ<sub><span class="math-var">k</span><sub>ℓ</sub></sub><span class="math-var">v</span><sup>(ℓ)</sup> ∈ <span class="math-var">L</span></span> agrees with <span class="math">ξ</span> on all free indices, so <span class="math">ξ = <span class="math-var">w</span> ∈ span(<span class="math-var">B</span>)</span> by uniqueness in Thm. 4.7. Hence <span class="math"><span class="math-var">B</span></span> is a basis of <span class="math"><span class="math-var">L</span></span> (Def. 6.3) and <span class="math">dim(<span class="math-var">L</span>) = <span class="math-var">s</span> = <span class="math-var">n</span> − rank(<span class="math-var">A</span>)</span> (Def. 7.4).</p>
+            <p><strong>b)</strong> Denote the columns of <span class="math"><span class="math-var">A</span></span> by <span class="math">β<sub>1</sub>,…,β<sub><span class="math-var">n</span></sub> ∈ <span class="math-var">K</span><sup><span class="math-var">m</span></sup></span>. Since <span class="math"><span class="math-var">A</span>·<span class="math-var">x</span> = ∑<sub><span class="math-var">j</span>=1</sub><sup><span class="math-var">n</span></sup> <span class="math-var">x</span><sub><span class="math-var">j</span></sub>β<sub><span class="math-var">j</span></sub></span> (Def. 4.1b), <span class="math"><span class="math-var">A</span>·<span class="math-var">x</span> = <span class="math-var">b</span></span> is solvable iff <span class="math"><span class="math-var">b</span> ∈ span({β<sub>1</sub>,…,β<sub><span class="math-var">n</span></sub>}) = <span class="math-var">C</span><sub><span class="math-var">A</span></sub></span> (Def. 7.8). With <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span>'</sub> = span({β<sub>1</sub>,…,β<sub><span class="math-var">n</span></sub>, <span class="math-var">b</span>})</span>, we always have <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span></sub> ⊆ <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub></span>, and by Prop. 5.7, <span class="math"><span class="math-var">b</span> ∈ <span class="math-var">C</span><sub><span class="math-var">A</span></sub> ⇔ <span class="math-var">C</span><sub><span class="math-var">A</span></sub> = <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub></span>. By Cor. 7.6, Thm. 7.11, and Def. 7.12, <span class="math"><span class="math-var">C</span><sub><span class="math-var">A</span></sub> = <span class="math-var">C</span><sub><span class="math-var">A</span>'</sub> ⇔ dim(<span class="math-var">C</span><sub><span class="math-var">A</span></sub>) = dim(<span class="math-var">C</span><sub><span class="math-var">A</span>'</sub>) ⇔ rank(<span class="math-var">A</span>) = rank(<span class="math-var">A</span>')</span>. <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         EXERCISE 3: COMPLEMENTARY LINEAR SUBSPACES (4 POINTS)
+         ======================================================================= -->
+    <section class="exercise-panel" id="panel-ex3" data-ex="ex3" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 3 (Complementary linear subspaces) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex3">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex3')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex3')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- (1) Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p>Two linear subspaces <span class="math"><span class="math-var">U</span></span> and <span class="math"><span class="math-var">W</span></span> of a <span class="math"><span class="math-var">K</span></span>-vector space <span class="math"><span class="math-var">V</span></span> are called <em>complementary</em> to each other, provided that <span class="math"><span class="math-var">U</span> + <span class="math-var">W</span> = <span class="math-var">V</span></span> and <span class="math"><span class="math-var">U</span> ∩ <span class="math-var">W</span> = {0}</span>.</p>
+        <p style="margin-bottom:0;">Now assume <span class="math">dim(<span class="math-var">V</span>) = <span class="math-var">n</span></span> and let <span class="math"><span class="math-var">U</span></span> be a <span class="math"><span class="math-var">k</span></span>-dimensional linear subspace of <span class="math"><span class="math-var">V</span></span>. Show:<br />
+        <strong>a)</strong> There is a linear subspace <span class="math"><span class="math-var">W</span></span> that is complementary to <span class="math"><span class="math-var">U</span></span>.<br />
+        <strong>b)</strong> Each linear subspace <span class="math"><span class="math-var">W</span></span> that is complementary to <span class="math"><span class="math-var">U</span></span> has dimension <span class="math"><span class="math-var">n</span> − <span class="math-var">k</span></span>.</p>
+      </article>
+
+      <!-- (2) Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            <span class="math"><span class="math-var">K</span></span>-vector space <span class="math"><span class="math-var">V</span></span> with <span class="math">dim(<span class="math-var">V</span>) = <span class="math-var">n</span></span> and subspace <span class="math"><span class="math-var">U</span> ⊆ <span class="math-var">V</span></span> with <span class="math">dim(<span class="math-var">U</span>) = <span class="math-var">k</span></span> (<span class="math">0 ≤ <span class="math-var">k</span> ≤ <span class="math-var">n</span></span> by Cor. 7.6).
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            <strong>(a)</strong> Construct at least one subspace <span class="math"><span class="math-var">W</span> ⊆ <span class="math-var">V</span></span> with <span class="math"><span class="math-var">U</span> + <span class="math-var">W</span> = <span class="math-var">V</span></span> and <span class="math"><span class="math-var">U</span> ∩ <span class="math-var">W</span> = {0}</span>. <strong>(b)</strong> Prove that <em>every</em> complementary subspace <span class="math"><span class="math-var">W</span></span> has <span class="math">dim(<span class="math-var">W</span>) = <span class="math-var">n</span> − <span class="math-var">k</span></span>.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            Think of <span class="math"><span class="math-var">V</span> = <span class="mathbb">ℝ</span><sup>3</sup></span> and <span class="math"><span class="math-var">U</span></span> as a 2D plane. Extend a basis <span class="math">{<span class="math-var">u</span><sub>1</sub>, <span class="math-var">u</span><sub>2</sub>}</span> of the plane by adding ANY vector <span class="math"><span class="math-var">w</span><sub>1</sub></span> outside the plane to get a basis of <span class="math"><span class="mathbb">ℝ</span><sup>3</sup></span>. Then <span class="math"><span class="math-var">W</span> = span{<span class="math-var">w</span><sub>1</sub>}</span> is a line poking out of the plane. Infinitely many different lines <span class="math"><span class="math-var">W</span></span> work, yet EVERY single one has dimension <span class="math">3 − 2 = 1</span> by the Dimension Formula!
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="t-sub">V, U, W, U+W, U∩W</span> (subspaces) &nbsp;|&nbsp; <span class="t-vec">B_U, B_W, B_V = B_U ∪ B_W</span> (bases) &nbsp;|&nbsp; <span class="t-dim">n, k, n − k ∈ ℕ₀</span> (dimensions).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- (3) Tools -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 What definitions, propositions, or theorems from Prof. Zumbrägel's lecture script (Sec. 1–7) apply here? Click each card to check.</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Thm. 7.1 — Basis Extension Theorem</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Thm. 7.1 (Zumbrägel Sec. 7)</div>
+              <div class="tool-body">In a finitely generated <span class="math"><span class="math-var">K</span></span>-vector space <span class="math"><span class="math-var">V</span></span>, every linearly independent set <span class="math"><span class="math-var">S</span> ⊆ <span class="math-var">V</span></span> can be extended to a basis <span class="math"><span class="math-var">S</span>' ⊇ <span class="math-var">S</span></span> of <span class="math"><span class="math-var">V</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Thm. 7.3, Def. 7.4 &amp; Cor. 7.6</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Dimension &amp; Subspace Finite-Dimensionality</div>
+              <div class="tool-body">All bases of <span class="math"><span class="math-var">V</span></span> have cardinality <span class="math"><span class="math-var">n</span></span>; every subspace <span class="math"><span class="math-var">W</span> ⊆ <span class="math-var">V</span></span> is finite-dimensional with <span class="math">dim(<span class="math-var">W</span>) ≤ <span class="math-var">n</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Thm. 7.7 — Dimension Formula for Subspaces</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Thm. 7.7 (Zumbrägel Sec. 7)</div>
+              <div class="tool-body">For finitely generated subspaces <span class="math"><span class="math-var">U</span>, <span class="math-var">W</span> ⊆ <span class="math-var">V</span></span>, <span class="math">dim(<span class="math-var">U</span>+<span class="math-var">W</span>) = dim(<span class="math-var">U</span>) + dim(<span class="math-var">W</span>) − dim(<span class="math-var">U</span>∩<span class="math-var">W</span>)</span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Prop. 5.7, Def. 6.1, Def. 6.3</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Span Subspace &amp; Empty Basis</div>
+              <div class="tool-body"><span class="math">span(<span class="math-var">B</span><sub><span class="math-var">W</span></sub>)</span> is a subspace (<span class="math">span(∅) = {0}</span>); <span class="math">∅</span> is a basis of <span class="math">{0}</span>, so <span class="math">dim({0}) = 0</span>.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- (4) Traps -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Proving (b) only for the W constructed in (a):</strong> Complements are NOT unique! Part (b) says "<em>Each</em> linear subspace <span class="math"><span class="math-var">W</span></span>". Use <span class="ax-tag purple">Thm. 7.7</span> for an arbitrary complement <span class="math"><span class="math-var">W</span></span>!</div>
+          <div class="trap-item"><strong>Trap 2 — Skipping finite-dimensionality of W before Thm. 7.7:</strong> Cite <span class="ax-tag purple">Cor. 7.6</span> (since <span class="math"><span class="math-var">W</span> ⊆ <span class="math-var">V</span></span> and <span class="math">dim(<span class="math-var">V</span>) = <span class="math-var">n</span></span>) so Thm. 7.7 applies rigorously.</div>
+          <div class="trap-item"><strong>Trap 3 — Writing <span class="math"><span class="math-var">U</span> ∩ <span class="math-var">W</span> = ∅</span> or <span class="math">dim({0}) = 1</span>:</strong> Subspaces always share <span class="math">0</span>, and <span class="math">dim({0}) = 0</span>!</div>
+        </div>
+      </article>
+
+      <!-- (5) Step-by-Step Interactive Resolution + Sandbox 3 -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 1 · Part (a) — Extend a Basis of U to V</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Given a basis <span class="math"><span class="math-var">B</span><sub><span class="math-var">U</span></sub> = {<span class="math-var">u</span><sub>1</sub>,…,<span class="math-var">u</span><sub><span class="math-var">k</span></sub>}</span> of <span class="math"><span class="math-var">U</span></span>, which theorem extends <span class="math"><span class="math-var">B</span><sub><span class="math-var">U</span></sub></span> to a basis <span class="math"><span class="math-var">B</span><sub><span class="math-var">V</span></sub></span> of <span class="math"><span class="math-var">V</span></span>, and how do you define <span class="math"><span class="math-var">W</span></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Use <span class="ax-tag purple">Thm. 7.1</span>, set <span class="math"><span class="math-var">B</span><sub><span class="math-var">W</span></sub> := <span class="math-var">B</span><sub><span class="math-var">V</span></sub> \ <span class="math-var">B</span><sub><span class="math-var">U</span></sub></span>, and define <span class="math"><span class="math-var">W</span> := span(<span class="math-var">B</span><sub><span class="math-var">W</span></sub>)</span>.</div>
+            <div class="solution-box">
+              Pick a basis <span class="math"><span class="math-var">B</span><sub><span class="math-var">U</span></sub> = {<span class="math-var">u</span><sub>1</sub>,…,<span class="math-var">u</span><sub><span class="math-var">k</span></sub>}</span> of <span class="math"><span class="math-var">U</span></span> (empty if <span class="math"><span class="math-var">k</span> = 0</span>). By <span class="ax-tag purple">Thm. 7.1</span>, extend <span class="math"><span class="math-var">B</span><sub><span class="math-var">U</span></sub></span> to a basis <span class="math"><span class="math-var">B</span><sub><span class="math-var">V</span></sub> ⊇ <span class="math-var">B</span><sub><span class="math-var">U</span></sub></span> of <span class="math"><span class="math-var">V</span></span>. By <span class="ax-tag purple">Thm. 7.3</span>, <span class="math">|<span class="math-var">B</span><sub><span class="math-var">V</span></sub>| = <span class="math-var">n</span></span>, so <span class="math"><span class="math-var">B</span><sub><span class="math-var">W</span></sub> := <span class="math-var">B</span><sub><span class="math-var">V</span></sub> \ <span class="math-var">B</span><sub><span class="math-var">U</span></sub> = {<span class="math-var">w</span><sub>1</sub>,…,<span class="math-var">w</span><sub><span class="math-var">n</span>−<span class="math-var">k</span></sub>}</span> is disjoint from <span class="math"><span class="math-var">B</span><sub><span class="math-var">U</span></sub></span> (empty if <span class="math"><span class="math-var">k</span> = <span class="math-var">n</span></span>). Define <span class="hl-green"><span class="math"><span class="math-var">W</span> := span(<span class="math-var">B</span><sub><span class="math-var">W</span></sub>)</span></span>, which is a linear subspace of <span class="math"><span class="math-var">V</span></span> (<span class="ax-tag">Prop. 5.7</span>).
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 2 · Part (a) — Prove U + W = V</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              How do you split an arbitrary <span class="math"><span class="math-var">v</span> ∈ <span class="math-var">V</span></span> into <span class="math"><span class="math-var">u</span> + <span class="math-var">w</span></span> with <span class="math"><span class="math-var">u</span> ∈ <span class="math-var">U</span></span> and <span class="math"><span class="math-var">w</span> ∈ <span class="math-var">W</span></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Write <span class="math"><span class="math-var">v</span></span> in the basis <span class="math"><span class="math-var">B</span><sub><span class="math-var">V</span></sub> = <span class="math-var">B</span><sub><span class="math-var">U</span></sub> ∪ <span class="math-var">B</span><sub><span class="math-var">W</span></sub></span> and group the <span class="math"><span class="math-var">u</span><sub><span class="math-var">i</span></sub></span>-terms and <span class="math"><span class="math-var">w</span><sub><span class="math-var">j</span></sub></span>-terms.</div>
+            <div class="solution-box">
+              <span class="math"><span class="math-var">U</span> + <span class="math-var">W</span> ⊆ <span class="math-var">V</span></span> is immediate since <span class="math"><span class="math-var">U</span>, <span class="math-var">W</span> ⊆ <span class="math-var">V</span></span>. Conversely, for any <span class="math"><span class="math-var">v</span> ∈ <span class="math-var">V</span> = span(<span class="math-var">B</span><sub><span class="math-var">U</span></sub> ∪ <span class="math-var">B</span><sub><span class="math-var">W</span></sub>)</span>, we can write <span class="math"><span class="math-var">v</span> = (∑ α<sub><span class="math-var">i</span></sub><span class="math-var">u</span><sub><span class="math-var">i</span></sub>) + (∑ β<sub><span class="math-var">j</span></sub><span class="math-var">w</span><sub><span class="math-var">j</span></sub>) = <span class="math-var">u</span> + <span class="math-var">w</span></span> with <span class="math"><span class="math-var">u</span> ∈ <span class="math-var">U</span>, <span class="math-var">w</span> ∈ <span class="math-var">W</span></span>. Hence <span class="hl-green"><span class="math"><span class="math-var">U</span> + <span class="math-var">W</span> = <span class="math-var">V</span></span></span>.
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 3 · Part (a) — Prove U ∩ W = {0}</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              If <span class="math"><span class="math-var">v</span> ∈ <span class="math-var">U</span> ∩ <span class="math-var">W</span></span>, write <span class="math"><span class="math-var">v</span></span> in <span class="math"><span class="math-var">B</span><sub><span class="math-var">U</span></sub></span> and in <span class="math"><span class="math-var">B</span><sub><span class="math-var">W</span></sub></span>. How does linear independence of <span class="math"><span class="math-var">B</span><sub><span class="math-var">V</span></sub></span> force <span class="math"><span class="math-var">v</span> = 0</span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Subtract the two representations and use <span class="math"><span class="math-var">B</span><sub><span class="math-var">U</span></sub> ∩ <span class="math-var">B</span><sub><span class="math-var">W</span></sub> = ∅</span>.</div>
+            <div class="solution-box">
+              <span class="math">{0} ⊆ <span class="math-var">U</span> ∩ <span class="math-var">W</span></span> holds since <span class="math">0 ∈ <span class="math-var">U</span>, <span class="math-var">W</span></span>. If <span class="math"><span class="math-var">v</span> ∈ <span class="math-var">U</span> ∩ <span class="math-var">W</span></span>, then <span class="math"><span class="math-var">v</span> = ∑ α<sub><span class="math-var">i</span></sub><span class="math-var">u</span><sub><span class="math-var">i</span></sub> = ∑ β<sub><span class="math-var">j</span></sub><span class="math-var">w</span><sub><span class="math-var">j</span></sub></span>, so <span class="math">∑ α<sub><span class="math-var">i</span></sub><span class="math-var">u</span><sub><span class="math-var">i</span></sub> + ∑ (−β<sub><span class="math-var">j</span></sub>)<span class="math-var">w</span><sub><span class="math-var">j</span></sub> = 0</span>. Because <span class="math"><span class="math-var">B</span><sub><span class="math-var">V</span></sub> = <span class="math-var">B</span><sub><span class="math-var">U</span></sub> ∪ <span class="math-var">B</span><sub><span class="math-var">W</span></sub></span> is linearly independent (and disjoint), all <span class="math">α<sub><span class="math-var">i</span></sub> = 0</span> and <span class="math">β<sub><span class="math-var">j</span></sub> = 0</span>, giving <span class="math"><span class="math-var">v</span> = 0</span>. Hence <span class="hl-green"><span class="math"><span class="math-var">U</span> ∩ <span class="math-var">W</span> = {0}</span></span>.
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 4 · Part (b) — Arbitrary Complement via Thm. 7.7</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Let <span class="math"><span class="math-var">W</span></span> be ANY subspace complementary to <span class="math"><span class="math-var">U</span></span>. Combine <span class="ax-tag purple">Cor. 7.6</span> and <span class="ax-tag purple">Thm. 7.7</span> to compute <span class="math">dim(<span class="math-var">W</span>)</span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Plug <span class="math">dim(<span class="math-var">U</span>+<span class="math-var">W</span>) = <span class="math-var">n</span></span>, <span class="math">dim(<span class="math-var">U</span>) = <span class="math-var">k</span></span>, and <span class="math">dim({0}) = 0</span> into Thm. 7.7!</div>
+            <div class="solution-box">
+              Since <span class="math"><span class="math-var">W</span> ⊆ <span class="math-var">V</span></span> and <span class="math">dim(<span class="math-var">V</span>) = <span class="math-var">n</span></span>, both <span class="math"><span class="math-var">U</span></span> and <span class="math"><span class="math-var">W</span></span> are finite-dimensional (<span class="ax-tag purple">Cor. 7.6</span>). Also <span class="math">dim(<span class="math-var">U</span> ∩ <span class="math-var">W</span>) = dim({0}) = 0</span>. By <span class="ax-tag purple">Thm. 7.7</span>:
+              <div class="math-block math-scroll">
+                <span class="math-var">n</span> = dim(<span class="math-var">V</span>) = dim(<span class="math-var">U</span> + <span class="math-var">W</span>) = dim(<span class="math-var">U</span>) + dim(<span class="math-var">W</span>) − dim(<span class="math-var">U</span> ∩ <span class="math-var">W</span>) = <span class="math-var">k</span> + dim(<span class="math-var">W</span>) − 0 ⇒ <span class="hl-green">dim(<span class="math-var">W</span>) = <span class="math-var">n</span> − <span class="math-var">k</span></span>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SANDBOX 3 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 3 — Complementary Subspace SVG Explorer</h3>
+          <div class="preset-row">
+            <button type="button" class="btn-sm btn-primary" id="s3ModeA" onclick="setS3Mode('A')">Mode A: ℝ² Plane Explorer (n=2, k=1)</button>
+            <button type="button" class="btn-sm" id="s3ModeB" onclick="setS3Mode('B')">Mode B: ℝ³ Basis Extension Tester (n=3, k=2)</button>
+          </div>
+          <div id="s3PaneA">
+            <div class="preset-row">
+              <button type="button" class="btn-sm" onclick="setS3Angle(117)">Perpendicular (117°)</button>
+              <button type="button" class="btn-sm" onclick="setS3Angle(70)">Slanted Complement (70°)</button>
+              <button type="button" class="btn-sm" onclick="setS3Angle(90)">y-axis (90°)</button>
+              <button type="button" class="btn-sm" onclick="setS3Angle(0)">x-axis (0°)</button>
+              <button type="button" class="btn-sm" onclick="setS3Angle(26.6)">COLLISION: W = U (26.6°!)</button>
+            </div>
+            <div class="slider-row">
+              <label for="s3Angle"><strong>W(θ) angle = <span id="s3AngleLbl">70.0</span>°</strong></label>
+              <input id="s3Angle" type="range" min="0" max="180" step="0.5" value="70" />
+              <div class="stepper-group">
+                <label for="s3VecSel">Target v:</label>
+                <select id="s3VecSel" class="sel-input">
+                  <option value="1,2">[1; 2]</option>
+                  <option value="-2,1">[−2; 1]</option>
+                  <option value="2,-1">[2; −1]</option>
+                </select>
+              </div>
+            </div>
+            <div id="s3DimFormula" class="math-block math-scroll" style="font-size:0.93rem;"></div>
+            <div class="svg-stage" id="s3SvgStage"></div>
+          </div>
+          <div id="s3PaneB" style="display:none;">
+            <p style="margin-top:0;font-size:0.9rem;">Plane <span class="math"><span class="math-var">U</span> = span{[1,−1,0]<sup>T</sup>, [0,1,−1]<sup>T</sup>}</span> (characterized by <span class="math"><span class="math-var">x</span> + <span class="math-var">y</span> + <span class="math-var">z</span> = 0</span>). Click a candidate <span class="math"><span class="math-var">w</span></span> to test <span class="math"><span class="math-var">W</span> = span{<span class="math-var">w</span>}</span>:</p>
+            <div class="preset-row" id="s3R3Btns">
+              <button type="button" class="btn-sm btn-primary" onclick="testS3R3(0,0,1)">e₃ = [0, 0, 1]ᵀ</button>
+              <button type="button" class="btn-sm" onclick="testS3R3(1,1,1)">[1, 1, 1]ᵀ</button>
+              <button type="button" class="btn-sm" onclick="testS3R3(1,0,0)">[1, 0, 0]ᵀ</button>
+              <button type="button" class="btn-sm" onclick="testS3R3(2,-1,-1)">[2, −1, −1]ᵀ (∈ U!)</button>
+              <button type="button" class="btn-sm" onclick="testS3R3(0,0,0)">[0, 0, 0]ᵀ (Zero!)</button>
+            </div>
+            <div id="s3R3Out" class="math-block math-scroll"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- (6) Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 3</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p><strong>a)</strong> Let <span class="math"><span class="math-var">B</span><sub><span class="math-var">U</span></sub> = {<span class="math-var">u</span><sub>1</sub>,…,<span class="math-var">u</span><sub><span class="math-var">k</span></sub>}</span> be a basis of <span class="math"><span class="math-var">U</span></span> (Def. 7.4; empty if <span class="math"><span class="math-var">k</span> = 0</span>). By the Basis Extension Theorem (Thm. 7.1), extend <span class="math"><span class="math-var">B</span><sub><span class="math-var">U</span></sub></span> to a basis <span class="math"><span class="math-var">B</span><sub><span class="math-var">V</span></sub> ⊇ <span class="math-var">B</span><sub><span class="math-var">U</span></sub></span> of <span class="math"><span class="math-var">V</span></span>. By Thm. 7.3, <span class="math">|<span class="math-var">B</span><sub><span class="math-var">V</span></sub>| = <span class="math-var">n</span></span>, so <span class="math"><span class="math-var">B</span><sub><span class="math-var">W</span></sub> := <span class="math-var">B</span><sub><span class="math-var">V</span></sub> \ <span class="math-var">B</span><sub><span class="math-var">U</span></sub> = {<span class="math-var">w</span><sub>1</sub>,…,<span class="math-var">w</span><sub><span class="math-var">n</span>−<span class="math-var">k</span></sub>}</span> is disjoint from <span class="math"><span class="math-var">B</span><sub><span class="math-var">U</span></sub></span>. Set <span class="math"><span class="math-var">W</span> := span(<span class="math-var">B</span><sub><span class="math-var">W</span></sub>)</span>, which is a linear subspace of <span class="math"><span class="math-var">V</span></span> (Prop. 5.7).<br />
+            • <em><span class="math"><span class="math-var">U</span> + <span class="math-var">W</span> = <span class="math-var">V</span></span>:</em> Clearly <span class="math"><span class="math-var">U</span>+<span class="math-var">W</span> ⊆ <span class="math-var">V</span></span>. Conversely, any <span class="math"><span class="math-var">v</span> ∈ <span class="math-var">V</span> = span(<span class="math-var">B</span><sub><span class="math-var">U</span></sub> ∪ <span class="math-var">B</span><sub><span class="math-var">W</span></sub>)</span> has the form <span class="math"><span class="math-var">v</span> = ∑ α<sub><span class="math-var">i</span></sub><span class="math-var">u</span><sub><span class="math-var">i</span></sub> + ∑ β<sub><span class="math-var">j</span></sub><span class="math-var">w</span><sub><span class="math-var">j</span></sub> ∈ <span class="math-var">U</span> + <span class="math-var">W</span></span>.<br />
+            • <em><span class="math"><span class="math-var">U</span> ∩ <span class="math-var">W</span> = {0}</span>:</em> Clearly <span class="math">{0} ⊆ <span class="math-var">U</span>∩<span class="math-var">W</span></span>. If <span class="math"><span class="math-var">v</span> ∈ <span class="math-var">U</span>∩<span class="math-var">W</span></span>, write <span class="math"><span class="math-var">v</span> = ∑ α<sub><span class="math-var">i</span></sub><span class="math-var">u</span><sub><span class="math-var">i</span></sub> = ∑ β<sub><span class="math-var">j</span></sub><span class="math-var">w</span><sub><span class="math-var">j</span></sub></span>, so <span class="math">∑ α<sub><span class="math-var">i</span></sub><span class="math-var">u</span><sub><span class="math-var">i</span></sub> + ∑ (−β<sub><span class="math-var">j</span></sub>)<span class="math-var">w</span><sub><span class="math-var">j</span></sub> = 0</span>. By linear independence of <span class="math"><span class="math-var">B</span><sub><span class="math-var">V</span></sub> = <span class="math-var">B</span><sub><span class="math-var">U</span></sub> ∪ <span class="math-var">B</span><sub><span class="math-var">W</span></sub></span>, all <span class="math">α<sub><span class="math-var">i</span></sub> = β<sub><span class="math-var">j</span></sub> = 0</span>, hence <span class="math"><span class="math-var">v</span> = 0</span>.</p>
+            <p><strong>b)</strong> Let <span class="math"><span class="math-var">W</span></span> be any subspace complementary to <span class="math"><span class="math-var">U</span></span>. Since <span class="math">dim(<span class="math-var">V</span>) = <span class="math-var">n</span></span>, both <span class="math"><span class="math-var">U</span></span> and <span class="math"><span class="math-var">W</span></span> are finite-dimensional (Cor. 7.6), and <span class="math">dim(<span class="math-var">U</span>∩<span class="math-var">W</span>) = dim({0}) = 0</span>. By the Dimension Formula (Thm. 7.7), <span class="math"><span class="math-var">n</span> = dim(<span class="math-var">V</span>) = dim(<span class="math-var">U</span>+<span class="math-var">W</span>) = dim(<span class="math-var">U</span>) + dim(<span class="math-var">W</span>) − dim(<span class="math-var">U</span>∩<span class="math-var">W</span>) = <span class="math-var">k</span> + dim(<span class="math-var">W</span>) − 0</span>, yielding <span class="math">dim(<span class="math-var">W</span>) = <span class="math-var">n</span> − <span class="math-var">k</span></span>. <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         EXERCISE 4: MAGIC SQUARES (4 POINTS)
+         ======================================================================= -->
+    <section class="exercise-panel" id="panel-ex4" data-ex="ex4" role="tabpanel">
+      <div class="ex-header-card">
+        <h1 class="ex-header-title">Exercise 4 (Magic squares) — 4 points</h1>
+        <div class="ex-header-actions">
+          <div class="tracker-group" data-tracker="ex4">
+            <button type="button" class="tracker-btn" data-status="solo">✅ Solved Solo</button>
+            <button type="button" class="tracker-btn" data-status="hints">💡 Needed Hints</button>
+            <button type="button" class="tracker-btn" data-status="redrill">🔁 Re-drill Later</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="revealAllInExercise('ex4')">Reveal All</button>
+          <button type="button" class="btn-sm" onclick="resetAllInExercise('ex4')">Reset All</button>
+        </div>
+      </div>
+
+      <!-- (1) Full Exercise Text -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">1</span> Full Exercise Text</h2>
+        <p>The set of all <span class="math"><span class="math-var">m</span> × <span class="math-var">n</span></span>-matrices over some field <span class="math"><span class="math-var">K</span></span> with component-wise operations constitutes a <span class="math"><span class="math-var">K</span></span>-vector space of dimension <span class="math"><span class="math-var">mn</span></span>. (You don't have to show this.)</p>
+        <p>Now let <span class="math"><span class="math-var">V</span></span> be the vector space of all real <span class="math">3 × 3</span>-matrices. One calls <span class="math"><span class="math-var">A</span> ∈ <span class="math-var">V</span></span> a <em>magic square</em>, provided that all row sums, all column sums, and the two diagonal sums of <span class="math"><span class="math-var">A</span></span> are equal.</p>
+        <p style="margin-bottom:0;">
+          <strong>a)</strong> Show that the set <span class="math"><span class="math-var">M</span></span> of all magic squares is a linear subspace of <span class="math"><span class="math-var">V</span></span>.<br />
+          <strong>b)</strong> Determine the dimension of <span class="math"><span class="math-var">M</span></span> and specify a basis.
+        </p>
+      </article>
+
+      <!-- (2) Deconstruction -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">2</span> What This Actually Means (Deconstruction)</h2>
+        <div class="decon-grid">
+          <div class="decon-box">
+            <div class="decon-label">Given</div>
+            <span class="math"><span class="math-var">V</span> = <span class="mathbb">ℝ</span><sup>3×3</sup></span> (<span class="math">dim(<span class="math-var">V</span>) = 9</span>) and <span class="math"><span class="math-var">M</span> ⊆ <span class="math-var">V</span></span> of all <span class="math">3 × 3</span> matrices whose 3 row sums, 3 column sums, and 2 diagonal sums all equal a common number <span class="math"><span class="math-var">s</span>(<span class="math-var">A</span>) ∈ <span class="mathbb">ℝ</span></span>.
+          </div>
+          <div class="decon-box">
+            <div class="decon-label">Goal</div>
+            <strong>(a)</strong> Verify <span class="ax-tag">U1</span>, <span class="ax-tag">U2</span>, <span class="ax-tag">U3</span> for <span class="math"><span class="math-var">M</span></span>. <strong>(b)</strong> Prove <span class="math">dim(<span class="math-var">M</span>) = 3</span> and verify an explicit 3-matrix basis <span class="math">{<span class="math-var">E</span>, <span class="math-var">B</span><sub>1</sub>, <span class="math-var">B</span><sub>2</sub>}</span>.
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Plain-English Intuition</div>
+            There are 9 entries and 7 pairwise equalities among the 8 sums, but one equality is redundant (sum of all rows = sum of all columns!). That leaves 6 independent constraints ⇒ <span class="math">dim(<span class="math-var">M</span>) = 9 − 6 = 3</span>. Adding the 4 lines through the center reveals <span class="math"><span class="math-var">s</span> = 3<span class="math-var">a</span><sub>22</sub></span>, and every magic square is built from the all-ones square <span class="math"><span class="math-var">E</span></span> plus two zero-sum "tilt" squares <span class="math"><span class="math-var">B</span><sub>1</sub>, <span class="math-var">B</span><sub>2</sub></span>!
+          </div>
+          <div class="decon-box full">
+            <div class="decon-label">Notation &amp; Type Map</div>
+            <ul class="notation-list">
+              <li><span class="t-mat">A, E, B₁, B₂, 0 ∈ V = ℝ³ˣ³</span> (matrices = vectors in <span class="math"><span class="math-var">V</span></span>!) &nbsp;|&nbsp; <span class="t-scal">λ, s_A, c, p, q ∈ ℝ</span> (scalars) &nbsp;|&nbsp; <span class="t-sub">M ⊆ V</span> (subspace) &nbsp;|&nbsp; <span class="t-dim">dim(M) = 3</span>.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- (3) Tools -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">3</span> Tools at Your Disposal</h2>
+        <div class="recall-prompt">🎯 What definitions, propositions, or theorems from Prof. Zumbrägel's lecture script (Sec. 1–7) apply here? Click each card to check.</div>
+        <div class="tools-grid">
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Def. 5.3 — Subspace Criteria (U1)–(U3)</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Def. 5.3</div>
+              <div class="tool-body">(U1) <span class="math">0 ∈ <span class="math-var">M</span></span>, (U2) <span class="math"><span class="math-var">A</span>, <span class="math-var">B</span> ∈ <span class="math-var">M</span> ⇒ <span class="math-var">A</span>+<span class="math-var">B</span> ∈ <span class="math-var">M</span></span>, (U3) <span class="math">λ ∈ <span class="mathbb">ℝ</span>, <span class="math-var">A</span> ∈ <span class="math-var">M</span> ⇒ λ<span class="math-var">A</span> ∈ <span class="math-var">M</span></span>.</div>
+            </div>
+          </div>
+          <div class="tool-card" data-tool>
+            <div class="tool-mask-msg"><span>🔒 Prop. 5.7, Def. 6.1, Def. 6.3 &amp; Def. 7.4</span><span>Click to reveal</span></div>
+            <div class="tool-content">
+              <div class="tool-title">Span, Linear Independence, Basis &amp; Dimension</div>
+              <div class="tool-body">Verify <span class="math"><span class="math-var">E</span>, <span class="math-var">B</span><sub>1</sub>, <span class="math-var">B</span><sub>2</sub> ∈ <span class="math-var">M</span></span>, <span class="math"><span class="math-var">M</span> = span{<span class="math-var">E</span>, <span class="math-var">B</span><sub>1</sub>, <span class="math-var">B</span><sub>2</sub>}</span>, and linear independence ⇒ <span class="math">dim(<span class="math-var">M</span>) = 3</span>.</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- (4) Traps -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">4</span> Traps and Edge Cases</h2>
+        <div class="trap-list">
+          <div class="trap-item"><strong>Trap 1 — Assuming A and B have the SAME magic sum in (a):</strong> <span class="math"><span class="math-var">A</span></span> has sum <span class="math"><span class="math-var">s</span><sub><span class="math-var">A</span></sub></span> and <span class="math"><span class="math-var">B</span></span> has sum <span class="math"><span class="math-var">s</span><sub><span class="math-var">B</span></sub></span> (possibly different!). Then <span class="math"><span class="math-var">A</span>+<span class="math-var">B</span></span> has sum <span class="math"><span class="math-var">s</span><sub><span class="math-var">A</span></sub>+<span class="math-var">s</span><sub><span class="math-var">B</span></sub></span> and <span class="math">λ<span class="math-var">A</span></span> has sum <span class="math">λ<span class="math-var">s</span><sub><span class="math-var">A</span></sub></span>. (Fixed sum 15 is NOT a subspace!)</div>
+          <div class="trap-item"><strong>Trap 2 — Guessing dim(M) = 9 − 7 = 2:</strong> WRONG! Because <span class="math"><span class="math-var">R</span><sub>1</sub>+<span class="math-var">R</span><sub>2</sub>+<span class="math-var">R</span><sub>3</sub> = <span class="math-var">C</span><sub>1</sub>+<span class="math-var">C</span><sub>2</sub>+<span class="math-var">C</span><sub>3</sub></span> identically, one constraint is redundant, so rank = 6 and <span class="math">dim(<span class="math-var">M</span>) = 9 − 6 = 3</span>.</div>
+          <div class="trap-item"><strong>Trap 3 — Forgetting to verify E, B₁, B₂ ∈ M and linear independence:</strong> A 3-parameter formula only proves <span class="math"><span class="math-var">M</span> ⊆ span{<span class="math-var">E</span>,<span class="math-var">B</span><sub>1</sub>,<span class="math-var">B</span><sub>2</sub>}</span>! Always verify membership AND independence.</div>
+        </div>
+      </article>
+
+      <!-- (5) Step-by-Step Interactive Resolution + Sandbox 4 -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 1 · Part (a) — Verify Subspace Axioms (U1)–(U3)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              If <span class="math"><span class="math-var">A</span></span> has magic sum <span class="math"><span class="math-var">s</span><sub><span class="math-var">A</span></sub></span> and <span class="math"><span class="math-var">B</span></span> has magic sum <span class="math"><span class="math-var">s</span><sub><span class="math-var">B</span></sub></span>, what are the 8 line sums of <span class="math">0</span>, <span class="math"><span class="math-var">A</span> + <span class="math-var">B</span></span>, and <span class="math">λ<span class="math-var">A</span></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Use entrywise addition and scaling in <span class="math"><span class="mathbb">ℝ</span><sup>3×3</sup></span>.</div>
+            <div class="solution-box">
+              • <span class="ax-tag">U1</span> Zero matrix <span class="math">0 ∈ <span class="math-var">V</span></span> has all 8 sums equal to <span class="math">0 ⇒ 0 ∈ <span class="math-var">M</span></span>.<br />
+              • <span class="ax-tag">U2</span> Every row, column, and diagonal sum of <span class="math"><span class="math-var">A</span> + <span class="math-var">B</span></span> splits as (sum in <span class="math"><span class="math-var">A</span></span>) + (sum in <span class="math"><span class="math-var">B</span></span>) <span class="math">= <span class="math-var">s</span><sub><span class="math-var">A</span></sub> + <span class="math-var">s</span><sub><span class="math-var">B</span></sub> ⇒ <span class="math-var">A</span> + <span class="math-var">B</span> ∈ <span class="math-var">M</span></span>.<br />
+              • <span class="ax-tag">U3</span> Factoring <span class="math">λ</span> out of each 3-term sum gives <span class="math">λ<span class="math-var">s</span><sub><span class="math-var">A</span></sub></span> for all 8 sums of <span class="math">λ<span class="math-var">A</span> ⇒ λ<span class="math-var">A</span> ∈ <span class="math-var">M</span></span>. Thus <span class="math"><span class="math-var">M</span></span> is a subspace (<span class="ax-tag">Def. 5.3</span>).
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 2 · Part (b) — The Center-Entry Identity s = 3a₂₂</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Add the 4 lines passing through the center entry <span class="math"><span class="math-var">a</span><sub>22</sub></span>: <span class="math"><span class="math-var">R</span><sub>2</sub> + <span class="math-var">C</span><sub>2</sub> + <span class="math-var">D</span><sub>1</sub> + <span class="math-var">D</span><sub>2</sub> = 4<span class="math-var">s</span></span>. How does this force <span class="math"><span class="math-var">s</span> = 3<span class="math-var">a</span><sub>22</sub></span>?
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Every entry of <span class="math"><span class="math-var">A</span></span> appears once except <span class="math"><span class="math-var">a</span><sub>22</sub></span>, which appears 4 times, and the sum of all 9 entries is <span class="math"><span class="math-var">R</span><sub>1</sub>+<span class="math-var">R</span><sub>2</sub>+<span class="math-var">R</span><sub>3</sub> = 3<span class="math-var">s</span></span>!</div>
+            <div class="solution-box">
+              <div class="math-block math-scroll">
+                (<span class="math-var">R</span><sub>1</sub> + <span class="math-var">R</span><sub>2</sub> + <span class="math-var">R</span><sub>3</sub>) + 3<span class="math-var">a</span><sub>22</sub> = 4<span class="math-var">s</span> ⇒ 3<span class="math-var">s</span> + 3<span class="math-var">a</span><sub>22</sub> = 4<span class="math-var">s</span> ⇒ <span class="hl-green"><span class="math-var">s</span> = 3<span class="math-var">a</span><sub>22</sub></span>!
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 3 · Part (b) — Solve All 9 Entries in Terms of (c, p, q)</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Set <span class="math"><span class="math-var">c</span> := <span class="math-var">a</span><sub>22</sub></span>, <span class="math"><span class="math-var">p</span> := <span class="math-var">a</span><sub>11</sub> − <span class="math-var">c</span></span>, <span class="math"><span class="math-var">q</span> := <span class="math-var">a</span><sub>13</sub> − <span class="math-var">c</span></span>. Express all remaining 6 entries using <span class="math"><span class="math-var">s</span> = 3<span class="math-var">c</span></span> and decompose <span class="math"><span class="math-var">A</span> = <span class="math-var">cE</span> + <span class="math-var">pB</span><sub>1</sub> + <span class="math-var">qB</span><sub>2</sub></span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Use <span class="math"><span class="math-var">R</span><sub>1</sub>, <span class="math-var">D</span><sub>1</sub>, <span class="math-var">D</span><sub>2</sub>, <span class="math-var">C</span><sub>1</sub>, <span class="math-var">C</span><sub>3</sub>, <span class="math-var">C</span><sub>2</sub></span> in order!</div>
+            <div class="solution-box">
+              <div class="math-block math-scroll">
+                <span class="math-var">A</span> = <span class="math-var">c</span>
+                <span class="mat-wrap"><table class="mat"><tr><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table></span>
+                + <span class="math-var">p</span>
+                <span class="mat-wrap"><table class="mat"><tr><td>1</td><td>−1</td><td>0</td></tr><tr><td>−1</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>−1</td></tr></table></span>
+                + <span class="math-var">q</span>
+                <span class="mat-wrap"><table class="mat"><tr><td>0</td><td>−1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>−1</td></tr><tr><td>−1</td><td>1</td><td>0</td></tr></table></span>
+                = <span class="hl-green"><span class="math-var">cE</span> + <span class="math-var">pB</span><sub>1</sub> + <span class="math-var">qB</span><sub>2</sub></span>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card" data-step>
+            <div class="step-header"><span class="step-badge">Step 4 · Part (b) — Membership, Independence &amp; dim(M) = 3</span></div>
+            <div class="checkpoint-box">
+              <span class="checkpoint-label">Checkpoint Question</span>
+              Verify <span class="math"><span class="math-var">E</span>, <span class="math-var">B</span><sub>1</sub>, <span class="math-var">B</span><sub>2</sub> ∈ <span class="math-var">M</span></span> and prove <span class="math">λ<sub>1</sub><span class="math-var">E</span> + λ<sub>2</sub><span class="math-var">B</span><sub>1</sub> + λ<sub>3</sub><span class="math-var">B</span><sub>2</sub> = 0 ⇒ λ<sub>1</sub> = λ<sub>2</sub> = λ<sub>3</sub> = 0</span>.
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn-sm" data-toggle-hint>💡 Show Hint</button>
+              <button type="button" class="btn-sm btn-primary" data-toggle-sol>👁 Reveal Step</button>
+            </div>
+            <div class="hint-box">Read entries <span class="math">(2,2)</span>, <span class="math">(1,1)</span>, and <span class="math">(1,3)</span> in that order!</div>
+            <div class="solution-box">
+              • <strong>Membership:</strong> <span class="math"><span class="math-var">E</span></span> has all 8 sums = 3; <span class="math"><span class="math-var">B</span><sub>1</sub></span> and <span class="math"><span class="math-var">B</span><sub>2</sub></span> each have all 8 sums = 0 ⇒ <span class="math"><span class="math-var">E</span>, <span class="math-var">B</span><sub>1</sub>, <span class="math-var">B</span><sub>2</sub> ∈ <span class="math-var">M</span></span>. With Step 3 and <span class="ax-tag">Prop. 5.7</span>, <span class="math"><span class="math-var">M</span> = span{<span class="math-var">E</span>, <span class="math-var">B</span><sub>1</sub>, <span class="math-var">B</span><sub>2</sub>}</span>.<br />
+              • <strong>Linear independence (<span class="ax-tag">Def. 6.1</span>):</strong> If <span class="math">λ<sub>1</sub><span class="math-var">E</span> + λ<sub>2</sub><span class="math-var">B</span><sub>1</sub> + λ<sub>3</sub><span class="math-var">B</span><sub>2</sub> = 0</span>: entry <span class="math">(2,2)</span> gives <span class="math">λ<sub>1</sub> = 0</span>; entry <span class="math">(1,1)</span> gives <span class="math">λ<sub>1</sub> + λ<sub>2</sub> = 0 ⇒ λ<sub>2</sub> = 0</span>; entry <span class="math">(1,3)</span> gives <span class="math">λ<sub>1</sub> + λ<sub>3</sub> = 0 ⇒ λ<sub>3</sub> = 0</span>.<br />
+              Hence <span class="hl-green"><span class="math">{<span class="math-var">E</span>, <span class="math-var">B</span><sub>1</sub>, <span class="math-var">B</span><sub>2</sub>}</span> is a basis of <span class="math"><span class="math-var">M</span></span></span> (<span class="ax-tag">Def. 6.3</span>) and <span class="hl-green"><span class="math">dim(<span class="math-var">M</span>) = 3</span></span> (<span class="ax-tag">Def. 7.4</span>).
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SANDBOX 4 -->
+        <div class="sandbox-card">
+          <h3 class="sandbox-title">🧪 Interactive Sandbox 4 — 3×3 Magic Square Basis Composer &amp; Constraint Inspector</h3>
+          <div class="preset-row">
+            <button type="button" class="btn-sm btn-primary" onclick="setS4CPQ(5,3,1)">Lo Shu (5, 3, 1)</button>
+            <button type="button" class="btn-sm" onclick="setS4CPQ(1,0,0)">Basis E (1, 0, 0)</button>
+            <button type="button" class="btn-sm" onclick="setS4CPQ(0,1,0)">Basis B₁ (0, 1, 0)</button>
+            <button type="button" class="btn-sm" onclick="setS4CPQ(0,0,1)">Basis B₂ (0, 0, 1)</button>
+            <button type="button" class="btn-sm" onclick="setS4CPQ(0,0,0)">Zero (0, 0, 0)</button>
+            <button type="button" class="btn-sm" onclick="setS4CPQ(-2,4,-1)">Negative (−2, 4, −1)</button>
+          </div>
+          <div class="slider-row">
+            <label><strong>c = <span id="s4CLbl">5</span></strong></label><input id="s4C" type="range" min="-6" max="8" step="1" value="5" />
+            <label><strong>p = <span id="s4PLbl">3</span></strong></label><input id="s4P" type="range" min="-6" max="8" step="1" value="3" />
+            <label><strong>q = <span id="s4QLbl">1</span></strong></label><input id="s4Q" type="range" min="-6" max="8" step="1" value="1" />
+          </div>
+          <div class="sandbox-controls">
+            <button type="button" class="btn-sm" id="s4EditToggle" onclick="toggleS4Edit()">🔧 Break a Cell / Manual Edit: OFF</button>
+            <button type="button" class="btn-sm" onclick="resetS4Noise()">↺ Restore Magic Square</button>
+          </div>
+          <div style="text-align:center;" class="math-scroll">
+            <div id="s4MagicGrid" class="magic-grid"></div>
+          </div>
+          <div id="s4Verdict"></div>
+          <details class="writeup-details" style="margin-top:12px;">
+            <summary><span>💡 Why Rank = 6 (and NOT 7!) — Click to inspect the redundant constraint</span><span>▾</span></summary>
+            <div class="writeup-content" style="font-size:0.88rem;">
+              For <em>every</em> <span class="math">3 × 3</span> matrix, the sum of all 3 rows identically equals the sum of all 3 columns: <span class="math"><span class="math-var">R</span><sub>1</sub> + <span class="math-var">R</span><sub>2</sub> + <span class="math-var">R</span><sub>3</sub> = <span class="math-var">C</span><sub>1</sub> + <span class="math-var">C</span><sub>2</sub> + <span class="math-var">C</span><sub>3</sub></span>. Subtracting <span class="math">3<span class="math-var">R</span><sub>1</sub></span> from both sides gives the exact linear dependency among the 7 constraint equations:<br />
+              <span class="hl-amber"><span class="math">(<span class="math-var">R</span><sub>2</sub> − <span class="math-var">R</span><sub>1</sub>) + (<span class="math-var">R</span><sub>3</sub> − <span class="math-var">R</span><sub>1</sub>) = (<span class="math-var">C</span><sub>1</sub> − <span class="math-var">R</span><sub>1</sub>) + (<span class="math-var">C</span><sub>2</sub> − <span class="math-var">R</span><sub>1</sub>) + (<span class="math-var">C</span><sub>3</sub> − <span class="math-var">R</span><sub>1</sub>)</span></span>.
+              Hence the <span class="math">7 × 9</span> homogeneous system has rank 6, and by Ex. 2(a), <span class="math">dim(<span class="math-var">M</span>) = 9 − 6 = 3</span>!
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <!-- (6) Exam-Ready Write-Up -->
+      <article class="section-card">
+        <h2 class="section-heading"><span class="sec-num">6</span> Exam-Ready Write-Up (Collapsed by Default)</h2>
+        <details class="writeup-details">
+          <summary><span>✍️ Click to view full-credit exam proof for Exercise 4</span><span>▾</span></summary>
+          <div class="writeup-content clearfix">
+            <p><strong>a)</strong> We verify Def. 5.3: (U1) <span class="math">0 ∈ <span class="math-var">V</span></span> has all 8 sums equal to <span class="math">0</span>, so <span class="math">0 ∈ <span class="math-var">M</span></span>. (U2) If <span class="math"><span class="math-var">A</span>, <span class="math-var">B</span> ∈ <span class="math-var">M</span></span> have magic sums <span class="math"><span class="math-var">s</span><sub><span class="math-var">A</span></sub>, <span class="math-var">s</span><sub><span class="math-var">B</span></sub></span>, then by component-wise addition every row, column, and diagonal sum of <span class="math"><span class="math-var">A</span>+<span class="math-var">B</span></span> equals <span class="math"><span class="math-var">s</span><sub><span class="math-var">A</span></sub>+<span class="math-var">s</span><sub><span class="math-var">B</span></sub></span>, so <span class="math"><span class="math-var">A</span>+<span class="math-var">B</span> ∈ <span class="math-var">M</span></span>. (U3) For <span class="math">λ ∈ <span class="mathbb">ℝ</span></span> and <span class="math"><span class="math-var">A</span> ∈ <span class="math-var">M</span></span>, every row, column, and diagonal sum of <span class="math">λ<span class="math-var">A</span></span> equals <span class="math">λ<span class="math-var">s</span><sub><span class="math-var">A</span></sub></span>, so <span class="math">λ<span class="math-var">A</span> ∈ <span class="math-var">M</span></span>. Thus <span class="math"><span class="math-var">M</span></span> is a linear subspace of <span class="math"><span class="math-var">V</span></span>.</p>
+            <p><strong>b)</strong> Let <span class="math"><span class="math-var">A</span> = [<span class="math-var">a</span><sub><span class="math-var">ij</span></sub>] ∈ <span class="math-var">M</span></span> have magic sum <span class="math"><span class="math-var">s</span></span>. Adding the 4 lines through <span class="math"><span class="math-var">a</span><sub>22</sub></span> gives <span class="math">4<span class="math-var">s</span> = <span class="math-var">R</span><sub>2</sub>+<span class="math-var">C</span><sub>2</sub>+<span class="math-var">D</span><sub>1</sub>+<span class="math-var">D</span><sub>2</sub> = (<span class="math-var">R</span><sub>1</sub>+<span class="math-var">R</span><sub>2</sub>+<span class="math-var">R</span><sub>3</sub>)+3<span class="math-var">a</span><sub>22</sub> = 3<span class="math-var">s</span>+3<span class="math-var">a</span><sub>22</sub></span>, so <span class="math"><span class="math-var">s</span> = 3<span class="math-var">a</span><sub>22</sub></span>. Setting <span class="math"><span class="math-var">c</span> := <span class="math-var">a</span><sub>22</sub></span>, <span class="math"><span class="math-var">p</span> := <span class="math-var">a</span><sub>11</sub>−<span class="math-var">c</span></span>, <span class="math"><span class="math-var">q</span> := <span class="math-var">a</span><sub>13</sub>−<span class="math-var">c</span></span> and solving <span class="math"><span class="math-var">R</span><sub>1</sub>, <span class="math-var">D</span><sub>1</sub>, <span class="math-var">D</span><sub>2</sub>, <span class="math-var">C</span><sub>1</sub>, <span class="math-var">C</span><sub>3</sub>, <span class="math-var">C</span><sub>2</sub></span> yields <span class="math"><span class="math-var">A</span> = <span class="math-var">cE</span> + <span class="math-var">pB</span><sub>1</sub> + <span class="math-var">qB</span><sub>2</sub></span>, where <span class="math"><span class="math-var">E</span> = [[1,1,1],[1,1,1],[1,1,1]]</span>, <span class="math"><span class="math-var">B</span><sub>1</sub> = [[1,−1,0],[−1,0,1],[0,1,−1]]</span>, <span class="math"><span class="math-var">B</span><sub>2</sub> = [[0,−1,1],[1,0,−1],[−1,1,0]]</span>. Direct check shows <span class="math"><span class="math-var">E</span>, <span class="math-var">B</span><sub>1</sub>, <span class="math-var">B</span><sub>2</sub> ∈ <span class="math-var">M</span></span> (magic sums <span class="math">3, 0, 0</span>), so <span class="math"><span class="math-var">M</span> = span{<span class="math-var">E</span>,<span class="math-var">B</span><sub>1</sub>,<span class="math-var">B</span><sub>2</sub>}</span> (Prop. 5.7). If <span class="math">λ<sub>1</sub><span class="math-var">E</span> + λ<sub>2</sub><span class="math-var">B</span><sub>1</sub> + λ<sub>3</sub><span class="math-var">B</span><sub>2</sub> = 0</span>, entries <span class="math">(2,2), (1,1), (1,3)</span> yield <span class="math">λ<sub>1</sub> = 0</span>, <span class="math">λ<sub>2</sub> = 0</span>, <span class="math">λ<sub>3</sub> = 0</span>, so <span class="math">{<span class="math-var">E</span>,<span class="math-var">B</span><sub>1</sub>,<span class="math-var">B</span><sub>2</sub>}</span> is linearly independent (Def. 6.1). Thus <span class="math">{<span class="math-var">E</span>,<span class="math-var">B</span><sub>1</sub>,<span class="math-var">B</span><sub>2</sub>}</span> is a basis of <span class="math"><span class="math-var">M</span></span> (Def. 6.3) and <span class="math">dim(<span class="math-var">M</span>) = 3</span> (Def. 7.4). <span class="qed">□</span></p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- =======================================================================
+         FOOTER WITH KEYBOARD SHORTCUT LEGEND
+         ======================================================================= -->
+    <footer class="app-footer">
+      <div>Linear Algebra I · Sheet 7 Whiteboard · 100% Offline, Zero-CDN</div>
+      <div>Shortcuts: <kbd>1</kbd>–<kbd>4</kbd> jump to tab · <kbd>←</kbd>/<kbd>→</kbd> switch exercise · <kbd>H</kbd> reveal next hidden tool/hint/step</div>
+    </footer>
+  </div>
+
+  <!-- =========================================================================
+       VANILLA JAVASCRIPT (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const THEME_KEY = 'linalg1_sheet07_theme';
+      const TRACKER_KEY = 'linalg1_sheet07_tracker';
+      const EX_IDS = ['ex1', 'ex2', 'ex3', 'ex4'];
+
+      let quizMode = true;
+      let activeEx = 'ex1';
+      let trackerState = {};
+
+      /* -----------------------------------------------------------------------
+         THEME & QUIZ / STUDY MODE
+         ----------------------------------------------------------------------- */
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        themeIcon.textContent = t === 'dark' ? '☀️' : '🌙';
+        themeLabel.textContent = t === 'dark' ? 'Light' : 'Dark';
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+      applyTheme((() => { try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } })());
+      themeToggleBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+      const btnQuizMode = document.getElementById('btnQuizMode');
+      const btnStudyMode = document.getElementById('btnStudyMode');
+
+      function updateModeUI() {
+        btnQuizMode.classList.toggle('active-quiz', quizMode);
+        btnQuizMode.setAttribute('aria-pressed', quizMode ? 'true' : 'false');
+        btnStudyMode.classList.toggle('active-study', !quizMode);
+        btnStudyMode.setAttribute('aria-pressed', !quizMode ? 'true' : 'false');
+
+        document.querySelectorAll('[data-tool]').forEach((card) => {
+          const rev = card.getAttribute('data-revealed') === 'true';
+          const mask = card.querySelector('.tool-mask-msg');
+          const content = card.querySelector('.tool-content');
+          if (!quizMode || rev) {
+            card.classList.remove('masked');
+            mask.style.display = 'none';
+            content.style.display = 'block';
+          } else {
+            card.classList.add('masked');
+            mask.style.display = 'flex';
+            content.style.display = 'none';
+          }
+        });
+
+        document.querySelectorAll('.recall-prompt').forEach((el) => { el.style.display = quizMode ? 'block' : 'none'; });
+
+        document.querySelectorAll('[data-step]').forEach((card) => {
+          const solRev = card.getAttribute('data-sol-revealed') === 'true';
+          const hintRev = card.getAttribute('data-hint-revealed') === 'true';
+          card.querySelector('.solution-box').classList.toggle('visible', !quizMode || solRev);
+          card.querySelector('[data-toggle-sol]').textContent = (!quizMode || solRev) ? '🙈 Hide Step' : '👁 Reveal Step';
+          card.querySelector('.hint-box').classList.toggle('visible', hintRev);
+          card.querySelector('[data-toggle-hint]').textContent = hintRev ? '💡 Hide Hint' : '💡 Show Hint';
+        });
+      }
+
+      btnQuizMode.addEventListener('click', () => { quizMode = true; updateModeUI(); });
+      btnStudyMode.addEventListener('click', () => { quizMode = false; updateModeUI(); });
+
+      document.querySelectorAll('[data-tool]').forEach((card) => {
+        card.addEventListener('click', () => {
+          if (card.classList.contains('masked')) { card.setAttribute('data-revealed', 'true'); updateModeUI(); }
+        });
+      });
+
+      document.querySelectorAll('[data-step]').forEach((card) => {
+        card.querySelector('[data-toggle-hint]').addEventListener('click', () => {
+          card.setAttribute('data-hint-revealed', card.getAttribute('data-hint-revealed') === 'true' ? 'false' : 'true');
+          updateModeUI();
+        });
+        card.querySelector('[data-toggle-sol]').addEventListener('click', () => {
+          card.setAttribute('data-sol-revealed', card.getAttribute('data-sol-revealed') === 'true' ? 'false' : 'true');
+          updateModeUI();
+        });
+      });
+
+      window.revealAllInExercise = function (exId) {
+        const p = document.getElementById('panel-' + exId);
+        if (!p) return;
+        p.querySelectorAll('[data-tool]').forEach((c) => c.setAttribute('data-revealed', 'true'));
+        p.querySelectorAll('[data-step]').forEach((c) => { c.setAttribute('data-hint-revealed', 'true'); c.setAttribute('data-sol-revealed', 'true'); });
+        updateModeUI();
+      };
+
+      window.resetAllInExercise = function (exId) {
+        const p = document.getElementById('panel-' + exId);
+        if (!p) return;
+        p.querySelectorAll('[data-tool]').forEach((c) => c.setAttribute('data-revealed', 'false'));
+        p.querySelectorAll('[data-step]').forEach((c) => { c.setAttribute('data-hint-revealed', 'false'); c.setAttribute('data-sol-revealed', 'false'); });
+        quizMode = true;
+        updateModeUI();
+      };
+
+      /* -----------------------------------------------------------------------
+         TABS, TRACKER & KEYBOARD SHORTCUTS
+         ----------------------------------------------------------------------- */
+      function loadTracker() {
+        try { trackerState = JSON.parse(localStorage.getItem(TRACKER_KEY) || '{}'); } catch (e) { trackerState = {}; }
+      }
+      function saveTracker() {
+        try { localStorage.setItem(TRACKER_KEY, JSON.stringify(trackerState)); } catch (e) {}
+      }
+      function renderTrackerUI() {
+        let solo = 0;
+        EX_IDS.forEach((id) => {
+          const st = trackerState[id] || '';
+          if (st === 'solo') solo++;
+          const dot = document.getElementById('dot-' + id);
+          if (dot) dot.className = 'tab-dot' + (st ? ' ' + st : '');
+          const g = document.querySelector(`[data-tracker="${id}"]`);
+          if (g) g.querySelectorAll('.tracker-btn').forEach((b) => {
+            const s = b.getAttribute('data-status');
+            b.classList.remove('active-solo', 'active-hints', 'active-redrill');
+            if (s === st) b.classList.add('active-' + s);
+          });
+        });
+        document.getElementById('progressText').textContent = `${solo} / 4 Solved Solo`;
+      }
+
+      document.querySelectorAll('[data-tracker]').forEach((g) => {
+        const id = g.getAttribute('data-tracker');
+        g.querySelectorAll('.tracker-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            const s = b.getAttribute('data-status');
+            trackerState[id] = trackerState[id] === s ? '' : s;
+            saveTracker();
+            renderTrackerUI();
+          });
+        });
+      });
+
+      function switchTab(id) {
+        activeEx = id;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const m = b.getAttribute('data-tab') === id;
+          b.classList.toggle('active', m);
+          b.setAttribute('aria-selected', m ? 'true' : 'false');
+        });
+        document.querySelectorAll('.exercise-panel').forEach((p) => p.classList.toggle('active', p.getAttribute('data-ex') === id));
+      }
+      document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key >= '1' && e.key <= '4') { switchTab('ex' + e.key); return; }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const idx = EX_IDS.indexOf(activeEx);
+          switchTab(EX_IDS[e.key === 'ArrowRight' ? (idx + 1) % 4 : (idx + 3) % 4]);
+        } else if (e.key === 'h' || e.key === 'H') {
+          const panel = document.getElementById('panel-' + activeEx);
+          if (!panel) return;
+          const hiddenTool = panel.querySelector('[data-tool].masked');
+          if (hiddenTool) {
+            hiddenTool.setAttribute('data-revealed', 'true');
+            updateModeUI();
+            hiddenTool.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+          const steps = Array.from(panel.querySelectorAll('[data-step]'));
+          for (const card of steps) {
+            if (card.getAttribute('data-hint-revealed') !== 'true') {
+              card.setAttribute('data-hint-revealed', 'true');
+              updateModeUI();
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              return;
+            }
+            if (card.getAttribute('data-sol-revealed') !== 'true') {
+              card.setAttribute('data-sol-revealed', 'true');
+              updateModeUI();
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              return;
+            }
+          }
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 1: PARAMETER a GAUSSIAN ELIMINATION & PIVOT LAB
+         ----------------------------------------------------------------------- */
+      let s1Param = 'sym';
+      let s1Step = 4;
+
+      window.setS1Param = function (v) {
+        s1Param = v;
+        if (v !== 'sym') document.getElementById('s1Slider').value = v;
+        renderS1();
+      };
+
+      document.getElementById('s1Slider').addEventListener('input', (e) => {
+        s1Param = parseFloat(e.target.value);
+        renderS1();
+      });
+
+      document.querySelectorAll('#s1StepBtns button').forEach((b) => {
+        b.addEventListener('click', () => {
+          s1Step = parseInt(b.getAttribute('data-st'), 10);
+          renderS1();
+        });
+      });
+
+      function renderS1() {
+        document.getElementById('s1ALbl').textContent = s1Param === 'sym' ? 'Symbolic' : s1Param;
+        document.querySelectorAll('#s1StepBtns button').forEach((b) => b.classList.toggle('btn-primary', parseInt(b.getAttribute('data-st'), 10) === s1Step));
+
+        const sym = s1Param === 'sym';
+        const a = sym ? 0 : s1Param;
+        const f = (n) => Number.isInteger(n) ? String(n) : n.toFixed(2);
+        const q = sym ? 'a²+3a' : f(a * a + 3 * a);
+        const q1 = sym ? 'a²+3a+1' : f(a * a + 3 * a + 1);
+        const ap1 = sym ? 'a+1' : f(a + 1);
+        const ap6 = sym ? 'a+6' : f(a + 6);
+        const isM1 = !sym && Math.abs(a + 1) < 1e-9;
+        const is0orM3 = !sym && (Math.abs(a) < 1e-9 || Math.abs(a + 3) < 1e-9);
+
+        const steps = [
+          { op: 'Step 0: Original Matrix A(a)', m: [[1,1,3,-1],[1,0,-2,-2],[1,2,8,q],[-2,-1,sym?'a':f(a),1]], src:-1, tgt:-1 },
+          { op: 'Step 1 (E3): R₂←R₂−R₁, R₃←R₃−R₁, R₄←R₄+2R₁', m: [[1,1,3,-1],[0,-1,-5,-1],[0,1,5,q1],[0,1,ap6,-1]], src:0, tgt:1 },
+          { op: 'Step 2 (E3): R₃←R₃+R₂, R₄←R₄+R₂', m: [[1,1,3,-1],[0,-1,-5,-1],[0,0,0,q],[0,0,ap1,-2]], src:1, tgt:2 },
+          { op: 'Step 3 (E1, E2): R₃↔R₄, R₂←−R₂ (Candidate REF Ã₁)', m: [[1,1,3,-1],[0,1,5,1],[0,0,ap1,-2],[0,0,0,q]], src:2, tgt:3 },
+          { op: isM1 ? 'Step 4 (E3): R₄←R₄−R₃ (Eliminates duplicate −2 in Col 4!)' : 'Step 4: Already in REF (Def. 4.3)!', m: isM1 ? [[1,1,3,-1],[0,1,5,1],[0,0,0,-2],[0,0,0,0]] : [[1,1,3,-1],[0,1,5,1],[0,0,ap1,-2],[0,0,0,q]], src: isM1 ? 2 : -1, tgt: isM1 ? 3 : -1 }
+        ];
+        const st = steps[s1Step];
+        document.getElementById('s1OpBanner').innerHTML = `<strong>Active Operation:</strong> ${st.op}`;
+
+        const isZero = (v) => v === 0 || v === '0';
+        const pivots = st.m.map((r) => r.findIndex((v) => !isZero(v)));
+        const rowsHtml = st.m.map((r, ri) => {
+          const rCls = ri === st.tgt ? 'row-tgt' : (ri === st.src ? 'row-src' : '');
+          return `<tr class="${rCls}">` + r.map((v, ci) => `<td class="${ci === pivots[ri] ? 'pivot-cell' : ''}">${v}</td>`).join('') + `</tr>`;
+        }).join('');
+        document.getElementById('s1MatStage').innerHTML = `<span class="mat-wrap"><table class="mat">${rowsHtml}</table></span>`;
+
+        const vEl = document.getElementById('s1Verdict');
+        if (sym) {
+          vEl.innerHTML = `<div class="alert-banner alert-amber">📌 Symbolic Summary: rank(A) = 4 if a ∉ {−3, −1, 0} (pivots {1,2,3,4}); rank(A) = 3 if a ∈ {−3, 0} (pivots {1,2,3}) or a = −1 (pivots {1,2,4}).</div>`;
+        } else if (isM1) {
+          vEl.innerHTML = `<div class="alert-banner alert-red">🚨 TRAP AT a = −1: Pivots = {1, 2, 4} ⇒ <strong>rank(A) = 3</strong>! Notice in original A(−1), R₄ = R₃ − 3R₁ (so Row 4 is redundant!).</div>`;
+        } else if (is0orM3) {
+          vEl.innerHTML = `<div class="alert-banner alert-amber">⚠️ CRITICAL VALUE a = ${a}: Pivots = {1, 2, 3} ⇒ <strong>rank(A) = 3</strong>! Notice in original A(${a}), R₃ = 2R₁ − R₂!</div>`;
+        } else {
+          vEl.innerHTML = `<div class="alert-banner alert-green">✅ GENERIC a = ${a}: Pivots = {1, 2, 3, 4} ⇒ <strong>rank(A) = 4</strong> (full rank!).</div>`;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 2: RANK–SOLUTION SPACE & CONSISTENCY EXPLORER
+         ----------------------------------------------------------------------- */
+      const S2_PRESETS = [
+        { n: 4, r: 2, piv: [0, 1], free: [2, 3], rref: [[1,0,2,-1],[0,1,-3,4]], basis: [[-2,3,1,0],[1,-4,0,1]] },
+        { n: 4, r: 2, piv: [0, 2], free: [1, 3], rref: [[1,3,0,-2],[0,0,1,5],[0,0,0,0]], basis: [[-3,1,0,0],[2,0,-5,1]] },
+        { n: 3, r: 3, piv: [0, 1, 2], free: [], rref: [[1,0,0],[0,1,0],[0,0,1]], basis: [] }
+      ];
+      let s2PreIdx = 0;
+      let s2T1 = 1, s2T2 = -1;
+
+      window.setS2Tab = function (t) {
+        document.getElementById('s2TabA').classList.toggle('btn-primary', t === 'A');
+        document.getElementById('s2TabB').classList.toggle('btn-primary', t === 'B');
+        document.getElementById('s2PaneA').style.display = t === 'A' ? 'block' : 'none';
+        document.getElementById('s2PaneB').style.display = t === 'B' ? 'block' : 'none';
+      };
+
+      document.querySelectorAll('#s2PreBtns button').forEach((b) => {
+        b.addEventListener('click', () => {
+          s2PreIdx = parseInt(b.getAttribute('data-pre'), 10);
+          renderS2A();
+        });
+      });
+
+      function renderS2A() {
+        document.querySelectorAll('#s2PreBtns button').forEach((b) => b.classList.toggle('btn-primary', parseInt(b.getAttribute('data-pre'), 10) === s2PreIdx));
+        const p = S2_PRESETS[s2PreIdx];
+        const rowsHtml = p.rref.map((r, ri) =>
+          `<tr>` + r.map((v, ci) => `<td class="${p.piv[ri] === ci ? 'pivot-cell' : (p.free.includes(ci) ? 'free-col' : '')}">${v}</td>`).join('') + `</tr>`
+        ).join('');
+        document.getElementById('s2RrefView').innerHTML = `<strong>RREF Ã:</strong> <span class="mat-wrap"><table class="mat">${rowsHtml}</table></span>`;
+
+        const slWrap = document.getElementById('s2Sliders');
+        if (p.free.length === 0) {
+          slWrap.innerHTML = '';
+          document.getElementById('s2BasisOut').innerHTML = `
+            <div><strong>Edge Case s = 0:</strong> n = ${p.n}, rank(A) = ${p.r} ⇒ <strong>dim(L) = 3 − 3 = 0</strong>.</div>
+            <div class="alert-banner alert-green">✅ Basis of L is ∅ (empty set); only the trivial solution ξ = [0; 0; 0] solves A·x = 0!</div>
+          `;
+          return;
+        }
+        slWrap.innerHTML = `
+          <label><strong>t₁ = <span id="s2T1L">${s2T1}</span></strong></label><input type="range" min="-3" max="3" step="1" value="${s2T1}" oninput="updateS2T(1,this.value)" />
+          <label><strong>t₂ = <span id="s2T2L">${s2T2}</span></strong></label><input type="range" min="-3" max="3" step="1" value="${s2T2}" oninput="updateS2T(2,this.value)" />
+        `;
+        renderS2ABasisOut();
+      }
+
+      window.updateS2T = function (which, val) {
+        if (which === 1) { s2T1 = parseInt(val, 10); document.getElementById('s2T1L').textContent = s2T1; }
+        else { s2T2 = parseInt(val, 10); document.getElementById('s2T2L').textContent = s2T2; }
+        renderS2ABasisOut();
+      };
+
+      function renderS2ABasisOut() {
+        const p = S2_PRESETS[s2PreIdx];
+        const v1 = p.basis[0], v2 = p.basis[1];
+        const xi = v1.map((x, i) => s2T1 * x + s2T2 * v2[i]);
+        const vecHtml = (arr) => `<span class="vec">${arr.map((v, i) => `<span class="${p.free.includes(i) ? 'hl-purple' : ''}">${v}</span>`).join('')}</span>`;
+        document.getElementById('s2BasisOut').innerHTML = `
+          <div><strong>Canonical Basis B of L (purple = free slots):</strong> v⁽¹⁾ = ${vecHtml(v1)}, &nbsp; v⁽²⁾ = ${vecHtml(v2)}</div>
+          <div style="margin-top:6px;"><strong>ξ = (${s2T1})v⁽¹⁾ + (${s2T2})v⁽²⁾ =</strong> ${vecHtml(xi)} &nbsp;→&nbsp; <span class="badge-true">Ã · ξ = 0 ✓</span></div>
+          <div style="margin-top:6px;"><strong>Dimension Check:</strong> dim(L) = |B| = ${p.basis.length} = n − rank(A) = ${p.n} − ${p.r} ✓</div>
+        `;
+      }
+
+      window.setS2B = function (b1, b2, b3) {
+        document.getElementById('s2B1').value = b1;
+        document.getElementById('s2B2').value = b2;
+        document.getElementById('s2B3').value = b3;
+        renderS2B();
+      };
+
+      function renderS2B() {
+        const b1 = parseInt(document.getElementById('s2B1').value, 10) || 0;
+        const b2 = parseInt(document.getElementById('s2B2').value, 10) || 0;
+        const b3 = parseInt(document.getElementById('s2B3').value, 10) || 0;
+        // A = [[1,2,1],[2,4,3],[3,6,4]] -> R2-=2R1, R3-=3R1 -> [[1,2,1|b1],[0,0,1|b2-2b1],[0,0,1|b3-3b1]] -> R3-=R2 -> [[1,2,1|b1],[0,0,1|b2-2b1],[0,0,0|b3-b1-b2]]
+        const r2 = b2 - 2 * b1;
+        const r3 = b3 - b1 - b2;
+        const ok = r3 === 0;
+
+        document.getElementById('s2BStage').innerHTML = `
+          <strong>Augmented REF [Ã | b̃]:</strong>
+          <span class="mat-wrap"><table class="aug-mat">
+            <tr><td class="pivot-cell">1</td><td>2</td><td>1</td><td class="aug-sep">${b1}</td></tr>
+            <tr><td>0</td><td>0</td><td class="pivot-cell">1</td><td class="aug-sep">${r2}</td></tr>
+            <tr><td>0</td><td>0</td><td>0</td><td class="aug-sep ${ok ? 'hl-green' : 'err-cell'}">${r3}</td></tr>
+          </table></span>
+        `;
+
+        const x3 = r2, x1 = b1 - x3;
+        document.getElementById('s2BVerdict').innerHTML = ok
+          ? `<div class="alert-banner alert-green">✅ SOLVABLE! rank(A) = 2 = rank(A') ⇒ b ∈ C_A! Explicit combination: b = (${x1})β₁ + 0·β₂ + (${x3})β₃.</div>`
+          : `<div class="alert-banner alert-red">❌ INCONSISTENT! rank(A) = 2 ≠ 3 = rank(A') ⇒ b ∉ C_A (bottom row 0 = ${r3} ≠ 0!).</div>`;
+      }
+      ['s2B1', 's2B2', 's2B3'].forEach((id) => document.getElementById(id).addEventListener('input', renderS2B));
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 3: COMPLEMENTARY SUBSPACE SVG EXPLORER
+         ----------------------------------------------------------------------- */
+      window.setS3Mode = function (m) {
+        document.getElementById('s3ModeA').classList.toggle('btn-primary', m === 'A');
+        document.getElementById('s3ModeB').classList.toggle('btn-primary', m === 'B');
+        document.getElementById('s3PaneA').style.display = m === 'A' ? 'block' : 'none';
+        document.getElementById('s3PaneB').style.display = m === 'B' ? 'block' : 'none';
+      };
+
+      window.setS3Angle = function (deg) {
+        document.getElementById('s3Angle').value = deg;
+        renderS3A();
+      };
+
+      function renderS3A() {
+        const deg = parseFloat(document.getElementById('s3Angle').value);
+        document.getElementById('s3AngleLbl').textContent = deg.toFixed(1);
+        const [vx, vy] = document.getElementById('s3VecSel').value.split(',').map(Number);
+
+        const rad = deg * Math.PI / 180;
+        const wx = Math.cos(rad), wy = Math.sin(rad);
+        // U = span{[2, 1]}; det([2, wx; 1, wy]) = 2*wy - wx
+        const det = 2 * wy - wx;
+        const collide = Math.abs(det) < 0.04;
+
+        const dimInter = collide ? 1 : 0;
+        const dimSum = 1 + 1 - dimInter;
+        document.getElementById('s3DimFormula').innerHTML = `
+          <div><strong>Dimension Formula (Thm. 7.7):</strong> dim(U+W) = dim(U) + dim(W) − dim(U∩W) = 1 + 1 − ${dimInter} = <strong>${dimSum}</strong></div>
+          <div>${collide
+            ? '<span class="badge-false">COLLISION: W = U! U∩W = U ≠ {0}, U+W = U ≠ ℝ² (NOT complementary!)</span>'
+            : '<span class="badge-true">VALID COMPLEMENT ✓</span> Every angle except 26.6° gives a valid complement W(θ) of dim 2 − 1 = 1!'}</div>
+        `;
+
+        const W = 400, H = 300, lim = 3.5, pad = 24;
+        const tx = (x) => pad + ((x + lim) / (2 * lim)) * (W - 2 * pad);
+        const ty = (y) => H - pad - ((y + lim) / (2 * lim)) * (H - 2 * pad);
+
+        let svg = `<line x1="${pad}" y1="${ty(0)}" x2="${W - pad}" y2="${ty(0)}" stroke="var(--border-strong)" stroke-width="1.4" />
+                   <line x1="${tx(0)}" y1="${pad}" x2="${tx(0)}" y2="${H - pad}" stroke="var(--border-strong)" stroke-width="1.4" />`;
+        // Fixed U = span{[2,1]}
+        svg += `<line x1="${tx(-4)}" y1="${ty(-2)}" x2="${tx(4)}" y2="${ty(2)}" stroke="#2563eb" stroke-width="3.2" />`;
+        // Rotatable W(theta)
+        svg += `<line x1="${tx(-5*wx)}" y1="${ty(-5*wy)}" x2="${tx(5*wx)}" y2="${ty(5*wy)}" stroke="${collide ? '#dc2626' : '#16a34a'}" stroke-width="3.2" stroke-dasharray="${collide ? '6,4' : ''}" />`;
+
+        if (!collide) {
+          // Solve a*[2,1] + b*[wx,wy] = [vx,vy]
+          const a = (vx * wy - vy * wx) / det;
+          const b = (2 * vy - vx) / det;
+          const ux = 2 * a, uy = a, wpx = b * wx, wpy = b * wy;
+          svg += `<line x1="${tx(ux)}" y1="${ty(uy)}" x2="${tx(vx)}" y2="${ty(vy)}" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4,3" />
+                  <line x1="${tx(wpx)}" y1="${ty(wpy)}" x2="${tx(vx)}" y2="${ty(vy)}" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,3" />
+                  <circle cx="${tx(ux)}" cy="${ty(uy)}" r="4.5" fill="#2563eb" />
+                  <circle cx="${tx(wpx)}" cy="${ty(wpy)}" r="4.5" fill="#16a34a" />`;
+        }
+        svg += `<line x1="${tx(0)}" y1="${ty(0)}" x2="${tx(vx)}" y2="${ty(vy)}" stroke="#7c3aed" stroke-width="2.6" />
+                <circle cx="${tx(vx)}" cy="${ty(vy)}" r="5" fill="#7c3aed" />
+                <text x="${tx(vx) + 7}" y="${ty(vy) - 5}" fill="#7c3aed" font-weight="800" font-size="12">v</text>`;
+        document.getElementById('s3SvgStage').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Complementary subspaces in R2"><defs><clipPath id="s3c"><rect x="${pad}" y="${pad}" width="${W-2*pad}" height="${H-2*pad}"/></clipPath></defs><g clip-path="url(#s3c)">${svg}</g></svg>`;
+      }
+      ['s3Angle', 's3VecSel'].forEach((id) => document.getElementById(id).addEventListener('input', renderS3A));
+
+      window.testS3R3 = function (x, y, z) {
+        const s = x + y + z;
+        const ok = s !== 0;
+        document.getElementById('s3R3Out').innerHTML = `
+          <div><strong>Candidate w = [${x}, ${y}, ${z}]ᵀ:</strong> Check plane equation x + y + z = <strong>${s}</strong></div>
+          ${ok
+            ? `<div class="alert-banner alert-green">✅ VALID COMPLEMENT! w ∉ U (x+y+z = ${s} ≠ 0) ⇒ B_U ∪ {w} is a basis of ℝ³ and W = span{w} satisfies U+W = ℝ³, U∩W = {0}, dim(W) = 1.</div>`
+            : `<div class="alert-banner alert-red">❌ FAILS! w ∈ U (since ${x}+${y}+${z} = 0), so W = span{w} ⊆ U and U+W = U ≠ ℝ³!</div>`
+          }
+        `;
+      };
+
+      /* -----------------------------------------------------------------------
+         SANDBOX 4: 3×3 MAGIC SQUARE BASIS COMPOSER & CONSTRAINT INSPECTOR
+         ----------------------------------------------------------------------- */
+      let s4EditMode = false;
+      let s4Noise = [[0,0,0],[0,0,0],[0,0,0]];
+
+      window.setS4CPQ = function (c, p, q) {
+        document.getElementById('s4C').value = c;
+        document.getElementById('s4P').value = p;
+        document.getElementById('s4Q').value = q;
+        s4Noise = [[0,0,0],[0,0,0],[0,0,0]];
+        renderS4();
+      };
+
+      window.toggleS4Edit = function () {
+        s4EditMode = !s4EditMode;
+        document.getElementById('s4EditToggle').textContent = `🔧 Break a Cell / Manual Edit: ${s4EditMode ? 'ON' : 'OFF'}`;
+        document.getElementById('s4EditToggle').classList.toggle('btn-primary', s4EditMode);
+        renderS4();
+      };
+
+      window.resetS4Noise = function () {
+        s4Noise = [[0,0,0],[0,0,0],[0,0,0]];
+        renderS4();
+      };
+
+      window.nudgeS4Cell = function (r, c, d) {
+        s4Noise[r][c] += d;
+        renderS4();
+      };
+
+      function renderS4() {
+        const c = parseInt(document.getElementById('s4C').value, 10);
+        const p = parseInt(document.getElementById('s4P').value, 10);
+        const q = parseInt(document.getElementById('s4Q').value, 10);
+        document.getElementById('s4CLbl').textContent = c;
+        document.getElementById('s4PLbl').textContent = p;
+        document.getElementById('s4QLbl').textContent = q;
+
+        const base = [
+          [c + p, c - p - q, c + q],
+          [c - p + q, c, c + p - q],
+          [c - q, c + p + q, c - p]
+        ];
+        const m = base.map((row, r) => row.map((v, col) => v + s4Noise[r][col]));
+        const target = 3 * m[1][1];
+
+        const R = [m[0][0]+m[0][1]+m[0][2], m[1][0]+m[1][1]+m[1][2], m[2][0]+m[2][1]+m[2][2]];
+        const C = [m[0][0]+m[1][0]+m[2][0], m[0][1]+m[1][1]+m[2][1], m[0][2]+m[1][2]+m[2][2]];
+        const D1 = m[0][0] + m[1][1] + m[2][2];
+        const D2 = m[0][2] + m[1][1] + m[2][0];
+        const allOk = [...R, ...C, D1, D2].every((s) => s === target);
+
+        const sumBox = (lbl, val) => `<div class="mg-sum ${val === target ? '' : 'bad'}"><span>${lbl}</span><span style="font-size:0.98rem;">${val}</span></div>`;
+        let html = '';
+        for (let r = 0; r < 3; r++) {
+          for (let col = 0; col < 3; col++) {
+            const isCtr = (r === 1 && col === 1);
+            const editBtns = s4EditMode
+              ? `<div class="mg-edit-row"><button type="button" class="mg-mini-btn" onclick="nudgeS4Cell(${r},${col},-1)">−</button><button type="button" class="mg-mini-btn" onclick="nudgeS4Cell(${r},${col},1)">+</button></div>`
+              : '';
+            html += `<div class="mg-cell ${isCtr ? 'center' : ''}"><span>${m[r][col]}</span>${editBtns}</div>`;
+          }
+          html += sumBox('R' + (r + 1), R[r]);
+        }
+        html += sumBox('C1', C[0]) + sumBox('C2', C[1]) + sumBox('C3', C[2]) + sumBox('D1 / D2', `${D1}/${D2}`);
+        document.getElementById('s4MagicGrid').innerHTML = html;
+
+        document.getElementById('s4Verdict').innerHTML = allOk
+          ? `<div class="alert-banner alert-green">✅ VALID MAGIC SQUARE in M! Magic sum s = 3a₂₂ = 3(${m[1][1]}) = ${target}. Built as (${c})E + (${p})B₁ + (${q})B₂.</div>`
+          : `<div class="alert-banner alert-red">❌ BROKEN! Perturbing a cell violates the 6 independent constraints — red sums no longer equal 3a₂₂ = ${target}!</div>`;
+      }
+      ['s4C', 's4P', 's4Q'].forEach((id) => document.getElementById(id).addEventListener('input', () => { s4Noise = [[0,0,0],[0,0,0],[0,0,0]]; renderS4(); }));
+
+      /* -----------------------------------------------------------------------
+         INITIALIZE APP
+         ----------------------------------------------------------------------- */
+      loadTracker();
+      renderTrackerUI();
+      updateModeUI();
+      renderS1();
+      renderS2A();
+      renderS2B();
+      renderS3A();
+      testS3R3(0, 0, 1);
+      renderS4();
+    })();
+  </script>
+</body>
+</html>
