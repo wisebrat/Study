@@ -152,12 +152,10 @@
     }
 
     /* =========================================================
-       STICKY HEADER & EXERCISE TAB BAR
+       STATIC HEADER & EXERCISE TAB BAR (NO STICKY/FIXED)
        ========================================================= */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      position: static;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
@@ -879,7 +877,7 @@
 </head>
 <body>
   <!-- =========================================================
-       STICKY TOP HEADER & EXERCISE TABS
+       STATIC TOP HEADER & EXERCISE TABS
        ========================================================= -->
   <header class="topbar">
     <div class="topbar-inner">
