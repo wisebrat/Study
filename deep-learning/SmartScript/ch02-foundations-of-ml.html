@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch. 02: Foundations of Machine Learning — Smarter Script</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-alt: #f0f4fa;
+    --border: #d8e1ee;
+    --text: #182230;
+    --muted: #536277;
+    --accent: #1d4ed8;
+    --accent-soft: #e0ebff;
+    --core: #b91c1c;
+    --core-bg: #fee2e2;
+    --proof: #6d28d9;
+    --proof-bg: #ede9fe;
+    --support: #0f766e;
+    --support-bg: #ccfbf1;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --bridge-bg: #eef2ff;
+    --bridge-border: #6366f1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1520;
+    --surface: #172031;
+    --surface-alt: #1f2b40;
+    --border: #2c3b55;
+    --text: #e8eef7;
+    --muted: #9eb0c9;
+    --accent: #60a5fa;
+    --accent-soft: #1d3557;
+    --core: #fca5a5;
+    --core-bg: #451a1a;
+    --proof: #c4b5fd;
+    --proof-bg: #2e1d52;
+    --support: #5eead4;
+    --support-bg: #133835;
+    --ok: #86efac;
+    --ok-bg: #143622;
+    --warn: #fcd34d;
+    --warn-bg: #422c0c;
+    --bridge-bg: #1e2340;
+    --bridge-border: #818cf8;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.62;
+  }
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px 15px 72px;
+  }
+  /* Strictly static (non-sticky) top navigation and control bar */
+  .top-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+  .nav-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+  .nav-links a:hover { border-color: var(--accent); }
+  h1 { margin: 0 0 4px; font-size: 1.55rem; line-height: 1.25; }
+  .subtitle { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active, .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .filter-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .filter-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .kbd-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  kbd {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8em;
+  }
+
+  .section-banner {
+    margin: 28px 0 14px;
+    padding: 10px 14px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 9px 9px 0;
+  }
+  .section-banner h2 { margin: 0; font-size: 1.22rem; }
+  .section-banner p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    transition: opacity 0.2s;
+  }
+  .concept-card.dimmed { opacity: 0.26; }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .card-title-wrap { flex: 1 1 280px; }
+  .slide-ref {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .card-head h3 { margin: 2px 0 0; font-size: 1.12rem; }
+  .head-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-style: normal;
+  }
+  .tag-core { background: var(--core-bg); color: var(--core); }
+  .tag-proof { background: var(--proof-bg); color: var(--proof); }
+  .tag-support { background: var(--support-bg); color: var(--support); }
+
+  .mastery-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .mastery-btn[data-state="redrill"] { background: var(--core-bg); color: var(--core); border-color: var(--core); }
+
+  .formal-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .formal-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .math-scroll { overflow-x: auto; padding: 4px 0; }
+  .math-display {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.05rem;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    display: inline-block;
+    min-width: fit-content;
+    margin: 4px 0;
+  }
+  var { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+  .cite-badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+  .cite-badge:hover { background: var(--accent); color: #fff; }
+
+  .decoder-toggle {
+    background: var(--surface);
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 38px;
+    margin-bottom: 10px;
+  }
+  .decoder-panel {
+    display: none;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+  .decoder-panel.open { display: block; }
+  .decoder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .decoder-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .decoder-item strong {
+    display: block;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .bridge-box {
+    background: var(--bridge-bg);
+    border: 1px solid var(--bridge-border);
+    border-left: 4px solid var(--bridge-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  .bridge-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--bridge-border);
+    margin-bottom: 3px;
+  }
+
+  .intuition-box, .example-box, .breaks-box {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 0.93rem;
+  }
+  .intuition-box { background: var(--surface); }
+  .example-box { background: var(--surface-alt); }
+  .breaks-box { background: var(--warn-bg); border-color: var(--warn); }
+  .box-head {
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+  .breaks-box .box-head { color: var(--warn); }
+
+  .proof-box {
+    border: 1px solid var(--proof);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--surface-alt);
+  }
+  .proof-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .proof-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin-bottom: 9px;
+  }
+  .proof-step.active-step { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .step-prompt { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .step-reveal { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .quiz-mode .step-reveal.hidden-in-quiz { display: none; }
+
+  .sanity-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+  .sanity-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .sanity-feedback {
+    display: none;
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    font-size: 0.89rem;
+  }
+  .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+  .sanity-feedback.bad { display: block; background: var(--core-bg); color: var(--core); }
+
+  .sandbox {
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--surface);
+  }
+  .quiz-item {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+  }
+  .quiz-item:last-child { margin-bottom: 0; }
+  .tensor-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .tensor-node {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 9px;
+    padding: 10px;
+    text-align: center;
+  }
+  .tensor-shape {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--accent);
+    margin: 4px 0;
+  }
+  .slider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .slider-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+  .slider-box input[type="range"], .slider-box input[type="number"] {
+    width: 100%;
+    margin-top: 4px;
+    accent-color: var(--accent);
+  }
+  .slider-box input[type="number"] {
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .metric-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    text-align: center;
+  }
+  .metric-val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin: 10px 0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-alt); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  .row-test td { background: var(--warn-bg); font-weight: 600; }
+  .row-yes { color: var(--core); font-weight: 700; }
+
+  .svg-wrap { width: 100%; overflow-x: auto; text-align: center; margin: 10px 0; }
+  svg { max-width: 100%; height: auto; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--surface-alt);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 900;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .overlay.open { display: flex; justify-content: center; align-items: flex-start; }
+  .modal-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .drawer-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+  .ref-entry {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--surface-alt);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body class="quiz-mode">
+<div class="page">
+
+  <!-- Static Non-Sticky Header & Controls -->
+  <header class="top-bar">
+    <nav class="nav-links">
+      <a href="index.html">&larr; Course Hub</a>
+      <a href="ch01-introduction-to-dl.html">&larr; Prev: Ch. 01 Introduction</a>
+      <a href="ch03-single-layer-nns.html">Next: Ch. 03 Single-Layer NNs &rarr;</a>
+    </nav>
+    <h1>Chapter 2: Foundations of Machine Learning</h1>
+    <p class="subtitle">Slides 1&ndash;44 &middot; University of Passau WS26/27 &middot; Tasks &amp; Terminology, Training &amp; Generalization, Classical Methods, and Evaluation</p>
+
+    <div class="controls">
+      <button class="btn active" id="modeToggle" type="button">Quiz Mode: ON</button>
+      <button class="btn" id="revealAllBtn" type="button">Reveal All Steps</button>
+      <button class="btn" id="resetAllBtn" type="button">Reset Steps</button>
+      <button class="btn" id="toggleDecodersBtn" type="button">Expand All Notation Decoders (N)</button>
+      <button class="btn" id="openDrawerBtn" type="button">Reference Handbook &amp; Glossary (R)</button>
+      <button class="btn" id="themeToggle" type="button">Light / Dark</button>
+    </div>
+
+    <div class="filter-row" id="priorityFilters">
+      <strong style="font-size:0.84rem;">Exam-Priority Filter:</strong>
+      <button class="filter-pill active" data-priority="all" type="button">All (12)</button>
+      <button class="filter-pill" data-priority="core" type="button">Core Exam</button>
+      <button class="filter-pill" data-priority="proof" type="button">Proof-Heavy</button>
+      <button class="filter-pill" data-priority="support" type="button">Supporting</button>
+    </div>
+
+    <div class="kbd-hint">
+      Shortcuts: <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> move derivation focus &middot; <kbd>H</kbd> reveal focused step &middot; <kbd>N</kbd> toggle all Notation Decoders &middot; <kbd>R</kbd> Reference Drawer
+    </div>
+  </header>
+
+  <!-- ==================== SECTION 2.1 ==================== -->
+  <div class="section-banner">
+    <h2>2.1 Machine Learning Tasks and Terminology</h2>
+    <p>Slides 3&ndash;14 &middot; Core ML goals, Bot Detection running example, i.i.d. notation, 4 learning paradigms, clustering similarity, and hard vs. soft classification.</p>
+  </div>
+
+  <!-- BLOCK 2.1 -->
+  <article class="concept-card" data-id="c2-1" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.1 &middot; Slides 4&ndash;7</div>
+        <h3>2.1.1 Definition, Bot Detection Running Example, Terminology &amp; Core Notation</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Definitions &amp; Dataset Notation (Slides 4&ndash;7)</div>
+      <p><strong>Machine Learning (Wikipedia, cf. A. Samuel 1959 &mdash; Slide 4):</strong> Statistical algorithms that can learn from data and generalize to unseen data, performing tasks without explicit instructions. <strong>Most common goal:</strong> Learn from historical data to make predictions about the future. <strong>Alternative goal:</strong> Understand the domain by learning the structure of given data.</p>
+      <ul>
+        <li><strong>Row = (Data) Instance / Sample / Example (Slide 6):</strong> Describes all known properties of one entity. Rows should be independent and drawn from the same distribution (<button class="cite-badge" data-ref="iid" type="button">i.i.d. assumption</button>).</li>
+        <li><strong>Column = Feature / Attribute / Property (Slide 6):</strong> Gives one property across all instances. Columns <em>can</em> be dependent on each other.</li>
+      </ul>
+      <div class="math-scroll">
+        <div class="math-display">
+          &#x1D49F; = {(<var>x</var><sub>1</sub>, <var>y</var><sub>1</sub>), &hellip;, (<var>x</var><sub><var>n</var></sub>, <var>y</var><sub><var>n</var></sub>)} &nbsp;&middot;&nbsp;
+          <var>x</var><sub><var>i</var></sub> = (<var>x</var><sub><var>i</var>1</sub>, &hellip;, <var>x</var><sub><var>id</var></sub>) &nbsp;&middot;&nbsp;
+          <var>&ycirc;</var><sub><var>i</var></sub> = <var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) &nbsp;&middot;&nbsp;
+          <var>l</var>(<var>&ycirc;</var><sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>)
+        </div>
+      </div>
+      <p><strong>Running Example (Bot Detection &mdash; Slides 5, 7):</strong> <var>n</var> = 15 labeled registrations, <var>d</var> = 5 features; e.g., <var>x</var><sub>1</sub> = (Windows, Chrome, .de, 17, 4), <var>y</var><sub>1</sub> = Yes.</p>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: D = {(x_1, y_1), ..., (x_n, y_n)}, x_i, f_w, y_hat_i, l(y_hat_i, y_i)</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "calligraphic dee equals the set of pairs ecks-one why-one through ecks-en why-en"; "ecks sub eye equals the tuple ecks sub eye-one through ecks sub eye-dee"; "why-hat sub eye equals eff sub double-you of ecks sub eye"; "ell of why-hat sub eye comma why sub eye."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          &#x1D49F;: dataset (set of <var>n</var> input-label pairs). <var>x</var><sub><var>i</var></sub>: <var>d</var>-dimensional feature vector (shape <code>[d]</code>, or full table <var>X</var> has shape <code>[n, d]</code>). <var>y</var><sub><var>i</var></sub>: ground-truth label (class or number). <var>f</var><sub><var>w</var></sub>: model function parameterized by weights <var>w</var>. <var>&ycirc;</var><sub><var>i</var></sub>: predicted output. <var>l</var>(&middot;, &middot;): scalar per-example loss.
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Our dataset &#x1D49F; contains <var>n</var> rows. Row <var>i</var> has <var>d</var> feature values packed into <var>x</var><sub><var>i</var></sub> and a true answer <var>y</var><sub><var>i</var></sub>. Our model <var>f</var><sub><var>w</var></sub> maps <var>x</var><sub><var>i</var></sub> to a prediction <var>&ycirc;</var><sub><var>i</var></sub>, and the loss <var>l</var>(<var>&ycirc;</var><sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>) scores how wrong that single prediction is.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Notice the indexing shift between lectures: Lecture 2 uses <var>d</var> features (<var>x</var><sub><var>i</var>1</sub>, &hellip;, <var>x</var><sub><var>id</var></sub>) and lowercase <var>l</var> for single-instance loss vs. uppercase <var>L</var>(<var>w</var>) for average training loss; Lecture 3 writes <var>k</var> features and &#x2112; vs. <var>E</var>(<var>w</var>). Always check the first index = instance (row), second index = feature (column).
+        </div>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <div class="box-head">Verbatim Running Example Dataset: Bot Detection (Slide 5 &mdash; All 15 Training + 3 Prediction Rows)</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>ID</th><th>OS</th><th>UserAgent-Browser</th><th>Email-TLD</th><th>Reg. Time (s)</th><th>Posts/day</th><th>Bot? (<var>y</var>)</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Windows</td><td>Chrome</td><td>.de</td><td>17</td><td>4</td><td class="row-yes">Yes</td></tr>
+            <tr><td>2</td><td>Linux</td><td>Firefox</td><td>.de</td><td>412</td><td>2</td><td>No</td></tr>
+            <tr><td>3</td><td>Windows</td><td>Firefox</td><td>.com</td><td>538</td><td>0.5</td><td>No</td></tr>
+            <tr><td>4</td><td>Linux</td><td>Chrome</td><td>.fr</td><td>392</td><td>12</td><td>No</td></tr>
+            <tr><td>5</td><td>Windows</td><td>Chrome</td><td>.com</td><td>129</td><td>1</td><td>No</td></tr>
+            <tr><td>6</td><td>MacOS</td><td>Safari</td><td>.de</td><td>245</td><td>3</td><td>No</td></tr>
+            <tr><td>7</td><td>Linux</td><td>Firefox</td><td>.com</td><td>25</td><td>1</td><td>No</td></tr>
+            <tr><td>8</td><td>Unknown</td><td>Firefox</td><td>.es</td><td>540</td><td>3.5</td><td>No</td></tr>
+            <tr><td>9</td><td>Windows</td><td>Chrome</td><td>.com</td><td>58</td><td>2</td><td>No</td></tr>
+            <tr><td>10</td><td>Linux</td><td>Firefox</td><td>.de</td><td>89</td><td>7</td><td>No</td></tr>
+            <tr><td>11</td><td>Linux</td><td>Chrome</td><td>.fr</td><td>6</td><td>145</td><td class="row-yes">Yes</td></tr>
+            <tr><td>12</td><td>Windows</td><td>Chrome</td><td>.com</td><td>572</td><td>2</td><td class="row-yes">Yes</td></tr>
+            <tr><td>13</td><td>Linux</td><td>Safari</td><td>.gov</td><td>150</td><td>5</td><td>No</td></tr>
+            <tr><td>14</td><td>Linux</td><td>Safari</td><td>.id</td><td>98</td><td>0.3</td><td>No</td></tr>
+            <tr><td>15</td><td>Windows</td><td>Chrome</td><td>.com</td><td>159</td><td>2</td><td>No</td></tr>
+            <tr class="row-test"><td>1001</td><td>Windows</td><td>Firefox</td><td>.com</td><td>510</td><td>1</td><td>? (Predict)</td></tr>
+            <tr class="row-test"><td>1002</td><td>Linux</td><td>Chrome</td><td>.id</td><td>210</td><td>145</td><td>? (Predict)</td></tr>
+            <tr class="row-test"><td>1003</td><td>MacOS</td><td>Safari</td><td>.com</td><td>150</td><td>1.5</td><td>? (Predict)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tensor-flow">
+        <div class="tensor-node"><strong>Training Table X</strong><div class="tensor-shape">[n=15, d=5]</div><small>15 rows &times; 5 features</small></div>
+        <div class="tensor-node"><strong>Label Vector y</strong><div class="tensor-shape">[15]</div><small>3 Yes, 12 No</small></div>
+        <div class="tensor-node"><strong>New Queries X<sub>new</sub></strong><div class="tensor-shape">[3, 5]</div><small>IDs 1001&ndash;1003</small></div>
+      </div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? You Confuse Feature Dependence with Row Independence</div>
+      <strong>Columns</strong> (features) are allowed to be correlated &mdash; for example, <code>OS = MacOS</code> strongly correlates with <code>Browser = Safari</code>, and that is completely fine! <strong>Rows</strong> (instances), however, should be independent (i.i.d.). If the same bot account appears in 5 rows across both training and test splits, your test evaluation becomes artificially inflated.
+    </div>
+  </article>
+
+  <!-- BLOCK 2.2 -->
+  <article class="concept-card" data-id="c2-2" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.1 &middot; Slides 8&ndash;11</div>
+        <h3>2.1.2 Learning Paradigms by Training Feedback &amp; Unsupervised Clustering</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Four ML Feedback Regimes &amp; Unsupervised Tasks (Slides 8&ndash;11)</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Paradigm</th><th>Training Data</th><th>Learning Objective &amp; Examples (Verbatim)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Supervised ML</strong></td><td>Feature-label pairs (<var>x</var><sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>)</td><td>Predict one or more specific target variables using ground-truth labels (e.g., bot detection, spam, regression).</td></tr>
+            <tr><td><strong>Unsupervised ML</strong></td><td>Unlabeled features <var>x</var><sub>1</sub>, &hellip;, <var>x</var><sub><var>n</var></sub> (no <var>y</var>)</td><td>Learn useful structure of the data:<br>&bull; <strong>Clustering:</strong> group similar instances (website behavior, political opinions, gene expressions, stocks). Same cluster = as similar as possible; different clusters = as dissimilar as possible.<br>&bull; <strong>Dimensionality reduction:</strong> compact representation (PCA; in DL: autoencoders, learned embeddings).<br>&bull; <strong>Density estimation / generative models:</strong> learn <var>p</var>(<var>x</var>) (anomaly detection; in DL: image &amp; text generation).</td></tr>
+            <tr><td><strong>Self-Supervised ML</strong></td><td>Data-data pairs (labels auto-created from data)</td><td>Supervision derived automatically without manual annotation (e.g., sentence completion &rarr; <strong>pretraining of LLMs: predict the next token</strong>).</td></tr>
+            <tr><td><strong>Reinforcement Learning</strong></td><td>Exploration &amp; sparse rewards</td><td>Learn actions/policies from delayed reward signals (e.g., board game outcome known only at end &rarr; <strong>RLHF &amp; reasoning models</strong> from Lecture 1).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Plain-English Intuition &mdash; The "Similarity?" Paradox (Slide 11)</div>
+      Slide 11 shows four vehicles: a <strong>blue Citro&euml;n 2CV</strong>, a <strong>blue VW van</strong>, a <strong>red Citro&euml;n 2CV</strong>, and a <strong>red VW van</strong>. If you ask an unsupervised clustering algorithm for 2 clusters, should it group <code>{blue car, blue van}</code> vs. <code>{red car, red van}</code> (by color), or <code>{both 2CVs}</code> vs. <code>{both VW vans}</code> (by body shape)? Both are completely valid! Because no ground-truth label <var>y</var> exists, <strong>similarity depends on your goal, and evaluating unsupervised models is fundamentally difficult.</strong>
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> Pretraining GPT on trillions of raw internet tokens by hiding the next word and making the model predict it is an example of:
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! The target label (the next token) is automatically extracted from the raw text itself — classic Self-Supervised Machine Learning (Slide 8)." type="button">Self-Supervised Learning</button>
+        <button class="btn sanity-choice" data-correct="false" data-msg="Not quite — Unsupervised learning has no target prediction pairs, whereas LLM pretraining creates data-data (prefix -> next token) supervision pairs automatically: Self-Supervised Learning." type="button">Pure Unsupervised Clustering</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 2.3 -->
+  <article class="concept-card" data-id="c2-3" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.1 &middot; Slides 12&ndash;14</div>
+        <h3>2.1.3 Supervised Task Types, Hard vs. Soft Classification &amp; Calibration</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Supervised Output Types &amp; Calibration (Slides 12, 14)</div>
+      <ul>
+        <li><strong>Classification:</strong> Output predicts a discrete class (called the <em>label</em>) or class probabilities.
+          <ul>
+            <li><strong>Binary classification:</strong> 2 mutually exclusive classes (e.g., Beach vs. not Beach).</li>
+            <li><strong>Multiclass classification:</strong> Choose 1 class out of &gt;2 classes (e.g., Beach vs. Sand vs. Tree).</li>
+            <li><strong>Multi-label classification:</strong> Predict <em>multiple</em> labels simultaneously for one instance (e.g., an image tagged with both "Beach" and "Tree").</li>
+          </ul>
+        </li>
+        <li><strong>Regression:</strong> Output is a real number (e.g., tomorrow's electricity demand in MWh).</li>
+        <li><strong>Structured prediction:</strong> Output is a complex structured object (e.g., a sequence, a pixel-level segmentation mask, or a parse tree).</li>
+        <li><strong>Hard vs. Soft Classification (Slide 14):</strong>
+          <ul>
+            <li><em>Hard:</em> <var>x</var> &rarr; <var>f</var><sub><var>w</var></sub> &rarr; <code>"Beach"</code> (class decision only).</li>
+            <li><em>Soft (binary):</em> <var>x</var> &rarr; <var>f</var><sub><var>w</var></sub> &rarr; <var>P</var>("Beach") = 0.8, <var>P</var>("not Beach") = 0.2.</li>
+            <li><em>Soft (multiclass):</em> <var>x</var> &rarr; <var>f</var><sub><var>w</var></sub> &rarr; <var>P</var>("Beach") = 0.8, <var>P</var>("Sand") = 0.15, <var>P</var>("Tree") = 0.05.</li>
+          </ul>
+        </li>
+        <li><strong>Calibration (Slide 14):</strong> Good predicted probabilities are <em>calibrated</em>: of all predictions made with 80% confidence, roughly 80% should actually be correct (crucial for betting/decision-making under risk).</li>
+      </ul>
+    </div>
+
+    <!-- Interactive Slide 13 Quiz: Which Task Is It? -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Slide 13 Quiz: "Which Task Is It?" (All 6 Exam-Style Scenarios)</div>
+      <div class="bridge-box" style="margin-top:4px;">
+        <div class="bridge-tag">[Bridged Step / Context]</div>
+        Slide 13 poses these 6 questions to the lecture hall without printed answer keys. Test yourself on every one below!
+      </div>
+      <div id="taskQuizContainer"></div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? Your Soft Classifier Is Uncalibrated</div>
+      Suppose a sports-betting model outputs "Team A wins with 95% probability" on 100 matches, yet Team A only wins 55 of them. Even if the model picks the right winner slightly over half the time, trusting its raw <code>0.95</code> score as a true probability to stake money (or trigger an automated medical alert) leads to catastrophic overconfident losses!
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 2.2 ==================== -->
+  <div class="section-banner">
+    <h2>2.2 Training and Generalization</h2>
+    <p>Slides 15&ndash;23 &middot; Learning vs. Inference, Empirical Risk Minimization, Scoring &amp; Feature Interactions, Underfitting/Overfitting, and Deep Double Descent.</p>
+  </div>
+
+  <!-- BLOCK 2.4 -->
+  <article class="concept-card" data-id="c2-4" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.2 &middot; Slides 16&ndash;19</div>
+        <h3>2.2.1 Supervised Phases (Learning vs. Inference) &amp; Training as Optimization</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Optimization Framework (Slides 16&ndash;19)</div>
+      <ul>
+        <li><strong>Learning (Training) Phase:</strong> Choose a model class; fit free <strong>parameters <var>w</var></strong> to the training data by minimizing a loss function. <strong>Hyperparameters</strong> (e.g., learning rate &eta;, batch size, tree depth, architecture) are set by the user and govern the learning procedure (not learned directly from gradient descent).</li>
+        <li><strong>Inference Phase:</strong> Apply the learned model to new unseen inputs: <var>&ycirc;</var> = <var>f</var><sub><var>w</var></sub>(<var>x</var>). <em>(Notice on Slide 18: the trained bot model predicts Yes / No / Yes for IDs 1001, 1002, 1003 &mdash; models can still make imperfect predictions on new data!)</em></li>
+        <li><strong>Training Loss = Empirical Risk (Slide 19):</strong> Average loss across all <var>n</var> training examples:
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>L</var>(<var>w</var>) = (1/<var>n</var>) &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> <var>l</var>(<var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>), <var>y</var><sub><var>i</var></sub>)
+              &nbsp;&nbsp;&nbsp;&nbsp;&rarr;&nbsp;&nbsp;&nbsp;&nbsp;
+              <var>w</var><sup>*</sup> = argmin<sub><var>w</var></sub> <var>L</var>(<var>w</var>)
+            </div>
+          </div>
+        </li>
+        <li><strong>Three Single-Prediction Losses <var>l</var>(<var>&ycirc;</var>, <var>y</var>) (Slide 19):</strong>
+          <ul>
+            <li><strong>Misclassification (0&ndash;1 loss):</strong> <var>l</var> = 1 if <var>&ycirc;</var> &ne; <var>y</var>, else 0 &mdash; <em>not differentiable!</em></li>
+            <li><strong>Squared error (regression):</strong> <var>l</var> = (<var>&ycirc;</var> &minus; <var>y</var>)<sup>2</sup>.</li>
+            <li><strong>Negative log-likelihood (NLL):</strong> <var>l</var> = &minus;log <var>p</var><sub><var>w</var></sub>(<var>y</var> | <var>x</var>) &rarr; leads to cross-entropy in Lecture 3.</li>
+          </ul>
+        </li>
+        <li><strong>Gradient Descent Optimizer (Slide 19):</strong>
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>w</var> &larr; <var>w</var> &minus; &eta; &nabla;<sub><var>w</var></sub><var>L</var>(<var>w</var>)
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: L(w), w* = argmin L(w), and w &larr; w &minus; &eta;&nabla;_w L(w)</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "capital ell of double-you equals one over en times the sum from eye equals one to en of little ell of eff sub double-you of ecks sub eye comma why sub eye"; "double-you star equals arg-min over double-you of capital ell of double-you"; "double-you is updated to double-you minus eta times nabla sub double-you of capital ell of double-you."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>L</var>(<var>w</var>): scalar average training error (empirical risk). <var>w</var><sup>*</sup>: optimal parameter vector in &Ropf;<sup><var>p</var></sup>. &eta; ("eta"): positive scalar learning-rate hyperparameter. &nabla;<sub><var>w</var></sub><var>L</var>(<var>w</var>): gradient vector of same shape as <var>w</var>.
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Measure how poorly weights <var>w</var> perform on average across the entire training set (<var>L</var>(<var>w</var>)). Search for the weight vector <var>w</var><sup>*</sup> achieving the lowest empirical risk by repeatedly nudging <var>w</var> downhill opposite its gradient, scaled by step size &eta;.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Notice the symbol switch across slides: learning rate is written <strong>&eta;</strong> (eta) in Lecture 2 &amp; Lecture 5, and <strong>&alpha;</strong> (alpha) in Lecture 3 &amp; Lecture 4! Meanwhile in Lecture 5 Section 5.6, &alpha; switches meaning to regularization strength! Always check context.
+        </div>
+      </div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? You Try to Minimize 0&ndash;1 Loss Directly with Gradient Descent</div>
+      The 0&ndash;1 misclassification loss is a flat staircase: its derivative is <code>0</code> everywhere except at the jump boundary where it is undefined. Gradient descent sees &nabla;<sub><var>w</var></sub><var>L</var> = 0 and never moves! That is why we optimize smooth differentiable <em>surrogate</em> losses like squared error or negative log-likelihood (cross-entropy).
+    </div>
+  </article>
+
+  <!-- BLOCK 2.5 -->
+  <article class="concept-card" data-id="c2-5" data-priority="support">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.2 &middot; Slides 20&ndash;21</div>
+        <h3>2.2.2 Scoring (Regression): Parameters vs. Hyperparameters &amp; Feature Interactions</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-support">Supporting</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Additive vs. Interaction Scoring Models (Slides 20&ndash;21)</div>
+      <ul>
+        <li><strong>Slide 20 (Linear / Additive Scoring &mdash; 3 parameters):</strong> Start with 1 base point (<var>w</var><sub>0</sub> = 1); add 1 point if <var>x</var><sub>1</sub> = 1 (<var>w</var><sub>1</sub> = 1); add 3 points if <var>x</var><sub>2</sub> = 1 (<var>w</var><sub>2</sub> = 3). Perfectly fits (0,0)&rarr;1, (1,0)&rarr;2, (0,1)&rarr;4, (1,1)&rarr;<strong>5</strong>.</li>
+        <li><strong>Slide 21 (With Interaction Bonus &mdash; 4 parameters):</strong> If the true target for (1,1) is <strong>6</strong> instead of 5, no pure additive rule <var>w</var><sub>0</sub> + <var>w</var><sub>1</sub><var>x</var><sub>1</sub> + <var>w</var><sub>2</sub><var>x</var><sub>2</sub> can match all four rows! Allowing a pairwise interaction term <var>w</var><sub>12</sub><var>x</var><sub>1</sub><var>x</var><sub>2</sub> = 1 ("1 bonus point when both <var>x</var><sub>1</sub> and <var>x</var><sub>2</sub> are present") fits (1,1)&rarr;<strong>6</strong>.</li>
+        <li><strong>Crucial Distinction:</strong> <em>How many points</em> we assign to each feature = <strong>parameters</strong> (learned). <em>Which terms/interactions we allow to be scored</em> = <strong>hyperparameters</strong> (model class design). More parameters enable fitting more complex dependencies.</li>
+      </ul>
+    </div>
+
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 1: Scoring Model &amp; Feature Interaction Tester (Slides 20&ndash;21)</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Try fitting Target B where (1, 1) &rarr; 6 with bonus weight <var>w</var><sub>12</sub> = 0 (impossible!), then turn on <var>w</var><sub>12</sub> = 1:</p>
+      <div class="slider-grid">
+        <div class="slider-box">Base <var>w</var><sub>0</sub> = <strong id="sc0v">1</strong><input id="sc0" type="range" min="0" max="4" step="1" value="1"></div>
+        <div class="slider-box"><var>x</var><sub>1</sub> pts <var>w</var><sub>1</sub> = <strong id="sc1v">1</strong><input id="sc1" type="range" min="0" max="4" step="1" value="1"></div>
+        <div class="slider-box"><var>x</var><sub>2</sub> pts <var>w</var><sub>2</sub> = <strong id="sc2v">3</strong><input id="sc2" type="range" min="0" max="4" step="1" value="3"></div>
+        <div class="slider-box">Bonus <var>w</var><sub>12</sub> = <strong id="sc12v">0</strong><input id="sc12" type="range" min="0" max="3" step="1" value="0"></div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th><var>x</var><sub>1</sub></th><th><var>x</var><sub>2</sub></th><th>Model <var>&ycirc;</var></th><th>Slide 20 Target</th><th>Slide 21 Target</th></tr></thead>
+          <tbody id="scoreTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 2.6 -->
+  <article class="concept-card" data-id="c2-6" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.2 &middot; Slides 22&ndash;23</div>
+        <h3>2.2.3 Underfitting, Overfitting, Capacity &amp; Deep Double Descent</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Classical Generalization vs. Modern Overparameterized Regime (Slides 22&ndash;23)</div>
+      <ul>
+        <li><strong>Underfitting:</strong> Model is too simple (insufficient capacity) to capture the true structure of the data &rarr; both training error and validation/test error are high.</li>
+        <li><strong>Overfitting:</strong> Adapting too precisely to the training data including its noise ("learning by heart") &rarr; very low training error, high error on unseen validation/test data.</li>
+        <li><strong>Classical View (U-Shaped Curve):</strong> Overfitting occurs when there are too many parameters relative to the number of training instances. Choose the model capacity minimizing error on held-out validation data.</li>
+        <li><strong>Modern Deep Learning &mdash; "Double Descent" (Belkin et al. PNAS 2019; Nakkiran et al. ICLR 2020 &mdash; Slide 23):</strong> As <code>Parameters / Training Instances</code> crosses the <strong>interpolation threshold (= 1)</strong>, test error spikes dramatically (classical overfitting peak), and then in the <strong>overparameterized regime (&gg; 1)</strong>, test error <em>descends a second time</em> &mdash; very large neural networks fit the training data perfectly (0 training error) yet still generalize well!</li>
+      </ul>
+    </div>
+
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 2: Model Capacity Regime Explorer (Classical U-Curve vs. Double Descent)</div>
+      <div class="slider-box" style="max-width:420px;">
+        Ratio (Parameters / Training Instances) = <strong id="ddRatioVal">0.45</strong>
+        <input id="slDd" type="range" min="0.1" max="3.0" step="0.05" value="0.45">
+      </div>
+      <div class="svg-wrap">
+        <svg id="ddSvg" viewBox="0 0 540 205" width="540" aria-label="Double descent training and test error curve"></svg>
+      </div>
+      <div id="ddExplain" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> In the Double Descent curve (Slide 23), where does the sharp peak (worst test error) occur?
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! Right at the interpolation threshold (Parameters / Training Instances &approx; 1), where the model has barely enough capacity to memorize noisy training labels and must contort wildly to fit them." type="button">At the interpolation threshold (Parameters / n &approx; 1)</button>
+        <button class="btn sanity-choice" data-correct="false" data-msg="Surprisingly no — far past the interpolation threshold in the heavily overparameterized regime, test error actually drops again (the second descent)!" type="button">In the heavily overparameterized regime (Parameters &gg; n)</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 2.3 ==================== -->
+  <div class="section-banner">
+    <h2>2.3 Example Classical Machine Learning Methods</h2>
+    <p>Slides 24&ndash;32 &middot; k-NN, Decision Trees, Support Vector Machines, Logistic Regression, Ensembles (Bagging/Boosting), and GBDTs vs. Deep Learning on Tabular Data.</p>
+  </div>
+
+  <!-- BLOCK 2.7 -->
+  <article class="concept-card" data-id="c2-7" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.3 &middot; Slides 25&ndash;26</div>
+        <h3>2.3.1 k-Nearest-Neighbors (k-NN) &amp; Decision Trees</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Algorithmic Definitions (Slides 25&ndash;26)</div>
+      <p><strong>k-Nearest-Neighbor (Slide 25):</strong></p>
+      <ul>
+        <li>Define a distance metric between data instances and choose hyperparameter <var>k</var>.</li>
+        <li>To classify a new instance: find the <var>k</var> closest training instances and pick the majority class ("voting").</li>
+        <li><strong>Optional refinement:</strong> Weight votes by distance (close-by = high weight, far-away = low weight).</li>
+      </ul>
+      <p><strong>Decision Trees (Slide 26):</strong></p>
+      <ul>
+        <li><strong>Structure:</strong> Each <em>inner node</em> tests an attribute; each <em>edge</em> represents a value (or range) of that attribute; each <em>leaf node</em> outputs a class label.</li>
+        <li><strong>Learning:</strong> Greedy top-to-bottom splitting. <strong>Prediction:</strong> Traverse top-to-bottom according to the instance's feature values.</li>
+      </ul>
+    </div>
+
+    <!-- Interactive k-NN & Decision Tree Sandbox -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 3: k-NN Hyperparameter k Toggle (Slide 25) &amp; Risk Decision Tree (Slide 26)</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <button class="btn active" id="btnK3" type="button">k = 3 (2 Class A, 1 Class B &rarr; A)</button>
+        <button class="btn" id="btnK7" type="button">k = 7 (2 Class A, 5 Class B &rarr; B)</button>
+      </div>
+      <div class="svg-wrap">
+        <svg id="knnSvg" viewBox="0 0 420 200" width="420" aria-label="k-NN voting radius for k=3 vs k=7"></svg>
+      </div>
+      <div id="knnMsg" class="muted" style="margin-bottom:12px;"></div>
+
+      <strong>Slide 26 Decision Tree Dataset &amp; Rule Trace:</strong>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Age</th><th>Car type</th><th>Risk (Label)</th><th>Tree Path</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>23</td><td>Family</td><td class="row-yes">high</td><td>Car &ne; Truck &rarr; Age &le; 60 &rarr; high</td></tr>
+            <tr><td>2</td><td>17</td><td>Sport</td><td class="row-yes">high</td><td>Car &ne; Truck &rarr; Age &le; 60 &rarr; high</td></tr>
+            <tr><td>3</td><td>43</td><td>Sport</td><td class="row-yes">high</td><td>Car &ne; Truck &rarr; Age &le; 60 &rarr; high</td></tr>
+            <tr><td>4</td><td>68</td><td>Family</td><td>low</td><td>Car &ne; Truck &rarr; Age &gt; 60 &rarr; low</td></tr>
+            <tr><td>5</td><td>32</td><td>Truck</td><td>low</td><td>Car = Truck &rarr; low</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? You Pick Extreme k in k-NN</div>
+      If <var>k</var> = 1, the decision boundary wraps tightly around every single noisy outlier (classic <strong>overfitting</strong>). If <var>k</var> = <var>n</var> (the whole dataset), every test point is predicted as the global majority class regardless of its features (extreme <strong>underfitting</strong>).
+    </div>
+  </article>
+
+  <!-- BLOCK 2.8 -->
+  <article class="concept-card" data-id="c2-8" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.3 &middot; Slides 27&ndash;28</div>
+        <h3>2.3.2 Support Vector Machines (SVMs) &amp; Logistic Regression</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Definitions (Slides 27&ndash;28)</div>
+      <p><strong>Support Vector Machines (SVM &mdash; Slide 27):</strong> Given data points in <var>d</var>-dimensional space, find the separating hyperplane with <strong>maximal distance (margin)</strong> to the closest training instances. Those closest boundary-defining instances are the <strong>support vectors</strong>.</p>
+      <ul>
+        <li><strong>Kernel Methods:</strong> Implicit mapping into a higher-dimensional feature space &rarr; enables <strong>nonlinear decision boundaries</strong> (e.g., circular boundary separating concentric rings).</li>
+        <li><strong>Soft Margin (Slack Variables):</strong> Allows a penalized margin violation for instances inside the margin or on the wrong side (essential when real data is noisy / not cleanly separable).</li>
+      </ul>
+      <p><strong>Logistic Regression (Slide 28):</strong> Linear model followed by the sigmoid function:</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>&ycirc;</var> = &sigma;(<var>w</var><sup>T</sup><var>x</var> + <var>b</var>) &nbsp;&nbsp;&nbsp;&nbsp; where &nbsp;&nbsp;&nbsp;&nbsp; &sigma;(<var>z</var>) = 1 / (1 + <var>e</var><sup>&minus;<var>z</var></sup>)
+        </div>
+      </div>
+      <p>Outputs a value in (0, 1) interpreted as the probability of the positive class (soft classification). <strong>Key bridge to Deep Learning:</strong> Logistic regression is mathematically equivalent to a <strong>single artificial neuron</strong> &mdash; the simplest neural network (developed fully in <button class="cite-badge" data-ref="ch03-preview" type="button">Lecture 3</button>).</p>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: y_hat = &sigma;(w^T x + b) and &sigma;(z) = 1 / (1 + e^{-z})</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "why-hat equals sigma of double-you transpose ecks plus bee, where sigma of zee equals one divided by one plus ee to the minus zee."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>w</var>, <var>x</var> &isin; &Ropf;<sup><var>d</var></sup> (weight &amp; feature vectors); <var>b</var> &isin; &Ropf; (scalar bias); <var>z</var> = <var>w</var><sup>T</sup><var>x</var> + <var>b</var> &isin; &Ropf; (unbounded scalar logit); <var>&ycirc;</var> &isin; (0, 1) (predicted positive-class probability).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          First compute a linear score <var>z</var> = <var>w</var><sup>T</sup><var>x</var> + <var>b</var> ranging anywhere from &minus;&infin; to +&infin;; then squash it smoothly through &sigma; into the valid probability interval (0, 1), with <var>z</var> = 0 mapping to exactly 0.5.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Despite having "Regression" in its name, Logistic Regression is a <strong>classification</strong> algorithm! Also note &sigma; here means the <em>sigmoid function</em>, NOT standard deviation &sigma;.
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 2.9 -->
+  <article class="concept-card" data-id="c2-9" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.3 &middot; Slides 29&ndash;32</div>
+        <h3>2.3.3 Ensemble Learning (Bagging, Boosting, GBDTs) &amp; Tabular vs. Unstructured Data</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Definitions &amp; Empirical Landscape (Slides 29&ndash;32)</div>
+      <p><strong>Ensemble Learning (Dietterich, 2000 &mdash; Slide 29):</strong> <em>"An ensemble of classifiers is a set of classifiers whose individual decisions are combined in some way to classify new examples."</em> Works because different base learners make different errors.</p>
+      <ul>
+        <li><strong>Random Forest = Bagging (Slide 31):</strong> Build many slightly different decision trees in parallel; train each tree on a <em>bootstrap sample</em> (random subset of instances with replacement) and pick from a random subset of attributes at each split node; combine by majority vote.</li>
+        <li><strong>Boosting (e.g., AdaBoost &mdash; Slide 31):</strong> Sequential! Train a simple classifier, identify its misclassified instances, increase their weights, iterate many times, and combine all trained models.</li>
+        <li><strong>Gradient Boosting (Slide 32):</strong> Each new tree is trained on the remaining errors of the current ensemble &mdash; specifically the <strong>negative gradient of the loss</strong>. Popular libraries: <strong>XGBoost, LightGBM, CatBoost</strong>.</li>
+        <li><strong>Tabular vs. Unstructured Data Rule (Slide 32):</strong>
+          <ul>
+            <li>On <strong>tabular data</strong> (like Bot Detection), gradient-boosted trees remain a very strong baseline and often <strong>beat deep learning</strong> (Grinsztajn, Oyallon, Varoquaux, NeurIPS 2022).</li>
+            <li><strong>Deep learning shines on unstructured data:</strong> images, text, audio, video.</li>
+            <li><strong>Recent frontier:</strong> Tabular foundation models such as <strong>TabPFN</strong> (Hollmann et al., <em>Nature</em> 2025) are catching up, especially on small datasets.</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <div class="example-box">
+      <div class="box-head">Verbatim Majority Voting Example (Slide 30): Three Imperfect Classifiers &rarr; 100% Ensemble Accuracy!</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Classifier</th><th><var>i</var><sub>1</sub></th><th><var>i</var><sub>2</sub></th><th><var>i</var><sub>3</sub></th><th><var>i</var><sub>4</sub></th><th><var>i</var><sub>5</sub></th><th>Overall Accuracy</th></tr></thead>
+          <tbody>
+            <tr><td><strong>True class</strong></td><td>+</td><td>+</td><td>+</td><td>&minus;</td><td>&minus;</td><td>&mdash;</td></tr>
+            <tr><td>Classifier 1</td><td>+</td><td>+</td><td>+</td><td class="row-yes">+ (err)</td><td>&minus;</td><td>0.8</td></tr>
+            <tr><td>Classifier 2</td><td>+</td><td>+</td><td class="row-yes">&minus; (err)</td><td>&minus;</td><td>&minus;</td><td>0.8</td></tr>
+            <tr><td>Classifier 3</td><td class="row-yes">&minus; (err)</td><td class="row-yes">&minus; (err)</td><td>+</td><td>&minus;</td><td>&minus;</td><td>0.6</td></tr>
+            <tr><td><strong>Majority Voting</strong></td><td><strong>+</strong></td><td><strong>+</strong></td><td><strong>+</strong></td><td><strong>&minus;</strong></td><td><strong>&minus;</strong></td><td><strong>1.0</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bridge-box" style="margin-bottom:0;">
+        <div class="bridge-tag">[Bridged Step / Context]</div>
+        Notice the OCR of Slide 30 drops the minus signs on <var>i</var><sub>4</sub>, <var>i</var><sub>5</sub> and Classifier 2/3 errors; the complete truth pattern reconstructed from the stated accuracies (0.8 = 4/5, 0.8 = 4/5, 0.6 = 3/5, Majority = 5/5 = 1.0) is shown explicitly above so every row checks out mathematically!
+      </div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? All Base Classifiers Make the Exact Same Errors</div>
+      If Classifiers 1, 2, and 3 are identical clones (correlated errors), majority voting achieves zero improvement (still 0.8). Ensemble gain strictly requires <strong>diversity</strong> (uncorrelated errors across base learners).
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 2.4 ==================== -->
+  <div class="section-banner">
+    <h2>2.4 Evaluation, Leakage &amp; Metrics</h2>
+    <p>Slides 33&ndash;44 &middot; Train/Val/Test splits, k-fold Cross-Validation, Information Leakage, LLM Contamination, Distribution Shifts, Confusion Matrix, Class Imbalance, and MAE/MSE.</p>
+  </div>
+
+  <!-- BLOCK 2.10 -->
+  <article class="concept-card" data-id="c2-10" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.4 &middot; Slides 34&ndash;36</div>
+        <h3>2.4.1 Data Splitting (Train / Validation / Test) &amp; k-Fold Cross-Validation</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Evaluation Split Protocols (Slides 34&ndash;36)</div>
+      <ul>
+        <li><strong>Train-and-Test (Slide 34):</strong> Split labeled data into two subsets (e.g., 70% Train / 30% Test) to estimate unseen performance.</li>
+        <li><strong>Train / Validation / Test (Slide 35):</strong>
+          <ul>
+            <li><strong>Training data:</strong> Learn model parameters <var>w</var>.</li>
+            <li><strong>Validation data:</strong> Compare models and tune <em>hyperparameters</em>.</li>
+            <li><strong>Test data:</strong> Touched <strong>only once at the very end</strong> to estimate unbiased performance on new data.</li>
+          </ul>
+        </li>
+        <li><strong>k-Fold Cross-Validation (Slide 36):</strong> Reduces random split fluctuations when data is limited and training is fast. Randomly partition data into <var>k</var> folds (often <var>k</var> = 10; diagram uses <var>k</var> = 5). Train on <var>k</var> &minus; 1 folds, test on the remaining fold; repeat <var>k</var> times so every fold is tested once, then average:
+          <div class="math-scroll">
+            <div class="math-display">
+              Final CV Estimate = (1/<var>k</var>) &Sigma;<sub><var>i</var>=1</sub><sup><var>k</var></sup> <var>s</var><sub><var>i</var></sub>
+              &nbsp;&nbsp;&nbsp; (Slide 36 example <var>k</var> = 5: &nbsp; (1/5) &Sigma;<sub><var>i</var>=1</sub><sup>5</sup> <var>s</var><sub><var>i</var></sub>)
+            </div>
+          </div>
+          <strong>Tradeoffs:</strong> Larger <var>k</var> &rarr; more training data per fold, but higher runtime. Extreme case: <strong>Leave-One-Out (LOO)</strong> with <var>k</var> = <var>n</var>. <strong>Deep Learning note:</strong> Rarely used for large deep networks because training <var>k</var> times is too expensive!
+        </li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: (1/k) &Sigma;_{i=1}^k s_i and k = n (LOO)</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "one over kay times the sum from eye equals one to kay of ess sub eye."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>k</var> &isin; &Nopf; (number of folds, e.g., 5 or 10); <var>s</var><sub><var>i</var></sub> &isin; &Ropf; (evaluation score such as accuracy or MSE on held-out fold <var>i</var>); <var>n</var> (total dataset size).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Train <var>k</var> separate models from scratch, each holding out a different 1/<var>k</var> slice as its test fold, record score <var>s</var><sub><var>i</var></sub> on slice <var>i</var>, and report their arithmetic mean.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Do not confuse <var>k</var> in <strong>k-fold CV</strong> (number of dataset partitions) with <var>k</var> in <strong>k-NN</strong> (number of neighbor votes) or <var>k</var> in Lecture 3 (number of features)!
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 2.11 -->
+  <article class="concept-card" data-id="c2-11" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.4 &middot; Slides 37&ndash;40</div>
+        <h3>2.4.2 Information Leakage, LLM Test-Set Contamination &amp; Distribution Shifts</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Leakage Rules, LLM Benchmarks &amp; Non-i.i.d. Shifts (Slides 37&ndash;40)</div>
+      <ul>
+        <li><strong>Information Leakage (Slide 37):</strong> Using information during training/preprocessing that will NOT be available at prediction time, or leaking validation/test statistics into training.
+          <ul>
+            <li><strong>Wrong:</strong> Whole dataset &rarr; Normalize with mean/std of <strong>all</strong> data &rarr; Split train/test &rarr; Train &amp; evaluate.</li>
+            <li><strong>Right:</strong> Whole dataset &rarr; Split train/test &rarr; Compute mean/std from <strong>training data only</strong> &rarr; Normalize both train &amp; test with training stats &rarr; Train &amp; evaluate.</li>
+          </ul>
+        </li>
+        <li><strong>Leakage in the Age of LLMs (Slide 39):</strong> Public benchmarks on the web get swept into LLM pretraining corpora &rarr; <strong>Test Set Contamination</strong> (scores measure <em>memorization</em> rather than generalization). <strong>Evidence:</strong> On a fresh re-creation of grade-school math benchmark <code>GSM8k &rarr; GSM1k</code>, several LLMs drop noticeably (Zhang et al., 2024; Sainz et al., EMNLP 2023). <strong>Countermeasures:</strong> Fresh / held-back / continuously updated benchmarks, contamination checks, and <strong>"canary strings"</strong> embedded in benchmark files.</li>
+        <li><strong>When Training &amp; Application Data Differ (i.i.d. Violated &mdash; Slide 40):</strong>
+          <ul>
+            <li><strong>Temporal shift:</strong> Bots evolve their behavior over time &rarr; model degrades.</li>
+            <li><strong>Covariate shift:</strong> Input distribution changes (new browsers or email domains never seen in training).</li>
+            <li><strong>Dependent instances:</strong> Multiple rows per user or per patient.</li>
+            <li><strong>Consequences:</strong> Split <strong>by time</strong> (train on past, test on future) or <strong>by group</strong> (all scans of one patient stay in the same split), and monitor models after deployment.</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Interactive Slide 38 Quiz: Where Is the Leak? -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Slide 38 Quiz: "Where Is the Leak?" (All 5 Exam-Style Scenarios)</div>
+      <div class="bridge-box" style="margin-top:4px;">
+        <div class="bridge-tag">[Bridged Step / Context]</div>
+        Slide 38 presents 5 diagnostic scenarios without printed solutions. Decide for each whether information leakage occurs and why!
+      </div>
+      <div id="leakQuizContainer"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 2.12 -->
+  <article class="concept-card" data-id="c2-12" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 2.4 &middot; Slides 41&ndash;44</div>
+        <h3>2.4.3 Classification Measures (Confusion Matrix, F<sub>1</sub>, Class Imbalance) &amp; Regression Metrics (MAE, MSE)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Definitions (Slides 41&ndash;43)</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th></th><th>Ground Truth: Positive</th><th>Ground Truth: Negative</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Predicted: Positive</strong></td><td>True Positive (<strong>TP</strong>)</td><td>False Positive (<strong>FP</strong>)</td></tr>
+            <tr><td><strong>Predicted: Negative</strong></td><td>False Negative (<strong>FN</strong>)</td><td>True Negative (<strong>TN</strong>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="math-scroll">
+        <div class="math-display">
+          Accuracy = (TP + TN) / (TP + TN + FP + FN) &nbsp;&middot;&nbsp;
+          Precision = TP / (TP + FP) &nbsp;&middot;&nbsp;
+          Recall = TP / (TP + FN)
+        </div>
+      </div>
+      <div class="math-scroll">
+        <div class="math-display">
+          F<sub>1</sub> = (2 &middot; Precision &middot; Recall) / (Precision + Recall)
+        </div>
+      </div>
+      <p><strong>Regression Evaluation (Slide 43):</strong> With residual error <var>e</var><sub><var>i</var></sub> = <var>y</var><sub><var>i</var></sub> &minus; <var>&ycirc;</var><sub><var>i</var></sub>:</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          MAE(<var>y</var>, <var>&ycirc;</var>) = (1/<var>n</var>) &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> |<var>y</var><sub><var>i</var></sub> &minus; <var>&ycirc;</var><sub><var>i</var></sub>|
+          &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          MSE(<var>y</var>, <var>&ycirc;</var>) = (1/<var>n</var>) &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> (<var>y</var><sub><var>i</var></sub> &minus; <var>&ycirc;</var><sub><var>i</var></sub>)<sup>2</sup>
+        </div>
+      </div>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: TP, FP, FN, TN, Precision, Recall, F_1, MAE, MSE</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "eff-one equals two times precision times recall divided by precision plus recall"; "em-ay-ee of why and why-hat equals one over en times the sum of absolute why sub eye minus why-hat sub eye"; "em-ess-ee" (mean squared error).
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          TP, FP, FN, TN &isin; &Nopf;<sub>0</sub> (non-negative integer counts); Accuracy, Precision, Recall, F<sub>1</sub> &isin; [0, 1]; MAE, MSE &isin; &Ropf;<sub>&ge;0</sub>.
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          <strong>Precision</strong> asks: "of all users I <em>flagged</em> as bots, what fraction really were bots?" <strong>Recall</strong> asks: "of all <em>actual</em> bots out there, what fraction did I catch?" <strong>F<sub>1</sub></strong> is their harmonic mean &mdash; it is high only when <em>both</em> Precision and Recall are high!
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Precision vs. Recall denominators are the #1 exam mix-up! Remember: <strong>P</strong>recision has F<strong>P</strong> in its denominator (TP + FP = total predicted positives); Recall has FN in its denominator (TP + FN = total actual positives). Also: for imbalanced datasets (Slide 42), report Precision / Recall / F<sub>1</sub> (or PR / ROC curves), never Accuracy alone!
+        </div>
+      </div>
+    </div>
+
+    <!-- Forward Derivation: F1 = Harmonic Mean & Expressing F1 in TP, FP, FN -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Derivation: F<sub>1</sub> as Harmonic Mean &amp; Direct Count Formula</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="bridge-box" style="margin-top:0;">
+        <div class="bridge-tag">[Bridged Step / Context]</div>
+        Slide 41 gives the F<sub>1</sub> formula directly; deriving it forward from TP/FP/FN shows why TN never enters F<sub>1</sub> (making it immune to the huge TN count in imbalanced data!) and why F<sub>1</sub> collapses if either Precision or Recall is near zero.
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Strategy Checkpoint: Start from the harmonic mean definition of two positive numbers <var>P</var> and <var>R</var>, namely <var>H</var>(<var>P</var>, <var>R</var>) = 2 / (1/<var>P</var> + 1/<var>R</var>). How do we obtain both the slide formula and the direct count formula?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <strong>Strategy:</strong> Put the denominator over a common denominator <var>PR</var> to recover 2<var>PR</var>/(<var>P</var>+<var>R</var>), then substitute <var>P</var> = TP/(TP+FP) and <var>R</var> = TP/(TP+FN).
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 1: Simplify 2 / (1/<var>P</var> + 1/<var>R</var>) algebraically.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          1/<var>P</var> + 1/<var>R</var> = (<var>R</var> + <var>P</var>) / (<var>PR</var>), so dividing 2 by this fraction gives <strong>F<sub>1</sub> = 2<var>PR</var> / (<var>P</var> + <var>R</var>)</strong> (exact Slide 41 formula!).
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2: Substitute 1/<var>P</var> = (TP + FP)/TP and 1/<var>R</var> = (TP + FN)/TP into 2 / (1/<var>P</var> + 1/<var>R</var>).</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          1/<var>P</var> + 1/<var>R</var> = (TP + FP + TP + FN) / TP = (2TP + FP + FN) / TP.<br>
+          Therefore <strong>F<sub>1</sub> = 2TP / (2TP + FP + FN)</strong>. Notice <strong>TN does not appear at all</strong>!
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 3: Check Slide 42's bot-detection numbers (TP = 80, FP = 40, FN = 20, TN = 9,860) using this formula.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          F<sub>1</sub> = (2 &times; 80) / (160 + 40 + 20) = 160 / 220 = 8/11 &approx; <strong>0.727 &approx; 0.73</strong> (matches Slide 42!). Meanwhile, the trivial "never a bot" classifier has TP = 0, giving F<sub>1</sub> = 0 even though its accuracy is 99%!
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Confusion Matrix & Class Imbalance Calculator -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 4: Confusion Matrix &amp; Class Imbalance Calculator (Slide 42)</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Load Slide 42's presets or edit TP / FP / FN / TN directly to watch Accuracy stay deceptively high while Precision, Recall, and F<sub>1</sub> expose trivial classifiers:</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn btn-primary" id="presetBetter" type="button">Slide 42: Better Bot Classifier</button>
+        <button class="btn" id="presetTrivial" type="button">Slide 42: Trivial "Never a Bot"</button>
+        <button class="btn" id="presetAllBot" type="button">Trivial "Always a Bot"</button>
+      </div>
+      <div class="slider-grid">
+        <div class="slider-box">TP (Bot &rarr; Bot)<input id="inTP" type="number" min="0" value="80"></div>
+        <div class="slider-box">FP (Human &rarr; Bot)<input id="inFP" type="number" min="0" value="40"></div>
+        <div class="slider-box">FN (Bot &rarr; Human)<input id="inFN" type="number" min="0" value="20"></div>
+        <div class="slider-box">TN (Human &rarr; Human)<input id="inTN" type="number" min="0" value="9860"></div>
+      </div>
+      <div class="metric-grid" id="metricGrid"></div>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Chapter 2 Take-Home Summary &amp; Bridge to Chapter 3 (Slide 44)</div>
+      ML learns <var>f</var><sub><var>w</var></sub> from data across supervised, unsupervised, self-supervised, and RL regimes; training minimizes empirical risk while the real goal is generalization (mind underfitting, overfitting, and double descent). Classical methods (especially GBDTs) dominate tabular data, whereas neural networks shine on unstructured data. Always guard against leakage and match evaluation metrics to class balance. <strong>Next chapter (Ch. 03):</strong> Linear regression, gradient descent &amp; mini-batch SGD, Perceptron, Logistic regression &amp; cross-entropy, and Computation graphs.
+    </div>
+  </article>
+
+  <!-- Static Bottom Navigation -->
+  <footer class="top-bar" style="margin-top:24px;">
+    <nav class="nav-links" style="margin-bottom:0;">
+      <a href="index.html">&larr; Course Hub</a>
+      <a href="ch01-introduction-to-dl.html">&larr; Prev: Ch. 01 Introduction</a>
+      <a href="ch03-single-layer-nns.html">Next: Ch. 03 Single-Layer NNs &rarr;</a>
+    </nav>
+  </footer>
+</div>
+
+<!-- Citation Modal -->
+<div class="overlay" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="citeTitle" style="margin:0;">Reference</h3>
+      <button class="btn" id="closeCiteModal" type="button">Close</button>
+    </div>
+    <div id="citeBody"></div>
+  </div>
+</div>
+
+<!-- Dual Reference Handbook & Symbol Glossary Drawer -->
+<div class="overlay" id="refDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="drawerHeading" style="margin:0;">Chapter 2 Reference Handbook &amp; Symbol Glossary</h3>
+      <button class="btn" id="closeDrawerBtn" type="button">Close (Esc)</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="btn active" id="tabDefsBtn" type="button">Definitions &amp; Concepts</button>
+      <button class="btn" id="tabSymsBtn" type="button">Global Symbol Glossary</button>
+    </div>
+    <input class="search-input" id="drawerSearch" type="search" placeholder="Filter definitions or symbols...">
+    <div id="drawerDefsTab"></div>
+    <div id="drawerSymsTab" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STATE_KEY = "compendium_dl_passau_ch02_state";
+  const THEME_KEY = "compendium_dl_passau_theme";
+
+  const REFS = {
+    "iid": {
+      title: "i.i.d. Assumption (Independent and Identically Distributed &mdash; Slides 6, 40)",
+      body: "Data instances (rows) are assumed to be statistically independent of one another and drawn from the exact same underlying probability distribution across training, test, and deployment. Violated by temporal shift, covariate shift, or grouped/dependent records (e.g., multiple MRI scans per patient)."
+    },
+    "ch03-preview": {
+      title: "Bridge to Lecture 3: Single-Layer Neural Networks (Slides 28, 44)",
+      body: "Logistic regression y_hat = &sigma;(w^T x + b) is a single artificial neuron. Lecture 3 derives its Maximum Likelihood equivalence to Binary Cross-Entropy loss, compares it with the Perceptron and Linear Regression, and introduces mini-batch SGD and Computation Graphs."
+    },
+    "empirical-risk": {
+      title: "Empirical Risk / Training Loss (Slide 19)",
+      body: "L(w) = (1/n) &Sigma;_{i=1}^n l(f_w(x_i), y_i), minimized to obtain w* = argmin_w L(w). Single-point losses include 0-1 loss (non-differentiable), squared error (y_hat - y)^2, and negative log-likelihood -log p_w(y | x)."
+    },
+    "calibration": {
+      title: "Probabilistic Calibration (Slide 14)",
+      body: "A soft classifier's predicted probabilities are calibrated if, among all instances predicted with probability p (e.g., 80%), approximately a fraction p (80%) truly belong to the positive class."
+    },
+    "double-descent": {
+      title: "Deep Double Descent (Belkin et al. 2019; Nakkiran et al. 2020 &mdash; Slide 23)",
+      body: "Beyond the classical U-shaped bias-variance curve, as Parameters/Training Instances passes the interpolation threshold (= 1), test error spikes and then decreases again in the heavily overparameterized regime where training error is 0."
+    },
+    "ensemble": {
+      title: "Ensemble Learning (Dietterich, 2000 &mdash; Slides 29&ndash;32)",
+      body: "Combining multiple base classifiers whose errors differ: Bagging/Random Forest (bootstrap samples + random feature subsets), Boosting/AdaBoost (upweight misclassified instances), and Gradient Boosting (fit new trees to negative gradients: XGBoost, LightGBM, CatBoost)."
+    },
+    "leakage": {
+      title: "Information Leakage &amp; LLM Contamination (Slides 37&ndash;39)",
+      body: "Leaking validation/test information into training (e.g., normalizing or selecting features on the whole dataset before splitting, tuning hyperparameters on the test set, or LLM pretraining ingesting public benchmarks like GSM8k)."
+    },
+    "metrics": {
+      title: "Classification &amp; Regression Evaluation Measures (Slides 41&ndash;43)",
+      body: "Accuracy = (TP+TN)/(TP+TN+FP+FN); Precision = TP/(TP+FP); Recall = TP/(TP+FN); F1 = 2*P*R/(P+R). For regression with e_i = y_i - y_hat_i: MAE = (1/n)&Sigma;|e_i|, MSE = (1/n)&Sigma;e_i^2."
+    }
+  };
+
+  const SYMBOLS = [
+    { sym: "D", pron: "calligraphic dee", type: "Set of n pairs", desc: "Labeled dataset {(x_1, y_1), ..., (x_n, y_n)}." },
+    { sym: "x_i = (x_{i1},...,x_{id})", pron: "ecks sub eye", type: "Feature vector (d dims)", desc: "Row i describing d attributes of instance i." },
+    { sym: "y_i, y_hat_i", pron: "why sub eye, why-hat sub eye", type: "Label / Prediction", desc: "Ground-truth target vs. model prediction f_w(x_i)." },
+    { sym: "f_w", pron: "eff sub double-you", type: "Parameterized function", desc: "ML model with learnable weights w." },
+    { sym: "l(y_hat, y), L(w)", pron: "little ell / capital ell of w", type: "Scalar loss >= 0", desc: "Single-instance loss vs. average training loss (empirical risk)." },
+    { sym: "w*, \u03b7", pron: "double-you star, eta", type: "Vector / scalar > 0", desc: "Optimal weights argmin L(w); learning rate hyperparameter." },
+    { sym: "\u03c3(z)", pron: "sigma of zee", type: "Scalar in (0, 1)", desc: "Sigmoid function 1 / (1 + e^{-z}) used in logistic regression." },
+    { sym: "k, s_i", pron: "kay, ess sub eye", type: "Integer / Scalar score", desc: "Number of neighbors (k-NN) or folds (k-fold CV); score on fold i." },
+    { sym: "TP, FP, FN, TN", pron: "true/false pos/neg", type: "Integer counts", desc: "Four entries of the binary confusion matrix." },
+    { sym: "F_1", pron: "eff-one measure", type: "Scalar in [0, 1]", desc: "Harmonic mean 2*Precision*Recall / (Precision + Recall)." },
+    { sym: "e_i, MAE, MSE", pron: "ee sub eye, M-A-E, M-S-E", type: "Scalars", desc: "Residual y_i - y_hat_i; Mean Absolute Error; Mean Squared Error." }
+  ];
+
+  // Theme
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem(THEME_KEY, t); } catch(e) {}
+  }
+  const savedTheme = (function() { try { return localStorage.getItem(THEME_KEY); } catch(e) { return null; } })();
+  applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.getElementById("themeToggle").addEventListener("click", function() {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  // Mastery Persistence
+  const cards = Array.from(document.querySelectorAll(".concept-card"));
+  const STATES = ["unseen", "mastered", "fuzzy", "redrill"];
+  const LABELS = { unseen: "Status: Unseen", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STATE_KEY) || "null") || { total: cards.length, mastery: {} }; }
+    catch(e) { return { total: cards.length, mastery: {} }; }
+  }
+  function saveState(st) {
+    st.total = cards.length;
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch(e) {}
+  }
+  const chapterState = loadState();
+  cards.forEach(function(card) {
+    const id = card.getAttribute("data-id");
+    const btn = card.querySelector(".mastery-btn");
+    const curr = chapterState.mastery[id] || "unseen";
+    btn.setAttribute("data-state", curr);
+    btn.textContent = LABELS[curr];
+    btn.addEventListener("click", function() {
+      const next = STATES[(STATES.indexOf(btn.getAttribute("data-state")) + 1) % STATES.length];
+      btn.setAttribute("data-state", next);
+      btn.textContent = LABELS[next];
+      if (next === "unseen") delete chapterState.mastery[id];
+      else chapterState.mastery[id] = next;
+      saveState(chapterState);
+    });
+  });
+  saveState(chapterState);
+
+  // Quiz / Study Mode
+  const modeToggle = document.getElementById("modeToggle");
+  function setQuizMode(on) {
+    document.body.classList.toggle("quiz-mode", on);
+    modeToggle.classList.toggle("active", on);
+    modeToggle.textContent = on ? "Quiz Mode: ON" : "Study Mode: ON";
+  }
+  modeToggle.addEventListener("click", function() { setQuizMode(!document.body.classList.contains("quiz-mode")); });
+
+  // Proof Steppers
+  const allSteps = Array.from(document.querySelectorAll(".proof-step"));
+  let focusedStepIdx = 0;
+  function updateStepFocus(idx) {
+    if (!allSteps.length) return;
+    focusedStepIdx = Math.max(0, Math.min(allSteps.length - 1, idx));
+    allSteps.forEach(function(s, i) { s.classList.toggle("active-step", i === focusedStepIdx); });
+  }
+  allSteps.forEach(function(step, i) {
+    const btn = step.querySelector(".step-toggle");
+    const rev = step.querySelector(".step-reveal");
+    if (btn && rev) {
+      btn.addEventListener("click", function() {
+        rev.classList.toggle("hidden-in-quiz");
+        updateStepFocus(i);
+      });
+    }
+  });
+  document.querySelectorAll(".reveal-proof-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      btn.closest(".proof-box").querySelectorAll(".step-reveal").forEach(function(r) { r.classList.remove("hidden-in-quiz"); });
+    });
+  });
+  document.getElementById("revealAllBtn").addEventListener("click", function() {
+    document.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.remove("hidden-in-quiz"); });
+  });
+  document.getElementById("resetAllBtn").addEventListener("click", function() {
+    setQuizMode(true);
+    document.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.add("hidden-in-quiz"); });
+    updateStepFocus(0);
+  });
+
+  // Notation Decoders
+  let allDecodersOpen = false;
+  function toggleAllDecoders() {
+    allDecodersOpen = !allDecodersOpen;
+    document.querySelectorAll(".decoder-panel").forEach(function(p) { p.classList.toggle("open", allDecodersOpen); });
+    document.getElementById("toggleDecodersBtn").textContent = allDecodersOpen ? "Collapse All Notation Decoders (N)" : "Expand All Notation Decoders (N)";
+  }
+  document.querySelectorAll(".decoder-toggle").forEach(function(btn) {
+    btn.addEventListener("click", function() { btn.nextElementSibling.classList.toggle("open"); });
+  });
+  document.getElementById("toggleDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+  // Exam Priority Filter
+  document.querySelectorAll("#priorityFilters .filter-pill").forEach(function(pill) {
+    pill.addEventListener("click", function() {
+      document.querySelectorAll("#priorityFilters .filter-pill").forEach(function(p) { p.classList.remove("active"); });
+      pill.classList.add("active");
+      const target = pill.getAttribute("data-priority");
+      cards.forEach(function(c) { c.classList.toggle("dimmed", target !== "all" && c.getAttribute("data-priority") !== target); });
+    });
+  });
+
+  // Sanity Checks
+  document.querySelectorAll(".sanity-choice").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const fb = btn.closest(".sanity-box").querySelector(".sanity-feedback");
+      fb.className = "sanity-feedback " + (btn.getAttribute("data-correct") === "true" ? "ok" : "bad");
+      fb.textContent = btn.getAttribute("data-msg");
+    });
+  });
+
+  // Interactive Slide 13 Quiz: Which Task Is It?
+  const taskQuestions = [
+    { q: "1. Detect spam e-mails, using e-mails that users marked as spam / not spam", ans: "Supervised (Binary Classification)", opts: ["Supervised (Binary Classification)", "Unsupervised (Clustering)", "Reinforcement Learning"], exp: "Users provide explicit binary labels (spam / not spam) -> Supervised Binary Classification." },
+    { q: "2. Group customers by their purchase behavior", ans: "Unsupervised (Clustering)", opts: ["Supervised (Regression)", "Unsupervised (Clustering)", "Self-Supervised"], exp: "No predefined labels are given; we discover natural customer segments -> Unsupervised Clustering." },
+    { q: "3. Predict tomorrow's electricity demand in MWh", ans: "Supervised (Regression)", opts: ["Supervised (Binary Classification)", "Supervised (Regression)", "Structured Prediction"], exp: "The target is a continuous real number (MWh) -> Supervised Regression." },
+    { q: "4. Pretrain a language model on web text by predicting the next word", ans: "Self-Supervised Learning", opts: ["Unsupervised (Clustering)", "Self-Supervised Learning", "Reinforcement Learning"], exp: "The next word is automatically extracted from the text itself as a training target -> Self-Supervised Learning." },
+    { q: "5. Teach a robot to walk; it gets a reward for the distance covered", ans: "Reinforcement Learning", opts: ["Supervised (Regression)", "Self-Supervised Learning", "Reinforcement Learning"], exp: "The agent explores actions and receives scalar rewards -> Reinforcement Learning." },
+    { q: "6. Mark all pixels that belong to a tumor in an MRI scan", ans: "Supervised (Structured Prediction)", opts: ["Supervised (Structured Prediction)", "Unsupervised (Clustering)", "Supervised (Regression)"], exp: "The output is a 2D/3D segmentation mask over all pixels -> Supervised Structured Prediction (image segmentation)." }
+  ];
+  const taskWrap = document.getElementById("taskQuizContainer");
+  taskQuestions.forEach(function(item) {
+    const div = document.createElement("div");
+    div.className = "quiz-item";
+    div.innerHTML = '<div><strong>' + item.q + '</strong></div><div class="sanity-btns"></div><div class="sanity-feedback"></div>';
+    const btns = div.querySelector(".sanity-btns");
+    const fb = div.querySelector(".sanity-feedback");
+    item.opts.forEach(function(opt) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn"; b.textContent = opt;
+      b.addEventListener("click", function() {
+        const ok = (opt === item.ans);
+        fb.className = "sanity-feedback " + (ok ? "ok" : "bad");
+        fb.textContent = (ok ? "Correct! " : "Not quite — Answer: " + item.ans + ". ") + item.exp;
+      });
+      btns.appendChild(b);
+    });
+    taskWrap.appendChild(div);
+  });
+
+  // Sandbox 1: Scoring Model
+  function updateScoring() {
+    const w0 = parseInt(document.getElementById("sc0").value, 10);
+    const w1 = parseInt(document.getElementById("sc1").value, 10);
+    const w2 = parseInt(document.getElementById("sc2").value, 10);
+    const w12 = parseInt(document.getElementById("sc12").value, 10);
+    document.getElementById("sc0v").textContent = w0;
+    document.getElementById("sc1v").textContent = w1;
+    document.getElementById("sc2v").textContent = w2;
+    document.getElementById("sc12v").textContent = w12;
+    const rows = [[0,0,1,1],[1,0,2,2],[0,1,4,4],[1,1,5,6]];
+    document.getElementById("scoreTable").innerHTML = rows.map(function(r) {
+      const pred = w0 + w1*r[0] + w2*r[1] + w12*r[0]*r[1];
+      const ok20 = pred === r[2] ? " (match)" : "";
+      const ok21 = pred === r[3] ? " (match)" : "";
+      return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td><strong>" + pred + "</strong></td><td>" + r[2] + ok20 + "</td><td>" + r[3] + ok21 + "</td></tr>";
+    }).join("");
+  }
+  ["sc0","sc1","sc2","sc12"].forEach(function(id) { document.getElementById(id).addEventListener("input", updateScoring); });
+  updateScoring();
+
+  // Sandbox 2: Double Descent SVG
+  function updateDD() {
+    const r = parseFloat(document.getElementById("slDd").value);
+    document.getElementById("ddRatioVal").textContent = r.toFixed(2);
+    function trainErr(x) { return x >= 1 ? 0.02 : 0.75 * Math.pow(1 - x, 1.8) + 0.02; }
+    function testErr(x) {
+      if (x < 0.96) return 0.28 + 0.55 * Math.pow(x - 0.45, 2) + 0.10 / Math.pow(1.03 - x, 1.15);
+      if (x <= 1.04) return 1.55;
+      return 0.22 + 0.14 / Math.pow(x - 0.92, 0.9);
+    }
+    let svg = '<line x1="45" y1="175" x2="515" y2="175" stroke="#64748b" stroke-width="2"/>';
+    svg += '<line x1="45" y1="15" x2="45" y2="175" stroke="#64748b" stroke-width="2"/>';
+    const xThresh = 45 + (1.0 / 3.0) * 455;
+    svg += '<line x1="' + xThresh + '" y1="15" x2="' + xThresh + '" y2="175" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="1.5"/>';
+    svg += '<text x="' + (xThresh + 6) + '" y="28" font-size="11" font-weight="700" fill="#64748b">Interpolation threshold (1.0)</text>';
+    let pTr = "", pTe = "";
+    for (let x = 0.1; x <= 3.01; x += 0.04) {
+      const px = 45 + (x / 3.0) * 455;
+      const pyTr = 175 - Math.min(1.5, trainErr(x)) * 95;
+      const pyTe = 175 - Math.min(1.5, testErr(x)) * 95;
+      pTr += (pTr ? " L " : "M ") + px.toFixed(1) + " " + pyTr.toFixed(1);
+      pTe += (pTe ? " L " : "M ") + px.toFixed(1) + " " + pyTe.toFixed(1);
+    }
+    svg += '<path d="' + pTr + '" fill="none" stroke="#1d4ed8" stroke-width="3"/>';
+    svg += '<path d="' + pTe + '" fill="none" stroke="#dc2626" stroke-width="3"/>';
+    const cx = 45 + (r / 3.0) * 455;
+    svg += '<line x1="' + cx + '" y1="15" x2="' + cx + '" y2="175" stroke="#15803d" stroke-width="2" stroke-dasharray="3 3"/>';
+    svg += '<circle cx="' + cx + '" cy="' + (175 - Math.min(1.5, trainErr(r))*95) + '" r="5" fill="#1d4ed8"/>';
+    svg += '<circle cx="' + cx + '" cy="' + (175 - Math.min(1.5, testErr(r))*95) + '" r="5" fill="#dc2626"/>';
+    svg += '<text x="415" y="45" font-size="11.5" font-weight="700" fill="#dc2626">Test Error</text>';
+    svg += '<text x="415" y="160" font-size="11.5" font-weight="700" fill="#1d4ed8">Training Error</text>';
+    svg += '<text x="280" y="196" font-size="11.5" fill="#64748b" text-anchor="middle">Parameters / Training Instances</text>';
+    document.getElementById("ddSvg").innerHTML = svg;
+
+    let msg = "";
+    if (r < 0.35) msg = "<strong>Underfitting (Classical Regime):</strong> Too few parameters &mdash; both training error and test error are high.";
+    else if (r < 0.72) msg = "<strong>Classical Sweet Spot:</strong> Good bias-variance balance minimizing classical validation error.";
+    else if (r <= 1.15) msg = "<strong>Interpolation Threshold Peak:</strong> Parameters &approx; training instances. The model barely memorizes noisy points, causing test error to spike!";
+    else msg = "<strong>Overparameterized Regime (Second Descent!):</strong> Training error is ~0, yet adding even more parameters lets deep nets find smoother interpolating solutions that generalize better!";
+    document.getElementById("ddExplain").innerHTML = msg;
+  }
+  document.getElementById("slDd").addEventListener("input", updateDD);
+  updateDD();
+
+  // Sandbox 3: k-NN SVG
+  const knnPts = [
+    { x: 182, y: 84, cls: "A" }, { x: 222, y: 122, cls: "A" },
+    { x: 245, y: 92, cls: "B" }, { x: 158, y: 66, cls: "B" },
+    { x: 235, y: 52, cls: "B" }, { x: 268, y: 82, cls: "B" },
+    { x: 248, y: 146, cls: "B" }, { x: 105, y: 150, cls: "A" },
+    { x: 125, y: 162, cls: "A" }, { x: 315, y: 42, cls: "B" },
+    { x: 332, y: 58, cls: "B" }
+  ];
+  function drawKnn(k) {
+    const cx = 210, cy = 102;
+    const rad = k === 3 ? 44 : 74;
+    let svg = '<rect x="10" y="10" width="400" height="180" rx="8" fill="none" stroke="#94a3b8" stroke-width="1.5"/>';
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="44" fill="none" stroke="#475569" stroke-dasharray="5 4" stroke-width="' + (k===3 ? 2.5 : 1) + '"/>';
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="74" fill="none" stroke="#64748b" stroke-dasharray="5 4" stroke-width="' + (k===7 ? 2.5 : 1) + '"/>';
+    knnPts.forEach(function(p) {
+      const col = p.cls === "A" ? "#dc2626" : "#1d4ed8";
+      svg += '<circle cx="' + p.x + '" cy="' + p.y + '" r="6" fill="' + col + '"/>';
+    });
+    svg += '<polygon points="210,92 213,99 221,99 215,104 217,112 210,107 203,112 205,104 199,99 207,99" fill="#0f172a"/>';
+    svg += '<text x="26" y="30" font-size="11.5" font-weight="700" fill="#dc2626">Red = Class A</text>';
+    svg += '<text x="26" y="48" font-size="11.5" font-weight="700" fill="#1d4ed8">Blue = Class B</text>';
+    svg += '<text x="26" y="66" font-size="11.5" font-weight="700" fill="#475569">Star = New Instance</text>';
+    document.getElementById("knnSvg").innerHTML = svg;
+    document.getElementById("knnMsg").innerHTML = k === 3
+      ? "<strong>k = 3:</strong> Inner circle captures <strong>2 Class A</strong> and <strong>1 Class B</strong> &rarr; Majority vote predicts <strong>Class A</strong>."
+      : "<strong>k = 7:</strong> Outer circle captures <strong>2 Class A</strong> and <strong>5 Class B</strong> &rarr; Majority vote flips to <strong>Class B</strong>!";
+  }
+  document.getElementById("btnK3").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("btnK7").classList.remove("active"); drawKnn(3);
+  });
+  document.getElementById("btnK7").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("btnK3").classList.remove("active"); drawKnn(7);
+  });
+  drawKnn(3);
+
+  // Interactive Slide 38 Quiz: Where Is the Leak?
+  const leakQuestions = [
+    { q: "1. We select the 20 best features using the whole dataset, then run cross-validation.", leak: true, exp: "LEAK! Feature selection peeked at the validation folds before splitting. Feature selection must happen strictly inside each training fold!" },
+    { q: "2. Patient study with several scans per patient: we split the scans randomly into training and test data.", leak: true, exp: "LEAK! Scans of the same patient are dependent instances — the model memorizes patient anatomy instead of generalizing to new patients. Split by patient (group split)!" },
+    { q: "3. Predict loan default using the feature 'number of reminder letters sent'.", leak: true, exp: "LEAK (Target Leakage)! Reminder letters are sent AFTER someone misses payments — that feature is unavailable at loan-approval time!" },
+    { q: "4. We try 50 hyperparameter settings and report the best test set score.", leak: true, exp: "LEAK (Overfitting to Test Set)! Tuning hyperparameters on the test set turns it into a validation set; the reported score is optimistically biased. Use a separate validation set and touch the test set only once." },
+    { q: "5. We compute mean and standard deviation on the training data and use them to normalize training and test data.", leak: false, exp: "NO LEAK! This is the exact RIGHT pipeline from Slide 37 — test statistics are never touched when fitting normalization parameters." }
+  ];
+  const leakWrap = document.getElementById("leakQuizContainer");
+  leakQuestions.forEach(function(item) {
+    const div = document.createElement("div");
+    div.className = "quiz-item";
+    div.innerHTML = '<div><strong>' + item.q + '</strong></div><div class="sanity-btns"></div><div class="sanity-feedback"></div>';
+    const btns = div.querySelector(".sanity-btns");
+    const fb = div.querySelector(".sanity-feedback");
+    [["Yes — Information Leak!", true], ["No — Clean Evaluation", false]].forEach(function(pair) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn"; b.textContent = pair[0];
+      b.addEventListener("click", function() {
+        const ok = (pair[1] === item.leak);
+        fb.className = "sanity-feedback " + (ok ? "ok" : "bad");
+        fb.textContent = (ok ? "Correct! " : "Watch out! ") + item.exp;
+      });
+      btns.appendChild(b);
+    });
+    leakWrap.appendChild(div);
+  });
+
+  // Sandbox 4: Confusion Matrix Calculator
+  function updateMetrics() {
+    const tp = Math.max(0, parseInt(document.getElementById("inTP").value, 10) || 0);
+    const fp = Math.max(0, parseInt(document.getElementById("inFP").value, 10) || 0);
+    const fn = Math.max(0, parseInt(document.getElementById("inFN").value, 10) || 0);
+    const tn = Math.max(0, parseInt(document.getElementById("inTN").value, 10) || 0);
+    const tot = tp + fp + fn + tn;
+    const acc = tot ? (tp + tn) / tot : 0;
+    const prec = (tp + fp) ? tp / (tp + fp) : 0;
+    const rec = (tp + fn) ? tp / (tp + fn) : 0;
+    const f1 = (prec + rec) ? (2 * prec * rec) / (prec + rec) : 0;
+    document.getElementById("metricGrid").innerHTML =
+      '<div class="metric-card"><small>Accuracy</small><div class="metric-val">' + (acc * 100).toFixed(2) + '%</div></div>' +
+      '<div class="metric-card"><small>Precision</small><div class="metric-val">' + ((tp+fp) ? prec.toFixed(3) : 'N/A (0/0)') + '</div></div>' +
+      '<div class="metric-card"><small>Recall</small><div class="metric-val">' + rec.toFixed(3) + '</div></div>' +
+      '<div class="metric-card"><small>F<sub>1</sub>-Measure</small><div class="metric-val">' + f1.toFixed(3) + '</div></div>';
+  }
+  function setCM(tp, fp, fn, tn) {
+    document.getElementById("inTP").value = tp;
+    document.getElementById("inFP").value = fp;
+    document.getElementById("inFN").value = fn;
+    document.getElementById("inTN").value = tn;
+    updateMetrics();
+  }
+  document.getElementById("presetBetter").addEventListener("click", function() { setCM(80, 40, 20, 9860); });
+  document.getElementById("presetTrivial").addEventListener("click", function() { setCM(0, 0, 100, 9900); });
+  document.getElementById("presetAllBot").addEventListener("click", function() { setCM(100, 9900, 0, 0); });
+  ["inTP","inFP","inFN","inTN"].forEach(function(id) { document.getElementById(id).addEventListener("input", updateMetrics); });
+  updateMetrics();
+
+  // Citation Modal & Dual Reference Drawer
+  const citeModal = document.getElementById("citeModal");
+  document.querySelectorAll(".cite-badge").forEach(function(badge) {
+    badge.addEventListener("click", function() {
+      const ref = REFS[badge.getAttribute("data-ref")];
+      if (!ref) return;
+      document.getElementById("citeTitle").innerHTML = ref.title;
+      document.getElementById("citeBody").innerHTML = "<p>" + ref.body + "</p>";
+      citeModal.classList.add("open");
+    });
+  });
+  document.getElementById("closeCiteModal").addEventListener("click", function() { citeModal.classList.remove("open"); });
+  citeModal.addEventListener("click", function(e) { if (e.target === citeModal) citeModal.classList.remove("open"); });
+
+  const refDrawer = document.getElementById("refDrawer");
+  const defsTab = document.getElementById("drawerDefsTab");
+  const symsTab = document.getElementById("drawerSymsTab");
+  const drawerSearch = document.getElementById("drawerSearch");
+
+  function renderDrawer(query) {
+    const q = (query || "").toLowerCase();
+    let dHtml = "";
+    Object.keys(REFS).forEach(function(k) {
+      const r = REFS[k];
+      if (!q || (r.title + " " + r.body).toLowerCase().indexOf(q) !== -1) {
+        dHtml += '<div class="ref-entry"><strong>' + r.title + '</strong><div style="margin-top:4px;">' + r.body + '</div></div>';
+      }
+    });
+    defsTab.innerHTML = dHtml || '<p>No matching definitions.</p>';
+
+    let sHtml = '<div class="table-scroll"><table><thead><tr><th>Symbol</th><th>Pronunciation</th><th>Type</th><th>Plain English</th></tr></thead><tbody>';
+    SYMBOLS.forEach(function(s) {
+      if (!q || (s.sym + " " + s.pron + " " + s.type + " " + s.desc).toLowerCase().indexOf(q) !== -1) {
+        sHtml += '<tr><td><code>' + s.sym + '</code></td><td>' + s.pron + '</td><td>' + s.type + '</td><td>' + s.desc + '</td></tr>';
+      }
+    });
+    sHtml += '</tbody></table></div>';
+    symsTab.innerHTML = sHtml;
+  }
+  renderDrawer("");
+  drawerSearch.addEventListener("input", function() { renderDrawer(drawerSearch.value); });
+
+  document.getElementById("tabDefsBtn").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("tabSymsBtn").classList.remove("active");
+    defsTab.style.display = "block"; symsTab.style.display = "none";
+  });
+  document.getElementById("tabSymsBtn").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("tabDefsBtn").classList.remove("active");
+    defsTab.style.display = "none"; symsTab.style.display = "block";
+  });
+  function openDrawer() { refDrawer.classList.add("open"); drawerSearch.focus(); }
+  function closeDrawer() { refDrawer.classList.remove("open"); }
+  document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+  document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+  refDrawer.addEventListener("click", function(e) { if (e.target === refDrawer) closeDrawer(); });
+
+  // Keyboard Shortcuts
+  document.addEventListener("keydown", function(e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
+      if (e.key === "Escape") { closeDrawer(); citeModal.classList.remove("open"); }
+      return;
+    }
+    if (e.key === "r" || e.key === "R") { e.preventDefault(); refDrawer.classList.contains("open") ? closeDrawer() : openDrawer(); }
+    else if (e.key === "n" || e.key === "N") { e.preventDefault(); toggleAllDecoders(); }
+    else if (e.key === "ArrowRight") { updateStepFocus(focusedStepIdx + 1); }
+    else if (e.key === "ArrowLeft") { updateStepFocus(focusedStepIdx - 1); }
+    else if (e.key === "h" || e.key === "H") {
+      const s = allSteps[focusedStepIdx];
+      if (s) s.querySelector(".step-reveal").classList.toggle("hidden-in-quiz");
+    }
+    else if (e.key === "Escape") { closeDrawer(); citeModal.classList.remove("open"); }
+  });
+})();
+</script>
+</body>
+</html>
