@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch. 05B: MLPs II — Regularization, Monitoring &amp; BatchNorm — Smarter Script</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-alt: #f0f4fa;
+    --border: #d8e1ee;
+    --text: #182230;
+    --muted: #536277;
+    --accent: #1d4ed8;
+    --accent-soft: #e0ebff;
+    --core: #b91c1c;
+    --core-bg: #fee2e2;
+    --proof: #6d28d9;
+    --proof-bg: #ede9fe;
+    --support: #0f766e;
+    --support-bg: #ccfbf1;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --bridge-bg: #eef2ff;
+    --bridge-border: #6366f1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1520;
+    --surface: #172031;
+    --surface-alt: #1f2b40;
+    --border: #2c3b55;
+    --text: #e8eef7;
+    --muted: #9eb0c9;
+    --accent: #60a5fa;
+    --accent-soft: #1d3557;
+    --core: #fca5a5;
+    --core-bg: #451a1a;
+    --proof: #c4b5fd;
+    --proof-bg: #2e1d52;
+    --support: #5eead4;
+    --support-bg: #133835;
+    --ok: #86efac;
+    --ok-bg: #143622;
+    --warn: #fcd34d;
+    --warn-bg: #422c0c;
+    --bridge-bg: #1e2340;
+    --bridge-border: #818cf8;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.62;
+  }
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px 15px 72px;
+  }
+  /* Strictly static (non-sticky) top navigation and control bar */
+  .top-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+  .nav-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+  .nav-links a:hover { border-color: var(--accent); }
+  h1 { margin: 0 0 4px; font-size: 1.55rem; line-height: 1.25; }
+  .subtitle { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active, .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .filter-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .filter-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .kbd-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  kbd {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8em;
+  }
+
+  .section-banner {
+    margin: 28px 0 14px;
+    padding: 10px 14px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 9px 9px 0;
+  }
+  .section-banner h2 { margin: 0; font-size: 1.22rem; }
+  .section-banner p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    transition: opacity 0.2s;
+  }
+  .concept-card.dimmed { opacity: 0.26; }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .card-title-wrap { flex: 1 1 280px; }
+  .slide-ref {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .card-head h3 { margin: 2px 0 0; font-size: 1.12rem; }
+  .head-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-style: normal;
+  }
+  .tag-core { background: var(--core-bg); color: var(--core); }
+  .tag-proof { background: var(--proof-bg); color: var(--proof); }
+  .tag-support { background: var(--support-bg); color: var(--support); }
+
+  .mastery-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .mastery-btn[data-state="redrill"] { background: var(--core-bg); color: var(--core); border-color: var(--core); }
+
+  .formal-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .formal-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .math-scroll { overflow-x: auto; padding: 4px 0; }
+  .math-display {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.04rem;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    display: inline-block;
+    min-width: fit-content;
+    margin: 4px 0;
+  }
+  var { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+  .cite-badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+  .cite-badge:hover { background: var(--accent); color: #fff; }
+
+  .decoder-toggle {
+    background: var(--surface);
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 38px;
+    margin-bottom: 10px;
+  }
+  .decoder-panel {
+    display: none;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+  .decoder-panel.open { display: block; }
+  .decoder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .decoder-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .decoder-item strong {
+    display: block;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .bridge-box {
+    background: var(--bridge-bg);
+    border: 1px solid var(--bridge-border);
+    border-left: 4px solid var(--bridge-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  .bridge-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--bridge-border);
+    margin-bottom: 3px;
+  }
+
+  .intuition-box, .example-box, .breaks-box, .grad-callout {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 0.93rem;
+  }
+  .intuition-box { background: var(--surface); }
+  .example-box { background: var(--surface-alt); }
+  .breaks-box { background: var(--warn-bg); border-color: var(--warn); }
+  .grad-callout { background: var(--proof-bg); border-color: var(--proof); }
+  .box-head {
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+  .breaks-box .box-head { color: var(--warn); }
+  .grad-callout .box-head { color: var(--proof); }
+
+  .proof-box {
+    border: 1px solid var(--proof);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--surface-alt);
+  }
+  .proof-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .proof-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin-bottom: 9px;
+  }
+  .proof-step.active-step { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .step-prompt { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .step-reveal { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .quiz-mode .step-reveal.hidden-in-quiz { display: none; }
+
+  .sanity-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+  .sanity-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .sanity-feedback {
+    display: none;
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    font-size: 0.89rem;
+  }
+  .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+  .sanity-feedback.bad { display: block; background: var(--core-bg); color: var(--core); }
+
+  .sandbox {
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--surface);
+  }
+  .tensor-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .tensor-node {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 9px;
+    padding: 10px;
+    text-align: center;
+  }
+  .tensor-node.dropped {
+    opacity: 0.45;
+    border-style: dashed;
+    border-color: var(--core);
+  }
+  .tensor-shape {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--accent);
+    margin: 4px 0;
+  }
+  .slider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .slider-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+  .slider-box input[type="range"], .slider-box input[type="number"] {
+    width: 100%;
+    margin-top: 4px;
+    accent-color: var(--accent);
+  }
+  .slider-box input[type="number"] {
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin: 10px 0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-alt); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  .svg-wrap { width: 100%; overflow-x: auto; text-align: center; margin: 10px 0; }
+  svg { max-width: 100%; height: auto; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--surface-alt);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .mini-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 13px;
+    font-size: 0.9rem;
+  }
+  .mini-card strong { display: block; margin-bottom: 4px; color: var(--accent); }
+  .curve-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 10px 0;
+  }
+  .curve-card {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 900;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .overlay.open { display: flex; justify-content: center; align-items: flex-start; }
+  .modal-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .drawer-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+  .ref-entry {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--surface-alt);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body class="quiz-mode">
+<div class="page">
+
+  <!-- Static Non-Sticky Header & Controls -->
+  <header class="top-bar">
+    <nav class="nav-links">
+      <a href="index.html">&larr; Course Hub</a>
+      <a href="ch05a-mlp-losses-opt.html">&larr; Prev: Ch. 05A MLPs II (Losses &amp; Opt)</a>
+      <a href="ch06-cnns.html">Next: Ch. 06 Convolutional NNs &rarr;</a>
+    </nav>
+    <h1>Chapter 5B: Multilayer Feedforward Networks II &mdash; Regularization, Monitoring &amp; BatchNorm</h1>
+    <p class="subtitle">Slides 63&ndash;101 &middot; University of Passau WS26/27 &middot; Adapted from A. Geiger (L05 Regularization &amp; L06 Optimization Strategies)</p>
+
+    <div class="controls">
+      <button class="btn active" id="modeToggle" type="button">Quiz Mode: ON</button>
+      <button class="btn" id="revealAllBtn" type="button">Reveal All Steps</button>
+      <button class="btn" id="resetAllBtn" type="button">Reset Steps</button>
+      <button class="btn" id="toggleDecodersBtn" type="button">Expand All Notation Decoders (N)</button>
+      <button class="btn" id="openDrawerBtn" type="button">Reference Handbook &amp; Glossary (R)</button>
+      <button class="btn" id="themeToggle" type="button">Light / Dark</button>
+    </div>
+
+    <div class="filter-row" id="priorityFilters">
+      <strong style="font-size:0.84rem;">Exam-Priority Filter:</strong>
+      <button class="filter-pill active" data-priority="all" type="button">All (10)</button>
+      <button class="filter-pill" data-priority="core" type="button">Core Exam</button>
+      <button class="filter-pill" data-priority="proof" type="button">Proof-Heavy</button>
+      <button class="filter-pill" data-priority="support" type="button">Supporting</button>
+    </div>
+
+    <div class="kbd-hint">
+      Shortcuts: <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> move proof focus &middot; <kbd>H</kbd> reveal focused step &middot; <kbd>N</kbd> toggle all Notation Decoders &middot; <kbd>R</kbd> Reference Drawer
+    </div>
+  </header>
+
+  <!-- ==================== SECTION 5.5 ==================== -->
+  <div class="section-banner">
+    <h2>5.5 Capacity, Overfitting, Underfitting &amp; Double Descent</h2>
+    <p>Slides 63&ndash;71 &middot; Polynomial capacity regimes, Bias-Variance decomposition, Deep Double Descent, and the 5 families of regularization.</p>
+  </div>
+
+  <!-- BLOCK 5b.1 -->
+  <article class="concept-card" data-id="c5b-1" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.5 &middot; Slides 64&ndash;67, 70</div>
+        <h3>5.5.1 Model Capacity, Underfitting vs. Overfitting, Bias-Variance Tradeoff &amp; Regularization</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Core Generalization Concepts (Slides 64&ndash;67, 70 &middot; A. Geiger 5.1)</div>
+      <ul>
+        <li><strong>Capacity &amp; Noise (Slide 64):</strong> More parameters allow fitting training data more precisely, but because real data contains noise, excessive precision memorizes noise ("learning by heart") and degrades generalization unless matched by more data.</li>
+        <li><strong>Three Polynomial Capacity Regimes (Slides 65&ndash;66):</strong>
+          <ul>
+            <li><strong>Underfitting (Degree 1 &mdash; capacity too low):</strong> Model too simple; cannot achieve low error even on the training set.</li>
+            <li><strong>Good Fit (Degree 3 &mdash; capacity about right):</strong> Captures true underlying curve; achieves lowest generalization (test) MSE (~10<sup>&minus;1</sup> on Slide 66).</li>
+            <li><strong>Overfitting (Degree 9 &mdash; capacity too high):</strong> Training MSE drops near 0 (memorizes every point), but generalization MSE explodes (~10<sup>2</sup> on Slide 66).</li>
+          </ul>
+        </li>
+        <li><strong>Bias vs. Variance Decomposition (Slide 67):</strong>
+          <ul>
+            <li><strong>Bias error:</strong> Comes from choosing the wrong class of models or making false structural assumptions (decreases as complexity grows).</li>
+            <li><strong>Variance error:</strong> Comes from not having enough training data to fit all parameters reliably, causing sensitivity to the specific training draw (increases as complexity grows).</li>
+            <li>Total error = Bias<sup>2</sup> + Variance (+ irreducible noise), hitting an <em>optimal capacity</em> valley in classical statistics.</li>
+          </ul>
+        </li>
+        <li><strong>Regularization Definition &amp; 5 Families (Slides 65, 70):</strong> Regularization <strong>trades increased bias for reduced variance</strong> to move an overfit model back to the good-fit regime and minimize generalization error despite using a large model family. Five key approaches: (1) <strong>Parameter Penalties</strong>, (2) <strong>Early Stopping</strong>, (3) <strong>Ensemble Methods</strong>, (4) <strong>Dropout</strong>, (5) <strong>Data Augmentation</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Plain-English Intuition</div>
+      Think of archery: <strong>high bias</strong> means all your arrows land tightly grouped, but three feet left of the bullseye (wrong model assumptions); <strong>high variance</strong> means your arrows scatter wildly all over the target every time you shoot a fresh round (overfitting noise in the training set). Regularization deliberately adds slight stiffness to your bow (small bias increase) to pull that wild scatter tight around the bullseye!
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> Which side of the classical Bias-Variance tradeoff does regularization primarily aim to reduce?
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! Slide 70 states explicitly: Regularization trades increased bias for reduced variance, specifically aiming to reduce variance in large model families." type="button">Variance (at the cost of slightly higher bias)</button>
+        <button class="btn sanity-choice" data-correct="false" data-msg="Opposite direction! Constraining a large model slightly INCREASES bias while dramatically REDUCING variance (overfitting)." type="button">Bias (at the cost of higher variance)</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 5b.2 -->
+  <article class="concept-card" data-id="c5b-2" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.5 &middot; Slides 68&ndash;69, 71</div>
+        <h3>5.5.2 Deep Double Descent &amp; Overparameterized Interpolation</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Beyond the Classical Dogma (Slides 68&ndash;69, 71)</div>
+      <ul>
+        <li><strong>Double Descent Phenomenon (Rocks &amp; Mehta, <em>Phys. Rev. Res.</em> 2022; OpenAI ResNet18 Width plot &mdash; Slides 68&ndash;69):</strong> As model size (<code>Parameters / Data</code> ratio &alpha;<sub><var>p</var></sub>, or ResNet18 width) grows:
+          <ol>
+            <li><em>Underparameterized (&alpha;<sub><var>p</var></sub> &lt; 1):</em> Classical U-shaped curve &mdash; test error drops, hits a local minimum, then rises sharply.</li>
+            <li><em>Interpolation Threshold (&alpha;<sub><var>p</var></sub> = 1):</em> Training error hits <strong>0</strong> (the model just barely interpolates every noisy training point) and test error <strong>spikes dramatically</strong>.</li>
+            <li><em>Overparameterized (&alpha;<sub><var>p</var></sub> &gg; 1):</em> Training error stays 0, yet test error <strong>descends a second time</strong> &mdash; often beating the best classical underparameterized model!</li>
+          </ol>
+        </li>
+        <li><strong>Theoretical Status (Slides 69, 71 &middot; Dar, Muthukumar &amp; Baraniuk, <em>"A Farewell to the Bias-Variance Tradeoff?"</em>):</strong> Observed across both linear models and deep neural networks; challenges longstanding statistical dogma that interpolating noisy training data must cause catastrophic overfitting. <em>Not yet fully understood theoretically</em> &mdash; active frontier of ML theory.</li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: &alpha;_p = Parameters / Data and Error / &sigma;_y^2 (Slide 68)</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "alpha sub pee equals number of parameters divided by number of training data points"; "expected test error divided by sigma sub why squared."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          &alpha;<sub><var>p</var></sub> &isin; &Ropf;<sup>+</sup> (dimensionless overparameterization ratio, plotted on a log axis 10<sup>&minus;1</sup>, 10<sup>0</sup>, 10<sup>1</sup>); &sigma;<sub><var>y</var></sub><sup>2</sup> (variance of label noise in the data-generating process).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          When &alpha;<sub><var>p</var></sub> = 10<sup>0</sup> = 1, the number of learnable knobs equals the number of constraints (data points), forcing one unique wild wiggly curve through noisy points. When &alpha;<sub><var>p</var></sub> &gg; 1, infinitely many curves interpolate the data, and SGD implicitly picks a smooth, low-norm one that generalizes well!
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Do NOT confuse &alpha;<sub><var>p</var></sub> (overparameterization ratio on Slide 68) with learning rate &alpha; (Lectures 3&ndash;4) or regularization strength &alpha; (Section 5.6 immediately below)!
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 5.6 ==================== -->
+  <div class="section-banner">
+    <h2>5.6 Parameter Norm Penalties (L<sub>2</sub> Weight Decay &amp; L<sub>1</sub> Sparsity)</h2>
+    <p>Slides 72&ndash;80 &middot; Instability of large cancelling weights, norm-penalized objectives, L<sub>2</sub> weight decay update, and L<sub>1</sub> vs. L<sub>2</sub> geometry &amp; worked comparison.</p>
+  </div>
+
+  <!-- BLOCK 5b.3 -->
+  <article class="concept-card" data-id="c5b-3" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.6 &middot; Slides 73&ndash;76</div>
+        <h3>5.6.1 Instability of Large Weights, Norm Penalties &amp; L<sub>2</sub> Regularization (Weight Decay)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Parameter Norm Penalty &amp; L<sub>2</sub> Weight Decay (Slides 73&ndash;76 &middot; A. Geiger 5.1)</div>
+      <p><strong>Instability Motivation (Slide 73):</strong> Suppose <var>x</var><sub>1</sub> &approx; <var>x</var><sub>2</sub> on training data. Network A with weights <code>(1, 1)</code> and Network B with weights <code>(&minus;5, 7)</code> produce nearly identical training outputs (<code>1+1 = 2</code> vs. <code>&minus;5+7 = 2</code>), but Network B explodes when <var>x</var><sub>1</sub> and <var>x</var><sub>2</sub> differ slightly at test time!</p>
+      <p><strong>General Regularized Objective (Slide 75):</strong> Add parameter norm penalty &#x211B;(<var>w</var>) weighted by hyperparameter &alpha; &ge; 0 (typically applied <strong>only to affine weights, NOT biases</strong>, driving weights toward the origin):</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          &#x2112;&tilde;(&#x1D4B3;, <var>w</var>) = &#x2112;(&#x1D4B3;, <var>w</var>) + &alpha; &#x211B;(<var>w</var>)
+        </div>
+      </div>
+      <p><strong>L<sub>2</sub> Regularization (Slide 76):</strong> Choose &#x211B;(<var>w</var>) = (1/2)||<var>w</var>||<sub>2</sub><sup>2</sup> = (1/2)<var>w</var><sup>T</sup><var>w</var>:</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          &#x2112;&tilde;(&#x1D4B3;, <var>w</var>) = &#x2112;(&#x1D4B3;, <var>w</var>) + (&alpha;/2) <var>w</var><sup>T</sup><var>w</var>
+          &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+          <var>w</var><sup><var>t</var>+1</sup> = (1 &minus; &eta;&alpha;)<var>w</var><sup><var>t</var></sup> &minus; &eta; &nabla;<sub><var>w</var></sub>&#x2112;(&#x1D4B3;, <var>w</var><sup><var>t</var></sup>)
+        </div>
+      </div>
+      <p>Every GD step multiplicatively shrinks all weights by factor (1 &minus; &eta;&alpha;) proportionally to their current size before applying the gradient step &rarr; hence known as <strong>weight decay</strong>!</p>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: L_tilde(X, w) = L(X, w) + (&alpha;/2) w^T w and (1 &minus; &eta;&alpha;)w^t</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "script ell tilde of calligraphic ecks comma double-you equals script ell of calligraphic ecks comma double-you plus alpha over two times double-you transpose double-you"; "one minus eta alpha times double-you at step tee."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          &#x2112;&tilde; (total regularized scalar loss); &#x2112; (original data loss); &alpha; &ge; 0 (regularization strength hyperparameter); &eta; &gt; 0 (learning rate); (1 &minus; &eta;&alpha;) &isin; (0, 1) (multiplicative decay factor per step).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          You pay two bills during training: accuracy error on the data (&#x2112;) plus a quadratic tax on how big your weights are ((&alpha;/2)||<var>w</var>||<sub>2</sub><sup>2</sup>). In gradient descent, that tax simply shrinks every weight slightly toward zero before every update.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Notice the factor <strong>1/2</strong> in &#x211B;(<var>w</var>) = (1/2)||<var>w</var>||<sub>2</sub><sup>2</sup>: it is placed there purely for calculus elegance so that differentiating the square cancels the 2 cleanly (&nabla;<sub><var>w</var></sub> ((1/2)<var>w</var><sup>T</sup><var>w</var>) = <var>w</var>)! Also remember: do <em>not</em> penalize biases <var>b</var> (biases only shift outputs and don't increase variance/slope instability).
+        </div>
+      </div>
+    </div>
+
+    <!-- Forward Derivation of Weight Decay (Slide 76) -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Derivation: L<sub>2</sub> Regularization &rArr; Multiplicative Weight Decay (Slide 76)</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Step 1: Differentiate &#x2112;&tilde;(&#x1D4B3;, <var>w</var>) = &#x2112;(&#x1D4B3;, <var>w</var>) + (&alpha;/2)<var>w</var><sup>T</sup><var>w</var> with respect to <var>w</var>.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          Using <button class="cite-badge" data-ref="mat-grad-ref" type="button">&nabla;_w(w^T w) = 2w</button>: &nbsp; &nabla;<sub><var>w</var></sub>&#x2112;&tilde;(&#x1D4B3;, <var>w</var><sup><var>t</var></sup>) = &nabla;<sub><var>w</var></sub>&#x2112;(&#x1D4B3;, <var>w</var><sup><var>t</var></sup>) + (&alpha;/2)(2<var>w</var><sup><var>t</var></sup>) = <strong>&nabla;<sub><var>w</var></sub>&#x2112;(&#x1D4B3;, <var>w</var><sup><var>t</var></sup>) + &alpha;<var>w</var><sup><var>t</var></sup></strong>.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2: Substitute &nabla;<sub><var>w</var></sub>&#x2112;&tilde; into the standard GD update <var>w</var><sup><var>t</var>+1</sup> = <var>w</var><sup><var>t</var></sup> &minus; &eta;&nabla;<sub><var>w</var></sub>&#x2112;&tilde; and group terms containing <var>w</var><sup><var>t</var></sup>.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <var>w</var><sup><var>t</var>+1</sup> = <var>w</var><sup><var>t</var></sup> &minus; &eta;(&nabla;<sub><var>w</var></sub>&#x2112;(&#x1D4B3;, <var>w</var><sup><var>t</var></sup>) + &alpha;<var>w</var><sup><var>t</var></sup>) = <strong>(1 &minus; &eta;&alpha;)<var>w</var><sup><var>t</var></sup> &minus; &eta;&nabla;<sub><var>w</var></sub>&#x2112;(&#x1D4B3;, <var>w</var><sup><var>t</var></sup>)</strong>!
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 5b.4 -->
+  <article class="concept-card" data-id="c5b-4" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.6 &middot; Slides 74, 77&ndash;80</div>
+        <h3>5.6.2 L<sub>1</sub> Regularization vs. L<sub>2</sub> Regularization: Sparsity, Contours &amp; Worked Comparison</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">L<sub>1</sub> Penalty &amp; Side-by-Side Comparison (Slides 74, 77&ndash;80 &middot; Leal-Taixe &amp; Niessner via A. Geiger 5.1)</div>
+      <div class="math-scroll">
+        <div class="math-display">
+          L<sub>1</sub> Regularized Loss: &nbsp;&nbsp; &#x2112;&tilde;(&#x1D4B3;, <var>w</var>) = &#x2112;(&#x1D4B3;, <var>w</var>) + &alpha; ||<var>w</var>||<sub>1</sub> = &#x2112;(&#x1D4B3;, <var>w</var>) + &alpha; &Sigma;<sub><var>j</var></sub> |<var>w</var><sub><var>j</var></sub>|
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Property</th><th>L<sub>2</sub> Regularization (Weight Decay)</th><th>L<sub>1</sub> Regularization (Sparsity)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Contour Geometry (Slides 74, 77)</strong></td><td>Smooth <strong>circles / spheres</strong> around origin &rarr; tangent point usually keeps all weights non-zero.</td><td>Pointy <strong>diamonds</strong> with corners on coordinate axes &rarr; tangent point hits an axis (<var>w</var><sub><var>j</var></sub> = 0)!</td></tr>
+            <tr><td><strong>Slide 78 Example</strong> (<var>x</var>=(1,2,1)<sup>T</sup>, both give <var>w</var><sup>T</sup><var>x</var>=1.5)</td><td>||<var>w</var><sub>1</sub>||<sub>2</sub><sup>2</sup> = 0.5625 vs. ||<var>w</var><sub>2</sub>||<sub>2</sub><sup>2</sup> = <strong>0.375</strong> &rArr; prefers <strong><var>w</var><sub>2</sub> = (0.25, 0.5, 0.25)<sup>T</sup></strong>!</td><td>||<var>w</var><sub>1</sub>||<sub>1</sub> = <strong>0.75</strong> vs. ||<var>w</var><sub>2</sub>||<sub>1</sub> = 1.0 &rArr; prefers sparse <strong><var>w</var><sub>1</sub> = (0, 0.75, 0)<sup>T</sup></strong>!</td></tr>
+            <tr><td><strong>Dog Features Intuition (Slides 79&ndash;80)</strong></td><td>Uses <strong>all features</strong> (furry, eyes, tail, paws, ears) with smaller spread-out weights.</td><td>Focuses attention on a <strong>few key features</strong> (e.g., eyes &amp; tail), zeroing out the rest (automatic feature selection).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Interactive Sandbox 1: Slide 73 Instability + Slide 78 L1 vs L2 Lab -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Deep Learning Sandbox 1: Weight Instability (Slide 73) &amp; L<sub>1</sub> vs. L<sub>2</sub> Penalty Comparator (Slide 78)</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;"><strong>Part A (Slide 73):</strong> Perturb test input <var>x</var><sub>2</sub> away from <var>x</var><sub>1</sub> = 1.0 by &Delta; and watch how Network A (1, 1) stays rock-steady while Network B (&minus;5, 7) swings wildly:</p>
+      <div class="slider-box" style="max-width:380px;">
+        Test mismatch &Delta; = <var>x</var><sub>2</sub> &minus; <var>x</var><sub>1</sub> = <strong id="instDeltaVal">0.00</strong> (with <var>x</var><sub>1</sub> = 1.0)
+        <input id="slInstDelta" type="range" min="-0.5" max="0.5" step="0.05" value="0.00">
+      </div>
+      <div id="instReadout" class="example-box"></div>
+
+      <p style="margin:10px 0 6px; font-size:0.88rem;"><strong>Part B (Slide 78):</strong> Blend weight vector <var>w</var>(<var>t</var>) = (1&minus;<var>t</var>)(0, 0.75, 0) + <var>t</var>(0.25, 0.5, 0.25) so <var>w</var><sup>T</sup><var>x</var> stays pinned at <strong>1.50</strong> for <var>x</var> = (1, 2, 1)<sup>T</sup>, and compare L<sub>1</sub> vs. L<sub>2</sub><sup>2</sup>:</p>
+      <div class="slider-box" style="max-width:380px;">
+        Spread factor <var>t</var> = <strong id="l12TVal">0.00</strong> (0 = sparse <var>w</var><sub>1</sub>, 1 = spread <var>w</var><sub>2</sub>)
+        <input id="slL12T" type="range" min="0" max="1" step="0.1" value="0">
+      </div>
+      <div id="l12Readout" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 5.7 ==================== -->
+  <div class="section-banner">
+    <h2>5.7 Other Options for Regularization</h2>
+    <p>Slides 81&ndash;93 &middot; Early Stopping, Ensemble Methods, Dropout &amp; Inverted Dropout, Data Augmentation (Images &amp; Text), and Matrix-Ops Layer View.</p>
+  </div>
+
+  <!-- BLOCK 5b.5 -->
+  <article class="concept-card" data-id="c5b-5" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.7 &middot; Slides 82&ndash;83</div>
+        <h3>5.7.1 Early Stopping</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Algorithm &amp; Key Advantages (Slides 82&ndash;83 &middot; A. Geiger 5.2)</div>
+      <ul>
+        <li><strong>Mechanism (Slide 82):</strong> During training, training loss decreases monotonically over epochs, while validation loss drops to a minimum (e.g., around epoch ~70 out of 250) and then starts rising again due to overfitting. <strong>Rule:</strong> Periodically checkpoint parameters and return the weights achieving the <strong>lowest validation error</strong>!</li>
+        <li><strong>Why It Is the Most Commonly Used Regularizer in Deep Learning (Slide 83):</strong>
+          <ul>
+            <li>Effective, simple, and computationally efficient.</li>
+            <li>Training time (number of epochs) acts as a <strong>hyperparameter</strong> (a model-selection problem).</li>
+            <li><strong>Huge efficiency win over weight decay:</strong> A <strong>single training run</strong> automatically evaluates every candidate epoch count (whereas tuning L<sub>2</sub> strength &alpha; requires many separate full training runs!).</li>
+            <li><strong>Only extra cost:</strong> Periodically evaluating loss on the validation set.</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? You Stop Early Based on Test Loss Instead of Validation Loss</div>
+      Using the <em>test set</em> to decide which epoch checkpoint to keep turns the test set into a hyperparameter-selection set &mdash; classic <strong>information leakage</strong> (Ch. 02 Slide 38)! Always select the early-stopping checkpoint using a dedicated <strong>validation set</strong> and touch the test set only once at the end.
+    </div>
+  </article>
+
+  <!-- BLOCK 5b.6 -->
+  <article class="concept-card" data-id="c5b-6" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.7 &middot; Slides 84&ndash;85</div>
+        <h3>5.7.2 Ensemble Methods ("Model Averaging") in Deep Learning</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Model Averaging &amp; Four Ensemble Types (Slides 84&ndash;85 &middot; cf. A. Geiger 5.3)</div>
+      <ul>
+        <li><strong>Core Idea (Slide 84):</strong> Train several models separately for the same task and average their predictions at inference time. Different models make different errors &rArr; averaging yields a more robust estimate without inventing a better single architecture! Works best when models are <strong>maximally uncorrelated</strong>; challenge winners are frequently ensembles.</li>
+        <li><strong>Main Drawback:</strong> Expensive at inference time (must run forward passes through <em>all</em> models in the ensemble!).</li>
+        <li><strong>Four Ensemble Strategies in Deep Learning (Slide 85):</strong>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Ensemble Type</th><th>How Models Differ</th><th>DL Practicality</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1. Initialization</strong> ("Try again")</td><td>Different random weight initializations and/or different mini-batch shuffles.</td><td>Very easy &amp; surprisingly effective (non-convex landscape finds different local minima).</td></tr>
+                <tr><td><strong>2. Model</strong></td><td>Different architectures, loss functions, or hyperparameters.</td><td>Strong diversity (most uncorrelated errors).</td></tr>
+                <tr><td><strong>3. Bagging</strong></td><td>Train each network on a bootstrap sample (random draw <em>with replacement</em> &mdash; contains duplicates and misses part of the dataset).</td><td>Works, though leaves out some training data per model.</td></tr>
+                <tr><td><strong>4. Boosting</strong></td><td>Sequentially train models with higher weight on previously misclassified instances.</td><td><strong>NOT popular in Deep Learning!</strong> (Slow sequential training + deep nets already fit training data easily.)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- BLOCK 5b.7 -->
+  <article class="concept-card" data-id="c5b-7" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.7 &middot; Slides 86&ndash;88</div>
+        <h3>5.7.3 Dropout, Inverted Dropout &amp; MNIST Regularization Benchmarks</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Dropout Algorithm, Inverted Scaling &amp; Justification (Slides 86&ndash;88 &middot; Srivastava et al., JMLR 2014)</div>
+      <ul>
+        <li><strong>Training Phase (Slide 86):</strong> Independently set each neuron's activation to 0 with drop probability <var>p</var> (e.g., <var>p</var> = 0.5; keep probability <var>q</var> = 1 &minus; <var>p</var>). Re-sample a fresh random dropout mask on <strong>every single training iteration</strong>!</li>
+        <li><strong>Test / Inference Phase &mdash; Standard vs. Inverted Dropout (Slide 86):</strong>
+          <ul>
+            <li><em>Standard Dropout:</em> Use the full network at test time, but multiply activations (or weights) by keep probability <strong>(1 &minus; <var>p</var>)</strong> so expected magnitudes match training.</li>
+            <li><em>Inverted Dropout (PyTorch default!):</em> Scale surviving activations by <strong>1 / (1 &minus; <var>p</var>)</strong> <em>during training</em> instead, so the test-time forward pass requires <strong>zero scaling changes</strong>!</li>
+          </ul>
+        </li>
+        <li><strong>Five Justifications (Slide 87):</strong> (1) Creates an exponential ensemble <strong>"on the fly"</strong> from a single network with shared parameters; (2) Forces a <strong>redundant representation</strong>; (3) Reduces effective capacity (&rArr; can use larger models, longer training); (4) <strong>Prevents co-adaptation of features</strong> (units cannot rely on another specific unit to undo their mistakes); (5) Requires <strong>only one forward pass at inference time</strong>!</li>
+        <li><strong>MNIST Comparison Table 9 (Srivastava et al. 2014 &mdash; Slide 88):</strong> Test Classification Error (%): L<sub>2</sub> = <strong>1.62%</strong> | L<sub>2</sub> + L<sub>1</sub> (end) = <strong>1.60%</strong> | L<sub>2</sub> + KL-sparsity = <strong>1.55%</strong> | Max-norm = <strong>1.35%</strong> | Dropout + L<sub>2</sub> = <strong>1.25%</strong> | Dropout + Max-norm = <strong>1.05%</strong>.</li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: Drop Rate p, Keep Prob (1 &minus; p), Inverted Scale 1/(1 &minus; p)</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "pee is the dropout probability; one minus pee is the keep probability; inverted dropout multiplies kept units by one over one minus pee."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>p</var> &isin; [0, 1) (drop probability, e.g., <code>nn.Dropout(p=0.5)</code>); mask <var>m</var><sub><var>j</var></sub> ~ Bernoulli(1 &minus; <var>p</var>) &isin; {0, 1}; rescaled activation <var>h</var>&tilde;<sub><var>j</var></sub> = (<var>m</var><sub><var>j</var></sub> / (1 &minus; <var>p</var>)) <var>h</var><sub><var>j</var></sub>.
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          If you randomly shut off half the neurons (<var>p</var> = 0.5) during training, the next layer only receives half the total signal sum. Multiplying the surviving half by 1/(1 &minus; 0.5) = 2 keeps the average signal strength identical between training and test time!
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Always check whether a paper defines <var>p</var> as the <strong>drop probability</strong> (PyTorch &amp; Slide 86: scale by 1/(1&minus;<var>p</var>)) or the <strong>keep probability</strong> (older TensorFlow 1.x)! Also remember to call <code>model.eval()</code> in PyTorch before testing so dropout turns off!
+        </div>
+      </div>
+    </div>
+
+    <!-- Forward Proof: Expectation Matching of Inverted Dropout -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Proof: Why Inverted Dropout Preserves Expected Activations</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="bridge-box" style="margin-top:0;">
+        <div class="bridge-tag">[Bridged Step / Context]</div>
+        Slide 86 notes PyTorch's inverted dropout scales by 1/(1&minus;<var>p</var>) during training; this 2-step forward expectation calculation proves why training and test expectations match identically.
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Step 1: Let Bernoulli mask <var>m</var> = 1 with probability (1 &minus; <var>p</var>) and <var>m</var> = 0 with probability <var>p</var>. Compute E[<var>m</var> &middot; <var>h</var>] (unscaled training activation).</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          E[<var>m</var> &middot; <var>h</var>] = (1 &minus; <var>p</var>)(1 &middot; <var>h</var>) + <var>p</var>(0 &middot; <var>h</var>) = <strong>(1 &minus; <var>p</var>)<var>h</var></strong>. Notice this shrinks by factor (1 &minus; <var>p</var>) relative to the full test-time output <var>h</var>!
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2: Now compute E[<var>h</var>&tilde;] for inverted dropout <var>h</var>&tilde; = (<var>m</var> / (1 &minus; <var>p</var>)) <var>h</var>.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          By linearity of expectation: E[<var>h</var>&tilde;] = (1 / (1 &minus; <var>p</var>)) E[<var>m</var> &middot; <var>h</var>] = (1 / (1 &minus; <var>p</var>)) &middot; (1 &minus; <var>p</var>)<var>h</var> = <strong><var>h</var></strong>! Training expectation equals test-time output <var>h</var> with zero test-time overhead!
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Sandbox 2: Live Inverted Dropout Simulator -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Deep Learning Sandbox 2: Live Inverted Dropout Simulator (Slide 86)</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Adjust drop probability <var>p</var> and click <strong>Resample Training Mask</strong> to see surviving activations get scaled by 1/(1&minus;<var>p</var>) while total expected activation stays balanced:</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:8px;">
+        <div class="slider-box" style="flex:1 1 220px;">
+          Drop probability <var>p</var> = <strong id="dropPVal">0.50</strong> (scale = <strong><em id="dropScaleVal" style="font-style:normal;">2.00</em>&times;</strong>)
+          <input id="slDropP" type="range" min="0" max="0.8" step="0.1" value="0.5">
+        </div>
+        <button class="btn btn-primary" id="dropSampleBtn" type="button">Resample Training Mask</button>
+      </div>
+      <div class="tensor-flow" id="dropNodes"></div>
+      <div id="dropSummary" class="example-box" style="margin-top:10px; margin-bottom:0;"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 5b.8 -->
+  <article class="concept-card" data-id="c5b-8" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.7 &middot; Slides 89&ndash;93</div>
+        <h3>5.7.4 Data Augmentation (Images &amp; Text) &amp; Matrix Operations View</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Semantics-Preserving Synthetic Data &amp; Vectorization (Slides 89&ndash;93 &middot; A. Geiger 5.5)</div>
+      <ul>
+        <li><strong>Core Principle (Slide 89):</strong> The best way to improve generalization is training on more data; when labeled data is limited, <strong>Data Augmentation</strong> creates synthetic training examples from existing ones &mdash; subject to one strict rule: <strong>new data must preserve semantics (the true label)!</strong></li>
+        <li><strong>Image Augmentations (Slides 90&ndash;91):</strong> Cropping, flipping, rotations, blurring/sharpening filters, color transformations (saturation, hue, contrast, illumination), scaling, projective warps, adding noise. <strong>Critical Warning (Slide 90):</strong> Augmentation is <em>task-dependent</em>! For example, blurring images is harmful if your task is predicting camera lens quality (or flipping horizontally breaks handwritten digit recognition like turning <code>6</code>/<code>9</code> or <code>b</code>/<code>d</code>!).</li>
+        <li><strong>Text Augmentations (Slide 92):</strong> Word/sentence shuffling, synonym replacement, syntax-tree paraphrasing. <strong>Critical Warning:</strong> Be very careful &mdash; reordering words can easily flip sentence semantics (e.g., <em>"Dog bites man"</em> vs. <em>"Man bites dog"</em>)!</li>
+        <li><strong>Network Computations as Matrix Operations (Slide 93 &middot; E. Hallstr&ouml;m):</strong> Every layer's forward pass maps cleanly to linear algebra:
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>z</var><sup><var>l</var></sup> = <var>W</var><sup><var>l</var></sup> &times; <var>a</var><sup><var>l</var>&minus;1</sup> (+ <var>b</var><sup><var>l</var></sup>)
+              &nbsp;&nbsp;&nbsp;&middot;&nbsp;&nbsp;&nbsp;
+              Shapes (Slide 93): &nbsp; [3, 6] &times; [6, 1] = [3, 1]
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> You are training a CNN to classify handwritten digits <code>0&ndash;9</code> (MNIST). Is applying 180&deg; random rotations a valid semantics-preserving augmentation?
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="false" data-msg="Careful! Rotating a '6' by 180 degrees turns it into a '9' (flipping its ground-truth label!). Small rotations (&plusmn;15 degrees) preserve semantics, whereas 180-degree rotations break them." type="button">Yes, digits look the same rotated</button>
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! A 180-degree rotation flips '6' into '9' (corrupting the label). Data augmentations must always preserve task semantics (Slide 89-90)!" type="button">No, it turns 6 into 9 and corrupts labels</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 5.8 ==================== -->
+  <div class="section-banner">
+    <h2>5.8 Monitoring the Training (Diagnosing Learning Curves)</h2>
+    <p>Slides 94&ndash;98 &middot; Reading training vs. validation loss plots to diagnose Good Fit, Under-Convergence, Overfitting, and Undersized Validation Sets.</p>
+  </div>
+
+  <!-- BLOCK 5b.9 -->
+  <article class="concept-card" data-id="c5b-9" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.8 &middot; Slides 95&ndash;98</div>
+        <h3>5.8.1 Four Diagnostic Learning Curves &amp; Corrective Actions</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Visual Diagnostics (Slides 95&ndash;98 &middot; MachineLearningMastery via A. Geiger 6.3)</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Slide</th><th>Diagnosis</th><th>Curve Signature (Blue = Train, Red = Val)</th><th>Action to Take</th></tr></thead>
+          <tbody>
+            <tr><td><strong>95</strong></td><td><strong>Good Fit</strong></td><td>Both training and validation loss drop steeply and plateau closely together at a low value.</td><td>Model converged cleanly &mdash; keep it!</td></tr>
+            <tr><td><strong>96</strong></td><td><strong>Not Converged Yet</strong></td><td>Both training and validation loss are still actively curving downward at the final epoch.</td><td>Train for more epochs (or carefully increase learning rate).</td></tr>
+            <tr><td><strong>97</strong></td><td><strong>Overfitting</strong></td><td>Training loss continues dropping slowly while validation loss hits a floor (~epoch 70&ndash;100) and then climbs upward!</td><td>Apply <strong>more regularization</strong> (L<sub>2</sub>, Dropout, Data Augmentation) and/or <strong>Early Stopping</strong>!</td></tr>
+            <tr><td><strong>98</strong></td><td><strong>Noisy Validation Loss</strong></td><td>Training loss settles smoothly, while validation loss bounces wildly up and down every epoch.</td><td><strong>Validation set is likely too small</strong> &rarr; allocate a larger validation split (or use k-fold CV if small dataset).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Interactive Sandbox 3: Slide 95-98 Learning Curve Diagnostic Quiz -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 3: Learning Curve Doctor (Test Yourself on Slides 95&ndash;98)</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Inspect each mini plot (Blue = training loss, Red = validation loss) and click the matching diagnosis:</p>
+      <div class="curve-grid" id="curveQuizGrid"></div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 5.9 ==================== -->
+  <div class="section-banner">
+    <h2>5.9 Normalizations (Batch Normalization)</h2>
+    <p>Slides 99&ndash;101 &middot; Normalizing hidden-layer activations per mini-batch, learnable &gamma;/&beta; rescaling, inference population stats, and training speedups.</p>
+  </div>
+
+  <!-- BLOCK 5b.10 -->
+  <article class="concept-card" data-id="c5b-10" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.9 &middot; Slides 100&ndash;101</div>
+        <h3>5.9.1 Batch Normalization (Ioffe &amp; Szegedy, ICML 2015)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal BatchNorm Equations &amp; Train/Test Rules (Slides 100&ndash;101 &middot; Ioffe &amp; Szegedy, ICML 2015)</div>
+      <p><strong>Goal:</strong> Faster and more stable deep network training (originally motivated by reducing <em>internal covariate shift</em> &mdash; shifting input distributions of hidden layers as earlier weights update).</p>
+      <p><strong>Training Pass (per hidden layer, per feature/node <var>k</var>, across mini-batch <var>B</var>):</strong></p>
+      <ol>
+        <li>Compute mini-batch mean &mu;<sub><var>B</var></sub><sup>(<var>k</var>)</sup> and variance (&sigma;<sub><var>B</var></sub><sup>(<var>k</var>)</sup>)<sup>2</sup> across the <var>B</var> instances in the mini-batch.</li>
+        <li><strong>Recenter and scale (normalize):</strong>
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>&xcirc;</var><sub><var>i</var></sub><sup>(<var>k</var>)</sup> = ( <var>x</var><sub><var>i</var></sub><sup>(<var>k</var>)</sup> &minus; &mu;<sub><var>B</var></sub><sup>(<var>k</var>)</sup> ) / &radic;( (&sigma;<sub><var>B</var></sub><sup>(<var>k</var>)</sup>)<sup>2</sup> + &epsilon; )
+            </div>
+          </div>
+        </li>
+        <li><strong>Rescale and shift with learnable parameters &gamma;<sup>(<var>k</var>)</sup> and &beta;<sup>(<var>k</var>)</sup> per node:</strong>
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>y</var><sub><var>i</var></sub><sup>(<var>k</var>)</sup> = &gamma;<sup>(<var>k</var>)</sup> <var>&xcirc;</var><sub><var>i</var></sub><sup>(<var>k</var>)</sup> + &beta;<sup>(<var>k</var>)</sup>
+            </div>
+          </div>
+        </li>
+      </ol>
+      <ul>
+        <li><strong>Differentiability:</strong> Every step is smooth and differentiable &rarr; integrates seamlessly into backpropagation (gradients flow through &mu;<sub><var>B</var></sub> and &sigma;<sub><var>B</var></sub> as well as &gamma;, &beta;!).</li>
+        <li><strong>Testing / Application Mode (Crucial Exam Point!):</strong> Use fixed <strong>population (running) mean &amp; standard deviation</strong> estimated during training instead of mini-batch stats (so predictions on a single test input are deterministic and don't depend on other test samples!).</li>
+        <li><strong>Empirical Results (Slide 101):</strong> <strong>Significantly faster training</strong> (allows larger learning rates, less sensitive to initialization) and <strong>slightly better final accuracy</strong>.</li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: &xcirc;_i^{(k)}, &mu;_B^{(k)}, &sigma;_B^{(k)}, &epsilon;, &gamma;^{(k)}, &beta;^{(k)}</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "ecks-hat sub eye superscript kay equals ecks sub eye superscript kay minus myoo sub bee superscript kay, divided by the square root of sigma sub bee superscript kay squared plus epsilon"; "why sub eye superscript kay equals gamma superscript kay times ecks-hat sub eye superscript kay plus beta superscript kay."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          For a hidden tensor <var>X</var> of shape <code>[B, D]</code>: <var>i</var> &isin; {1..B} indexes the sample in the mini-batch; <var>k</var> &isin; {1..D} indexes the neuron/feature; &mu;<sub><var>B</var></sub>, &sigma;<sub><var>B</var></sub><sup>2</sup>, &gamma;, &beta; are vectors of shape <code>[D]</code> (computed <em>down</em> the batch axis!); &epsilon; &approx; 10<sup>&minus;5</sup> is a tiny positive constant preventing division by zero.
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Standardize each neuron's activations across the current mini-batch to zero mean and unit variance, then give the network two learnable dials per neuron (&gamma; to stretch/shrink spread, &beta; to shift mean) so normalization never cripples what the layer can represent!
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Do NOT confuse &beta;<sup>(<var>k</var>)</sup> (learnable BatchNorm shift parameter) with &beta;<sub>1</sub>, &beta;<sub>2</sub> (Adam momentum hyperparameters from Ch. 05A)! Also note: BatchNorm normalizes <em>across the batch dimension</em> <code>B</code> for each feature <code>k</code> (unlike LayerNorm in Transformers, which normalizes across features <code>D</code> for each sample <code>i</code>!).
+        </div>
+      </div>
+    </div>
+
+    <!-- Forward Proof: Why Learnable gamma and beta Preserve Expressivity -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Verification: Why Learnable &gamma;<sup>(<var>k</var>)</sup> and &beta;<sup>(<var>k</var>)</sup> Preserve Full Layer Expressivity</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="bridge-box" style="margin-top:0;">
+        <div class="bridge-tag">[Bridged Step / Context]</div>
+        Students often ask: "Why normalize to mean 0, variance 1, only to immediately rescale and shift again with &gamma; and &beta;?" This 2-step check shows why both steps are essential!
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Step 1: Suppose a sigmoid layer actually needs activations around +3 (in its nonlinear bend) rather than trapped in [&minus;1, +1] (its nearly linear middle). What setting of &gamma;<sup>(<var>k</var>)</sup> and &beta;<sup>(<var>k</var>)</sup> recovers the exact original un-normalized activation <var>x</var><sub><var>i</var></sub><sup>(<var>k</var>)</sup>?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          Set <strong>&gamma;<sup>(<var>k</var>)</sup> = &radic;((&sigma;<sub><var>B</var></sub><sup>(<var>k</var>)</sup>)<sup>2</sup> + &epsilon;)</strong> and <strong>&beta;<sup>(<var>k</var>)</sup> = &mu;<sub><var>B</var></sub><sup>(<var>k</var>)</sup></strong>.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2: Substitute those values into <var>y</var><sub><var>i</var></sub><sup>(<var>k</var>)</sup> = &gamma;<sup>(<var>k</var>)</sup><var>&xcirc;</var><sub><var>i</var></sub><sup>(<var>k</var>)</sup> + &beta;<sup>(<var>k</var>)</sup> and simplify.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <var>y</var><sub><var>i</var></sub><sup>(<var>k</var>)</sup> = &radic;((&sigma;<sub><var>B</var></sub><sup>(<var>k</var>)</sup>)<sup>2</sup> + &epsilon;) &middot; [ (<var>x</var><sub><var>i</var></sub><sup>(<var>k</var>)</sup> &minus; &mu;<sub><var>B</var></sub><sup>(<var>k</var>)</sup>) / &radic;((&sigma;<sub><var>B</var></sub><sup>(<var>k</var>)</sup>)<sup>2</sup> + &epsilon;) ] + &mu;<sub><var>B</var></sub><sup>(<var>k</var>)</sup> = <strong><var>x</var><sub><var>i</var></sub><sup>(<var>k</var>)</sup></strong>!<br>
+          Thus BatchNorm can represent the exact identity function if optimal &mdash; decoupling the <em>direction</em> of weights from their <em>scale/shift</em> without losing any representational capacity!
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Sandbox 4: Live Mini-Batch BatchNorm Calculator -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Deep Learning Sandbox 4: Live Mini-Batch BatchNorm Forward &amp; Shape Calculator (Slide 100)</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Edit the 4 mini-batch activations for one hidden node <var>k</var> (tensor slice shape <code>[B=4]</code>) and adjust learnable &gamma;, &beta; (&epsilon; = 10<sup>&minus;5</sup>):</p>
+      <div class="slider-grid">
+        <div class="slider-box"><var>x</var><sub>1</sub><sup>(<var>k</var>)</sup><input id="bn1" type="number" step="0.5" value="2"></div>
+        <div class="slider-box"><var>x</var><sub>2</sub><sup>(<var>k</var>)</sup><input id="bn2" type="number" step="0.5" value="4"></div>
+        <div class="slider-box"><var>x</var><sub>3</sub><sup>(<var>k</var>)</sup><input id="bn3" type="number" step="0.5" value="6"></div>
+        <div class="slider-box"><var>x</var><sub>4</sub><sup>(<var>k</var>)</sup><input id="bn4" type="number" step="0.5" value="8"></div>
+        <div class="slider-box">Learnable &gamma; = <strong id="bnGVal">1.0</strong><input id="bnG" type="range" min="-2" max="3" step="0.25" value="1"></div>
+        <div class="slider-box">Learnable &beta; = <strong id="bnBVal">0.0</strong><input id="bnB" type="range" min="-3" max="3" step="0.25" value="0"></div>
+      </div>
+      <div id="bnReadout" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? You Forget to Switch BatchNorm to Population Stats at Test Time</div>
+      If you keep BatchNorm in training mode during deployment and feed a <strong>single test image</strong> (<var>B</var> = 1), then <var>x</var><sub>1</sub> = &mu;<sub><var>B</var></sub>, so <var>&xcirc;</var><sub>1</sub> = <code>0</code> for every single neuron regardless of the image! Worse, with small batches at test time, your prediction for Patient A would change depending on who else happened to be in the same batch! Always switch to population (running) statistics (<code>model.eval()</code>) at inference!
+    </div>
+  </article>
+
+  <!-- Static Bottom Navigation -->
+  <footer class="top-bar" style="margin-top:24px;">
+    <nav class="nav-links" style="margin-bottom:0;">
+      <a href="index.html">&larr; Course Hub</a>
+      <a href="ch05a-mlp-losses-opt.html">&larr; Prev: Ch. 05A MLPs II (Losses &amp; Opt)</a>
+      <a href="ch06-cnns.html">Next: Ch. 06 Convolutional NNs &rarr;</a>
+    </nav>
+  </footer>
+</div>
+
+<!-- Citation Modal -->
+<div class="overlay" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="citeTitle" style="margin:0;">Reference</h3>
+      <button class="btn" id="closeCiteModal" type="button">Close</button>
+    </div>
+    <div id="citeBody"></div>
+  </div>
+</div>
+
+<!-- Dual Reference Handbook & Symbol Glossary Drawer -->
+<div class="overlay" id="refDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="drawerHeading" style="margin:0;">Chapter 5B Reference Handbook &amp; Symbol Glossary</h3>
+      <button class="btn" id="closeDrawerBtn" type="button">Close (Esc)</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="btn active" id="tabDefsBtn" type="button">Definitions &amp; Theorems</button>
+      <button class="btn" id="tabSymsBtn" type="button">Global Symbol Glossary</button>
+    </div>
+    <input class="search-input" id="drawerSearch" type="search" placeholder="Filter definitions or symbols...">
+    <div id="drawerDefsTab"></div>
+    <div id="drawerSymsTab" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STATE_KEY = "compendium_dl_passau_ch05b_state";
+  const THEME_KEY = "compendium_dl_passau_theme";
+
+  const REFS = {
+    "mat-grad-ref": {
+      title: "Matrix Gradient of Squared Norm (Ch. 00 &amp; Ch. 03 Slide 19)",
+      body: "For vector w in R^p: &nabla;_w (w^T w) = &nabla;_w ||w||_2^2 = 2w. Therefore &nabla;_w ((&alpha;/2) w^T w) = &alpha;w."
+    },
+    "bias-var": {
+      title: "Bias-Variance Tradeoff &amp; Double Descent (Slides 65&ndash;71)",
+      body: "Regularization trades higher bias for lower variance. Beyond the interpolation threshold (Parameters / Data = 1), heavily overparameterized models exhibit a second descent in test error (Rocks &amp; Mehta 2022; Dar et al.)."
+    },
+    "l1-l2": {
+      title: "L2 Weight Decay vs. L1 Sparsity (Slides 75&ndash;80)",
+      body: "L2: L_tilde = L + (&alpha;/2)||w||_2^2 yields multiplicative weight decay w^{t+1} = (1 &minus; &eta;&alpha;)w^t &minus; &eta;&nabla;L and spreads weights across all features. L1: L_tilde = L + &alpha;||w||_1 has diamond contours driving non-essential weights exactly to 0."
+    },
+    "dropout": {
+      title: "Dropout &amp; Inverted Dropout (Srivastava et al., JMLR 2014 &mdash; Slides 86&ndash;88)",
+      body: "Randomly zero neurons with probability p each training iteration; scale by keep probability (1&minus;p) at test time, or scale surviving units by 1/(1&minus;p) during training (PyTorch inverted dropout). Prevents feature co-adaptation and approximates an exponential ensemble in 1 inference pass."
+    },
+    "batchnorm": {
+      title: "Batch Normalization (Ioffe &amp; Szegedy, ICML 2015 &mdash; Slides 100&ndash;101)",
+      body: "Normalize each hidden node k across mini-batch B: x_hat_i^{(k)} = (x_i^{(k)} &minus; &mu;_B^{(k)}) / &radic;((&sigma;_B^{(k)})^2 + &epsilon;), then rescale/shift y_i^{(k)} = &gamma;^{(k)} x_hat_i^{(k)} + &beta;^{(k)}. At test time, use running population mean and std."
+    }
+  };
+
+  const SYMBOLS = [
+    { sym: "\u03b1_p", pron: "alpha sub pee", type: "Scalar > 0", desc: "Parameters-to-data ratio; interpolation threshold sits at \u03b1_p = 1." },
+    { sym: "L_tilde(X, w)", pron: "script ell tilde", type: "Scalar objective", desc: "Total regularized loss L(X, w) + \u03b1 R(w)." },
+    { sym: "R(w), \u03b1", pron: "script are of w, alpha", type: "Penalty / Scalar >= 0", desc: "Parameter norm penalty ((1/2)||w||_2^2 or ||w||_1) and its strength hyperparameter." },
+    { sym: "(1 - \u03b7\u03b1)", pron: "one minus eta alpha", type: "Scalar in (0, 1)", desc: "Per-step multiplicative weight-decay shrinkage factor in L2 GD." },
+    { sym: "p, 1/(1 - p)", pron: "drop prob / inverted scale", type: "Scalars", desc: "Dropout probability and PyTorch inverted-dropout training scale factor." },
+    { sym: "W^l, a^{l-1}, z^l", pron: "W sup ell, a sup ell-1, z sup ell", type: "Matrix / Vectors", desc: "Weight matrix, previous layer activations, and pre-activations of layer l." },
+    { sym: "\u03bc_B^{(k)}, \u03c3_B^{(k)}", pron: "batch mean & std of node k", type: "Scalars", desc: "Mini-batch mean and standard deviation across B instances for feature k." },
+    { sym: "\u03b5", pron: "epsilon", type: "Tiny positive constant", desc: "Numerical stabilizer (~10^-5) inside BatchNorm square root." },
+    { sym: "\u03b3^{(k)}, \u03b2^{(k)}", pron: "gamma / beta superscript k", type: "Learnable scalars", desc: "Per-node scale and shift parameters learned by backprop inside BatchNorm." }
+  ];
+
+  // Theme
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem(THEME_KEY, t); } catch(e) {}
+  }
+  const savedTheme = (function() { try { return localStorage.getItem(THEME_KEY); } catch(e) { return null; } })();
+  applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.getElementById("themeToggle").addEventListener("click", function() {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  // Mastery Persistence
+  const cards = Array.from(document.querySelectorAll(".concept-card"));
+  const STATES = ["unseen", "mastered", "fuzzy", "redrill"];
+  const LABELS = { unseen: "Status: Unseen", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STATE_KEY) || "null") || { total: cards.length, mastery: {} }; }
+    catch(e) { return { total: cards.length, mastery: {} }; }
+  }
+  function saveState(st) {
+    st.total = cards.length;
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch(e) {}
+  }
+  const chapterState = loadState();
+  cards.forEach(function(card) {
+    const id = card.getAttribute("data-id");
+    const btn = card.querySelector(".mastery-btn");
+    const curr = chapterState.mastery[id] || "unseen";
+    btn.setAttribute("data-state", curr);
+    btn.textContent = LABELS[curr];
+    btn.addEventListener("click", function() {
+      const next = STATES[(STATES.indexOf(btn.getAttribute("data-state")) + 1) % STATES.length];
+      btn.setAttribute("data-state", next);
+      btn.textContent = LABELS[next];
+      if (next === "unseen") delete chapterState.mastery[id];
+      else chapterState.mastery[id] = next;
+      saveState(chapterState);
+    });
+  });
+  saveState(chapterState);
+
+  // Quiz / Study Mode
+  const modeToggle = document.getElementById("modeToggle");
+  function setQuizMode(on) {
+    document.body.classList.toggle("quiz-mode", on);
+    modeToggle.classList.toggle("active", on);
+    modeToggle.textContent = on ? "Quiz Mode: ON" : "Study Mode: ON";
+  }
+  modeToggle.addEventListener("click", function() { setQuizMode(!document.body.classList.contains("quiz-mode")); });
+
+  // Proof Steppers
+  const allSteps = Array.from(document.querySelectorAll(".proof-step"));
+  let focusedStepIdx = 0;
+  function updateStepFocus(idx) {
+    if (!allSteps.length) return;
+    focusedStepIdx = Math.max(0, Math.min(allSteps.length - 1, idx));
+    allSteps.forEach(function(s, i) { s.classList.toggle("active-step", i === focusedStepIdx); });
+  }
+  allSteps.forEach(function(step, i) {
+    const btn = step.querySelector(".step-toggle");
+    const rev = step.querySelector(".step-reveal");
+    if (btn && rev) {
+      btn.addEventListener("click", function() {
+        rev.classList.toggle("hidden-in-quiz");
+        updateStepFocus(i);
+      });
+    }
+  });
+  document.querySelectorAll(".reveal-proof-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      btn.closest(".proof-box").querySelectorAll(".step-reveal").forEach(function(r) { r.classList.remove("hidden-in-quiz"); });
+    });
+  });
+  document.getElementById("revealAllBtn").addEventListener("click", function() {
+    document.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.remove("hidden-in-quiz"); });
+  });
+  document.getElementById("resetAllBtn").addEventListener("click", function() {
+    setQuizMode(true);
+    document.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.add("hidden-in-quiz"); });
+    updateStepFocus(0);
+  });
+
+  // Notation Decoders
+  let allDecodersOpen = false;
+  function toggleAllDecoders() {
+    allDecodersOpen = !allDecodersOpen;
+    document.querySelectorAll(".decoder-panel").forEach(function(p) { p.classList.toggle("open", allDecodersOpen); });
+    document.getElementById("toggleDecodersBtn").textContent = allDecodersOpen ? "Collapse All Notation Decoders (N)" : "Expand All Notation Decoders (N)";
+  }
+  document.querySelectorAll(".decoder-toggle").forEach(function(btn) {
+    btn.addEventListener("click", function() { btn.nextElementSibling.classList.toggle("open"); });
+  });
+  document.getElementById("toggleDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+  // Exam Priority Filter
+  document.querySelectorAll("#priorityFilters .filter-pill").forEach(function(pill) {
+    pill.addEventListener("click", function() {
+      document.querySelectorAll("#priorityFilters .filter-pill").forEach(function(p) { p.classList.remove("active"); });
+      pill.classList.add("active");
+      const target = pill.getAttribute("data-priority");
+      cards.forEach(function(c) { c.classList.toggle("dimmed", target !== "all" && c.getAttribute("data-priority") !== target); });
+    });
+  });
+
+  // Sanity Checks
+  document.querySelectorAll(".sanity-choice").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const fb = btn.closest(".sanity-box").querySelector(".sanity-feedback");
+      fb.className = "sanity-feedback " + (btn.getAttribute("data-correct") === "true" ? "ok" : "bad");
+      fb.textContent = btn.getAttribute("data-msg");
+    });
+  });
+
+  // Sandbox 1: Slide 73 Instability & Slide 78 L1 vs L2
+  function updateInstability() {
+    const d = parseFloat(document.getElementById("slInstDelta").value);
+    document.getElementById("instDeltaVal").textContent = d.toFixed(2);
+    const x1 = 1.0, x2 = 1.0 + d;
+    const yA = 1 * x1 + 1 * x2;
+    const yB = -5 * x1 + 7 * x2;
+    document.getElementById("instReadout").innerHTML =
+      "Test input (<var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>) = (1.00, " + x2.toFixed(2) + "):<br>" +
+      "&bull; <strong>Network A (1, 1)</strong> [||w||<sub>2</sub><sup>2</sup> = 2]: &ycirc; = <strong>" + yA.toFixed(2) + "</strong> (shift from 2.00 = " + (yA - 2).toFixed(2) + ")<br>" +
+      "&bull; <strong>Network B (&minus;5, 7)</strong> [||w||<sub>2</sub><sup>2</sup> = 74]: &ycirc; = <strong>" + yB.toFixed(2) + "</strong> (shift from 2.00 = <strong style='color:var(--core)'>" + (yB - 2).toFixed(2) + "</strong> &mdash; 7&times; more sensitive!)";
+  }
+  document.getElementById("slInstDelta").addEventListener("input", updateInstability);
+  updateInstability();
+
+  function updateL12() {
+    const t = parseFloat(document.getElementById("slL12T").value);
+    document.getElementById("l12TVal").textContent = t.toFixed(2);
+    const w = [0.25 * t, 0.75 - 0.25 * t, 0.25 * t];
+    const pred = w[0]*1 + w[1]*2 + w[2]*1;
+    const l2sq = w[0]*w[0] + w[1]*w[1] + w[2]*w[2];
+    const l1 = Math.abs(w[0]) + Math.abs(w[1]) + Math.abs(w[2]);
+    document.getElementById("l12Readout").innerHTML =
+      "Weight vector <var>w</var> = (<strong>" + w.map(function(v){return v.toFixed(3);}).join(", ") + "</strong>)<sup>T</sup> &nbsp;|&nbsp; Prediction <var>w</var><sup>T</sup><var>x</var> = <strong>" + pred.toFixed(2) + "</strong> (identical data loss!)<br>" +
+      "&bull; <strong>L<sub>2</sub><sup>2</sup> penalty (||w||<sub>2</sub><sup>2</sup>):</strong> <strong>" + l2sq.toFixed(4) + "</strong> (minimized at <var>t</var> = 1, spread across all 3 features)<br>" +
+      "&bull; <strong>L<sub>1</sub> penalty (||w||<sub>1</sub>):</strong> <strong>" + l1.toFixed(4) + "</strong> (minimized at <var>t</var> = 0, sparse 2 zeros!)";
+  }
+  document.getElementById("slL12T").addEventListener("input", updateL12);
+  updateL12();
+
+  // Sandbox 2: Inverted Dropout Simulator
+  const baseActs = [1.2, 0.8, 2.0, 0.6, 1.4, 1.0];
+  let dropMask = [1, 0, 1, 0, 1, 0];
+  function sampleMask(p) {
+    dropMask = baseActs.map(function() { return Math.random() >= p ? 1 : 0; });
+    if (p < 0.99 && dropMask.every(function(m) { return m === 0; })) dropMask[0] = 1;
+  }
+  function renderDropout() {
+    const p = parseFloat(document.getElementById("slDropP").value);
+    const scale = 1 / (1 - p);
+    document.getElementById("dropPVal").textContent = p.toFixed(2);
+    document.getElementById("dropScaleVal").textContent = scale.toFixed(2);
+    let rawSum = 0, trainSum = 0, kept = 0;
+    const html = baseActs.map(function(a, i) {
+      rawSum += a;
+      const keep = dropMask[i] === 1 && p < 1;
+      const out = keep ? a * scale : 0;
+      trainSum += out;
+      if (keep) kept++;
+      return '<div class="tensor-node' + (keep ? '' : ' dropped') + '"><strong>Unit h<sub>' + (i+1) + '</sub></strong><div class="tensor-shape">' + out.toFixed(2) + '</div><small>' + (keep ? 'orig ' + a.toFixed(1) + ' &times; ' + scale.toFixed(2) : 'DROPPED (0)') + '</small></div>';
+    }).join("");
+    document.getElementById("dropNodes").innerHTML = html;
+    document.getElementById("dropSummary").innerHTML =
+      "<strong>Kept units:</strong> " + kept + " / " + baseActs.length + " &nbsp;|&nbsp; <strong>Test-time sum (full net, no scaling):</strong> " + rawSum.toFixed(2) + " &nbsp;|&nbsp; <strong>Inverted-dropout training sum (this draw):</strong> " + trainSum.toFixed(2) + " (averages to " + rawSum.toFixed(2) + " across draws!).";
+  }
+  document.getElementById("slDropP").addEventListener("input", function() {
+    sampleMask(parseFloat(this.value));
+    renderDropout();
+  });
+  document.getElementById("dropSampleBtn").addEventListener("click", function() {
+    sampleMask(parseFloat(document.getElementById("slDropP").value));
+    renderDropout();
+  });
+  renderDropout();
+
+  // Sandbox 3: Learning Curve Diagnostic Quiz (Slides 95-98)
+  const curveCases = [
+    {
+      id: "good", title: "Plot A (Slide 95)", ans: "Good Fit",
+      tr: "M 18 16 Q 28 74, 48 78 L 175 78",
+      va: "M 18 36 Q 30 76, 48 79 L 175 79",
+      exp: "Good Fit! Both training (blue) and validation (red) losses drop quickly and converge together to the same low plateau."
+    },
+    {
+      id: "unconv", title: "Plot B (Slide 96)", ans: "Not Converged",
+      tr: "M 18 18 Q 105 26, 175 72",
+      va: "M 18 24 Q 105 34, 175 78",
+      exp: "Not Converged Yet! Both losses are still dropping smoothly at the final epoch — train for more epochs!"
+    },
+    {
+      id: "overfit", title: "Plot C (Slide 97)", ans: "Overfitting",
+      tr: "M 18 16 Q 34 62, 58 67 L 175 78",
+      va: "M 18 28 Q 34 66, 58 66 L 175 50",
+      exp: "Overfitting! Training loss keeps declining while validation loss rebounds upward — use regularization or early stopping."
+    },
+    {
+      id: "noisy", title: "Plot D (Slide 98)", ans: "Noisy Validation Set",
+      tr: "M 18 16 Q 32 62, 52 66 L 175 66",
+      va: "M 18 72 L 28 45 L 38 78 L 48 48 L 58 76 L 68 42 L 78 80 L 88 46 L 98 76 L 108 44 L 118 82 L 128 50 L 138 74 L 148 42 L 158 76 L 175 62",
+      exp: "Noisy Validation Loss! Smooth training loss paired with wildly oscillating validation loss indicates the validation set is probably too small."
+    }
+  ];
+  const curveOpts = ["Good Fit", "Not Converged", "Overfitting", "Noisy Validation Set"];
+  const cgGrid = document.getElementById("curveQuizGrid");
+  curveCases.forEach(function(cc) {
+    const div = document.createElement("div");
+    div.className = "curve-card";
+    div.innerHTML =
+      "<strong>" + cc.title + "</strong>" +
+      '<div class="svg-wrap"><svg viewBox="0 0 190 95" width="190" aria-label="' + cc.title + '">' +
+      '<line x1="16" y1="84" x2="180" y2="84" stroke="#64748b" stroke-width="1.5"/>' +
+      '<line x1="16" y1="10" x2="16" y2="84" stroke="#64748b" stroke-width="1.5"/>' +
+      '<path d="' + cc.tr + '" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>' +
+      '<path d="' + cc.va + '" fill="none" stroke="#dc2626" stroke-width="2.2"/>' +
+      '</svg></div>' +
+      '<div class="sanity-btns"></div><div class="sanity-feedback"></div>';
+    const btns = div.querySelector(".sanity-btns");
+    const fb = div.querySelector(".sanity-feedback");
+    curveOpts.forEach(function(opt) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn"; b.style.fontSize = "0.78rem"; b.style.padding = "5px 9px"; b.textContent = opt;
+      b.addEventListener("click", function() {
+        const ok = opt === cc.ans;
+        fb.className = "sanity-feedback " + (ok ? "ok" : "bad");
+        fb.textContent = (ok ? "Correct! " : "Not quite — ") + cc.exp;
+      });
+      btns.appendChild(b);
+    });
+    cgGrid.appendChild(div);
+  });
+
+  // Sandbox 4: Live BatchNorm Calculator (Slide 100)
+  function updateBN() {
+    const xs = [1,2,3,4].map(function(i) { return parseFloat(document.getElementById("bn" + i).value) || 0; });
+    const g = parseFloat(document.getElementById("bnG").value);
+    const b = parseFloat(document.getElementById("bnB").value);
+    document.getElementById("bnGVal").textContent = g.toFixed(2);
+    document.getElementById("bnBVal").textContent = b.toFixed(2);
+    const eps = 1e-5;
+    const mu = xs.reduce(function(s, v) { return s + v; }, 0) / xs.length;
+    const varB = xs.reduce(function(s, v) { return s + (v - mu)*(v - mu); }, 0) / xs.length;
+    const denom = Math.sqrt(varB + eps);
+    const xhat = xs.map(function(v) { return (v - mu) / denom; });
+    const ys = xhat.map(function(v) { return g * v + b; });
+    const outMean = ys.reduce(function(s, v) { return s + v; }, 0) / ys.length;
+    const outVar = ys.reduce(function(s, v) { return s + (v - outMean)*(v - outMean); }, 0) / ys.length;
+    document.getElementById("bnReadout").innerHTML =
+      "<strong>Batch Stats (across B = 4):</strong> &mu;<sub>B</sub> = <strong>" + mu.toFixed(3) + "</strong>, &nbsp; &sigma;<sub>B</sub><sup>2</sup> = <strong>" + varB.toFixed(3) + "</strong>, &nbsp; &radic;(&sigma;<sub>B</sub><sup>2</sup> + &epsilon;) = <strong>" + denom.toFixed(3) + "</strong><br>" +
+      "<strong>Normalized &xcirc;:</strong> <code>[" + xhat.map(function(v){return v.toFixed(3);}).join(", ") + "]</code> (mean = 0.000, var &approx; 1.000)<br>" +
+      "<strong>Rescaled output <var>y</var> = &gamma;&xcirc; + &beta;:</strong> <code>[" + ys.map(function(v){return v.toFixed(3);}).join(", ") + "]</code> (output mean = <strong>" + outMean.toFixed(3) + "</strong> = &beta;, output var &approx; <strong>" + outVar.toFixed(3) + "</strong> = &gamma;<sup>2</sup>)";
+  }
+  ["bn1","bn2","bn3","bn4","bnG","bnB"].forEach(function(id) { document.getElementById(id).addEventListener("input", updateBN); });
+  updateBN();
+
+  // Citation Modal & Dual Reference Drawer
+  const citeModal = document.getElementById("citeModal");
+  document.querySelectorAll(".cite-badge").forEach(function(badge) {
+    badge.addEventListener("click", function() {
+      const ref = REFS[badge.getAttribute("data-ref")];
+      if (!ref) return;
+      document.getElementById("citeTitle").innerHTML = ref.title;
+      document.getElementById("citeBody").innerHTML = "<p>" + ref.body + "</p>";
+      citeModal.classList.add("open");
+    });
+  });
+  document.getElementById("closeCiteModal").addEventListener("click", function() { citeModal.classList.remove("open"); });
+  citeModal.addEventListener("click", function(e) { if (e.target === citeModal) citeModal.classList.remove("open"); });
+
+  const refDrawer = document.getElementById("refDrawer");
+  const defsTab = document.getElementById("drawerDefsTab");
+  const symsTab = document.getElementById("drawerSymsTab");
+  const drawerSearch = document.getElementById("drawerSearch");
+
+  function renderDrawer(query) {
+    const q = (query || "").toLowerCase();
+    let dHtml = "";
+    Object.keys(REFS).forEach(function(k) {
+      const r = REFS[k];
+      if (!q || (r.title + " " + r.body).toLowerCase().indexOf(q) !== -1) {
+        dHtml += '<div class="ref-entry"><strong>' + r.title + '</strong><div style="margin-top:4px;">' + r.body + '</div></div>';
+      }
+    });
+    defsTab.innerHTML = dHtml || '<p>No matching definitions.</p>';
+
+    let sHtml = '<div class="table-scroll"><table><thead><tr><th>Symbol</th><th>Pronunciation</th><th>Type</th><th>Plain English</th></tr></thead><tbody>';
+    SYMBOLS.forEach(function(s) {
+      if (!q || (s.sym + " " + s.pron + " " + s.type + " " + s.desc).toLowerCase().indexOf(q) !== -1) {
+        sHtml += '<tr><td><code>' + s.sym + '</code></td><td>' + s.pron + '</td><td>' + s.type + '</td><td>' + s.desc + '</td></tr>';
+      }
+    });
+    sHtml += '</tbody></table></div>';
+    symsTab.innerHTML = sHtml;
+  }
+  renderDrawer("");
+  drawerSearch.addEventListener("input", function() { renderDrawer(drawerSearch.value); });
+
+  document.getElementById("tabDefsBtn").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("tabSymsBtn").classList.remove("active");
+    defsTab.style.display = "block"; symsTab.style.display = "none";
+  });
+  document.getElementById("tabSymsBtn").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("tabDefsBtn").classList.remove("active");
+    defsTab.style.display = "none"; symsTab.style.display = "block";
+  });
+  function openDrawer() { refDrawer.classList.add("open"); drawerSearch.focus(); }
+  function closeDrawer() { refDrawer.classList.remove("open"); }
+  document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+  document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+  refDrawer.addEventListener("click", function(e) { if (e.target === refDrawer) closeDrawer(); });
+
+  // Keyboard Shortcuts
+  document.addEventListener("keydown", function(e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
+      if (e.key === "Escape") { closeDrawer(); citeModal.classList.remove("open"); }
+      return;
+    }
+    if (e.key === "r" || e.key === "R") { e.preventDefault(); refDrawer.classList.contains("open") ? closeDrawer() : openDrawer(); }
+    else if (e.key === "n" || e.key === "N") { e.preventDefault(); toggleAllDecoders(); }
+    else if (e.key === "ArrowRight") { updateStepFocus(focusedStepIdx + 1); }
+    else if (e.key === "ArrowLeft") { updateStepFocus(focusedStepIdx - 1); }
+    else if (e.key === "h" || e.key === "H") {
+      const s = allSteps[focusedStepIdx];
+      if (s) s.querySelector(".step-reveal").classList.toggle("hidden-in-quiz");
+    }
+    else if (e.key === "Escape") { closeDrawer(); citeModal.classList.remove("open"); }
+  });
+})();
+</script>
+</body>
+</html>
