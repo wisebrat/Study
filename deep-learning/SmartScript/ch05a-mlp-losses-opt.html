@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch. 05A: MLPs II — Losses, Activations, Init &amp; Optimizers — Smarter Script</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-alt: #f0f4fa;
+    --border: #d8e1ee;
+    --text: #182230;
+    --muted: #536277;
+    --accent: #1d4ed8;
+    --accent-soft: #e0ebff;
+    --core: #b91c1c;
+    --core-bg: #fee2e2;
+    --proof: #6d28d9;
+    --proof-bg: #ede9fe;
+    --support: #0f766e;
+    --support-bg: #ccfbf1;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --bridge-bg: #eef2ff;
+    --bridge-border: #6366f1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1520;
+    --surface: #172031;
+    --surface-alt: #1f2b40;
+    --border: #2c3b55;
+    --text: #e8eef7;
+    --muted: #9eb0c9;
+    --accent: #60a5fa;
+    --accent-soft: #1d3557;
+    --core: #fca5a5;
+    --core-bg: #451a1a;
+    --proof: #c4b5fd;
+    --proof-bg: #2e1d52;
+    --support: #5eead4;
+    --support-bg: #133835;
+    --ok: #86efac;
+    --ok-bg: #143622;
+    --warn: #fcd34d;
+    --warn-bg: #422c0c;
+    --bridge-bg: #1e2340;
+    --bridge-border: #818cf8;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.62;
+  }
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px 15px 72px;
+  }
+  /* Strictly static (non-sticky) top navigation and control bar */
+  .top-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+  .nav-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+  .nav-links a:hover { border-color: var(--accent); }
+  h1 { margin: 0 0 4px; font-size: 1.55rem; line-height: 1.25; }
+  .subtitle { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active, .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .filter-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .filter-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .kbd-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  kbd {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8em;
+  }
+
+  .section-banner {
+    margin: 28px 0 14px;
+    padding: 10px 14px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 9px 9px 0;
+  }
+  .section-banner h2 { margin: 0; font-size: 1.22rem; }
+  .section-banner p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    transition: opacity 0.2s;
+  }
+  .concept-card.dimmed { opacity: 0.26; }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .card-title-wrap { flex: 1 1 280px; }
+  .slide-ref {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .card-head h3 { margin: 2px 0 0; font-size: 1.12rem; }
+  .head-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-style: normal;
+  }
+  .tag-core { background: var(--core-bg); color: var(--core); }
+  .tag-proof { background: var(--proof-bg); color: var(--proof); }
+  .tag-support { background: var(--support-bg); color: var(--support); }
+
+  .mastery-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .mastery-btn[data-state="redrill"] { background: var(--core-bg); color: var(--core); border-color: var(--core); }
+
+  .formal-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .formal-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .math-scroll { overflow-x: auto; padding: 4px 0; }
+  .math-display {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.04rem;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    display: inline-block;
+    min-width: fit-content;
+    margin: 4px 0;
+  }
+  var { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+  .cite-badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+  .cite-badge:hover { background: var(--accent); color: #fff; }
+
+  .decoder-toggle {
+    background: var(--surface);
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 38px;
+    margin-bottom: 10px;
+  }
+  .decoder-panel {
+    display: none;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+  .decoder-panel.open { display: block; }
+  .decoder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .decoder-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .decoder-item strong {
+    display: block;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .bridge-box {
+    background: var(--bridge-bg);
+    border: 1px solid var(--bridge-border);
+    border-left: 4px solid var(--bridge-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  .bridge-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--bridge-border);
+    margin-bottom: 3px;
+  }
+
+  .intuition-box, .example-box, .breaks-box, .grad-callout {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 0.93rem;
+  }
+  .intuition-box { background: var(--surface); }
+  .example-box { background: var(--surface-alt); }
+  .breaks-box { background: var(--warn-bg); border-color: var(--warn); }
+  .grad-callout { background: var(--proof-bg); border-color: var(--proof); }
+  .box-head {
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+  .breaks-box .box-head { color: var(--warn); }
+  .grad-callout .box-head { color: var(--proof); }
+
+  .proof-box {
+    border: 1px solid var(--proof);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--surface-alt);
+  }
+  .proof-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .proof-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin-bottom: 9px;
+  }
+  .proof-step.active-step { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .step-prompt { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .step-reveal { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .quiz-mode .step-reveal.hidden-in-quiz { display: none; }
+
+  .sanity-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+  .sanity-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .sanity-feedback {
+    display: none;
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    font-size: 0.89rem;
+  }
+  .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+  .sanity-feedback.bad { display: block; background: var(--core-bg); color: var(--core); }
+
+  .sandbox {
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--surface);
+  }
+  .tensor-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .tensor-node {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 9px;
+    padding: 10px;
+    text-align: center;
+  }
+  .tensor-shape {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--accent);
+    margin: 4px 0;
+  }
+  .slider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .slider-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+  .slider-box input[type="range"] {
+    width: 100%;
+    margin-top: 4px;
+    accent-color: var(--accent);
+  }
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin: 10px 0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-alt); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  .svg-wrap { width: 100%; overflow-x: auto; text-align: center; margin: 10px 0; }
+  svg { max-width: 100%; height: auto; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--surface-alt);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .mini-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 13px;
+    font-size: 0.9rem;
+  }
+  .mini-card strong { display: block; margin-bottom: 4px; color: var(--accent); }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 900;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .overlay.open { display: flex; justify-content: center; align-items: flex-start; }
+  .modal-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .drawer-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+  .ref-entry {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--surface-alt);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body class="quiz-mode">
+<div class="page">
+
+  <!-- Static Non-Sticky Header & Controls -->
+  <header class="top-bar">
+    <nav class="nav-links">
+      <a href="index.html">&larr; Course Hub</a>
+      <a href="ch04-multi-layer-nns-1.html">&larr; Prev: Ch. 04 MLPs I</a>
+      <a href="ch05b-mlp-reg-bn.html">Next: Ch. 05B MLPs II (Reg &amp; BatchNorm) &rarr;</a>
+    </nav>
+    <h1>Chapter 5A: Multilayer Feedforward Networks II &mdash; Losses, Activations, Init &amp; Optimizers</h1>
+    <p class="subtitle">Slides 1&ndash;62 &middot; University of Passau WS26/27 &middot; Adapted from A. Geiger (L04 Deep Neural Networks II &amp; L06 Optimization)</p>
+
+    <div class="controls">
+      <button class="btn active" id="modeToggle" type="button">Quiz Mode: ON</button>
+      <button class="btn" id="revealAllBtn" type="button">Reveal All Steps</button>
+      <button class="btn" id="resetAllBtn" type="button">Reset Steps</button>
+      <button class="btn" id="toggleDecodersBtn" type="button">Expand All Notation Decoders (N)</button>
+      <button class="btn" id="openDrawerBtn" type="button">Reference Handbook &amp; Glossary (R)</button>
+      <button class="btn" id="themeToggle" type="button">Light / Dark</button>
+    </div>
+
+    <div class="filter-row" id="priorityFilters">
+      <strong style="font-size:0.84rem;">Exam-Priority Filter:</strong>
+      <button class="filter-pill active" data-priority="all" type="button">All (13)</button>
+      <button class="filter-pill" data-priority="core" type="button">Core Exam</button>
+      <button class="filter-pill" data-priority="proof" type="button">Proof-Heavy</button>
+      <button class="filter-pill" data-priority="support" type="button">Supporting</button>
+    </div>
+
+    <div class="kbd-hint">
+      Shortcuts: <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> move proof focus &middot; <kbd>H</kbd> reveal focused step &middot; <kbd>N</kbd> toggle all Notation Decoders &middot; <kbd>R</kbd> Reference Drawer
+    </div>
+  </header>
+
+  <!-- ==================== SECTION 5.1 ==================== -->
+  <div class="section-banner">
+    <h2>5.1 Output Layers &amp; Loss Functions</h2>
+    <p>Slides 3&ndash;29 &middot; Maximum Likelihood design, Gaussian (L<sub>2</sub>) vs. Laplace (L<sub>1</sub>), Aleatoric Uncertainty, Mixture Density Networks, Categorical Cross-Entropy, Softmax stability, and Temperature.</p>
+  </div>
+
+  <!-- BLOCK 5a.1 -->
+  <article class="concept-card" data-id="c5a-1" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.1 &middot; Slides 4&ndash;12</div>
+        <h3>5.1.1 MLE Loss Design, Output Layers &amp; Regression Losses: Gaussian (L<sub>2</sub>) vs. Laplace (L<sub>1</sub>)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Probabilistic Output &amp; MLE Framework (Slides 4&ndash;12 &middot; A. Geiger 4.1)</div>
+      <ul>
+        <li><strong>Output Layer &amp; Loss Role (Slides 4&ndash;5, 7):</strong> The output layer computes the prediction <var>&ycirc;</var>; the loss &#x2112; measures the cost paid for discrepancy between <var>&ycirc;</var> and target <var>y</var>. For unconstrained continuous outputs (e.g., mean &mu; &isin; &Ropf;), the output layer is <strong>linear</strong> (no non-linearity); for constrained positive parameters (e.g., scale <var>b</var> &isin; &Ropf;<sup>+</sup>), apply a squashing/positivity function such as <code>ReLU</code> or <code>softplus</code>.</li>
+        <li><strong>Maximum Likelihood Principle (Slide 6):</strong> View the NN output as parameters of a probability distribution over <var>y</var><sub><var>i</var></sub> &mdash; removes manual cost-function guesswork (though not all useful losses come from MLE):
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>&wcirc;</var><sub>ML</sub> = argmax<sub><var>w</var></sub> <var>p</var><sub>model</sub>(<var>y</var> | <var>X</var>, <var>w</var>)
+              =<sub>i.i.d.</sub> argmax<sub><var>w</var></sub> &Pi;<sub><var>i</var>=1</sub><sup><var>N</var></sup> <var>p</var><sub>model</sub>(<var>y</var><sub><var>i</var></sub> | <var>x</var><sub><var>i</var></sub>, <var>w</var>)
+              = argmax<sub><var>w</var></sub> &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> log <var>p</var><sub>model</sub>(<var>y</var><sub><var>i</var></sub> | <var>x</var><sub><var>i</var></sub>, <var>w</var>)
+            </div>
+          </div>
+        </li>
+        <li><strong>Gaussian Assumption &rarr; Squared / L<sub>2</sub> Loss (Slides 8&ndash;10):</strong> NN <var>f</var><sub><var>w</var></sub>(<var>x</var>) predicts mean &mu; of <var>p</var>(<var>y</var> | <var>x</var>, <var>w</var>) = (2&pi;&sigma;<sup>2</sup>)<sup>&minus;1/2</sup> exp(&minus;(<var>y</var> &minus; <var>f</var><sub><var>w</var></sub>(<var>x</var>))<sup>2</sup> / (2&sigma;<sup>2</sup>)) with fixed &sigma;. Thin tails (<var>p</var>(<var>y</var>) &rarr; 0 fast) &rArr; <strong>penalizes outliers strongly</strong>!</li>
+        <li><strong>Laplace Assumption &rarr; Absolute / L<sub>1</sub> Loss (Slides 11&ndash;12):</strong> <var>p</var>(<var>y</var> | <var>x</var>, <var>w</var>) = (2<var>b</var>)<sup>&minus;1</sup> exp(&minus;|<var>y</var> &minus; <var>f</var><sub><var>w</var></sub>(<var>x</var>)| / <var>b</var>) with fixed <var>b</var> &gt; 0. <strong>"Fatter" tails</strong> &rArr; more robust to outliers!</li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: Gaussian p(y|x,w) &rarr; L_2 and Laplace p(y|x,w) &rarr; L_1</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "pee of why given ecks and double-you equals one over the square root of two pi sigma squared, times the exponential of minus why minus eff sub double-you of ecks quantity squared over two sigma squared"; "one over two bee times exp of minus absolute value of why minus myoo over bee."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>f</var><sub><var>w</var></sub>(<var>x</var>) &isin; &Ropf; (predicted location/mean &mu;); &sigma; &gt; 0 (Gaussian standard deviation); <var>b</var> &gt; 0 (Laplace scale parameter); <var>p</var>(<var>y</var> | <var>x</var>, <var>w</var>) &ge; 0 (probability density).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Assuming measurement noise is Gaussian makes MLE algebraically identical to minimizing squared errors (<var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) &minus; <var>y</var><sub><var>i</var></sub>)<sup>2</sup>; assuming heavier-tailed Laplace noise makes MLE identical to minimizing absolute errors |<var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) &minus; <var>y</var><sub><var>i</var></sub>|.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Do NOT confuse the <strong>L<sub>1</sub> / L<sub>2</sub> data loss</strong> (measured on prediction errors <var>&ycirc;</var> &minus; <var>y</var>, Slides 10&ndash;12) with <strong>L<sub>1</sub> / L<sub>2</sub> weight regularization</strong> (measured on weights <var>w</var>, Section 5.6 in Ch. 05B)! Also note &sigma; here is Gaussian std, NOT the sigmoid function!
+        </div>
+      </div>
+    </div>
+
+    <!-- Forward Proofs: Gaussian -> L2 and Laplace -> L1 (Slides 10 & 12) -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Proofs: Gaussian MLE &rArr; L<sub>2</sub> Loss &amp; Laplace MLE &rArr; L<sub>1</sub> Loss (Slides 10, 12)</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Strategy Checkpoint: Starting from &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> log <var>p</var><sub>model</sub>(<var>y</var><sub><var>i</var></sub> | <var>x</var><sub><var>i</var></sub>, <var>w</var>), which terms can be dropped inside <code>argmax_w</code> when &sigma; (or <var>b</var>) is a fixed constant?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <strong>Strategy:</strong> Expand log(const &middot; exp(&minus;term)) = log(const) &minus; term; drop additive constants independent of <var>w</var> and positive constant factors (like 1/(2&sigma;<sup>2</sup>) or 1/<var>b</var>) since neither changes <code>argmax_w</code>; finally negate <code>argmax</code> into <code>argmin</code>.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 1 (Gaussian &rarr; L<sub>2</sub>, Slide 10): Take the log of the Gaussian density and simplify inside <code>argmax_w</code>.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <var>&wcirc;</var><sub>ML</sub> = argmax<sub><var>w</var></sub> &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> [ &minus;(1/2) log(2&pi;&sigma;<sup>2</sup>) &minus; (1/(2&sigma;<sup>2</sup>)) (<var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) &minus; <var>y</var><sub><var>i</var></sub>)<sup>2</sup> ]<br>
+          Drop constant &minus;(1/2) log(2&pi;&sigma;<sup>2</sup>) and positive factor 1/(2&sigma;<sup>2</sup>):<br>
+          = argmax<sub><var>w</var></sub> &minus;&Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> (<var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) &minus; <var>y</var><sub><var>i</var></sub>)<sup>2</sup> = <strong>argmin<sub><var>w</var></sub> &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> (<var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) &minus; <var>y</var><sub><var>i</var></sub>)<sup>2</sup></strong> (L<sub>2</sub> Loss).
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2 (Laplace &rarr; L<sub>1</sub>, Slide 12): Apply the exact same forward steps to <var>p</var>(<var>y</var>) = (2<var>b</var>)<sup>&minus;1</sup> exp(&minus;|<var>y</var> &minus; <var>f</var><sub><var>w</var></sub>(<var>x</var>)| / <var>b</var>).</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <var>&wcirc;</var><sub>ML</sub> = argmax<sub><var>w</var></sub> [ &minus;&Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> log(2<var>b</var>) &minus; &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> (1/<var>b</var>)|<var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) &minus; <var>y</var><sub><var>i</var></sub>| ]<br>
+          Drop constant log(2<var>b</var>) and positive scale 1/<var>b</var>, then flip sign:<br>
+          = <strong>argmin<sub><var>w</var></sub> &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> |<var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) &minus; <var>y</var><sub><var>i</var></sub>|</strong> (L<sub>1</sub> Loss).
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 5a.2 -->
+  <article class="concept-card" data-id="c5a-2" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.1 &middot; Slides 13&ndash;15</div>
+        <h3>5.1.2 Aleatoric Uncertainty Loss &amp; Mixture Density Networks (MDNs)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Beyond Fixed-Variance Point Predictions (Slides 13&ndash;15 &middot; Kendall &amp; Gal, NIPS 2017)</div>
+      <ul>
+        <li><strong>Aleatoric Uncertainty Loss (Slides 13&ndash;14):</strong> Instead of fixing Laplace scale <var>b</var> globally, let the neural network output <em>two</em> heads per input <var>x</var>: mean prediction <var>f</var><sub><var>w</var></sub>(<var>x</var>) and input-dependent positive uncertainty <var>g</var><sub><var>w</var></sub>(<var>x</var>) &gt; 0. Now log(2<var>g</var><sub><var>w</var></sub>(<var>x</var>)) depends on <var>w</var> and <strong>cannot be dropped</strong>:
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>&wcirc;</var><sub>ML</sub> = argmax<sub><var>w</var></sub> [ &minus;&Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> log(2 <var>g</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>)) &minus; &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> (1 / <var>g</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>)) |<var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) &minus; <var>y</var><sub><var>i</var></sub>| ]
+            </div>
+          </div>
+          <em>Vision Example (Slide 14, Kendall &amp; Gal 2017):</em> In street-scene semantic segmentation, predicted aleatoric uncertainty lights up along thin object boundaries, poles, and distant/occluded tree canopies!
+        </li>
+        <li><strong>Mixture Density Networks (MDNs &mdash; Slide 15):</strong> Model <strong>multi-modal distributions</strong> ("it is either this or that!") using <var>M</var> weighted mixture components &pi;<sub><var>m</var></sub> (e.g., &pi;<sub>1</sub> = 0.6 at &minus;2.5, &pi;<sub>2</sub> = 0.4 at +2.5), each with its own learned location <var>f</var><sub><var>w</var></sub><sup>(<var>m</var>)</sup>(<var>x</var>) and scale <var>g</var><sub><var>w</var></sub><sup>(<var>m</var>)</sup>(<var>x</var>):
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>p</var><sub>model</sub>(<var>y</var> | <var>x</var>, <var>w</var>) = &Sigma;<sub><var>m</var>=1</sub><sup><var>M</var></sup> &pi;<sub><var>m</var></sub> &middot; [ 1 / (2 <var>g</var><sub><var>w</var></sub><sup>(<var>m</var>)</sup>(<var>x</var>)) ] exp( &minus;|<var>y</var> &minus; <var>f</var><sub><var>w</var></sub><sup>(<var>m</var>)</sup>(<var>x</var>)| / <var>g</var><sub><var>w</var></sub><sup>(<var>m</var>)</sup>(<var>x</var>) )
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: Uncertainty Loss &amp; MDN Mixture Weights &pi;_m</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "minus sum of log two gee sub double-you of ecks sub eye, minus sum of one over gee sub double-you of ecks sub eye times absolute eff minus why"; "sum from em equals one to big em of pi sub em times component density em."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>f</var><sub><var>w</var></sub>(<var>x</var>) &isin; &Ropf; (predicted value); <var>g</var><sub><var>w</var></sub>(<var>x</var>) &isin; &Ropf;<sup>+</sup> (predicted positive noise/uncertainty scale, enforced via softplus/exp); &pi;<sub><var>m</var></sub> &isin; [0, 1] with &Sigma;<sub><var>m</var></sub> &pi;<sub><var>m</var></sub> = 1 (mixture weights, enforced via softmax).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          In the Uncertainty Loss, the two terms play tug-of-war: on noisy inputs where |<var>f</var> &minus; <var>y</var>| is unavoidably large, the network can reduce the second term by predicting larger uncertainty <var>g</var><sub><var>w</var></sub>(<var>x</var>), while the first term &minus;log(2<var>g</var><sub><var>w</var></sub>(<var>x</var>)) stops it from cheating by predicting infinite uncertainty everywhere!
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Do NOT confuse &pi;<sub><var>m</var></sub> (learnable mixture probabilities summing to 1) with the mathematical constant &pi; &approx; 3.14159! Also note <em>aleatoric</em> uncertainty means inherent irreducible data/sensor noise (distinct from epistemic/model uncertainty).
+        </div>
+      </div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? You Fit a Single-Modal L<sub>2</sub> Loss to a Multi-Modal Target</div>
+      Imagine predicting a car's next turn at a T-junction: 50% of drivers go left (&minus;2.5) and 50% go right (+2.5). A single Gaussian L<sub>2</sub> model minimizes squared error by predicting the <strong>average = 0</strong> &mdash; driving straight into the wall! A Mixture Density Network assigns probability peaks to BOTH &minus;2.5 and +2.5!
+    </div>
+  </article>
+
+  <!-- BLOCK 5a.3 -->
+  <article class="concept-card" data-id="c5a-3" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.1 &middot; Slides 16&ndash;25</div>
+        <h3>5.1.3 Multiclass Classification: One-Hot Vectors, Cross-Entropy Loss &amp; Softmax</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Categorical MLE, Cross-Entropy &amp; Softmax (Slides 16&ndash;25 &middot; A. Geiger 4.1)</div>
+      <ul>
+        <li><strong>One-Hot Vector &amp; Categorical Distribution (Slides 18&ndash;19):</strong> Encode true class <var>c</var> &isin; {1, &hellip;, <var>C</var>} as binary vector <var>y</var> = (0, &hellip;, 0, 1, 0, &hellip;, 0)<sup>T</sup> &isin; {0, 1}<sup><var>C</var></sup> with <var>y</var><sub><var>c</var></sub> = 1 and <var>y</var><sub><var>k</var></sub> = 0 (<var>k</var> &ne; <var>c</var>). Compact categorical probability: <var>p</var>(<var>y</var>) = &Pi;<sub><var>c</var>=1</sub><sup><var>C</var></sup> &mu;<sub><var>c</var></sub><sup><var>y</var><sub><var>c</var></sub></sup>.</li>
+        <li><strong>Cross-Entropy (CE) Loss via Categorical MLE (Slide 20):</strong>
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>&wcirc;</var><sub>ML</sub> = argmax<sub><var>w</var></sub> &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> log &Pi;<sub><var>c</var>=1</sub><sup><var>C</var></sup> <var>f</var><sub><var>w</var></sub><sup>(<var>c</var>)</sup>(<var>x</var><sub><var>i</var></sub>)<sup><var>y</var><sub><var>i</var>,<var>c</var></sub></sup>
+              = argmin<sub><var>w</var></sub> &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> &Sigma;<sub><var>c</var>=1</sub><sup><var>C</var></sup> &minus;<var>y</var><sub><var>i</var>,<var>c</var></sub> log <var>f</var><sub><var>w</var></sub><sup>(<var>c</var>)</sup>(<var>x</var><sub><var>i</var></sub>)
+            </div>
+          </div>
+        </li>
+        <li><strong>Softmax Output Function (Slide 21):</strong> Element-wise sigmoid gives (1) <var>f</var><sub><var>w</var></sub><sup>(<var>c</var>)</sup>(<var>x</var>) &isin; [0, 1], but NOT (2) &Sigma;<sub><var>c</var>=1</sub><sup><var>C</var></sup> <var>f</var><sub><var>w</var></sub><sup>(<var>c</var>)</sup>(<var>x</var>) = 1. Softmax guarantees <strong>both</strong> from raw affine scores (logits) <var>s</var> = (<var>s</var><sub>1</sub>, &hellip;, <var>s</var><sub><var>C</var></sub>)<sup>T</sup>:
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>f</var><sub><var>w</var></sub><sup>(<var>c</var>)</sup>(<var>x</var>) = softmax(<var>s</var>)<sub><var>c</var></sub> = exp(<var>s</var><sub><var>c</var></sub>) / &Sigma;<sub><var>k</var>=1</sub><sup><var>C</var></sup> exp(<var>s</var><sub><var>k</var></sub>)
+              &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+              log <var>f</var><sub><var>w</var></sub><sup>(<var>c</var>)</sup>(<var>x</var>) = <var>s</var><sub><var>c</var></sub> &minus; log &Sigma;<sub><var>k</var>=1</sub><sup><var>C</var></sup> exp(<var>s</var><sub><var>k</var></sub>)
+            </div>
+          </div>
+        </li>
+        <li><strong>Log-Softmax Intuition (Slides 22&ndash;23):</strong> First term <var>s</var><sub><var>c</var></sub> pushes the true class's score UP; second term &minus;log &Sigma;<sub><var>k</var></sub> exp(<var>s</var><sub><var>k</var></sub>) &approx; &minus;max<sub><var>k</var></sub> <var>s</var><sub><var>k</var></sub> pushes all scores DOWN, <strong>strongly penalizing the most active incorrect class</strong>! When <var>s</var><sub><var>c</var></sub> is already the largest score (e.g., Slide 23: <var>s</var><sub>3</sub> = 4, log&Sigma;exp = 4.06 &rArr; 4 &minus; 4.06 &approx; 0 vs. true <var>c</var>=2 with <var>s</var><sub>2</sub>=1: 1 &minus; 4.06 &approx; &minus;3), both terms nearly cancel so well-classified samples contribute little cost.</li>
+        <li><strong>Soft-Arg-Max &amp; Overparameterization (Slides 24&ndash;25):</strong> Predicting <var>C</var> scores overparameterizes the distribution (only <var>C</var> &minus; 1 degrees of freedom needed, though <var>C</var> scores are simpler in practice). Softmax is really a continuous, differentiable <strong>"soft argmax"</strong> (approximating one-hot argmax).</li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: softmax(s)_c and Log-Sum-Exp Approximation</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "log eff sub double-you superscript cee of ecks equals ess sub cee minus log of the sum over kay from one to big cee of exp of ess sub kay."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>s</var> &isin; &Ropf;<sup><var>C</var></sup> (vector of raw unbounded class scores / logits); softmax(<var>s</var>) &isin; (0, 1)<sup><var>C</var></sup> (probability vector summing to 1); <var>y</var> &isin; {0, 1}<sup><var>C</var></sup> (one-hot vector).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Exponentiate every score so all entries become strictly positive (and big scores dominate dramatically), then divide by their total sum so they form a valid discrete probability distribution.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Notice the crucial naming quirk (Slide 25): <code>log &Sigma; exp(s_k)</code> is the smooth approximation to <strong>max(s)</strong>, whereas <code>softmax(s)</code> is the smooth approximation to <strong>one-hot argmax(s)</strong>!
+        </div>
+      </div>
+    </div>
+
+    <!-- Forward Proof: 2-Class Softmax = Sigmoid (Slide 24) & Shift Invariance (Slide 26) -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Proofs: (A) Softmax Generalizes Sigmoid &amp; (B) Shift Invariance (Slides 24, 26)</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Proof A (Slide 24): Set <var>C</var> = 2 and fix one redundant degree of freedom <var>x</var><sub>2</sub> = 0 in softmax(<var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>). Divide numerator and denominator by exp(<var>x</var><sub>1</sub>).</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          softmax(<var>x</var><sub>1</sub>, 0) = ( exp(<var>x</var><sub>1</sub>)/(exp(<var>x</var><sub>1</sub>)+1), &nbsp; 1/(exp(<var>x</var><sub>1</sub>)+1) )<br>
+          Multiply top and bottom of component 1 by exp(&minus;<var>x</var><sub>1</sub>): 1 / (1 + exp(&minus;<var>x</var><sub>1</sub>)) = <strong>&sigma;(<var>x</var><sub>1</sub>)</strong>, and component 2 = 1 &minus; &sigma;(<var>x</var><sub>1</sub>). Thus softmax is the exact multi-class generalization of logistic sigmoid!
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Proof B (Slide 26): Prove that adding any constant scalar <var>c</var> &isin; &Ropf; to every coordinate leaves softmax unchanged: softmax(<var>x</var> + <var>c</var>) = softmax(<var>x</var>).</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          For any class <var>j</var>: exp(<var>x</var><sub><var>j</var></sub> + <var>c</var>) / &Sigma;<sub><var>k</var></sub> exp(<var>x</var><sub><var>k</var></sub> + <var>c</var>) = [ exp(<var>c</var>) exp(<var>x</var><sub><var>j</var></sub>) ] / [ exp(<var>c</var>) &Sigma;<sub><var>k</var></sub> exp(<var>x</var><sub><var>k</var></sub>) ] = exp(<var>x</var><sub><var>j</var></sub>) / &Sigma;<sub><var>k</var></sub> exp(<var>x</var><sub><var>k</var></sub>) = <strong>softmax(<var>x</var>)<sub><var>j</var></sub></strong>!
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 5a.4 -->
+  <article class="concept-card" data-id="c5a-4" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.1 &middot; Slides 26&ndash;29</div>
+        <h3>5.1.4 Softmax Numerical Stability, Worked CE Table &amp; Temperature Scaling</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Stable Softmax, Summary Rule &amp; Temperature (Slides 26&ndash;29)</div>
+      <ul>
+        <li><strong>Numerically Stable Softmax (Slide 26):</strong> Choose shift <var>c</var> = &minus;max<sub><var>k</var>=1..<var>C</var></sub> <var>x</var><sub><var>k</var></sub>:
+          <div class="math-scroll">
+            <div class="math-display">
+              softmax(<var>x</var>) = softmax(<var>x</var> &minus; max<sub><var>k</var>=1..<var>C</var></sub> <var>x</var><sub><var>k</var></sub>)
+            </div>
+          </div>
+          Ensures largest exponent argument is 0 (exp(0) = 1), preventing floating-point overflow (<code>NaN</code>) even when raw logits are huge (e.g., 1000)! Illustrates again that softmax depends strictly on <strong>differences</strong> between scores.
+        </li>
+        <li><strong>2 Classes vs. <var>C</var> &gt; 2 Classes (Slide 28):</strong> For 2 classes: predict 1 logit + sigmoid (or 2 logits + softmax) with BCE. For <var>C</var> &gt; 2 classes: predict <var>C</var> scores + softmax + Cross-Entropy loss.</li>
+        <li><strong>Temperature-Scaled Softmax (Slide 29):</strong>
+          <div class="math-scroll">
+            <div class="math-display">
+              softmax<sub><var>T</var></sub>(<var>x</var>)<sub><var>c</var></sub> = exp(<var>x</var><sub><var>c</var></sub> / <var>T</var>) / &Sigma;<sub><var>k</var>=1</sub><sup><var>C</var></sup> exp(<var>x</var><sub><var>k</var></sub> / <var>T</var>)
+            </div>
+          </div>
+          <strong><var>T</var> &gt; 1:</strong> smooths probabilities, reducing confidence (more random/creative in LLMs); <strong><var>T</var> &lt; 1:</strong> sharpens probabilities, increasing confidence (closer to greedy argmax); <strong><var>T</var> = 1:</strong> standard softmax.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Interactive Sandbox 1: Slide 27 Softmax + CE + Temperature Lab -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Deep Learning Sandbox 1: Live Softmax, Temperature <var>T</var> &amp; Cross-Entropy Calculator (Slides 26&ndash;29)</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Load any of Slide 27's 4 training samples or slide the 4 logits &amp; Temperature <var>T</var> to watch softmax probabilities and CE loss update in real time:</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn active sm-preset" data-s="3,1,-1,-1" data-y="0" type="button">Slide 27 #1 (y=1, CE=0.16)</button>
+        <button class="btn sm-preset" data-s="3,3,1,0" data-y="1" type="button">Slide 27 #2 (y=2, CE=0.78)</button>
+        <button class="btn sm-preset" data-s="1,1,1,1" data-y="2" type="button">Slide 27 #3 (y=3, CE=1.39)</button>
+        <button class="btn sm-preset" data-s="3,2,3,-1" data-y="3" type="button">Slide 27 #4 (y=4, CE=4.87!)</button>
+      </div>
+      <div class="slider-grid">
+        <div class="slider-box">Score <var>s</var><sub>1</sub> = <strong id="smV0">3.0</strong><input id="smS0" type="range" min="-4" max="6" step="0.5" value="3"></div>
+        <div class="slider-box">Score <var>s</var><sub>2</sub> = <strong id="smV1">1.0</strong><input id="smS1" type="range" min="-4" max="6" step="0.5" value="1"></div>
+        <div class="slider-box">Score <var>s</var><sub>3</sub> = <strong id="smV2">-1.0</strong><input id="smS2" type="range" min="-4" max="6" step="0.5" value="-1"></div>
+        <div class="slider-box">Score <var>s</var><sub>4</sub> = <strong id="smV3">-1.0</strong><input id="smS3" type="range" min="-4" max="6" step="0.5" value="-1"></div>
+        <div class="slider-box">Temperature <var>T</var> = <strong id="smTV">1.00</strong><input id="smT" type="range" min="0.2" max="4.0" step="0.1" value="1.0"></div>
+      </div>
+      <div id="smOutput" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 5.2 ==================== -->
+  <div class="section-banner">
+    <h2>5.2 Activation Functions</h2>
+    <p>Slides 30&ndash;40 &middot; Sigmoid &amp; tanh saturation/zig-zag problems, ReLU &amp; Dead ReLUs, Leaky ReLU, PReLU, ELU, and practical rules of thumb.</p>
+  </div>
+
+  <!-- BLOCK 5a.5 -->
+  <article class="concept-card" data-id="c5a-5" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.2 &middot; Slides 31&ndash;36</div>
+        <h3>5.2.1 Sigmoid &amp; tanh Activations: Vanishing Gradients &amp; Non-Zero-Centered Zig-Zag</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Saturating Activations &amp; Their Two Core Pathologies (Slides 31&ndash;36 &middot; A. Geiger 4.2)</div>
+      <p>Hidden layer <var>h</var><sub><var>i</var></sub> = <var>g</var>(<var>A</var><sub><var>i</var></sub><var>h</var><sub><var>i</var>&minus;1</sub> + <var>b</var><sub><var>i</var></sub>), where non-linear <var>g</var> is applied element-wise (need not be differentiable everywhere to train).</p>
+      <ul>
+        <li><strong>Logistic Sigmoid (Slide 32):</strong> <var>g</var>(<var>x</var>) = 1 / (1 + exp(&minus;<var>x</var>)) &isin; [0, 1] (neuroscience firing-rate analogy). <strong>Three problems:</strong> (1) Saturation kills gradients (&rarr; <em>Vanishing Gradient</em>), (2) Outputs are <strong>not zero-centered</strong> (always positive &rarr; bias &amp; zig-zag updates in later layers), (3) Computationally costly (<code>exp</code>).</li>
+        <li><strong>Hyperbolic Tangent &mdash; tanh (Slide 33):</strong> tanh(<var>x</var>) = sinh(<var>x</var>)/cosh(<var>x</var>) = (<var>e</var><sup><var>x</var></sup> &minus; <var>e</var><sup>&minus;<var>x</var></sup>) / (<var>e</var><sup><var>x</var></sup> + <var>e</var><sup>&minus;<var>x</var></sup>) &isin; [&minus;1, +1]. Fixes zero-centering (symmetric around 0), but <strong>still suffers vanishing gradients</strong> when saturated and is computationally costly. Today used mainly in <strong>Recurrent Neural Networks (RNNs)</strong>.</li>
+        <li><strong>Sigmoid Problem 1 &mdash; Saturation (Slide 34):</strong> When pre-activation <var>x</var> &lt; &minus;10 or <var>x</var> &gt; 10, <var>g</var>'(<var>x</var>) &approx; 0 &rArr; downstream gradient &part;&#x2112;/&part;<var>x</var> = (&part;&#x2112;/&part;<var>g</var>)(&part;<var>g</var>/&part;<var>x</var>) &approx; 0 &rArr; <strong>no learning!</strong></li>
+      </ul>
+    </div>
+
+    <!-- Forward Proof of Sigmoid Non-Zero-Centered Zig-Zag (Slides 35-36) -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Proof: Why Sigmoid Forces Same-Sign Weight Gradients (Zig-Zagging &mdash; Slides 35&ndash;36)</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Strategy Checkpoint: Consider a hidden neuron in layer &ell; &ge; 2 computing <var>z</var> = &Sigma;<sub><var>i</var></sub> <var>a</var><sub><var>i</var></sub><var>x</var><sub><var>i</var></sub> + <var>b</var> and output <var>g</var>(<var>z</var>), where all inputs <var>x</var><sub><var>i</var></sub> came from a previous sigmoid layer. What is the sign of every <var>x</var><sub><var>i</var></sub> and of &part;<var>g</var>/&part;<var>z</var>?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <strong>Strategy:</strong> Expand &part;&#x2112;/&part;<var>a</var><sub><var>i</var></sub> by the chain rule and inspect the signs of its three scalar factors.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 1: Write &part;&#x2112;/&part;<var>a</var><sub><var>i</var></sub> by the chain rule for a single training example.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          &part;&#x2112;/&part;<var>a</var><sub><var>i</var></sub> = (&part;&#x2112;/&part;<var>g</var>) &middot; (&part;<var>g</var>/&part;<var>z</var>) &middot; (&part;<var>z</var>/&part;<var>a</var><sub><var>i</var></sub>) = <strong>(&part;&#x2112;/&part;<var>g</var>) &middot; (&part;<var>g</var>/&part;<var>z</var>) &middot; <var>x</var><sub><var>i</var></sub></strong>.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2: Check the signs of (&part;<var>g</var>/&part;<var>z</var>) and <var>x</var><sub><var>i</var></sub> for every weight index <var>i</var>.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          1. Because &sigma; is strictly increasing, &part;<var>g</var>/&part;<var>z</var> = &sigma;(<var>z</var>)(1&minus;&sigma;(<var>z</var>)) <strong>&gt; 0</strong>.<br>
+          2. Because <var>x</var><sub><var>i</var></sub> is the output of a previous sigmoid neuron, <var>x</var><sub><var>i</var></sub> <strong>&gt; 0</strong> for ALL <var>i</var>!<br>
+          3. The upstream scalar (&part;&#x2112;/&part;<var>g</var>) is the <em>same single number</em> shared by every weight <var>a</var><sub><var>i</var></sub> entering that neuron!
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 3: Conclude what happens to the allowed update vector (&Delta;<var>a</var><sub>1</sub>, &Delta;<var>a</var><sub>2</sub>) on Slide 36.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          Every &part;&#x2112;/&part;<var>a</var><sub><var>i</var></sub> takes the exact same sign as (&part;&#x2112;/&part;<var>g</var>): either <strong>all weights increase together (+, +)</strong> or <strong>all weights decrease together (&minus;, &minus;)</strong>! If the true optimum lies in the (+, &minus;) direction, SGD must take an inefficient <strong>zig-zag path</strong> (Slide 36). (Mini-batches partially help because different samples can have opposite signs of &part;&#x2112;/&part;<var>g</var>!)
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 5a.6 -->
+  <article class="concept-card" data-id="c5a-6" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.2 &middot; Slides 37&ndash;40</div>
+        <h3>5.2.2 The ReLU Family (ReLU, Dead ReLUs, Leaky ReLU, PReLU, ELU) &amp; Rules of Thumb</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Modern Activation Functions &amp; Selection Guide (Slides 37&ndash;40 &middot; A. Geiger 4.2)</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Activation</th><th>Formula <var>g</var>(<var>x</var>)</th><th>Pros</th><th>Cons / Risks</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ReLU</strong> (Slide 37)</td><td>max(0, <var>x</var>)</td><td>No saturation for <var>x</var> &gt; 0; fast convergence; very cheap</td><td>Not zero-centered; <strong>Dead ReLUs</strong> (0 gradient for <var>x</var> &lt; 0 &rArr; permanently stuck!)</td></tr>
+            <tr><td><strong>Leaky ReLU</strong> (Slide 38)</td><td>max(0.01<var>x</var>, <var>x</var>)</td><td>No saturation; fast; cheap; small 0.01 slope &rArr; <strong>no dead ReLUs</strong></td><td>Not zero-centered; slope 0.01 is arbitrary</td></tr>
+            <tr><td><strong>Parametric ReLU (PReLU)</strong> (Slide 39)</td><td>max(&alpha;<var>x</var>, <var>x</var>)</td><td>Learns optimal negative slope &alpha; from data</td><td>Adds extra learnable parameters</td></tr>
+            <tr><td><strong>ELU</strong> (Slide 39)</td><td><var>x</var> if <var>x</var>&gt;0; &nbsp; &alpha;(exp(<var>x</var>)&minus;1) if <var>x</var>&le;0</td><td>Smooth near 0; closer to zero-centered; robustness</td><td>Uses <code>exp</code> (slower than ReLU)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Practical Rules of Thumb (Slide 40):</strong> Best activation is often found by trial-and-error &bull; <strong>Use ReLU by default</strong> &bull; Try Leaky ReLU / ELU for potential extra gain &bull; <strong>Prefer tanh over sigmoid</strong> (tanh is used in recurrent models).</p>
+    </div>
+
+    <!-- Interactive Sandbox 2: Activation Function & Derivative Explorer -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Deep Learning Sandbox 2: Activation Function &amp; Local Gradient Explorer (Slides 32&ndash;39)</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn active act-btn" data-act="relu" type="button">ReLU</button>
+        <button class="btn act-btn" data-act="lrelu" type="button">Leaky ReLU (0.01)</button>
+        <button class="btn act-btn" data-act="prelu" type="button">PReLU (&alpha;=0.2)</button>
+        <button class="btn act-btn" data-act="elu" type="button">ELU (&alpha;=1)</button>
+        <button class="btn act-btn" data-act="sigmoid" type="button">Sigmoid</button>
+        <button class="btn act-btn" data-act="tanh" type="button">tanh</button>
+      </div>
+      <div class="slider-box" style="max-width:340px;">
+        Pre-activation <var>x</var> = <strong id="actXVal">-3.0</strong>
+        <input id="slActX" type="range" min="-8" max="8" step="0.25" value="-3.0">
+      </div>
+      <div class="svg-wrap">
+        <svg id="actSvg" viewBox="0 0 480 185" width="480" aria-label="Activation function and derivative plot"></svg>
+      </div>
+      <div id="actReadout" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? A Large Gradient Step Knocks a ReLU Neuron Permanently Negative</div>
+      If a large learning rate pushes a neuron's bias <var>b</var> very negative so that <var>w</var><sup>T</sup><var>x</var> + <var>b</var> &lt; 0 for <em>every</em> training sample, ReLU outputs <code>0</code> with local gradient <code>0</code> forever &mdash; that neuron is a <strong>Dead ReLU</strong> and will never recover during training!
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 5.3 ==================== -->
+  <div class="section-banner">
+    <h2>5.3 Data Preprocessing &amp; Weight Initialization</h2>
+    <p>Slides 41&ndash;50 &middot; Zero-centering, normalization, decorrelation/whitening, constant/small/large init failure modes, and Xavier vs. He initialization.</p>
+  </div>
+
+  <!-- BLOCK 5a.7 -->
+  <article class="concept-card" data-id="c5a-7" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.3 &middot; Slides 42&ndash;44</div>
+        <h3>5.3.1 Data Preprocessing: Zero-Centering, Normalization, Decorrelation &amp; Whitening</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Input Preprocessing Transforms (Slides 42&ndash;44 &middot; A. Geiger 4.3)</div>
+      <p><strong>Standard Preprocessing ("Subtract the mean and divide by standard deviation" &mdash; Slide 42):</strong></p>
+      <div class="math-scroll">
+        <div class="math-display">
+          Zero-center: &nbsp; <var>x</var><sub><var>i</var>,<var>j</var></sub> &larr; <var>x</var><sub><var>i</var>,<var>j</var></sub> &minus; &mu;<sub><var>j</var></sub>, &nbsp; &mu;<sub><var>j</var></sub> = (1/<var>N</var>) &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> <var>x</var><sub><var>i</var>,<var>j</var></sub>
+          &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          Normalize: &nbsp; <var>x</var><sub><var>i</var>,<var>j</var></sub> &larr; <var>x</var><sub><var>i</var>,<var>j</var></sub> / &sigma;<sub><var>j</var></sub>, &nbsp; &sigma;<sub><var>j</var></sub><sup>2</sup> = (1/<var>N</var>) &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> (<var>x</var><sub><var>i</var>,<var>j</var></sub> &minus; &mu;<sub><var>j</var></sub>)<sup>2</sup>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Less Common Transforms (Slide 43):</strong>
+          <strong>Decorrelation:</strong> rotate data by multiplying with eigenvectors of the covariance matrix (aligning principal axes).
+          <strong>Whitening:</strong> additionally divide by square roots of covariance eigenvalues (turning elongated ellipse into an isotropic unit circle). Specialized preprocessing also exists for images, text, etc.
+        </li>
+        <li><strong>Why Preprocessing Helps (Slide 44):</strong> When data lies far from the origin, a tiny rotation of the weight vector swings the decision boundary wildly across the cluster! Zero-centering yields <strong>lower sensitivity to weight changes</strong> and <strong>faster convergence</strong> (and remember <button class="cite-badge" data-ref="leak-rule" type="button">Ch. 02 Leakage Rule</button>: fit &mu;<sub><var>j</var></sub>, &sigma;<sub><var>j</var></sub> on <em>training data only</em>!).</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- BLOCK 5a.8 -->
+  <article class="concept-card" data-id="c5a-8" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.3 &middot; Slides 45&ndash;47</div>
+        <h3>5.3.2 Three Weight Initialization Failure Modes: Constant, Too Small, Too Large</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">How Naive Initializations Break Gradient Flow (Slides 45&ndash;47 &middot; A. Geiger 4.3)</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Naive Initialization</th><th>What Happens in Forward Pass</th><th>What Breaks in Backward Pass</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. All Constants (e.g., all 0s &mdash; Slide 45)</strong></td><td>Every neuron in a layer computes the exact same output.</td><td>Every neuron receives the <strong>exact same gradient &amp; update</strong> (symmetry never breaks) &rArr; learning fails!</td></tr>
+            <tr><td><strong>2. Small Random &mathcal;N(0, &sigma;=0.01) (Slide 46)</strong></td><td>Activations shrink exponentially toward <strong>0</strong> in deeper layers.</td><td>Weight gradient &part;&#x2112;/&part;<var>a</var><sub><var>i</var></sub> = (&part;&#x2112;/&part;<var>g</var>)(&part;<var>g</var>/&part;<var>x</var>)<var>x</var><sub><var>i</var></sub> &approx; 0 because <var>x</var><sub><var>i</var></sub> &approx; 0 &rArr; <strong>no learning!</strong></td></tr>
+            <tr><td><strong>3. Large Random &mathcal;N(0, &sigma;=0.2) (Slide 47)</strong></td><td>Activations slam into saturation extremes <strong>&minus;1 and +1</strong> (for tanh/sigmoid).</td><td>Local activation derivatives <var>g</var>'(<var>x</var>) &approx; 0 &rArr; <strong>vanishing gradients / no learning!</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> Suppose you initialize all weights of a 3-layer MLP to the non-zero constant <code>0.5</code> instead of <code>0.0</code>. Does that fix the symmetry problem?
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="false" data-msg="No! Slide 45 explicitly warns: 'That is the case also for other constants!' Every hidden neuron still computes identical activations and receives identical updates forever. You MUST break symmetry with distinct random weights." type="button">Yes, because activations are non-zero</button>
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! ANY constant initialization (0, 0.5, 1.0) causes all neurons in a layer to compute the exact same function and get identical updates. Randomness is essential to break symmetry!" type="button">No, all units still stay identical forever</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 5a.9 -->
+  <article class="concept-card" data-id="c5a-9" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.3 &middot; Slides 48&ndash;50</div>
+        <h3>5.3.3 Variance-Preserving Initialization: Xavier (Glorot) vs. He Initialization</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Xavier / Glorot (2010) &amp; He Initialization (Slides 48&ndash;50 &middot; A. Geiger 4.3)</div>
+      <p>Let <var>D</var><sub>in</sub> denote the input dimension (fan-in) of a layer (which varies from layer to layer):</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <strong>Xavier / Glorot Initialization</strong> (for zero-centered activations like <code>tanh</code>): &nbsp;&nbsp; <var>w</var> ~ &#x1D4A9;(0, &sigma;<sup>2</sup> = 1 / <var>D</var><sub>in</sub>)
+        </div>
+      </div>
+      <div class="math-scroll">
+        <div class="math-display">
+          <strong>He Initialization</strong> (for <code>ReLU</code> activations): &nbsp;&nbsp; <var>w</var> ~ &#x1D4A9;(0, &sigma;<sup>2</sup> = 2 / <var>D</var><sub>in</sub>)
+        </div>
+      </div>
+      <ul>
+        <li><strong>Xavier (Glorot &amp; Bengio, AISTATS 2010 &mdash; Slide 48):</strong> Keeps activation variance approximately constant across all layers for zero-centered activations (tanh).</li>
+        <li><strong>Why Xavier Fails on ReLU &rarr; He Init (Slide 49):</strong> Xavier assumes zero-centered activations; ReLU zeroes out all negative half-inputs, cutting variance in half at every layer so activations collapse to 0 in deep networks! Doubling weight variance to <strong>2 / <var>D</var><sub>in</sub></strong> restores constant variance across all layers!</li>
+      </ul>
+    </div>
+
+    <!-- Forward Variance Derivation [Bridged Step / Context] -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Derivation: Why &sigma;<sup>2</sup> = 1/<var>D</var><sub>in</sub> (Xavier) and 2/<var>D</var><sub>in</sub> (He) Preserve Variance</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="bridge-box" style="margin-top:0;">
+        <div class="bridge-tag">[Bridged Step / Context]</div>
+        Slide 48 states "We can show: the variance of the activations stays about the same from layer to layer" and Slide 49 notes ReLU requires doubling variance; these 3 forward steps give the exact algebra!
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Step 1: Compute Var(<var>z</var>) for a single neuron pre-activation <var>z</var> = &Sigma;<sub><var>i</var>=1</sub><sup><var>D</var><sub>in</sub></sup> <var>w</var><sub><var>i</var></sub><var>x</var><sub><var>i</var></sub> assuming independent zero-mean <var>w</var><sub><var>i</var></sub> and <var>x</var><sub><var>i</var></sub>.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          Since E[<var>w</var><sub><var>i</var></sub>] = 0 and E[<var>x</var><sub><var>i</var></sub>] = 0 independently, Var(<var>w</var><sub><var>i</var></sub><var>x</var><sub><var>i</var></sub>) = Var(<var>w</var><sub><var>i</var></sub>) Var(<var>x</var><sub><var>i</var></sub>). Summing across all <var>D</var><sub>in</sub> independent terms gives:<br>
+          <strong>Var(<var>z</var>) = <var>D</var><sub>in</sub> &middot; Var(<var>w</var>) &middot; Var(<var>x</var>)</strong>.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2 (Xavier): For tanh near 0 (tanh(<var>z</var>) &approx; <var>z</var>), what choice of Var(<var>w</var>) enforces Var(<var>z</var>) = Var(<var>x</var>)?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          Setting <var>D</var><sub>in</sub> &middot; Var(<var>w</var>) = 1 yields <strong>Var(<var>w</var>) = 1 / <var>D</var><sub>in</sub></strong> (Xavier initialization)!
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 3 (He): When <var>x</var><sub><var>i</var></sub> = ReLU(<var>z</var><sub>prev</sub>), symmetric pre-activations have their negative half clipped to 0, halving the second moment E[<var>x</var><sub><var>i</var></sub><sup>2</sup>] = (1/2) Var(<var>z</var><sub>prev</sub>). What choice of Var(<var>w</var>) restores Var(<var>z</var>) = Var(<var>z</var><sub>prev</sub>)?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          Var(<var>z</var>) = <var>D</var><sub>in</sub> &middot; Var(<var>w</var>) &middot; E[<var>x</var><sub><var>i</var></sub><sup>2</sup>] = <var>D</var><sub>in</sub> &middot; Var(<var>w</var>) &middot; (1/2) Var(<var>z</var><sub>prev</sub>). Setting (1/2)<var>D</var><sub>in</sub> Var(<var>w</var>) = 1 yields <strong>Var(<var>w</var>) = 2 / <var>D</var><sub>in</sub></strong> (He initialization)!
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Sandbox 3: 4-Layer Activation Variance Simulator (Slides 46-49) -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Deep Learning Sandbox 3: 4-Layer Activation Std-Dev Tracker (Reproducing Slides 46&ndash;49)</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Pick an activation &amp; initialization scheme for a 4-layer network (width <var>D</var><sub>in</sub> = 256 per layer) to watch activation spread stay healthy, collapse to 0, or saturate at &plusmn;1:</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn init-btn" data-act="tanh" data-init="small" type="button">tanh + Small (&sigma;=0.01)</button>
+        <button class="btn init-btn" data-act="tanh" data-init="large" type="button">tanh + Large (&sigma;=0.2)</button>
+        <button class="btn active init-btn" data-act="tanh" data-init="xavier" type="button">tanh + Xavier (1/D<sub>in</sub>)</button>
+        <button class="btn init-btn" data-act="relu" data-init="xavier" type="button">ReLU + Xavier (Collapses!)</button>
+        <button class="btn init-btn" data-act="relu" data-init="he" type="button">ReLU + He (2/D<sub>in</sub>)</button>
+      </div>
+      <div class="tensor-flow" id="initFlow"></div>
+      <div id="initVerdict" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 5.4 ==================== -->
+  <div class="section-banner">
+    <h2>5.4 Optimization Algorithms</h2>
+    <p>Slides 51&ndash;62 &middot; Why vanilla SGD struggles on ill-conditioned valleys, Momentum, Nesterov look-ahead, RMSProp, Adam, and Schmidt et al. (ICML 2021) benchmarks.</p>
+  </div>
+
+  <!-- BLOCK 5a.10 -->
+  <article class="concept-card" data-id="c5a-10" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.4 &middot; Slides 52&ndash;55</div>
+        <h3>5.4.1 Problems of Vanilla Stochastic Gradient Descent on Elongated Valleys</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">SGD Equation &amp; Four Structural Flaws (Slides 52&ndash;55 &middot; A. Geiger 6.2)</div>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>w</var><sup><var>t</var>+1</sup> = <var>w</var><sup><var>t</var></sup> &minus; &eta; &middot; (1/<var>B</var>) &Sigma;<sub><var>b</var></sub> &nabla;<sub><var>w</var></sub>&#x2112;<sub><var>b</var></sub>(<var>w</var><sup><var>t</var></sup>)
+        </div>
+      </div>
+      <ul>
+        <li><strong>Elongated Valley Failure Modes (Slides 52&ndash;54):</strong>
+          &bull; &eta; = 0.1 (too small): crawls slowly along shallow <var>w</var><sub>1</sub> axis, fails to reach minimum in reasonable time.<br>
+          &bull; &eta; = 1.01 (too high): violent diverging oscillations across steep <var>w</var><sub>2</sub> walls.<br>
+          &bull; &eta; = 0.99 (tuned): bounces rapidly across <var>w</var><sub>2</sub>, still slow along <var>w</var><sub>1</sub>, and never settles cleanly due to mini-batch noise.
+        </li>
+        <li><strong>Core Root Causes (Slide 55):</strong> (1) Finding a good &eta; is difficult; (2) <strong>Gradient is scaled equally across all dimensions</strong>; (3) Must pick a conservative &eta; to avoid divergence along the steepest axis; (4) Conservative &eta; causes tiny, painfully slow steps along flat axes!</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- BLOCK 5a.11 -->
+  <article class="concept-card" data-id="c5a-11" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.4 &middot; Slides 56&ndash;58</div>
+        <h3>5.4.2 SGD with Momentum &amp; Nesterov Momentum (NAG)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Momentum &amp; Nesterov Look-Ahead Update Equations (Slides 56&ndash;58 &middot; A. Geiger 6.2)</div>
+      <p><strong>SGD with Momentum (Slides 56&ndash;57):</strong> Maintain a velocity vector <var>m</var><sup><var>t</var></sup> (exponential moving average of past gradients) with momentum coefficient &beta;<sub>1</sub> (typically <strong>&beta;<sub>1</sub> = 0.9</strong>):</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>m</var><sup><var>t</var>+1</sup> = &beta;<sub>1</sub> <var>m</var><sup><var>t</var></sup> &minus; &eta; &nabla;<sub><var>w</var></sub>&#x2112;<sub>&#x1D49D;</sub>(<var>w</var><sup><var>t</var></sup>)
+          &nbsp;&nbsp;&nbsp;&middot;&nbsp;&nbsp;&nbsp;
+          <var>w</var><sup><var>t</var>+1</sup> = <var>w</var><sup><var>t</var></sup> + <var>m</var><sup><var>t</var>+1</sup>
+        </div>
+      </div>
+      <p><strong>Nesterov Momentum (Slide 58):</strong> Introduce a <strong>look-ahead point</strong> <var>&wtilde;</var><sup><var>t</var>+1</sup> ("where would I end up with my current momentum alone?"), evaluate the gradient <em>there</em>, and use it to correct the step:</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>&wtilde;</var><sup><var>t</var>+1</sup> = <var>w</var><sup><var>t</var></sup> + &beta;<sub>1</sub> <var>m</var><sup><var>t</var></sup>
+          &nbsp;&nbsp;&rarr;&nbsp;&nbsp;
+          <var>m</var><sup><var>t</var>+1</sup> = &beta;<sub>1</sub> <var>m</var><sup><var>t</var></sup> &minus; &eta; &nabla;<sub><var>w</var></sub>&#x2112;<sub>&#x1D49D;</sub>(<var>&wtilde;</var><sup><var>t</var>+1</sup>)
+          &nbsp;&nbsp;&rarr;&nbsp;&nbsp;
+          <var>w</var><sup><var>t</var>+1</sup> = <var>w</var><sup><var>t</var></sup> + <var>m</var><sup><var>t</var>+1</sup>
+        </div>
+      </div>
+      <p><strong>Result:</strong> Cancels alternating oscillations along steep <var>w</var><sub>2</sub> while building speed along consistent <var>w</var><sub>1</sub>; Nesterov adds faster responsiveness and sharper oscillation dampening!</p>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: m^{t+1}, &beta;_1, and Look-Ahead &wtilde;^{t+1}</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "em at step tee plus one equals beta-one times em at step tee minus eta times the mini-batch gradient at double-you-tilde at step tee plus one."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>m</var><sup><var>t</var></sup> &isin; &Ropf;<sup><var>p</var></sup> (velocity vector, same shape as <var>w</var>, initialized to 0); &beta;<sub>1</sub> &isin; [0, 1) (friction/decay scalar, default 0.9); <var>&wtilde;</var><sup><var>t</var>+1</sup> &isin; &Ropf;<sup><var>p</var></sup> (predicted look-ahead weight vector).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Picture a heavy bowling ball rolling down a ravine: opposite left/right wall bounces cancel out in its velocity <var>m</var>, while steady downhill slope builds huge speed along the valley floor! Nesterov lets the ball peek ahead before braking so it doesn't overshoot!
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          In Slide 57&ndash;58's sign convention, <var>m</var><sup><var>t</var>+1</sup> has a <strong>minus sign</strong> on &eta;&nabla;&#x2112; and is then <strong>added</strong> to <var>w</var><sup><var>t</var></sup>. Some textbooks define <var>v</var><sup><var>t</var>+1</sup> = &beta;<sub>1</sub><var>v</var><sup><var>t</var></sup> + &nabla;&#x2112; and then <em>subtract</em> &eta;<var>v</var><sup><var>t</var>+1</sup> &mdash; mathematically identical, just check the signs!
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 5a.12 -->
+  <article class="concept-card" data-id="c5a-12" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.4 &middot; Slides 59&ndash;60</div>
+        <h3>5.4.3 Per-Dimension Adaptive Step Sizes: RMSProp &amp; Adam</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">RMSProp &amp; Adam (Slides 59&ndash;60 &middot; A. Geiger 6.2)</div>
+      <ul>
+        <li><strong>RMSProp (Slide 59):</strong> Gradients vary by orders of magnitude across dimensions (some tiny, some huge), so a single global learning rate fails. <strong>Core idea:</strong> Divide the learning rate <strong>element-wise</strong> in each weight dimension by the square root of a moving average of squared gradients (typical &beta;<sub>2</sub> = 0.999) &rArr; steep dimensions automatically get smaller effective steps, while flat dimensions get boosted steps!</li>
+        <li><strong>Adam &mdash; Adaptive Moment Estimation (Slide 60):</strong> Combines <strong>Momentum</strong> (moving average of gradients, &beta;<sub>1</sub> = 0.9) + <strong>RMSProp</strong> (moving average of squared gradients, &beta;<sub>2</sub> = 0.999). Current default solver for most Deep Learning tasks!</li>
+      </ul>
+      <div class="bridge-box" style="margin-bottom:0;">
+        <div class="bridge-tag">[Bridged Step / Context &mdash; Standard RMSProp &amp; Adam Formulas]</div>
+        Slides 59&ndash;60 explain RMSProp and Adam conceptually and show their trajectories (&beta;<sub>1</sub>=0.9, &beta;<sub>2</sub>=0.999). For complete clarity, the element-wise update formulas with gradient <var>g</var><sub><var>t</var></sub> = &nabla;<sub><var>w</var></sub>&#x2112;<sub>&#x1D49D;</sub>(<var>w</var><sup><var>t</var></sup>) and tiny stabilizer &epsilon; &approx; 10<sup>&minus;8</sup> are:<br>
+        <strong>RMSProp:</strong> <code>v_t = &beta;_2 v_{t-1} + (1 &minus; &beta;_2) g_t &odot; g_t</code>, &nbsp; <code>w^{t+1} = w^t &minus; (&eta; / (&radic;v_t + &epsilon;)) &odot; g_t</code>.<br>
+        <strong>Adam:</strong> <code>m_t = &beta;_1 m_{t-1} + (1 &minus; &beta;_1) g_t</code>, &nbsp; <code>v_t = &beta;_2 v_{t-1} + (1 &minus; &beta;_2) g_t &odot; g_t</code>, bias-corrected <code>m_hat = m_t/(1&minus;&beta;_1^t)</code>, <code>v_hat = v_t/(1&minus;&beta;_2^t)</code>, &nbsp; <code>w^{t+1} = w^t &minus; (&eta; / (&radic;v_hat + &epsilon;)) &odot; m_hat</code>.
+      </div>
+    </div>
+
+    <!-- Interactive Sandbox 4: Live 2D Valley Optimizer Race (Reproducing Slides 52-60) -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Deep Learning Sandbox 4: Live 2D Valley Optimizer Race (Slides 52&ndash;60)</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Compare 80 optimization steps on an elongated valley <var>L</var>(<var>w</var><sub>1</sub>, <var>w</var><sub>2</sub>) = 0.04<var>w</var><sub>1</sub><sup>2</sup> + 1.0<var>w</var><sub>2</sub><sup>2</sup> starting from <var>w</var><sup>0</sup> = (&minus;9, &minus;1) toward the star minimum (0, 0):</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn opt-btn" data-opt="sgd_slow" type="button">SGD (&eta;=0.1)</button>
+        <button class="btn opt-btn" data-opt="sgd_osc" type="button">SGD (&eta;=0.98)</button>
+        <button class="btn opt-btn" data-opt="mom" type="button">Momentum (&eta;=0.1, &beta;1=0.9)</button>
+        <button class="btn opt-btn" data-opt="nag" type="button">Nesterov (&eta;=0.1, &beta;1=0.9)</button>
+        <button class="btn opt-btn" data-opt="rms" type="button">RMSProp (&eta;=0.2, &beta;2=0.99)</button>
+        <button class="btn active opt-btn" data-opt="adam" type="button">Adam (&eta;=0.3, &beta;1=0.9, &beta;2=0.999)</button>
+      </div>
+      <div class="svg-wrap">
+        <svg id="optSvg" viewBox="0 0 540 200" width="540" aria-label="2D valley optimizer trajectories"></svg>
+      </div>
+      <div id="optReadout" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 5a.13 -->
+  <article class="concept-card" data-id="c5a-13" data-priority="support">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 5.4 &middot; Slides 61&ndash;62</div>
+        <h3>5.4.4 State-of-the-Art Optimizer Reality Check (Schmidt et al., ICML 2021)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-support">Supporting</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Empirical Benchmarking Verdict (Slides 61&ndash;62)</div>
+      <ul>
+        <li><strong>Landscape (Slide 61):</strong> Many optimizer variations are published constantly (AdaGrad, AdaDelta, AMSGrad, Nadam, RAdam, AdaBelief, AdaBound, Lookahead, etc.), with <strong>no single clear universal winner</strong> across all tasks.</li>
+        <li><strong>ArXiv Usage Trend (2010&ndash;2020, Slide 62):</strong> Classic <strong>SGD</strong>, <strong>Momentum</strong>, and <strong>Adam</strong> dominate real research papers despite dozens of exotic alternatives.</li>
+        <li><strong>Schmidt, Schneider &amp; Hennig (ICML 2021 &mdash; <em>"Descending through a crowded valley"</em>, Slide 62):</strong> <em>"While we cannot discern an optimization method clearly dominating across all tested tasks, we identify a significantly reduced subset of specific optimizers and parameter choices that generally lead to competitive results in our experiments: <strong>ADAM remains a strong contender, with newer methods failing to significantly and consistently outperform it.</strong>"</em></li>
+      </ul>
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> Which optimizer combines <em>both</em> an exponential moving average of gradients (first moment) AND an exponential moving average of squared gradients (second moment)?
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! Adam merges Momentum (first moment, &beta;_1) with RMSProp (second moment, &beta;_2) and remains the standard default optimizer in deep learning." type="button">Adam</button>
+        <button class="btn sanity-choice" data-correct="false" data-msg="Nesterov Momentum only tracks the first moment (velocity with look-ahead) — it still shares a single scalar learning rate across all dimensions." type="button">Nesterov Momentum</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+  </article>
+
+  <!-- Static Bottom Navigation -->
+  <footer class="top-bar" style="margin-top:24px;">
+    <nav class="nav-links" style="margin-bottom:0;">
+      <a href="index.html">&larr; Course Hub</a>
+      <a href="ch04-multi-layer-nns-1.html">&larr; Prev: Ch. 04 MLPs I</a>
+      <a href="ch05b-mlp-reg-bn.html">Next: Ch. 05B MLPs II (Reg &amp; BatchNorm) &rarr;</a>
+    </nav>
+  </footer>
+</div>
+
+<!-- Citation Modal -->
+<div class="overlay" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="citeTitle" style="margin:0;">Reference</h3>
+      <button class="btn" id="closeCiteModal" type="button">Close</button>
+    </div>
+    <div id="citeBody"></div>
+  </div>
+</div>
+
+<!-- Dual Reference Handbook & Symbol Glossary Drawer -->
+<div class="overlay" id="refDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="drawerHeading" style="margin:0;">Chapter 5A Reference Handbook &amp; Symbol Glossary</h3>
+      <button class="btn" id="closeDrawerBtn" type="button">Close (Esc)</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="btn active" id="tabDefsBtn" type="button">Definitions &amp; Theorems</button>
+      <button class="btn" id="tabSymsBtn" type="button">Global Symbol Glossary</button>
+    </div>
+    <input class="search-input" id="drawerSearch" type="search" placeholder="Filter definitions or symbols...">
+    <div id="drawerDefsTab"></div>
+    <div id="drawerSymsTab" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STATE_KEY = "compendium_dl_passau_ch05a_state";
+  const THEME_KEY = "compendium_dl_passau_theme";
+
+  const REFS = {
+    "leak-rule": {
+      title: "Information Leakage Rule for Preprocessing (Ch. 02 Slide 37)",
+      body: "Always split into training and test sets FIRST. Compute &mu;_j and &sigma;_j strictly on the TRAINING set, then apply those exact training statistics to normalize both training and test data."
+    },
+    "mle-losses": {
+      title: "MLE Regression &amp; Classification Losses (Slides 6&ndash;21)",
+      body: "Gaussian MLE &hArr; L2 squared loss; Laplace MLE &hArr; L1 absolute loss; Heteroscedastic Laplace &hArr; Aleatoric Uncertainty Loss; Multi-modal mixture &hArr; MDN; Bernoulli MLE &hArr; BCE; Categorical MLE &hArr; Softmax Cross-Entropy."
+    },
+    "softmax-props": {
+      title: "Softmax Stability, Sigmoid Equivalence &amp; Temperature (Slides 21&ndash;29)",
+      body: "softmax(x) = softmax(x &minus; max_k x_k) prevents overflow. For C = 2 with x_2 = 0, softmax reduces to (&sigma;(x_1), 1&minus;&sigma;(x_1)). Scaling logits by 1/T smooths probabilities for T &gt; 1 and sharpens them for T &lt; 1."
+    },
+    "activations": {
+      title: "Activation Function Pathologies &amp; Rules (Slides 31&ndash;40)",
+      body: "Sigmoid: saturates (vanishing gradient) + strictly positive outputs cause same-sign weight gradients (zig-zagging). tanh: zero-centered but still saturates. ReLU: fast, non-saturating for x &gt; 0, default choice, risks Dead ReLUs (fixed by Leaky ReLU / PReLU / ELU)."
+    },
+    "init": {
+      title: "Xavier (Glorot) vs. He Initialization (Slides 45&ndash;50)",
+      body: "Constant init fails via symmetry; tiny random init collapses activations; large random init saturates activations. Xavier (&sigma;^2 = 1/D_in) preserves variance for zero-centered activations (tanh); He (&sigma;^2 = 2/D_in) doubles variance to compensate for ReLU zeroing negative inputs."
+    },
+    "optimizers": {
+      title: "Modern Optimizers (Slides 52&ndash;62)",
+      body: "Momentum dampens valley oscillations with velocity m^{t+1} = &beta;_1 m^t &minus; &eta;&nabla;L; Nesterov evaluates gradient at look-ahead w^t + &beta;_1 m^t; RMSProp adapts per-parameter step size via moving avg of squared gradients; Adam combines Momentum + RMSProp (strong default per Schmidt et al., ICML 2021)."
+    }
+  };
+
+  const SYMBOLS = [
+    { sym: "f_w(x), g_w(x)", pron: "eff / gee sub w of x", type: "NN outputs", desc: "Predicted mean/location (in R) and predicted aleatoric scale/uncertainty (in R^+)." },
+    { sym: "\u03c0_m", pron: "pi sub em", type: "Scalar in [0,1]", desc: "Mixture weight of component m in a Mixture Density Network (\u03a3 \u03c0_m = 1)." },
+    { sym: "y = (0,..,1,..,0)^T", pron: "one-hot vector", type: "Binary vector in {0,1}^C", desc: "Encodes true class c with a single 1 at index c." },
+    { sym: "s_c", pron: "ess sub cee", type: "Scalar logit", desc: "Raw unbounded output score of class c before softmax." },
+    { sym: "T", pron: "temperature", type: "Scalar > 0", desc: "Softmax scaling denominator: T > 1 smooths, T < 1 sharpens." },
+    { sym: "D_in", pron: "dee sub in", type: "Integer >= 1", desc: "Fan-in (number of inputs to a layer) used in Xavier (1/D_in) and He (2/D_in)." },
+    { sym: "\u03bc_j, \u03c3_j", pron: "myoo sub jay, sigma sub jay", type: "Scalars", desc: "Training-set mean and standard deviation of feature j." },
+    { sym: "m^t, \u03b2_1", pron: "em at t, beta-one", type: "Vector / Scalar ~ 0.9", desc: "Momentum velocity vector and exponential decay factor." },
+    { sym: "w_tilde^{t+1}", pron: "double-you tilde", type: "Weight vector", desc: "Nesterov look-ahead position w^t + \u03b2_1 m^t." },
+    { sym: "\u03b2_2", pron: "beta-two", type: "Scalar ~ 0.999", desc: "Decay factor for moving average of squared gradients in RMSProp & Adam." }
+  ];
+
+  // Theme
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem(THEME_KEY, t); } catch(e) {}
+  }
+  const savedTheme = (function() { try { return localStorage.getItem(THEME_KEY); } catch(e) { return null; } })();
+  applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.getElementById("themeToggle").addEventListener("click", function() {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  // Mastery Persistence
+  const cards = Array.from(document.querySelectorAll(".concept-card"));
+  const STATES = ["unseen", "mastered", "fuzzy", "redrill"];
+  const LABELS = { unseen: "Status: Unseen", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STATE_KEY) || "null") || { total: cards.length, mastery: {} }; }
+    catch(e) { return { total: cards.length, mastery: {} }; }
+  }
+  function saveState(st) {
+    st.total = cards.length;
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch(e) {}
+  }
+  const chapterState = loadState();
+  cards.forEach(function(card) {
+    const id = card.getAttribute("data-id");
+    const btn = card.querySelector(".mastery-btn");
+    const curr = chapterState.mastery[id] || "unseen";
+    btn.setAttribute("data-state", curr);
+    btn.textContent = LABELS[curr];
+    btn.addEventListener("click", function() {
+      const next = STATES[(STATES.indexOf(btn.getAttribute("data-state")) + 1) % STATES.length];
+      btn.setAttribute("data-state", next);
+      btn.textContent = LABELS[next];
+      if (next === "unseen") delete chapterState.mastery[id];
+      else chapterState.mastery[id] = next;
+      saveState(chapterState);
+    });
+  });
+  saveState(chapterState);
+
+  // Quiz / Study Mode
+  const modeToggle = document.getElementById("modeToggle");
+  function setQuizMode(on) {
+    document.body.classList.toggle("quiz-mode", on);
+    modeToggle.classList.toggle("active", on);
+    modeToggle.textContent = on ? "Quiz Mode: ON" : "Study Mode: ON";
+  }
+  modeToggle.addEventListener("click", function() { setQuizMode(!document.body.classList.contains("quiz-mode")); });
+
+  // Proof Steppers
+  const allSteps = Array.from(document.querySelectorAll(".proof-step"));
+  let focusedStepIdx = 0;
+  function updateStepFocus(idx) {
+    if (!allSteps.length) return;
+    focusedStepIdx = Math.max(0, Math.min(allSteps.length - 1, idx));
+    allSteps.forEach(function(s, i) { s.classList.toggle("active-step", i === focusedStepIdx); });
+  }
+  allSteps.forEach(function(step, i) {
+    const btn = step.querySelector(".step-toggle");
+    const rev = step.querySelector(".step-reveal");
+    if (btn && rev) {
+      btn.addEventListener("click", function() {
+        rev.classList.toggle("hidden-in-quiz");
+        updateStepFocus(i);
+      });
+    }
+  });
+  document.querySelectorAll(".reveal-proof-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      btn.closest(".proof-box").querySelectorAll(".step-reveal").forEach(function(r) { r.classList.remove("hidden-in-quiz"); });
+    });
+  });
+  document.getElementById("revealAllBtn").addEventListener("click", function() {
+    document.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.remove("hidden-in-quiz"); });
+  });
+  document.getElementById("resetAllBtn").addEventListener("click", function() {
+    setQuizMode(true);
+    document.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.add("hidden-in-quiz"); });
+    updateStepFocus(0);
+  });
+
+  // Notation Decoders
+  let allDecodersOpen = false;
+  function toggleAllDecoders() {
+    allDecodersOpen = !allDecodersOpen;
+    document.querySelectorAll(".decoder-panel").forEach(function(p) { p.classList.toggle("open", allDecodersOpen); });
+    document.getElementById("toggleDecodersBtn").textContent = allDecodersOpen ? "Collapse All Notation Decoders (N)" : "Expand All Notation Decoders (N)";
+  }
+  document.querySelectorAll(".decoder-toggle").forEach(function(btn) {
+    btn.addEventListener("click", function() { btn.nextElementSibling.classList.toggle("open"); });
+  });
+  document.getElementById("toggleDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+  // Exam Priority Filter
+  document.querySelectorAll("#priorityFilters .filter-pill").forEach(function(pill) {
+    pill.addEventListener("click", function() {
+      document.querySelectorAll("#priorityFilters .filter-pill").forEach(function(p) { p.classList.remove("active"); });
+      pill.classList.add("active");
+      const target = pill.getAttribute("data-priority");
+      cards.forEach(function(c) { c.classList.toggle("dimmed", target !== "all" && c.getAttribute("data-priority") !== target); });
+    });
+  });
+
+  // Sanity Checks
+  document.querySelectorAll(".sanity-choice").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const fb = btn.closest(".sanity-box").querySelector(".sanity-feedback");
+      fb.className = "sanity-feedback " + (btn.getAttribute("data-correct") === "true" ? "ok" : "bad");
+      fb.textContent = btn.getAttribute("data-msg");
+    });
+  });
+
+  // Sandbox 1: Softmax, Temperature & CE Loss
+  let smTrueClass = 0;
+  function updateSoftmax() {
+    const s = [0,1,2,3].map(function(i) {
+      const v = parseFloat(document.getElementById("smS" + i).value);
+      document.getElementById("smV" + i).textContent = v.toFixed(1);
+      return v;
+    });
+    const T = parseFloat(document.getElementById("smT").value);
+    document.getElementById("smTV").textContent = T.toFixed(2);
+    const scaled = s.map(function(v) { return v / T; });
+    const m = Math.max.apply(null, scaled);
+    const exps = scaled.map(function(v) { return Math.exp(v - m); });
+    const sumE = exps.reduce(function(a, b) { return a + b; }, 0);
+    const probs = exps.map(function(e) { return e / sumE; });
+    const ce = -Math.log(Math.max(1e-12, probs[smTrueClass]));
+    const lse = m + Math.log(sumE);
+    const oneHot = [0,1,2,3].map(function(i) { return i === smTrueClass ? 1 : 0; });
+    document.getElementById("smOutput").innerHTML =
+      "<strong>True Class:</strong> " + (smTrueClass + 1) + " (one-hot <code>(" + oneHot.join(", ") + ")<sup>T</sup></code>) &nbsp;|&nbsp; Max shifted logit: <code>" + m.toFixed(2) + "</code> &nbsp;|&nbsp; log&Sigma;exp(s/T) = <code>" + lse.toFixed(2) + "</code><br>" +
+      "<strong>softmax<sub>T</sub>(s):</strong> <code>(" + probs.map(function(p) { return p.toFixed(3); }).join(", ") + ")<sup>T</sup></code> (sum = 1.000)<br>" +
+      "<strong>Cross-Entropy Loss (&minus;log p<sub>" + (smTrueClass + 1) + "</sub>):</strong> <strong style='color:var(--accent); font-size:1.05rem;'>" + ce.toFixed(2) + "</strong> " +
+      (T > 1.3 ? "&mdash; High T flattens probabilities toward uniform (0.25, 0.25, 0.25, 0.25)." : (T < 0.7 ? "&mdash; Low T sharpens probabilities toward one-hot argmax!" : ""));
+  }
+  document.querySelectorAll(".sm-preset").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".sm-preset").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      const vals = btn.getAttribute("data-s").split(",").map(Number);
+      smTrueClass = parseInt(btn.getAttribute("data-y"), 10);
+      vals.forEach(function(v, i) { document.getElementById("smS" + i).value = v; });
+      document.getElementById("smT").value = 1.0;
+      updateSoftmax();
+    });
+  });
+  ["smS0","smS1","smS2","smS3","smT"].forEach(function(id) { document.getElementById(id).addEventListener("input", updateSoftmax); });
+  updateSoftmax();
+
+  // Sandbox 2: Activation & Derivative Explorer
+  let currAct = "relu";
+  function evalAct(name, x) {
+    if (name === "relu") return [Math.max(0, x), x > 0 ? 1 : 0];
+    if (name === "lrelu") return [x > 0 ? x : 0.01 * x, x > 0 ? 1 : 0.01];
+    if (name === "prelu") return [x > 0 ? x : 0.2 * x, x > 0 ? 1 : 0.2];
+    if (name === "elu") return [x > 0 ? x : (Math.exp(x) - 1), x > 0 ? 1 : Math.exp(x)];
+    if (name === "sigmoid") { const s = 1 / (1 + Math.exp(-x)); return [s, s * (1 - s)]; }
+    const th = Math.tanh(x); return [th, 1 - th * th];
+  }
+  function updateAct() {
+    const x0 = parseFloat(document.getElementById("slActX").value);
+    document.getElementById("actXVal").textContent = x0.toFixed(2);
+    const val = evalAct(currAct, x0);
+    const yMax = (currAct === "sigmoid" || currAct === "tanh") ? 1.4 : 6.0;
+    const yMin = (currAct === "sigmoid") ? -0.3 : (currAct === "tanh" ? -1.4 : -2.2);
+    function mapX(x) { return 40 + ((x + 8) / 16) * 410; }
+    function mapY(y) { return 165 - ((Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * 145; }
+    let svg = '<line x1="40" y1="' + mapY(0).toFixed(1) + '" x2="450" y2="' + mapY(0).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>';
+    svg += '<line x1="' + mapX(0).toFixed(1) + '" y1="15" x2="' + mapX(0).toFixed(1) + '" y2="170" stroke="#94a3b8" stroke-width="1.5"/>';
+    let pG = "", pD = "";
+    for (let x = -8; x <= 8.01; x += 0.2) {
+      const r = evalAct(currAct, x);
+      pG += (pG ? " L " : "M ") + mapX(x).toFixed(1) + " " + mapY(r[0]).toFixed(1);
+      pD += (pD ? " L " : "M ") + mapX(x).toFixed(1) + " " + mapY(r[1]).toFixed(1);
+    }
+    svg += '<path d="' + pG + '" fill="none" stroke="#1d4ed8" stroke-width="3"/>';
+    svg += '<path d="' + pD + '" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/>';
+    svg += '<circle cx="' + mapX(x0).toFixed(1) + '" cy="' + mapY(val[0]).toFixed(1) + '" r="5" fill="#1d4ed8"/>';
+    svg += '<circle cx="' + mapX(x0).toFixed(1) + '" cy="' + mapY(val[1]).toFixed(1) + '" r="5" fill="#dc2626"/>';
+    svg += '<text x="345" y="26" font-size="11.5" font-weight="700" fill="#1d4ed8">g(x) activation</text>';
+    svg += '<text x="345" y="42" font-size="11.5" font-weight="700" fill="#dc2626">g\'(x) local gradient</text>';
+    document.getElementById("actSvg").innerHTML = svg;
+
+    let warn = "";
+    if (currAct === "relu" && x0 < 0) warn = "<strong style='color:var(--core)'>Dead ReLU zone!</strong> g'(x) = 0 — no gradient flows backward through this neuron.";
+    else if ((currAct === "sigmoid" || currAct === "tanh") && Math.abs(x0) >= 4) warn = "<strong style='color:var(--core)'>Saturated zone!</strong> Local derivative g'(x) &approx; 0 kills upstream gradients (vanishing gradient).";
+    else warn = "<strong style='color:var(--ok)'>Active gradient zone:</strong> non-zero local derivative carries error signals cleanly backward.";
+    document.getElementById("actReadout").innerHTML =
+      "<strong>" + currAct.toUpperCase() + "</strong> at <var>x</var> = " + x0.toFixed(2) + ": &nbsp; <var>g</var>(<var>x</var>) = <strong>" + val[0].toFixed(4) + "</strong>, &nbsp; local gradient <var>g</var>'(<var>x</var>) = <strong>" + val[1].toFixed(4) + "</strong><br>" + warn;
+  }
+  document.querySelectorAll(".act-btn").forEach(function(b) {
+    b.addEventListener("click", function() {
+      document.querySelectorAll(".act-btn").forEach(function(x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      currAct = b.getAttribute("data-act");
+      updateAct();
+    });
+  });
+  document.getElementById("slActX").addEventListener("input", updateAct);
+  updateAct();
+
+  // Sandbox 3: 4-Layer Activation Variance Tracker (Slides 46-49)
+  function runInitSim(act, init) {
+    const Din = 256;
+    let wVar = 1 / Din;
+    if (init === "small") wVar = 0.01 * 0.01;
+    else if (init === "large") wVar = 0.2 * 0.2;
+    else if (init === "he") wVar = 2 / Din;
+    // Propagate analytical / Monte-Carlo-consistent std through 4 layers starting from input var = 1.0
+    let curSecondMom = 1.0;
+    const layers = [];
+    for (let l = 1; l <= 4; l++) {
+      const zVar = Din * wVar * curSecondMom;
+      const zStd = Math.sqrt(zVar);
+      let outStd, note;
+      if (act === "tanh") {
+        // E[tanh(z)^2] approx for N(0, zVar)
+        const eTanh2 = zVar / (1 + zVar * 1.15);
+        outStd = Math.sqrt(eTanh2);
+        curSecondMom = eTanh2;
+        note = zStd > 2.0 ? "SATURATED (&plusmn;1)!" : (outStd < 0.05 ? "COLLAPSED (~0)!" : "Healthy spread");
+      } else {
+        // ReLU: E[ReLU(z)^2] = 0.5 * zVar
+        const eRelu2 = 0.5 * zVar;
+        outStd = Math.sqrt(eRelu2);
+        curSecondMom = eRelu2;
+        note = outStd < 0.35 ? "Collapsing to 0!" : "Well-scaled (>0)";
+      }
+      layers.push({ l: l, std: outStd, note: note });
+    }
+    document.getElementById("initFlow").innerHTML = layers.map(function(ly) {
+      return '<div class="tensor-node"><strong>Layer ' + ly.l + '</strong><div class="tensor-shape">std &approx; ' + ly.std.toFixed(3) + '</div><small>' + ly.note + '</small></div>';
+    }).join("");
+    let msg = "";
+    if (init === "small") msg = "<strong>Small random (&sigma;=0.01, Slide 46):</strong> Activations shrink rapidly to ~0 by Layer 3&ndash;4 &rArr; weight gradients vanish!";
+    else if (init === "large") msg = "<strong>Large random (&sigma;=0.2, Slide 47):</strong> Pre-activations blow up (std &gt; 3), jamming tanh into &plusmn;1 saturation &rArr; local gradients = 0!";
+    else if (act === "tanh" && init === "xavier") msg = "<strong>tanh + Xavier (&sigma;<sup>2</sup>=1/D<sub>in</sub>, Slide 48):</strong> Smooth bell-shaped activation distribution preserved across all 4 layers!";
+    else if (act === "relu" && init === "xavier") msg = "<strong>ReLU + Xavier (Slide 49 top):</strong> Every ReLU layer halves variance (std drops by 1/&radic;2 &approx; 0.707 per layer) &mdash; by 10 layers activations collapse to 0!";
+    else msg = "<strong>ReLU + He (&sigma;<sup>2</sup>=2/D<sub>in</sub>, Slide 49 bottom):</strong> Doubling variance cancels ReLU's halving factor &rArr; std stays ~1.000 across arbitrary depth!";
+    document.getElementById("initVerdict").innerHTML = msg;
+  }
+  document.querySelectorAll(".init-btn").forEach(function(b) {
+    b.addEventListener("click", function() {
+      document.querySelectorAll(".init-btn").forEach(function(x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      runInitSim(b.getAttribute("data-act"), b.getAttribute("data-init"));
+    });
+  });
+  runInitSim("tanh", "xavier");
+
+  // Sandbox 4: 2D Valley Optimizer Race (Slides 52-60)
+  function runOptRace(kind) {
+    // Valley L(w1, w2) = 0.04 * w1^2 + 1.0 * w2^2  => grad = (0.08*w1, 2.0*w2)
+    let w1 = -9.0, w2 = -1.0;
+    let m1 = 0, m2 = 0, v1 = 0, v2 = 0;
+    const pts = [[w1, w2]];
+    const steps = 80;
+    for (let t = 1; t <= steps; t++) {
+      let g1 = 0.08 * w1, g2 = 2.0 * w2;
+      if (kind === "sgd_slow") {
+        w1 -= 0.1 * g1; w2 -= 0.1 * g2;
+      } else if (kind === "sgd_osc") {
+        w1 -= 0.98 * g1; w2 -= 0.98 * g2;
+      } else if (kind === "mom") {
+        m1 = 0.9 * m1 - 0.1 * g1; m2 = 0.9 * m2 - 0.1 * g2;
+        w1 += m1; w2 += m2;
+      } else if (kind === "nag") {
+        const lw1 = w1 + 0.9 * m1, lw2 = w2 + 0.9 * m2;
+        g1 = 0.08 * lw1; g2 = 2.0 * lw2;
+        m1 = 0.9 * m1 - 0.1 * g1; m2 = 0.9 * m2 - 0.1 * g2;
+        w1 += m1; w2 += m2;
+      } else if (kind === "rms") {
+        v1 = 0.99 * v1 + 0.01 * g1 * g1; v2 = 0.99 * v2 + 0.01 * g2 * g2;
+        w1 -= (0.2 / (Math.sqrt(v1) + 1e-8)) * g1;
+        w2 -= (0.2 / (Math.sqrt(v2) + 1e-8)) * g2;
+      } else { // adam
+        m1 = 0.9 * m1 + 0.1 * g1; m2 = 0.9 * m2 + 0.1 * g2;
+        v1 = 0.999 * v1 + 0.001 * g1 * g1; v2 = 0.999 * v2 + 0.001 * g2 * g2;
+        const mh1 = m1 / (1 - Math.pow(0.9, t)), mh2 = m2 / (1 - Math.pow(0.9, t));
+        const vh1 = v1 / (1 - Math.pow(0.999, t)), vh2 = v2 / (1 - Math.pow(0.999, t));
+        w1 -= (0.3 / (Math.sqrt(vh1) + 1e-8)) * mh1;
+        w2 -= (0.3 / (Math.sqrt(vh2) + 1e-8)) * mh2;
+      }
+      pts.push([w1, w2]);
+    }
+    function sx(x) { return 270 + x * 24; }
+    function sy(y) { return 100 - y * 36; }
+    let svg = '<rect x="18" y="12" width="504" height="176" rx="8" fill="none" stroke="#94a3b8" stroke-width="1.5"/>';
+    // Contours of 0.04 w1^2 + w2^2 = c
+    [0.2, 0.6, 1.4, 2.6, 4.2].forEach(function(c) {
+      const rx = Math.sqrt(c / 0.04) * 24;
+      const ry = Math.sqrt(c) * 36;
+      svg += '<ellipse cx="270" cy="100" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>';
+    });
+    let pathD = pts.map(function(p, i) {
+      const cx = Math.max(22, Math.min(518, sx(p[0])));
+      const cy = Math.max(16, Math.min(184, sy(p[1])));
+      return (i === 0 ? "M " : "L ") + cx.toFixed(1) + " " + cy.toFixed(1);
+    }).join(" ");
+    svg += '<path d="' + pathD + '" fill="none" stroke="#dc2626" stroke-width="2.4"/>';
+    svg += '<circle cx="' + sx(-9) + '" cy="' + sy(-1) + '" r="5" fill="#334155"/>';
+    svg += '<polygon points="270,91 273,98 280,98 274,102 276,109 270,105 264,109 266,102 260,98 267,98" fill="#1d4ed8"/>';
+    svg += '<text x="278" y="88" font-size="11" font-weight="700" fill="#1d4ed8">Minimum (0,0)</text>';
+    document.getElementById("optSvg").innerHTML = svg;
+    const finalLoss = 0.04 * w1 * w1 + w2 * w2;
+    const desc = {
+      sgd_slow: "<strong>SGD (&eta;=0.1, Slide 52):</strong> Drops rapidly along w2, then crawls painfully along w1 — still nowhere near (0,0) after 80 steps!",
+      sgd_osc: "<strong>SGD (&eta;=0.98, Slide 54):</strong> Violent zig-zag oscillations across the steep w2 walls while creeping slowly toward the minimum.",
+      mom: "<strong>SGD + Momentum (Slide 57):</strong> Averages out vertical w2 oscillations and accelerates briskly along the flat w1 valley!",
+      nag: "<strong>Nesterov Momentum (Slide 58):</strong> Look-ahead gradient brakes earlier on w2 — noticeably tighter dampening than plain momentum!",
+      rms: "<strong>RMSProp (Slide 59):</strong> Per-dimension squared-gradient scaling immediately shrinks steep w2 steps and boosts flat w1 steps!",
+      adam: "<strong>Adam (Slide 60):</strong> Combines momentum acceleration + per-dimension adaptive scaling to glide cleanly right to the star minimum!"
+    };
+    document.getElementById("optReadout").innerHTML = desc[kind] + "<br><small>Final position after 80 steps: <code>(" + w1.toFixed(3) + ", " + w2.toFixed(3) + ")</code> &nbsp;|&nbsp; Final loss: <strong>" + finalLoss.toFixed(4) + "</strong> (initial loss = 4.2400)</small>";
+  }
+  document.querySelectorAll(".opt-btn").forEach(function(b) {
+    b.addEventListener("click", function() {
+      document.querySelectorAll(".opt-btn").forEach(function(x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      runOptRace(b.getAttribute("data-opt"));
+    });
+  });
+  runOptRace("adam");
+
+  // Citation Modal & Dual Reference Drawer
+  const citeModal = document.getElementById("citeModal");
+  document.querySelectorAll(".cite-badge").forEach(function(badge) {
+    badge.addEventListener("click", function() {
+      const ref = REFS[badge.getAttribute("data-ref")];
+      if (!ref) return;
+      document.getElementById("citeTitle").innerHTML = ref.title;
+      document.getElementById("citeBody").innerHTML = "<p>" + ref.body + "</p>";
+      citeModal.classList.add("open");
+    });
+  });
+  document.getElementById("closeCiteModal").addEventListener("click", function() { citeModal.classList.remove("open"); });
+  citeModal.addEventListener("click", function(e) { if (e.target === citeModal) citeModal.classList.remove("open"); });
+
+  const refDrawer = document.getElementById("refDrawer");
+  const defsTab = document.getElementById("drawerDefsTab");
+  const symsTab = document.getElementById("drawerSymsTab");
+  const drawerSearch = document.getElementById("drawerSearch");
+
+  function renderDrawer(query) {
+    const q = (query || "").toLowerCase();
+    let dHtml = "";
+    Object.keys(REFS).forEach(function(k) {
+      const r = REFS[k];
+      if (!q || (r.title + " " + r.body).toLowerCase().indexOf(q) !== -1) {
+        dHtml += '<div class="ref-entry"><strong>' + r.title + '</strong><div style="margin-top:4px;">' + r.body + '</div></div>';
+      }
+    });
+    defsTab.innerHTML = dHtml || '<p>No matching definitions.</p>';
+
+    let sHtml = '<div class="table-scroll"><table><thead><tr><th>Symbol</th><th>Pronunciation</th><th>Type</th><th>Plain English</th></tr></thead><tbody>';
+    SYMBOLS.forEach(function(s) {
+      if (!q || (s.sym + " " + s.pron + " " + s.type + " " + s.desc).toLowerCase().indexOf(q) !== -1) {
+        sHtml += '<tr><td><code>' + s.sym + '</code></td><td>' + s.pron + '</td><td>' + s.type + '</td><td>' + s.desc + '</td></tr>';
+      }
+    });
+    sHtml += '</tbody></table></div>';
+    symsTab.innerHTML = sHtml;
+  }
+  renderDrawer("");
+  drawerSearch.addEventListener("input", function() { renderDrawer(drawerSearch.value); });
+
+  document.getElementById("tabDefsBtn").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("tabSymsBtn").classList.remove("active");
+    defsTab.style.display = "block"; symsTab.style.display = "none";
+  });
+  document.getElementById("tabSymsBtn").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("tabDefsBtn").classList.remove("active");
+    defsTab.style.display = "none"; symsTab.style.display = "block";
+  });
+  function openDrawer() { refDrawer.classList.add("open"); drawerSearch.focus(); }
+  function closeDrawer() { refDrawer.classList.remove("open"); }
+  document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+  document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+  refDrawer.addEventListener("click", function(e) { if (e.target === refDrawer) closeDrawer(); });
+
+  // Keyboard Shortcuts
+  document.addEventListener("keydown", function(e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
+      if (e.key === "Escape") { closeDrawer(); citeModal.classList.remove("open"); }
+      return;
+    }
+    if (e.key === "r" || e.key === "R") { e.preventDefault(); refDrawer.classList.contains("open") ? closeDrawer() : openDrawer(); }
+    else if (e.key === "n" || e.key === "N") { e.preventDefault(); toggleAllDecoders(); }
+    else if (e.key === "ArrowRight") { updateStepFocus(focusedStepIdx + 1); }
+    else if (e.key === "ArrowLeft") { updateStepFocus(focusedStepIdx - 1); }
+    else if (e.key === "h" || e.key === "H") {
+      const s = allSteps[focusedStepIdx];
+      if (s) s.querySelector(".step-reveal").classList.toggle("hidden-in-quiz");
+    }
+    else if (e.key === "Escape") { closeDrawer(); citeModal.classList.remove("open"); }
+  });
+})();
+</script>
+</body>
+</html>
