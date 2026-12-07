@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ch. 5: Vector Spaces — Lineare Algebra (5172 V/Ü)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --surface-code: #eef2fa;
+      --border: #d7dfec;
+      --text: #182030;
+      --muted: #51607a;
+      --accent: #2457d6;
+      --accent-soft: #e8efff;
+      --core: #b91c1c;
+      --core-bg: #fee2e2;
+      --proof: #7c3aed;
+      --proof-bg: #ede9fe;
+      --supp: #0f766e;
+      --supp-bg: #ccfbf1;
+      --bridge: #0369a1;
+      --bridge-bg: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --surface: #171f2e;
+      --surface-alt: #1f293d;
+      --surface-code: #121a28;
+      --border: #2c3954;
+      --text: #e8eef9;
+      --muted: #9aa8c3;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2d4f;
+      --core: #fca5a5;
+      --core-bg: #451a1a;
+      --proof: #d8b4fe;
+      --proof-bg: #2e1a47;
+      --supp: #5eead4;
+      --supp-bg: #133936;
+      --bridge: #7dd3fc;
+      --bridge-bg: #0c2e45;
+      --ok: #86efac;
+      --ok-bg: #143622;
+      --warn: #fcd34d;
+      --warn-bg: #3e2b0d;
+      --danger: #fca5a5;
+      --danger-bg: #451a1a;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 54px;
+    }
+
+    /* Strictly static (non-sticky) navigation and control bars */
+    .chapter-nav {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-header {
+      position: static;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3vw, 1.95rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .source-motto {
+      margin: 0 0 14px;
+      padding: 9px 13px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .toolbar {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-row {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    button, .nav-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 39px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover, .nav-btn:hover { border-color: var(--accent); }
+    button:active, .nav-btn:active { transform: scale(0.98); }
+
+    .btn-accent, .btn-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mastery-summary {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-core { background: var(--core-bg); color: var(--core); }
+    .pill-proof { background: var(--proof-bg); color: var(--proof); }
+    .pill-supp { background: var(--supp-bg); color: var(--supp); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); }
+    .pill-bridge { background: var(--bridge-bg); color: var(--bridge); }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+
+    .concept-card.dimmed { opacity: 0.28; }
+
+    .concept-card.active-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.14rem;
+      line-height: 1.3;
+    }
+
+    .mastery-btn {
+      min-width: 112px;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      min-height: 36px;
+    }
+
+    .mastery-btn[data-state="unrated"] { background: var(--surface-alt); color: var(--muted); }
+    .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .mastery-btn[data-state="redrill"] { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    .formal-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .formal-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .axiom-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 6px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .axiom-list li {
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+    }
+
+    .axiom-code {
+      display: inline-block;
+      min-width: 44px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0;
+    }
+
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.07em;
+    }
+
+    .math-display {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 4px;
+      white-space: nowrap;
+    }
+
+    .sum-op {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      margin: 0 4px;
+    }
+
+    .sum-op .sum-top, .sum-op .sum-bot {
+      font-size: 0.68em;
+    }
+
+    .sum-op .sum-sym {
+      font-size: 1.45em;
+      line-height: 0.95;
+    }
+
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      min-height: 26px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .bridge-box {
+      background: var(--bridge-bg);
+      border: 1px solid var(--bridge);
+      border-radius: 9px;
+      padding: 10px 13px;
+      margin: 10px 0 12px;
+      font-size: 0.89rem;
+    }
+
+    .bridge-label {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bridge);
+      margin-right: 6px;
+    }
+
+    /* Notation Decoder */
+    .decoder-toggle {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .decoder-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .decoder-panel.open { display: block; }
+
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .decoder-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .decoder-cell h4 {
+      margin: 0 0 5px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .decoder-cell.warn-cell h4 { color: var(--warn); }
+
+    /* Intuition, Example, What Breaks If */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .info-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .breaks-box { border-left: 4px solid var(--warn); }
+    .breaks-box h4 { color: var(--warn); }
+
+    /* Interactive Forward Proof */
+    .proof-section {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      background: var(--surface-alt);
+    }
+
+    .proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proof-top h4 { margin: 0; font-size: 0.98rem; }
+
+    .strategy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--proof);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .strategy-answer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.91rem;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+    }
+
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-prompt {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-hint {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--text);
+      font-size: 0.87rem;
+    }
+
+    .step-hint.open { display: block; }
+
+    .step-body {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    body.quiz-mode .quiz-hidden { display: none; }
+    body.quiz-mode .quiz-hidden.revealed { display: block; }
+
+    /* Sanity Check */
+    .sanity-box {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .sanity-q {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0 0 9px;
+    }
+
+    .sanity-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sanity-feedback {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--text); }
+    .sanity-feedback.bad { display: block; background: var(--danger-bg); color: var(--text); }
+
+    /* Pure-Math Sandboxes */
+    .sandbox-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sandbox-panel h2 { margin: 0 0 6px; font-size: 1.2rem; }
+
+    .drill-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .drill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .drill-result {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .lab-controls select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .subspace-report {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0 4px;
+      text-align: center;
+    }
+
+    /* Overlay Modals & Dual Reference Drawer */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.58);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.55);
+      z-index: 1010;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      width: min(500px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-tabs { display: flex; gap: 8px; }
+
+    .drawer-search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .ref-entry {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      font-size: 0.89rem;
+    }
+
+    .ref-entry strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="quiz-mode">
+  <div class="page-wrap">
+    <!-- Top Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Top chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch04-gaussian-elimination.html">&larr; Ch. 4 Gaussian Elimination</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">Chapter 5 of 8 &middot; pp. 5&ndash;6</small>
+      <a class="nav-btn" href="ch06-bases.html">Next: Ch. 6 Bases in Vector Space &rarr;</a>
+    </nav>
+
+    <!-- Static Non-Sticky Header & Controls -->
+    <header class="top-header">
+      <div class="kicker">Lineare Algebra 5172 V/&Uuml; &middot; Chapter 5</div>
+      <h1>5. Vector Spaces</h1>
+      <p class="lead">
+        Abstracting <var class="math">K<sup>n</sup></var> into general <var class="math">K</var>-vector spaces (axioms V1&ndash;V7), arithmetic rules (Theorem 5.2), subspaces (U1&ndash;U3), solution spaces vs. affine spaces (Theorem 5.5), linear combinations, linear spans, and generating systems.
+      </p>
+      <p class="source-motto">
+        <strong>Source Opening Bridge (p. 5):</strong> <em>&ldquo;The set <var class="math">K<sup>n</sup></var> with the addition and scalar multiplication from <button type="button" class="cite-badge" data-ref="def-3-2">Def. 3.2</button> gives rise to a &lsquo;vector space over <var class="math">K</var>&rsquo; in the following sense.&rdquo;</em>
+      </p>
+
+      <!-- Visual Architecture SVG -->
+      <div class="svg-wrap" aria-label="Vector Space, Subspace, and Span Hierarchy">
+        <svg viewBox="0 0 760 108" width="760" height="108" style="max-width:100%; height:auto;">
+          <rect x="6" y="10" width="174" height="86" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="93" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">K-Vector Space V</text>
+          <text x="93" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">Def. 5.1 (V1)&ndash;(V7)</text>
+          <text x="93" y="71" text-anchor="middle" font-size="10.5" fill="var(--muted)">Rules in Thm. 5.2</text>
+
+          <line x1="180" y1="53" x2="218" y2="53" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="218,53 209,48 209,58" fill="var(--accent)"/>
+
+          <rect x="222" y="10" width="176" height="86" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="310" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Subspace U &sube; V</text>
+          <text x="310" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">Def. 5.3 (U1)&ndash;(U3)</text>
+          <text x="310" y="71" text-anchor="middle" font-size="10.5" fill="var(--muted)">Itself a K-VS (Prop. 5.4)</text>
+
+          <line x1="398" y1="53" x2="436" y2="53" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="436,53 427,48 427,58" fill="var(--accent)"/>
+
+          <rect x="440" y="10" width="156" height="86" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="518" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Solution vs. Affine</text>
+          <text x="518" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">Thm. 5.5: S_H &le; K^n</text>
+          <text x="518" y="71" text-anchor="middle" font-size="10.5" fill="var(--muted)">S_B = v + U (affine)</text>
+
+          <line x1="596" y1="53" x2="626" y2="53" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="626,53 617,48 617,58" fill="var(--accent)"/>
+
+          <rect x="630" y="10" width="124" height="86" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="692" y="33" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--accent)">span(S) = V</text>
+          <text x="692" y="52" text-anchor="middle" font-size="10.5" fill="var(--text)">Def. 5.6 &amp; Prop. 5.7</text>
+          <text x="692" y="71" text-anchor="middle" font-size="10.5" fill="var(--text)">Gen. system (Def. 5.8)</text>
+        </svg>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" id="modeToggleBtn" class="btn-accent">Mode: Quiz (ON)</button>
+        <button type="button" id="revealAllBtn">Reveal All</button>
+        <button type="button" id="resetAllBtn">Reset All</button>
+        <button type="button" id="toggleAllDecodersBtn">Expand All Decoders (N)</button>
+        <button type="button" id="openDrawerBtn">Reference &amp; Glossary (R)</button>
+        <button type="button" id="themeToggleBtn">Dark Mode</button>
+      </div>
+
+      <div class="filter-row">
+        <strong style="font-size:0.84rem; color:var(--muted);">Exam Priority:</strong>
+        <button type="button" class="filter-btn btn-active" data-filter="all">All (8)</button>
+        <button type="button" class="filter-btn" data-filter="core">Core Exam</button>
+        <button type="button" class="filter-btn" data-filter="proof">Proof-Heavy</button>
+        <button type="button" class="filter-btn" data-filter="supporting">Supporting</button>
+        <div class="mastery-summary" id="masterySummary">
+          <b class="pill pill-ok" id="sumMastered">Mastered: 0/8</b>
+          <b class="pill pill-warn" id="sumFuzzy">Fuzzy: 0</b>
+          <b class="pill pill-danger" id="sumRedrill">Re-drill: 0</b>
+        </div>
+      </div>
+
+      <div class="shortcut-hint">
+        Shortcuts: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> step active proof &middot; <kbd>H</kbd> reveal next step &middot; <kbd>N</kbd> toggle all notation decoders &middot; <kbd>R</kbd> Reference &amp; Glossary &middot; <kbd>Esc</kbd> close overlays
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 1: Definition 5.1 (Vector Space over K)          -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-5-1" data-item-id="def-5-1" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 5.1</b>
+          <h2 class="card-title">Vector Space over a Field <var class="math">K</var> (Axioms V1&ndash;V7)</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 5)</div>
+        <p style="margin:0 0 6px;">
+          Let <button type="button" class="cite-badge" data-ref="def-2-7">K</button> be a field. A <strong>vector space over <var class="math">K</var></strong> (or <strong><var class="math">K</var>-vector space</strong>) is a set <var class="math">V</var> with <button type="button" class="cite-badge" data-ref="def-2-2">operations</button>
+          <var class="math">+ : V &times; V &rarr; V</var> (addition) and <var class="math">&middot; : K &times; V &rarr; V</var> (scalar multiplication) such that for all <var class="math">u, v, w &isin; V</var> and <var class="math">&lambda;, &mu; &isin; K</var> the axioms are true:
+        </p>
+        <ul class="axiom-list">
+          <li><b class="axiom-code">(V1)</b> addition is associative: <var class="math">(u + v) + w = u + (v + w)</var>,</li>
+          <li><b class="axiom-code">(V2)</b> zero vector: we have <var class="math">0 &isin; V</var> with <var class="math">0 + v = v = v + 0</var>,</li>
+          <li><b class="axiom-code">(V3)</b> opposite vector: for <var class="math">v &isin; V</var> there is <var class="math">w &isin; V</var> with <var class="math">v + w = 0 = w + v</var>, denoted <var class="math">&minus;v := w</var>,</li>
+          <li><b class="axiom-code">(V4)</b> addition is commutative: <var class="math">v + w = w + v</var>,</li>
+          <li><b class="axiom-code">(V5)</b> it holds <var class="math">(&lambda; &middot; &mu;) &middot; v = &lambda; &middot; (&mu; &middot; v)</var>,</li>
+          <li><b class="axiom-code">(V6)</b> it holds <var class="math">1 &middot; v = v</var>,</li>
+          <li><b class="axiom-code">(V7)</b> distributive laws: <var class="math">(&lambda; + &mu;)v = &lambda;v + &mu;v</var> and <var class="math">&lambda;(v + w) = &lambda;v + &lambda;w</var>.</li>
+        </ul>
+        <p style="margin:6px 0 0;">
+          Elements in <var class="math">V</var> are called <strong>vectors</strong>. In case <var class="math">K = &Ropf;</var> we also say &ldquo;<strong>real vector space</strong>&rdquo;.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: (V, +, &middot;), 0 &isin; V vs. 0 &isin; K, &minus;v, (V1)&ndash;(V7)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">+ : V &times; V &rarr; V</var>: "vector addition mapping V cross V to V."<br>
+            <var class="math">&middot; : K &times; V &rarr; V</var>: "scalar multiplication mapping K cross V to V."<br>
+            <var class="math">&minus;v := w</var>: "minus v (or the opposite vector of v) is defined to be w."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">K</var> is a <strong>field</strong> (scalars: <var class="math">&lambda;, &mu;, 0, 1</var>).<br>
+            <var class="math">V</var> is a <strong>non-empty set</strong> (non-empty because <var class="math">0 &isin; V</var> by V2!) whose elements <var class="math">u, v, w, 0, &minus;v</var> are called <strong>vectors</strong> (could be tuples, matrices, polynomials, functions, or sequences!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            (V1)&ndash;(V4): Vectors form a commutative (abelian) group under addition.<br>
+            (V5)&ndash;(V6): Scalar scaling plays nicely with field multiplication and the field's <var class="math">1</var>.<br>
+            (V7): Scalar multiplication distributes over BOTH scalar addition (<var class="math">&lambda; + &mu;</var>) and vector addition (<var class="math">v + w</var>).
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Same symbol, two completely different worlds!</strong><br>
+            <strong>1.</strong> <var class="math">0 &isin; K</var> (zero scalar) vs. <var class="math">0 &isin; V</var> (zero vector).<br>
+            <strong>2.</strong> In <var class="math">(&lambda; + &mu;)v = &lambda;v + &mu;v</var>, the left <var class="math">+</var> is <em>field addition</em> in <var class="math">K</var>, while the right <var class="math">+</var> is <em>vector addition</em> in <var class="math">V</var>!<br>
+            <strong>3.</strong> In <var class="math">(&lambda; &middot; &mu;) &middot; v = &lambda; &middot; (&mu; &middot; v)</var>, <var class="math">&lambda; &middot; &mu;</var> is <em>field multiplication</em>, while <var class="math">&mu; &middot; v</var> is <em>scalar multiplication</em> (NOT associativity of a single operation!).
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          A vector doesn't have to be an "arrow" or a list of numbers! Anything you can <strong>add together</strong> and <strong>scale by numbers from <var class="math">K</var></strong> obeying (V1)&ndash;(V7) is a vector — polynomials, matrices, solutions to differential equations, or functions! Proving a theorem once for an abstract <var class="math">K</var>-vector space <var class="math">V</var> proves it for ALL of them simultaneously.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Examples of <var class="math">K</var>-Vector Spaces</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Coordinate space <var class="math">K<sup>n</sup></var>:</strong> With <button type="button" class="cite-badge" data-ref="def-3-2">Def. 3.2</button> operations (including <var class="math">K<sup>0</sup> = {0}</var>, the zero vector space!).</li>
+            <li><strong>Matrix space <var class="math">K<sup>m &times; n</sup></var>:</strong> All <var class="math">m &times; n</var> matrices over <var class="math">K</var> with entrywise <var class="math">+</var> and <var class="math">&lambda; &middot; A</var>.</li>
+            <li><strong>Polynomial space <var class="math">K[x]</var> and function space <var class="math">F(X, K)</var>:</strong> Pointwise <var class="math">(f + g)(x) := f(x) + g(x)</var> and <var class="math">(&lambda;f)(x) := &lambda;f(x)</var>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Drop (V6) (<var class="math">1 &middot; v = v</var>):</strong> Define <var class="math">&lambda; &middot; v := 0</var> for all <var class="math">&lambda; &isin; &Ropf;</var> and <var class="math">v &isin; &Ropf;<sup>2</sup></var>. Amazingly, (V1)&ndash;(V5) and BOTH distributive laws (V7) hold, yet <var class="math">1 &middot; (1, 0)<sup>T</sup> = (0, 0)<sup>T</sup> &ne; (1, 0)<sup>T</sup></var>! That's why (V6) cannot be omitted.<br>
+        <strong>2. Drop (V2) (allow <var class="math">V = &empty;</var>):</strong> Every vector space MUST contain at least one element (the zero vector <var class="math">0 &isin; V</var>). The empty set <var class="math">&empty;</var> is NEVER a vector space!
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Can the empty set V = &empty; ever be a K-vector space?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; axioms (V1)&ndash;(V7) hold vacuously</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; Axiom (V2) requires the existence of a zero vector 0 &isin; V</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Axiom (V2) is an existence statement ('we have 0 ∈ V'), which immediately guarantees every vector space has at least 1 element (|V| ≥ 1)." data-bad="Watch Axiom (V2)! It says 'we have 0 ∈ V', which forces V to be non-empty. The smallest vector space is {0}, never ∅!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 2: Theorem 5.2 (Rules in a K-Vector Space)       -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-5-2" data-item-id="thm-5-2" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 5.2</b>
+          <h2 class="card-title">Arithmetic Rules in a <var class="math">K</var>-Vector Space (i&ndash;v)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 5)</div>
+        <p style="margin:0 0 6px;">
+          In a <button type="button" class="cite-badge" data-ref="def-5-1">K-vector space</button> <var class="math">V</var> the following rules hold (for all <var class="math">&lambda;, &mu; &isin; K</var> and <var class="math">v, w &isin; V</var>):
+        </p>
+        <ul class="axiom-list">
+          <li><b class="axiom-code">i)</b> <var class="math">0v = 0</var>, &nbsp;<small style="color:var(--muted);">(scalar 0 times vector v equals zero vector 0)</small></li>
+          <li><b class="axiom-code">ii)</b> <var class="math">&lambda;0 = 0</var>, &nbsp;<small style="color:var(--muted);">(scalar &lambda; times zero vector 0 equals zero vector 0)</small></li>
+          <li><b class="axiom-code">iii)</b> <var class="math">&lambda;v = 0</var> implies <var class="math">&lambda; = 0</var> or <var class="math">v = 0</var>,</li>
+          <li><b class="axiom-code">iv)</b> <var class="math">(&minus;&lambda;)v = &lambda;(&minus;v) = &minus;(&lambda;v)</var>,</li>
+          <li><b class="axiom-code">v)</b> <var class="math">&lambda;(v &minus; w) = &lambda;v &minus; &lambda;w</var> and <var class="math">(&lambda; &minus; &mu;)v = &lambda;v &minus; &mu;v</var>, where <var class="math">v &minus; w := v + (&minus;w)</var>.</li>
+        </ul>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: 0v = 0, &lambda;0 = 0, (&lambda;v = 0 &rArr; &lambda; = 0 &or; v = 0), v &minus; w := v + (&minus;w)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <strong>i)</strong> "zero scalar times vector v equals the zero vector."<br>
+            <strong>ii)</strong> "scalar lambda times the zero vector equals the zero vector."<br>
+            <strong>iii)</strong> "if lambda v equals the zero vector, then lambda equals zero or v equals the zero vector."<br>
+            <strong>iv)</strong> "minus lambda times v equals lambda times minus v equals the opposite vector of lambda v."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            In <strong>i)</strong> <var class="math">0v = 0</var>, the left <var class="math">0</var> is in <var class="math">K</var> and the right <var class="math">0</var> is in <var class="math">V</var>.<br>
+            In <strong>ii)</strong> <var class="math">&lambda;0 = 0</var>, BOTH <var class="math">0</var>'s are in <var class="math">V</var>.<br>
+            In <strong>iv)</strong> <var class="math">&minus;&lambda;</var> is the additive inverse in <var class="math">K</var>, while <var class="math">&minus;v</var> and <var class="math">&minus;(&lambda;v)</var> are opposite vectors in <var class="math">V</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Just like Proposition 2.6 did for rings, Theorem 5.2 proves that all familiar cancellation, sign, and zero-product rules follow strictly from (V1)&ndash;(V7) and the field axioms of <var class="math">K</var> — so you can safely use them in every vector space!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Why are i) <var class="math">0v = 0</var> and ii) <var class="math">&lambda;0 = 0</var> TWO separate theorems?</strong> Because scalar multiplication <var class="math">K &times; V &rarr; V</var> is NOT commutative (you can't write <var class="math">v \cdot 0</var>!), and (V7) has two separate distributive laws — one splitting <var class="math">(0 + 0)v</var> and one splitting <var class="math">&lambda;(0 + 0)</var>!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Part iii) (<var class="math">&lambda;v = 0 &rArr; &lambda; = 0</var> or <var class="math">v = 0</var>) is the single most-used step in Chapter 6 (Linear Independence!): whenever you have <var class="math">&lambda;v = 0</var> with a nonzero vector <var class="math">v &ne; 0</var>, Part iii) immediately forces the scalar <var class="math">&lambda; = 0</var>!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Setting <var class="math">&lambda; = 1</var> in Part iv)</h4>
+          Setting <var class="math">&lambda; = 1</var> in <var class="math">(&minus;&lambda;)v = &minus;(&lambda;v)</var> gives <var class="math">(&minus;1)v = &minus;(1v) = &minus;v</var> — which is the exact reason why every subspace <var class="math">U</var> closed under scalar multiplication (U3) automatically contains <var class="math">&minus;u = (&minus;1)u</var>!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Replacing the field <var class="math">K</var> by a general ring <var class="math">R</var> (a "module"):</strong> In a module over <var class="math">&Zopf;/6&Zopf;</var>, Part iii) <strong>FAILS</strong>! Take <var class="math">V = &Zopf;/6&Zopf;</var> over <var class="math">R = &Zopf;/6&Zopf;</var>, <var class="math">&lambda; = 2 &ne; 0</var>, and <var class="math">v = 3 &ne; 0</var>: then <var class="math">&lambda;v = 2 &middot; 3 = 0</var> even though NEITHER <var class="math">&lambda; = 0</var> NOR <var class="math">v = 0</var>! Part iii) relies squarely on <var class="math">K</var> being a <strong>field</strong> (<button type="button" class="cite-badge" data-ref="def-2-7">R9</button>).
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-5-2">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; All Five Parts (i&ndash;v)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we prove i) and ii) without assuming anything outside (V1)&ndash;(V7)?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Use the trick <var class="math">0 + 0 = 0</var> together with distributivity (V7) and additive cancellation in <var class="math">(V, +)</var> (adding the opposite vector from V3). Then Part iii) follows from <var class="math">&lambda;<sup>&minus;1</sup></var> (R9) + Part ii), and Part iv) follows from uniqueness of opposite vectors (<button type="button" class="cite-badge" data-ref="prop-2-4">Prop. 2.4</button>).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Parts i &amp; ii): Prove <var class="math">0v = 0</var> and <var class="math">&lambda;0 = 0</var> using <var class="math">0 + 0 = 0</var> and (V7).</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Expand <var class="math">0v = (0 + 0)v = 0v + 0v</var> via (V7), then add <var class="math">&minus;(0v)</var> (from V3) to both sides and simplify with (V1), (V3), (V2). Repeat with <var class="math">&lambda;0 = &lambda;(0 + 0)</var>.</div>
+          <div class="step-body quiz-hidden">
+            <strong>Proof of i):</strong> Since <var class="math">0 + 0 = 0</var> in <var class="math">K</var>, distributivity (V7) gives <var class="math">0v = (0 + 0)v = 0v + 0v</var>. By (V3), <var class="math">w := &minus;(0v) &isin; V</var> exists. Adding <var class="math">w</var> to both sides:
+            <div class="math-scroll">
+              <div class="math-display">
+                0v + w = (0v + 0v) + w
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">V1, V3</sup>&rArr;&nbsp;
+                0 = 0v + (0v + w) = 0v + 0
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">V2</sup>&rArr;&nbsp;
+                0 = 0v.
+              </div>
+            </div>
+            <strong>Proof of ii):</strong> Since <var class="math">0 + 0 = 0</var> in <var class="math">V</var> (V2), (V7) gives <var class="math">&lambda;0 = &lambda;(0 + 0) = &lambda;0 + &lambda;0</var>. Adding <var class="math">&minus;(&lambda;0) &isin; V</var> to both sides and simplifying via (V1), (V3), (V2) yields <var class="math">0 = &lambda;0</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Part iii): Assume <var class="math">&lambda;v = 0</var> and prove <var class="math">&lambda; = 0</var> or <var class="math">v = 0</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Split on <var class="math">&lambda; = 0</var> vs. <var class="math">&lambda; &ne; 0</var>. When <var class="math">&lambda; &ne; 0</var>, multiply <var class="math">&lambda;v = 0</var> by <var class="math">&lambda;<sup>&minus;1</sup> &isin; K</var> (<button type="button" class="cite-badge" data-ref="def-2-7">R9</button>) and apply (V5), (V6), and Part ii).</div>
+          <div class="step-body quiz-hidden">
+            Assume <var class="math">&lambda;v = 0</var>. If <var class="math">&lambda; = 0</var>, the claim holds. Otherwise <var class="math">&lambda; &ne; 0</var>, so <var class="math">&lambda;<sup>&minus;1</sup> &isin; K</var> exists by (R9). Multiplying <var class="math">&lambda;v = 0</var> by <var class="math">&lambda;<sup>&minus;1</sup></var> gives:
+            <div class="math-scroll">
+              <div class="math-display">
+                v &nbsp;<sup style="font-size:0.65em;color:var(--accent);">V6</sup>=&nbsp; 1 &middot; v
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R9</sup>=&nbsp; (&lambda;<sup>&minus;1</sup> &middot; &lambda;) &middot; v
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">V5</sup>=&nbsp; &lambda;<sup>&minus;1</sup> &middot; (&lambda;v)
+                = &lambda;<sup>&minus;1</sup> &middot; 0
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">Part ii</sup>=&nbsp; 0.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Parts iv &amp; v): Prove <var class="math">(&minus;&lambda;)v = &lambda;(&minus;v) = &minus;(&lambda;v)</var> and the two subtraction distributive laws.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Compute <var class="math">&lambda;v + (&minus;&lambda;)v = (&lambda; + (&minus;&lambda;))v = 0v = 0</var> and <var class="math">&lambda;v + &lambda;(&minus;v) = &lambda;(v + (&minus;v)) = &lambda;0 = 0</var>, then invoke uniqueness of opposite vectors (<button type="button" class="cite-badge" data-ref="prop-2-4">Prop. 2.4</button>).</div>
+          <div class="step-body quiz-hidden">
+            <strong>Proof of iv):</strong> By (V7), (R3), and Part i), <var class="math">&lambda;v + (&minus;&lambda;)v = (&lambda; + (&minus;&lambda;))v = 0v = 0</var> (and symmetrically by V4). Similarly, by (V7), (V3), and Part ii), <var class="math">&lambda;v + &lambda;(&minus;v) = &lambda;(v + (&minus;v)) = &lambda;0 = 0</var>. Because <var class="math">+</var> on <var class="math">V</var> is associative (V1) with neutral element <var class="math">0</var> (V2), <button type="button" class="cite-badge" data-ref="prop-2-4">Proposition 2.4</button> guarantees that the opposite vector <var class="math">&minus;(&lambda;v)</var> is unique; hence <var class="math">(&minus;&lambda;)v = &lambda;(&minus;v) = &minus;(&lambda;v)</var>.<br>
+            <strong>Proof of v):</strong> Using <var class="math">v &minus; w := v + (&minus;w)</var>, (V7), and Part iv):
+            <div class="math-scroll">
+              <div class="math-display">
+                &lambda;(v &minus; w) = &lambda;(v + (&minus;w)) = &lambda;v + &lambda;(&minus;w) = &lambda;v + (&minus;(&lambda;w)) = &lambda;v &minus; &lambda;w,
+              </div>
+            </div>
+            and similarly <var class="math">(&lambda; &minus; &mu;)v = (&lambda; + (&minus;&mu;))v = &lambda;v + (&minus;&mu;)v = &lambda;v + (&minus;(&mu;v)) = &lambda;v &minus; &mu;v</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If v &isin; V is a nonzero vector (v &ne; 0) and &lambda;v = &mu;v for scalars &lambda;, &mu; &isin; K, does &lambda; = &mu; follow?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; rewrite (&lambda; &minus; &mu;)v = 0 via Thm. 5.2 v) and apply Thm. 5.2 iii)</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; we cannot divide by a vector v</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Even though you can't 'divide by a vector', λv = μv gives (λ − μ)v = 0 by Thm. 5.2 v), and since v ≠ 0, Thm. 5.2 iii) forces λ − μ = 0, i.e., λ = μ!" data-bad="Actually YES! You don't divide by v: subtract μv to get (λ − μ)v = 0 (Thm. 5.2 v), and since v ≠ 0, Thm. 5.2 iii) forces λ − μ = 0 ⇒ λ = μ!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 3: Definition 5.3 (Subvector Space / Subspace)   -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-5-3" data-item-id="def-5-3" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 5.3</b>
+          <h2 class="card-title">Subvector Space / Subspace (Axioms U1&ndash;U3)</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source pp. 5&ndash;6)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">V</var> be a <button type="button" class="cite-badge" data-ref="def-5-1">vector space</button> over a field <var class="math">K</var>. A subset <var class="math">U &sube; V</var> is called <strong>subvector space</strong> (or <strong>subspace</strong>) if the axioms are true:
+        </p>
+        <ul class="axiom-list">
+          <li><b class="axiom-code">(U1)</b> there holds <var class="math">0 &isin; U</var>,</li>
+          <li><b class="axiom-code">(U2)</b> if <var class="math">u, v &isin; U</var>, then <var class="math">u + v &isin; U</var>,</li>
+          <li><b class="axiom-code">(U3)</b> if <var class="math">&lambda; &isin; K</var> and <var class="math">u &isin; U</var>, then <var class="math">&lambda;u &isin; U</var>.</li>
+        </ul>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: U &sube; V, (U1) 0 &isin; U, (U2) Closed under +, (U3) Closed under &lambda;&middot;</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">U &sube; V</var>: "U is a subset of V." (In German: <em>Untervektorraum</em> — hence the letter <var class="math">U</var> and axiom labels U1, U2, U3!)<br>
+            (U1): "zero is in U." (U2): "U is closed under addition." (U3): "U is closed under scalar multiplication."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">U</var> is a <strong>subset of the ambient vector space <var class="math">V</var></strong>, inheriting the <em>exact same</em> operations <var class="math">+</var> and <var class="math">&middot;</var> from <var class="math">V</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Instead of checking all 7 axioms (V1)&ndash;(V7) from scratch, you only check <strong>3 lightweight conditions</strong>: (1) <var class="math">U</var> contains the origin <var class="math">0</var> (so <var class="math">U</var> is non-empty!), (2) adding two vectors in <var class="math">U</var> never escapes <var class="math">U</var>, and (3) scaling a vector in <var class="math">U</var> never escapes <var class="math">U</var>.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. Why is (U1) (<var class="math">0 &isin; U</var>) required if <var class="math">0 &middot; u = 0</var> is in (U3)?</strong> Because if <var class="math">U = &empty;</var> (the empty set!), then (U2) and (U3) hold <em>vacuously</em> (there are no <var class="math">u &isin; &empty;</var> to test!), yet <var class="math">&empty;</var> is NOT a vector space! If you already proved <var class="math">U &ne; &empty;</var>, then picking any <var class="math">u &isin; U</var> gives <var class="math">0 = 0 &middot; u &isin; U</var> via (U3).<br>
+            <strong>2. Exam Tip:</strong> Always check (U1) (<var class="math">0 &isin; U</var>) FIRST — it kills 80% of non-subspace trick questions in 3 seconds!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          In <var class="math">&Ropf;<sup>3</sup></var>, subspaces are literally: the origin <var class="math">{0}</var>, lines passing through the origin, planes passing through the origin, and all of <var class="math">&Ropf;<sup>3</sup></var>. Any flat slice that misses the origin fails (U1) immediately!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Trivial subspaces of any <var class="math">V</var>:</strong> <var class="math">{0}</var> and <var class="math">V</var> itself.</li>
+            <li><strong>Subspace of <var class="math">&Ropf;<sup>3</sup></var>:</strong> <var class="math">U = {(x, y, z)<sup>T</sup> &isin; &Ropf;<sup>3</sup> &mid; 2x &minus; y + 5z = 0}</var> (plane through <var class="math">0</var>).</li>
+            <li><strong>NOT a subspace of <var class="math">&Ropf;<sup>2</sup></var>:</strong> <var class="math">W = {(x, y)<sup>T</sup> &mid; x + y = 1}</var> fails (U1) since <var class="math">0 + 0 = 0 &ne; 1</var>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Drop (U2) (closed under <var class="math">+</var>) while keeping (U1) and (U3):</strong> Take the union of the <var class="math">x</var>-axis and <var class="math">y</var>-axis in <var class="math">&Ropf;<sup>2</sup></var>: <var class="math">U = {(x, 0)<sup>T</sup>} &cup; {(0, y)<sup>T</sup>}</var>. Here <var class="math">0 &isin; U</var> (U1) and scaling any axis point stays on that axis (U3), YET <var class="math">(1, 0)<sup>T</sup> + (0, 1)<sup>T</sup> = (1, 1)<sup>T</sup> &notin; U</var>!<br>
+        <strong>2. Drop (U3) (closed under <var class="math">&lambda;&middot;</var>) while keeping (U1) and (U2):</strong> Take <var class="math">U = &Zopf;<sup>2</sup> &sube; &Ropf;<sup>2</sup></var> (integer grid points in <var class="math">&Ropf;<sup>2</sup></var>): <var class="math">0 &isin; &Zopf;<sup>2</sup></var> and sum of integer pairs has integer entries, YET <var class="math"><var class="math">&frac12;</var>(1, 0)<sup>T</sup> = (&frac12;, 0)<sup>T</sup> &notin; &Zopf;<sup>2</sup></var>!
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Is the first quadrant U = {(x, y)<sup>T</sup> &isin; &Ropf;<sup>2</sup> &mid; x &ge; 0 and y &ge; 0} a subspace of &Ropf;<sup>2</sup>?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; it contains (0, 0)<sup>T</sup> and is closed under addition</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; it fails (U3) for negative scalars like &lambda; = &minus;1</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! Although (0,0)^T ∈ U (U1) and sums of non-negative vectors stay non-negative (U2), taking u = (1, 2)^T ∈ U and λ = −1 ∈ ℝ gives (−1)u = (−1, −2)^T ∉ U, breaking (U3)!" data-bad="Check (U3) with a negative scalar! Take u = (1, 1)^T ∈ U and λ = −1 ∈ ℝ: (−1)u = (−1, −1)^T ∉ U. Every subspace must be closed under ALL scalars λ ∈ K, including negatives!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 4: Proposition 5.4 (Subspace Is a Vector Space)  -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-prop-5-4" data-item-id="prop-5-4" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Proposition 5.4</b>
+          <h2 class="card-title">Every Subspace Is Itself a <var class="math">K</var>-Vector Space</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 6)</div>
+        <p style="margin:0;">
+          Let <var class="math">V</var> be a <button type="button" class="cite-badge" data-ref="def-5-1">K-vector space</button> and <var class="math">U &sube; V</var> a <button type="button" class="cite-badge" data-ref="def-5-3">subspace</button>. Then <var class="math">U</var> with the operations <var class="math">+</var> and <var class="math">&middot;</var> from <var class="math">V</var> is also a <var class="math">K</var>-vector space.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: Restricted Operations +|_{U &times; U} and &middot;|_{K &times; U}, Inheritance of (V1)&ndash;(V7)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "If U is a subspace of V, then U equipped with the restricted addition U cross U to U and restricted scalar multiplication K cross U to U satisfies all seven axioms (V1) through (V7)."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            A <strong>bridge proposition</strong> proving that the 3-axiom subspace test (Def. 5.3) is <em>sufficient</em> to guarantee all 7 vector space axioms (Def. 5.1) plus closure of both operations.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Why is Proposition 5.4 so valuable? Because whenever you encounter a new set of functions, polynomials, matrices, or solutions inside a known vector space <var class="math">V</var>, you NEVER have to check (V1)&ndash;(V7) — you just check (U1)&ndash;(U3) and cite Proposition 5.4!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>The sneaky step in the proof:</strong> Why is the opposite vector <var class="math">&minus;u</var> guaranteed to lie <em>inside <var class="math">U</var></em> (Axiom V3), when (U1)&ndash;(U3) don't explicitly mention <var class="math">&minus;u</var>? Because <button type="button" class="cite-badge" data-ref="thm-5-2">Theorem 5.2 iv)</button> proved <var class="math">&minus;u = (&minus;1)u</var>, and (U3) applied to <var class="math">&lambda; = &minus;1 &isin; K</var> puts <var class="math">(&minus;1)u</var> right inside <var class="math">U</var>!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Identities like <var class="math">(u + v) + w = u + (v + w)</var> or <var class="math">1 &middot; v = v</var> are "inherited" automatically by any subset <var class="math">U &sube; V</var> (if an equation holds for every citizen in the country <var class="math">V</var>, it certainly holds for every resident of the city <var class="math">U</var>!). The ONLY things that could fail on a subset are <strong>closure</strong> (do operations stay inside <var class="math">U</var>?) and <strong>existence of special elements</strong> (<var class="math">0 &isin; U</var> and <var class="math">&minus;u &isin; U</var>) — and (U1)&ndash;(U3) cover all of those!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          To prove that <var class="math">U = {p &isin; &Ropf;[x] &mid; \deg(p) &le; 2} &cup; {0}</var> (polynomials of degree <var class="math">&le; 2</var>) is a real vector space, you don't check (V1)&ndash;(V7) on polynomials: just verify <var class="math">0 &isin; U</var>, <var class="math">\deg(p+q) &le; 2</var>, and <var class="math">\deg(&lambda;p) &le; 2</var>, then cite <strong>Prop. 5.4</strong>!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Trying to verify (V3) without knowing <var class="math">&minus;u = (&minus;1)u</var>:</strong> Knowing <var class="math">u &isin; U</var> gives <var class="math">&minus;u &isin; V</var> (from V3 in <var class="math">V</var>), NOT automatically <var class="math">&minus;u &isin; U</var>! You MUST explicitly connect <var class="math">&minus;u</var> to scalar multiplication via <var class="math">&minus;u = (&minus;1)u &isin; U</var> (using Thm. 5.2 iv + U3).
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-5-4">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Checking Operations &amp; All 7 Vector Space Axioms</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: What three things must we verify to turn <var class="math">(U, +, &middot;)</var> into a full <var class="math">K</var>-vector space?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            1. <strong>Well-definedness of operations:</strong> <var class="math">+</var> maps <var class="math">U &times; U &rarr; U</var> (by U2) and <var class="math">&middot;</var> maps <var class="math">K &times; U &rarr; U</var> (by U3).<br>
+            2. <strong>Existence of <var class="math">0</var> and <var class="math">&minus;u</var> inside <var class="math">U</var>:</strong> (V2) holds by (U1); (V3) holds because <var class="math">&minus;u = (&minus;1)u &isin; U</var> by <button type="button" class="cite-badge" data-ref="thm-5-2">Thm. 5.2 iv)</button> and (U3).<br>
+            3. <strong>Universal equations (V1), (V4)&ndash;(V7):</strong> Inherited directly from <var class="math">V</var> since <var class="math">U &sube; V</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Well-Defined Restricted Operations): Verify that <var class="math">+</var> and <var class="math">&middot;</var> land inside <var class="math">U</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Apply <button type="button" class="cite-badge" data-ref="def-5-3">Def. 5.3</button> axioms (U2) and (U3) directly.</div>
+          <div class="step-body quiz-hidden">
+            By (U2), for all <var class="math">u, v &isin; U</var> we have <var class="math">u + v &isin; U</var>, so restricting <var class="math">+</var> defines an operation <var class="math">+ : U &times; U &rarr; U</var>. By (U3), for all <var class="math">&lambda; &isin; K</var> and <var class="math">u &isin; U</var> we have <var class="math">&lambda;u &isin; U</var>, so restricting <var class="math">&middot;</var> defines <var class="math">&middot; : K &times; U &rarr; U</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Verify V2 &amp; V3 inside <var class="math">U</var>): Show <var class="math">0 &isin; U</var> and that every <var class="math">u &isin; U</var> has its opposite vector <var class="math">&minus;u &isin; U</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Use (U1) for (V2). For any <var class="math">u &isin; U</var>, set <var class="math">&lambda; = 1</var> in <button type="button" class="cite-badge" data-ref="thm-5-2">Thm. 5.2 iv)</button> to get <var class="math">&minus;u = (&minus;1)u</var>, then apply (U3).</div>
+          <div class="step-body quiz-hidden">
+            &bull; <strong>(V2):</strong> By (U1), <var class="math">0 &isin; U</var>, and since <var class="math">U &sube; V</var>, <var class="math">0 + u = u = u + 0</var> holds for all <var class="math">u &isin; U</var>.<br>
+            &bull; <strong>(V3):</strong> Let <var class="math">u &isin; U</var>. Setting <var class="math">&lambda; = 1</var> in <button type="button" class="cite-badge" data-ref="thm-5-2">Theorem 5.2 iv)</button> (with <var class="math">1 &middot; u = u</var> by V6) gives <var class="math">&minus;u = &minus;(1u) = (&minus;1)u</var>. Since <var class="math">&minus;1 &isin; K</var> and <var class="math">u &isin; U</var>, axiom (U3) yields <var class="math">&minus;u = (&minus;1)u &isin; U</var>, satisfying <var class="math">u + (&minus;u) = 0 = (&minus;u) + u</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Inherited Universal Axioms V1, V4, V5, V6, V7): Conclude <var class="math">U</var> is a <var class="math">K</var>-vector space.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Note that (V1), (V4), (V5), (V6), and (V7) are universally quantified identities on <var class="math">V</var>, so they automatically hold on the subset <var class="math">U &sube; V</var>.</div>
+          <div class="step-body quiz-hidden">
+            Because every element of <var class="math">U</var> is also an element of <var class="math">V</var> and the operations on <var class="math">U</var> coincide with those on <var class="math">V</var>, the universal equations (V1), (V4), (V5), (V6), and (V7) hold for all <var class="math">u, v, w &isin; U</var> and <var class="math">&lambda;, &mu; &isin; K</var>. Thus <var class="math">(U, +, &middot;)</var> is a <var class="math">K</var>-vector space. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If U<sub>1</sub> and U<sub>2</sub> are two subspaces of V, is their intersection U<sub>1</sub> &cap; U<sub>2</sub> always a subspace (and hence a vector space by Prop. 5.4)?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; 0 &isin; U<sub>1</sub> &cap; U<sub>2</sub>, and closure under + and &lambda;&middot; holds in both</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; intersections can miss the zero vector</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! 0 ∈ U₁ and 0 ∈ U₂ ⇒ 0 ∈ U₁ ∩ U₂; if u, v ∈ U₁ ∩ U₂, then u+v and λu lie in both U₁ and U₂, so they lie in U₁ ∩ U₂! (By contrast, U₁ ∪ U₂ is almost NEVER a subspace!)" data-bad="Actually YES! Intersections of subspaces are ALWAYS subspaces (0 is in both, and closure under + and λ· holds in both separately). It's the UNION U₁ ∪ U₂ that fails (U2)!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 5: Theorem 5.5 (Solution Spaces & Affine Spaces) -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-5-5" data-item-id="thm-5-5" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 5.5</b>
+          <h2 class="card-title">Homogeneous Solution Spaces <var class="math">S<sub>H</sub> &sube; K<sup>n</sup></var> &amp; Affine Spaces <var class="math">v + U</var></h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 6)</div>
+        <p style="margin:0 0 8px;">
+          Let <var class="math">(H)</var> be a <button type="button" class="cite-badge" data-ref="def-3-1">homogeneous linear system</button> over <var class="math">K</var> in <var class="math">n</var> indeterminates. Then the solution set <var class="math">S<sub>H</sub> &sube; <button type="button" class="cite-badge" data-ref="def-3-2">K<sup>n</sup></button></var> is a <button type="button" class="cite-badge" data-ref="def-5-3">subspace</button> (and hence itself a <button type="button" class="cite-badge" data-ref="prop-5-4">K-vector space</button>).
+        </p>
+        <p style="margin:0;">
+          For inhomogeneous linear systems <var class="math">(B)</var> this is wrong. The solution set <var class="math">S<sub>B</sub></var> is by <button type="button" class="cite-badge" data-ref="thm-3-5">Theorem 3.5</button> an &ldquo;<strong>affine space</strong>&rdquo;; this is a subset <var class="math">A &sube; V</var> of a vector space of the form
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            A = v + U := { v + u &mid; u &isin; U }
+          </div>
+        </div>
+        <p style="margin:0;">
+          where <var class="math">U &sube; V</var> is a subvector space (and <var class="math">v &isin; V</var>).
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: S<sub>H</sub> &sube; K<sup>n</sup>, Affine Space A = v + U := {v + u &mid; u &isin; U}</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">S<sub>H</sub> &sube; K<sup>n</sup></var>: "the solution set S sub H is a subspace of K to the n."<br>
+            <var class="math">A = v + U := {v + u &mid; u &isin; U}</var>: "A equals v plus U, defined to be the set of all sums v plus u as u ranges over the subspace U."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">S<sub>H</sub></var> is a <strong>linear subspace</strong> of <var class="math">K<sup>n</sup></var>.<br>
+            <var class="math">A = v + U</var> is an <strong>affine subspace</strong> (a shifted copy of subspace <var class="math">U</var> anchored at point <var class="math">v &isin; V</var> — notice <var class="math">v = v + 0 &isin; A</var>!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Chapter 3 proved that homogeneous solutions contain <var class="math">0</var> and are closed under <var class="math">+</var> and <var class="math">&lambda;&middot;</var> (Theorem 3.3). Now that we have Definition 5.3, we recognize that <var class="math">S<sub>H</sub></var> is literally a <strong>subspace of <var class="math">K<sup>n</sup></var></strong>! Meanwhile, a non-empty inhomogeneous solution set <var class="math">S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub></var> is that subspace shifted away from the origin by <var class="math">&beta;</var>.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>When is an affine space <var class="math">v + U</var> actually a vector subspace?</strong> <em>If and only if <var class="math">v &isin; U</var></em> (equivalently <var class="math">0 &isin; v + U</var>), in which case <var class="math">v + U = U</var>! Whenever <var class="math">v &notin; U</var>, <var class="math">0 &notin; v + U</var>, so <var class="math">v + U</var> fails (U1) and is NOT a vector space.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Every homogeneous system <var class="math">Ax = 0</var> carves out a subspace passing through the origin of <var class="math">K<sup>n</sup></var> (its <em>null space / kernel</em>). Changing the right-hand side from <var class="math">0</var> to <var class="math">b</var> simply translates that subspace parallel to itself so it passes through <var class="math">&beta;</var> instead of <var class="math">0</var>!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example in <var class="math">&Ropf;<sup>3</sup></var></h4>
+          <var class="math">(H): x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 0</var> defines a plane <var class="math">S<sub>H</sub></var> through the origin (a 2D subspace of <var class="math">&Ropf;<sup>3</sup></var>).<br>
+          <var class="math">(B): x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 4</var> defines the parallel plane <var class="math">S<sub>B</sub> = (4, 0, 0)<sup>T</sup> + S<sub>H</sub></var> (an affine space, NOT a subspace!).
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Treating <var class="math">S<sub>B</sub></var> as a subspace when <var class="math">b &ne; 0</var>:</strong> Because <var class="math">A &middot; 0 = 0 &ne; b</var>, <var class="math">0 &notin; S<sub>B</sub></var>, so <var class="math">S<sub>B</sub></var> fails (U1), (U2), and (U3) simultaneously! (Also: if <var class="math">S<sub>B</sub> = &empty;</var>, then <var class="math">S<sub>B</sub></var> is not even an affine space <var class="math">v + U</var>, because every <var class="math">v + U</var> contains <var class="math">v = v + 0</var>!)
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-5-5">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Verifying Subspace Axioms (U1)&ndash;(U3) for <var class="math">S<sub>H</sub></var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we prove <var class="math">S<sub>H</sub> &sube; K<sup>n</sup></var> is a subspace using Chapter 3?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Check the three subspace axioms <button type="button" class="cite-badge" data-ref="def-5-3">(U1)&ndash;(U3)</button>: (U1) <var class="math">0 &isin; S<sub>H</sub></var> by direct substitution into <var class="math">(H)</var>; (U2) and (U3) are literally <button type="button" class="cite-badge" data-ref="thm-3-3">Theorem 3.3 a) and b)</button>! Then cite <button type="button" class="cite-badge" data-ref="prop-5-4">Proposition 5.4</button>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Verify U1: <var class="math">0 &isin; S<sub>H</sub></var>): Plug the zero tuple <var class="math">0 = (0, &hellip;, 0)<sup>T</sup> &isin; K<sup>n</sup></var> into <var class="math">(H)</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">In every equation <var class="math">1 &le; i &le; m</var> of <var class="math">(H)</var>, evaluate <var class="math">a<sub>i1</sub>&middot;0 + &hellip; + a<sub>in</sub>&middot;0</var> using <button type="button" class="cite-badge" data-ref="prop-2-6">Prop. 2.6 b)</button>.</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">0 = (0, &hellip;, 0)<sup>T</sup> &isin; K<sup>n</sup></var>. For every equation index <var class="math">1 &le; i &le; m</var> of <var class="math">(H)</var>, <button type="button" class="cite-badge" data-ref="prop-2-6">Proposition 2.6 b)</button> gives:
+            <div class="math-scroll"><div class="math-display">a<sub>i1</sub> &middot; 0 + &hellip; + a<sub>in</sub> &middot; 0 = 0 + &hellip; + 0 = 0.</div></div>
+            Hence <var class="math">0 &isin; S<sub>H</sub></var>, verifying (U1).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Verify U2 &amp; U3 and Conclude): Apply Theorem 3.3 and Proposition 5.4.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Recall <button type="button" class="cite-badge" data-ref="thm-3-3">Theorem 3.3</button> directly for <var class="math">&xi; + &eta; &isin; S<sub>H</sub></var> and <var class="math">&lambda;&xi; &isin; S<sub>H</sub></var>.</div>
+          <div class="step-body quiz-hidden">
+            &bull; <strong>(U2):</strong> If <var class="math">&xi;, &eta; &isin; S<sub>H</sub></var>, then <var class="math">&xi; + &eta; &isin; S<sub>H</sub></var> by <button type="button" class="cite-badge" data-ref="thm-3-3">Theorem 3.3 a)</button>.<br>
+            &bull; <strong>(U3):</strong> If <var class="math">&lambda; &isin; K</var> and <var class="math">&xi; &isin; S<sub>H</sub></var>, then <var class="math">&lambda;&xi; &isin; S<sub>H</sub></var> by <button type="button" class="cite-badge" data-ref="thm-3-3">Theorem 3.3 b)</button>.<br>
+            Thus <var class="math">S<sub>H</sub> &sube; K<sup>n</sup></var> satisfies (U1)&ndash;(U3) (<button type="button" class="cite-badge" data-ref="def-5-3">Def. 5.3</button>), so <var class="math">S<sub>H</sub></var> is a subspace of <var class="math">K<sup>n</sup></var> and hence a <var class="math">K</var>-vector space by <button type="button" class="cite-badge" data-ref="prop-5-4">Proposition 5.4</button>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Let U be a subspace of V and v &isin; V. Under what exact condition is the affine space A = v + U also a vector subspace of V?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">When v &isin; U (in which case v + U = U)</button>
+          <button type="button" class="sanity-choice" data-choice="no">Always &mdash; every affine space is a subspace</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! If v + U is a subspace, then 0 ∈ v + U, so 0 = v + u for some u ∈ U ⇒ v = −u ∈ U. Conversely, if v ∈ U, closure of U gives v + U = U!" data-bad="Watch (U1)! If v ∉ U, then 0 cannot be written as v + u with u ∈ U (otherwise v = −u ∈ U), so 0 ∉ v + U and v + U fails to be a subspace."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 6: Definition 5.6 (Linear Combination & Span)    -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-5-6" data-item-id="def-5-6" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 5.6</b>
+          <h2 class="card-title">Linear Combination and Linear Span <var class="math">\operatorname{span}(S)</var></h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 6)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">V</var> be a <button type="button" class="cite-badge" data-ref="def-5-1">K-vector space</button>.
+        </p>
+        <p style="margin:0 0 6px;">
+          <strong>i)</strong> A <strong>linear combination</strong> in <var class="math">V</var> is an expression of the form
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var>
+            &lambda;<sub>i</sub> v<sub>i</sub>
+          </div>
+        </div>
+        <p style="margin:2px 0 8px;">
+          where <var class="math">&lambda;<sub>i</sub> &isin; K</var> and <var class="math">v<sub>i</sub> &isin; V</var> for <var class="math">1 &le; i &le; n</var> (with <var class="math">n &ge; 0</var>).
+        </p>
+        <p style="margin:0;">
+          <strong>ii)</strong> Let <var class="math">S &sube; V</var> be some subset. The set <var class="math">\operatorname{span}(S)</var> of all linear combinations with vectors from <var class="math">S</var> is called the <strong>linear span</strong> of <var class="math">S</var>:
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            \operatorname{span}(S) := \Bigl\{ <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> &lambda;<sub>i</sub> v<sub>i</sub> \;\Big|\; n &ge; 0,\; \lambda;<sub>1</sub>, &hellip;, \lambda;<sub>n</sub> &isin; K,\; v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; S \Bigr\}.
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: &sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub>, \operatorname{span}(S), Empty Sum (n = 0)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">&sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub></var>: "the sum from i equals 1 to n of lambda sub i times v sub i."<br>
+            <var class="math">\operatorname{span}(S)</var>: "the linear span of S" (or "the linear hull of S" / German <em>lineare H&uuml;lle</em> <var class="math">\operatorname{lin}(S)</var>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            Each linear combination <var class="math">&sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub></var> is a <strong>single vector in <var class="math">V</var></strong>.<br>
+            <var class="math">\operatorname{span}(S)</var> is a <strong>subset (in fact, a subspace!) of <var class="math">V</var></strong> containing every vector reachable by finite scaling and adding from <var class="math">S</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Even if <var class="math">S</var> is an <em>infinite</em> set of vectors, every single linear combination in <var class="math">\operatorname{span}(S)</var> can only use <strong>finitely many</strong> (<var class="math">n &lt; &infin;</var>) vectors from <var class="math">S</var> at a time! (Infinite series are NOT allowed in pure linear algebra.)
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. What is <var class="math">\operatorname{span}(\emptyset)</var>?</strong> By universal convention, the empty sum (<var class="math">n = 0</var> terms) equals the zero vector <var class="math">0 &isin; V</var>, so <strong><var class="math">\operatorname{span}(\emptyset) = {0}</var></strong>! (Notice how this makes Proposition 5.7 work cleanly even when <var class="math">S = &empty;</var>!)<br>
+            <strong>2. Expression vs. Value:</strong> Technically, a linear combination is the formal sum expression (or its evaluated vector <var class="math">&sum; &lambda;<sub>i</sub> v<sub>i</sub> &isin; V</var>); two different choices of coefficients <var class="math">&lambda;<sub>i</sub></var> can evaluate to the same vector in <var class="math">V</var> unless <var class="math">S</var> is linearly independent (Ch. 6!).
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of <var class="math">S</var> as a box of basic Lego bricks (vectors) and <var class="math">K</var> as your stretch/flip dial (scalars). <var class="math">\operatorname{span}(S)</var> is the entire universe of structures you can build using finitely many bricks from <var class="math">S</var>.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example in <var class="math">&Ropf;<sup>3</sup></var></h4>
+          Let <var class="math">S = { (1, 0, 0)<sup>T</sup>, (0, 1, 0)<sup>T</sup> } &sube; &Ropf;<sup>3</sup></var>.<br>
+          Then <var class="math">\operatorname{span}(S) = { \lambda;<sub>1</sub>(1, 0, 0)<sup>T</sup> + \lambda;<sub>2</sub>(0, 1, 0)<sup>T</sup> &mid; \lambda;<sub>1</sub>, \lambda;<sub>2</sub> &isin; &Ropf; } = { (\lambda;<sub>1</sub>, \lambda;<sub>2</sub>, 0)<sup>T</sup> }</var> — the entire <var class="math">xy</var>-plane in <var class="math">&Ropf;<sup>3</sup></var>!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Forgetting that linear combinations must be FINITE sums:</strong> In the polynomial vector space <var class="math">&Ropf;[x]</var>, let <var class="math">S = {1, x, x<sup>2</sup>, x<sup>3</sup>, &hellip;}</var>. Then <var class="math">\operatorname{span}(S) = &Ropf;[x]</var> (all polynomials, each having finite degree), NOT infinite power series like <var class="math">1 + x + x<sup>2</sup> + &hellip;</var>!
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: What is \operatorname{span}(&empty;) in a K-vector space V?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">{0} &mdash; the zero subspace (via the empty sum n = 0)</button>
+          <button type="button" class="sanity-choice" data-choice="no">&empty; &mdash; the empty set</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! By convention, the empty sum (0 terms) evaluates to the additively neutral element 0 ∈ V, so span(∅) = {0} — which is indeed the smallest subspace containing ∅ (Prop. 5.7)!" data-bad="Remember Prop. 5.7: span(S) is ALWAYS a subspace of V, and every subspace must contain 0 (U1)! Via the empty sum (n = 0), span(∅) = {0}."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 7: Proposition 5.7 (span(S) Is Smallest Subspace)-->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-prop-5-7" data-item-id="prop-5-7" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Proposition 5.7</b>
+          <h2 class="card-title"><var class="math">\operatorname{span}(S)</var> Is the Smallest Subspace Containing <var class="math">S</var></h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 6)</div>
+        <p style="margin:0;">
+          Let <var class="math">V</var> be a <button type="button" class="cite-badge" data-ref="def-5-1">K-vector space</button> and <var class="math">S &sube; V</var> a subset. The <button type="button" class="cite-badge" data-ref="def-5-6">linear span</button> <var class="math">\operatorname{span}(S)</var> is the <strong>smallest subvector space</strong> which contains all vectors from <var class="math">S</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: "Smallest Subspace Containing S" &hArr; 3 Exact Set Properties</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "span of S is a subspace of V containing S, and for every subspace U of V that also contains S, span of S is a subset of U."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            An <strong>order-theoretic minimality theorem</strong> in the lattice of subspaces of <var class="math">V</var> ordered by set inclusion <var class="math">&sube;</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Whenever an exam asks you to prove "<var class="math">X</var> is the smallest subspace containing <var class="math">S</var>", you MUST prove <strong>three separate claims</strong>:<br>
+            1. <var class="math">S &sube; X</var> (<var class="math">X</var> contains <var class="math">S</var>),<br>
+            2. <var class="math">X</var> is itself a subspace of <var class="math">V</var> (<button type="button" class="cite-badge" data-ref="def-5-3">U1&ndash;U3</button>), and<br>
+            3. For ANY subspace <var class="math">U &sube; V</var> with <var class="math">S &sube; U</var>, we have <var class="math">X &sube; U</var>.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. "Smallest" means inclusion-minimal (<var class="math">\operatorname{span}(S) &sube; U</var>), NOT smallest cardinality!</strong> Over <var class="math">&Ropf;</var>, both a 1D line and a 2D plane have infinitely many points, yet the line is strictly smaller by inclusion (<var class="math">L &sube; P</var>).<br>
+            <strong>2. Immediate Exam Shortcut:</strong> Because <var class="math">\operatorname{span}(S)</var> is ALWAYS a subspace (Prop. 5.7), any set written in the form <var class="math">{\lambda;<sub>1</sub> v<sub>1</sub> + &hellip; + \lambda;<sub>n</sub> v<sub>n</sub> &mid; \lambda;<sub>i</sub> &isin; K}</var> is <em>automatically</em> a subspace!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Any subspace <var class="math">U</var> that swallows <var class="math">S</var> is forced by (U3) to also swallow all scalar multiples <var class="math">\lambda;<sub>i</sub> v<sub>i</sub></var>, and forced by (U2) to swallow all sums <var class="math">&sum; \lambda;<sub>i</sub> v<sub>i</sub></var>. So <var class="math">\operatorname{span}(S)</var> is the exact "minimum closure" required to turn <var class="math">S</var> into a subspace — not one vector more, not one vector less!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Monotonicity Corollary)</h4>
+          If <var class="math">S<sub>1</sub> &sube; S<sub>2</sub> &sube; V</var>, then <var class="math">\operatorname{span}(S<sub>2</sub>)</var> is a subspace containing <var class="math">S<sub>2</sub></var>, hence containing <var class="math">S<sub>1</sub></var>. By Proposition 5.7, immediately <var class="math">\operatorname{span}(S<sub>1</sub>) &sube; \operatorname{span}(S<sub>2</sub>)</var>! And if <var class="math">U</var> is already a subspace, <var class="math">\operatorname{span}(U) = U</var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Stopping after proving only (1) <var class="math">S &sube; \operatorname{span}(S)</var> and (2) <var class="math">\operatorname{span}(S)</var> is a subspace:</strong> Without proving (3) (<var class="math">S &sube; U &rArr; \operatorname{span}(S) &sube; U</var>), you have only shown <var class="math">\operatorname{span}(S)</var> is <em>a</em> subspace containing <var class="math">S</var> (for instance, <var class="math">V</var> itself is also a subspace containing <var class="math">S</var>!), NOT the <em>smallest</em> one!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-5-7">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Three-Part Minimality Proof</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: What are the three exact obligations for proving <var class="math">\operatorname{span}(S)</var> is the smallest subspace containing <var class="math">S</var>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            1. Prove <var class="math">S &sube; \operatorname{span}(S)</var> using <var class="math">v = 1 \cdot v</var> (V6).<br>
+            2. Prove <var class="math">\operatorname{span}(S)</var> satisfies <button type="button" class="cite-badge" data-ref="def-5-3">(U1)&ndash;(U3)</button> (so it is a subspace of <var class="math">V</var>).<br>
+            3. Take an arbitrary subspace <var class="math">U &sube; V</var> with <var class="math">S &sube; U</var> and prove <var class="math">\operatorname{span}(S) &sube; U</var> by induction on the number of terms <var class="math">n</var> in a linear combination.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Containment <var class="math">S &sube; \operatorname{span}(S)</var>): Show every <var class="math">v &isin; S</var> belongs to <var class="math">\operatorname{span}(S)</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Write <var class="math">v = 1 \cdot v</var> via (V6), which is a 1-term linear combination (<var class="math">n = 1, \lambda;<sub>1</sub> = 1 &isin; K, v<sub>1</sub> = v &isin; S</var>).</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">v &isin; S</var>. By Axiom (V6), <var class="math">v = 1 \cdot v</var>, which is a linear combination of length <var class="math">n = 1</var> with scalar <var class="math">1 &isin; K</var> and vector <var class="math">v &isin; S</var>. Thus <var class="math">v &isin; \operatorname{span}(S)</var>, proving <var class="math">S &sube; \operatorname{span}(S)</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Subspace Axioms U1&ndash;U3 for <var class="math">\operatorname{span}(S)</var>): Prove <var class="math">\operatorname{span}(S)</var> is a subspace of <var class="math">V</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">(U1): empty sum (<var class="math">n = 0</var>) gives <var class="math">0 &isin; \operatorname{span}(S)</var>. (U2): concatenate two finite sums <var class="math">&sum;<sub>i=1</sub><sup>p</sup> \lambda;<sub>i</sub> v<sub>i</sub> + &sum;<sub>j=1</sub><sup>q</sup> \mu;<sub>j</sub> w<sub>j</sub></var>. (U3): distribute <var class="math">\alpha; &isin; K</var> inside <var class="math">&sum;<sub>i=1</sub><sup>p</sup> \lambda;<sub>i</sub> v<sub>i</sub></var> via (V7) and (V5).</div>
+          <div class="step-body quiz-hidden">
+            &bull; <strong>(U1):</strong> Taking <var class="math">n = 0</var> terms (the empty sum) gives <var class="math">0 &isin; \operatorname{span}(S)</var> (and if <var class="math">S &ne; &empty;</var>, any <var class="math">v &isin; S</var> also gives <var class="math">0 = 0 \cdot v &isin; \operatorname{span}(S)</var> by <button type="button" class="cite-badge" data-ref="thm-5-2">Thm. 5.2 i)</button>).<br>
+            &bull; <strong>(U2):</strong> Let <var class="math">u = &sum;<sub>i=1</sub><sup>p</sup> \lambda;<sub>i</sub> v<sub>i</sub></var> and <var class="math">w = &sum;<sub>j=1</sub><sup>q</sup> \mu;<sub>j</sub> w<sub>j</sub></var> belong to <var class="math">\operatorname{span}(S)</var> with <var class="math">v<sub>i</sub>, w<sub>j</sub> &isin; S</var>. By (V1), their sum
+            <div class="math-scroll"><div class="math-display">u + w = \lambda;<sub>1</sub> v<sub>1</sub> + &hellip; + \lambda;<sub>p</sub> v<sub>p</sub> + \mu;<sub>1</sub> w<sub>1</sub> + &hellip; + \mu;<sub>q</sub> w<sub>q</sub></div></div>
+            is a finite linear combination of <var class="math">p + q</var> vectors from <var class="math">S</var>, so <var class="math">u + w &isin; \operatorname{span}(S)</var>.<br>
+            &bull; <strong>(U3):</strong> Let <var class="math">\alpha; &isin; K</var> and <var class="math">u = &sum;<sub>i=1</sub><sup>p</sup> \lambda;<sub>i</sub> v<sub>i</sub> &isin; \operatorname{span}(S)</var>. Repeatedly applying (V7) and (V5) yields
+            <div class="math-scroll"><div class="math-display">\alpha; u = \alpha; \Bigl(<var class="sum-op"><i class="sum-top">p</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> \lambda;<sub>i</sub> v<sub>i</sub>\Bigr) = <var class="sum-op"><i class="sum-top">p</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> (\alpha; \lambda;<sub>i</sub>) v<sub>i</sub> &isin; \operatorname{span}(S).</div></div>
+            Hence <var class="math">\operatorname{span}(S)</var> is a subspace of <var class="math">V</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Minimality: <var class="math">S &sube; U &rArr; \operatorname{span}(S) &sube; U</var>): Show any subspace <var class="math">U</var> containing <var class="math">S</var> contains every linear combination from <var class="math">S</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Take <var class="math">w = &sum;<sub>i=1</sub><sup>n</sup> \lambda;<sub>i</sub> v<sub>i</sub> &isin; \operatorname{span}(S)</var>. Since <var class="math">v<sub>i</sub> &isin; S &sube; U</var>, (U3) puts each <var class="math">\lambda;<sub>i</sub> v<sub>i</sub> &isin; U</var>, and induction on <var class="math">n</var> using (U1) &amp; (U2) puts the sum inside <var class="math">U</var>.</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">U &sube; V</var> be any subspace with <var class="math">S &sube; U</var>. We show by induction on <var class="math">n &ge; 0</var> that <var class="math">&sum;<sub>i=1</sub><sup>n</sup> \lambda;<sub>i</sub> v<sub>i</sub> &isin; U</var> for all <var class="math">\lambda;<sub>i</sub> &isin; K</var> and <var class="math">v<sub>i</sub> &isin; S</var>:<br>
+            &bull; For <var class="math">n = 0</var>, the empty sum is <var class="math">0 &isin; U</var> by (U1).<br>
+            &bull; Assuming the sum of <var class="math">n</var> terms lies in <var class="math">U</var>, for <var class="math">n + 1</var> terms we have <var class="math">v<sub>n+1</sub> &isin; S &sube; U</var>, so <var class="math">\lambda;<sub>n+1</sub> v<sub>n+1</sub> &isin; U</var> by (U3), and thus <var class="math">\Bigl(&sum;<sub>i=1</sub><sup>n</sup> \lambda;<sub>i</sub> v<sub>i</sub>\Bigr) + \lambda;<sub>n+1</sub> v<sub>n+1</sub> &isin; U</var> by (U2).<br>
+            Therefore <var class="math">\operatorname{span}(S) &sube; U</var>, proving <var class="math">\operatorname{span}(S)</var> is the smallest subspace containing <var class="math">S</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If U &sube; V is ALREADY a subspace of V, what does \operatorname{span}(U) equal?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">U itself (\operatorname{span}(U) = U)</button>
+          <button type="button" class="sanity-choice" data-choice="no">A strictly larger subspace containing U</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! By Prop. 5.7, span(U) is the smallest subspace containing U — and since U is ALREADY a subspace containing U, span(U) ⊆ U and U ⊆ span(U) give span(U) = U!" data-bad="Apply Prop. 5.7 with S = U! Since U is already a subspace containing U, Prop. 5.7 guarantees span(U) ⊆ U, while Step 1 gives U ⊆ span(U) — so span(U) = U."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 8: Definition 5.8 (Generating System & Fin. Gen.)-->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-5-8" data-item-id="def-5-8" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 5.8</b>
+          <h2 class="card-title">Generating System and Finitely Generated Vector Space</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 6)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">V</var> be a <button type="button" class="cite-badge" data-ref="def-5-1">K-vector space</button>.
+        </p>
+        <p style="margin:0 0 5px;">
+          <strong>i)</strong> A subset <var class="math">S &sube; V</var> is called <strong>generating system</strong> of <var class="math">V</var> if <var class="math"><button type="button" class="cite-badge" data-ref="def-5-6">\operatorname{span}(S)</button> = V</var>.
+        </p>
+        <p style="margin:0;">
+          <strong>ii)</strong> The vector space <var class="math">V</var> is called <strong>finitely generated</strong> if there is a <strong>finite set</strong> <var class="math">S &sube; V</var> such that <var class="math">\operatorname{span}(S) = V</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: \operatorname{span}(S) = V, |S| &lt; &infin; (Finitely Generated)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">\operatorname{span}(S) = V</var>: "the linear span of S equals V" (or "S generates V" / German <em>Erzeugendensystem</em>).<br>
+            "V is finitely generated": "there exists a finite subset S of V whose linear span equals all of V."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">S</var> is a <strong>subset of <var class="math">V</var></strong> (can be finite or infinite in i), must be finite in ii)).<br>
+            "Finitely generated" is a <strong>global property of the vector space <var class="math">V</var></strong> (later in Ch. 7 Def. 7.4, synonymous with <em>finite-dimensional</em>!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            <var class="math">S</var> is a generating system of <var class="math">V</var> if <em>every</em> vector <var class="math">v &isin; V</var> can be written as at least one finite linear combination of vectors in <var class="math">S</var>. Note: redundancy in <var class="math">S</var> is allowed (removing redundancy produces a <strong>basis</strong> in Ch. 6 Def. 6.3!).
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Generating System vs. Basis (Ch. 6!):</strong> A generating system <var class="math">S</var> only demands <em>existence</em> of a linear combination for every <var class="math">v &isin; V</var> (<var class="math">\operatorname{span}(S) = V</var>); it does <strong>NOT</strong> demand uniqueness (linear independence)! Every basis is a generating system, but a generating system can have extra redundant vectors (like <var class="math">S = V</var> itself!).
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          A generating system is a "complete toolkit" for <var class="math">V</var>: no vector in <var class="math">V</var> is out of reach. A vector space is <em>finitely generated</em> if a finite toolkit suffices — whereas huge spaces like all polynomials <var class="math">&Ropf;[x]</var> need infinitely many tools (<var class="math">{1, x, x<sup>2</sup>, &hellip;}</var>) because any finite set of polynomials has a maximum degree <var class="math">d</var> and can never generate <var class="math">x<sup>d+1</sup></var>!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Examples</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong><var class="math">K<sup>n</sup></var> is finitely generated:</strong> Generated by the <var class="math">n</var> standard unit vectors <var class="math">e<sub>1</sub>, &hellip;, e<sub>n</sub></var> (and also by <var class="math">{e<sub>1</sub>, &hellip;, e<sub>n</sub>, e<sub>1</sub> + e<sub>2</sub>}</var>, which is still a valid generating system!).</li>
+            <li><strong>Zero space <var class="math">{0}</var> is finitely generated:</strong> Generated by the finite set <var class="math">S = &empty;</var> (<var class="math">\operatorname{span}(\emptyset) = {0}</var>)!</li>
+            <li><strong>NOT finitely generated:</strong> The polynomial space <var class="math">K[x]</var>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Confusing "V has an infinite generating system" with "V is NOT finitely generated":</strong> Every infinite vector space (like <var class="math">&Ropf;<sup>2</sup></var>) has infinite generating systems (e.g., <var class="math">S = &Ropf;<sup>2</sup></var> generates <var class="math">&Ropf;<sup>2</sup></var>!). To be <em>finitely generated</em>, <var class="math">V</var> only needs <strong>at least one</strong> finite generating system (like <var class="math">{(1,0)<sup>T</sup>, (0,1)<sup>T</sup>}</var>).
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: In &Ropf;<sup>2</sup>, is the 3-vector set S = { (1, 0)<sup>T</sup>, (0, 1)<sup>T</sup>, (1, 1)<sup>T</sup> } a valid generating system of &Ropf;<sup>2</sup>?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; \operatorname{span}(S) = &Ropf;<sup>2</sup> (redundancy is allowed in Def. 5.8!)</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; it has 3 vectors instead of 2</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Definition 5.8 only requires span(S) = V. Since every (x, y)^T = x(1,0)^T + y(0,1)^T + 0(1,1)^T, span(S) = ℝ² holds! Removing the redundant (1,1)^T turns it into a basis in Chapter 6." data-bad="Don't confuse Generating System (Def. 5.8) with Basis (Def. 6.3)! A generating system allows extra redundant vectors as long as span(S) = V."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PURE MATH INTERACTIVE SANDBOXES (CH. 5)               -->
+    <!-- ===================================================== -->
+    <section class="sandbox-panel" aria-label="Interactive Subspace & Span Lab">
+      <h2>Chapter 5 Active-Learning Lab (Subspace Axiom Tester &amp; Span Diagnostics)</h2>
+      <p style="margin:0 0 10px; font-size:0.9rem; color:var(--muted);">
+        Test candidate subsets <var class="math">U &sube; V</var> against <button type="button" class="cite-badge" data-ref="def-5-3">(U1)&ndash;(U3)</button> live, then sharpen your intuition on <button type="button" class="cite-badge" data-ref="thm-5-5">Theorem 5.5</button> and <button type="button" class="cite-badge" data-ref="prop-5-7">Proposition 5.7</button>.
+      </p>
+
+      <!-- Sandbox 1: Interactive Subspace Axiom Tester -->
+      <div class="drill-item">
+        <strong>Lab 1 &middot; Interactive Subspace Axiom Checker (<var class="math">U1, U2, U3</var>):</strong>
+        Select a candidate subset <var class="math">U &sube; V</var> to inspect each of the three subspace axioms with an explicit proof or counterexample:
+        <div class="lab-controls">
+          <label for="subspaceSelect"><strong>Candidate Subset <var class="math">U</var>:</strong></label>
+          <select id="subspaceSelect">
+            <option value="hom">1. U = {(x, y, z)^T ∈ ℝ³ | 3x − y + 2z = 0}</option>
+            <option value="inhom">2. U = {(x, y, z)^T ∈ ℝ³ | 3x − y + 2z = 5}</option>
+            <option value="axes">3. U = {(x, y)^T ∈ ℝ² | x · y = 0} (coordinate axes)</option>
+            <option value="quad">4. U = {(x, y)^T ∈ ℝ² | x² + y² = 0}</option>
+            <option value="poly">5. U = {p ∈ ℝ[x] | p(2) = 0} (polynomials vanishing at 2)</option>
+          </select>
+        </div>
+        <div class="subspace-report" id="subspaceReport"></div>
+      </div>
+
+      <!-- Sandbox 2: Degree-of-Polynomial Counterexample Drill -->
+      <div class="drill-item">
+        <strong>Lab 2 &middot; Subspace Trap Drill (Exact Degree vs. Bounded Degree):</strong>
+        In the real vector space <var class="math">V = &Ropf;[x]</var>, consider <var class="math">U = { p &isin; &Ropf;[x] &mid; \deg(p) = 2 }</var> (polynomials of degree <em>equal</em> to <var class="math">2</var>). Which subspace axioms fail?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Nailed it! ALL THREE FAIL: (U1) the zero polynomial does not have degree 2; (U2) (x² + x) + (−x²) = x has degree 1 ∉ U; (U3) 0 · x² = 0 ∉ U! Bounding degree (deg(p) ≤ 2, together with 0) fixes all three.">All three: (U1), (U2), and (U3) fail!</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="More than just (U1) fails! Try adding p(x) = x² + 1 and q(x) = −x² + x (both in U): p + q = x + 1 has degree 1 ∉ U, breaking (U2) too!">Only (U1) fails (0 &notin; U)</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Check λ = 0 in (U3): 0 · x² = 0 ∉ U! And (U1) and (U2) fail as well.">It IS a subspace of &Ropf;[x]</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+
+      <!-- Sandbox 3: Span Equality Drill -->
+      <div class="drill-item">
+        <strong>Lab 3 &middot; Span Equality Drill (Proposition 5.7):</strong>
+        In <var class="math">&Ropf;<sup>3</sup></var>, let <var class="math">v<sub>1</sub> = (1, 2, 0)<sup>T</sup></var>, <var class="math">v<sub>2</sub> = (0, 1, 3)<sup>T</sup></var>, and <var class="math">v<sub>3</sub> = (2, 5, 3)<sup>T</sup> = 2v<sub>1</sub> + v<sub>2</sub></var>. How do <var class="math">\operatorname{span}({v<sub>1</sub>, v<sub>2</sub>})</var> and <var class="math">\operatorname{span}({v<sub>1</sub>, v<sub>2</sub>, v<sub>3</sub>})</var> compare?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Spot on! Because v₃ = 2v₁ + v₂ ∈ span({v₁, v₂}), the subspace span({v₁, v₂}) already contains {v₁, v₂, v₃}; by Proposition 5.7, span({v₁, v₂, v₃}) ⊆ span({v₁, v₂}), giving exact equality!">They are equal: \operatorname{span}({v<sub>1</sub>, v<sub>2</sub>}) = \operatorname{span}({v<sub>1</sub>, v<sub>2</sub>, v<sub>3</sub>})</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Remember Prop. 5.7! Since v₃ is already a linear combination of v₁ and v₂, adding v₃ to S adds zero new linear combinations.">\operatorname{span}({v<sub>1</sub>, v<sub>2</sub>, v<sub>3</sub>}) is strictly larger</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Both span a 2-dimensional plane through the origin in ℝ³, not all of ℝ³.">Both equal all of &Ropf;<sup>3</sup></button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Bottom chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch04-gaussian-elimination.html">&larr; Ch. 4 Gaussian Elimination</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">End of Chapter 5 &middot; Progress auto-saved</small>
+      <a class="nav-btn" href="ch06-bases.html">Next: Ch. 6 Bases in Vector Space &rarr;</a>
+    </nav>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- IN-PLACE CITATION MODAL (Zero Bare Citations)         -->
+  <!-- ===================================================== -->
+  <div class="overlay-backdrop" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 id="citeModalTitle" style="margin:0; font-size:1.08rem;">Reference</h3>
+        <button type="button" id="closeCiteModalBtn">Close (Esc)</button>
+      </div>
+      <div id="citeModalBody" style="font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- DUAL REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER (R)  -->
+  <!-- ===================================================== -->
+  <div class="drawer-backdrop" id="refDrawer" role="dialog" aria-modal="true" aria-label="Reference Handbook and Symbol Glossary">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0; font-size:1.12rem;">Reference &amp; Symbol Drawer</h2>
+        <button type="button" id="closeDrawerBtn">Close (Esc)</button>
+      </div>
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab-btn btn-active" data-tab="defs" style="flex:1;">Definitions &amp; Theorems</button>
+        <button type="button" class="drawer-tab-btn" data-tab="syms" style="flex:1;">Global Symbol Glossary</button>
+      </div>
+      <input type="search" id="drawerSearch" class="drawer-search" placeholder="Filter definitions, theorems, or symbols...">
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "compendium_linalg5172_ch05_state";
+      const THEME_KEY = "compendium_linalg5172_theme";
+      const TOTAL_ITEMS = 8;
+
+      const REFERENCES = {
+        "prop-2-4": {
+          title: "Proposition 2.4 &mdash; Uniqueness of Neutral &amp; Inverse (Ch. 2, p. 2)",
+          body: "There is at most one neutral element. If the operation is associative with neutral element, then there is at most one inverse element."
+        },
+        "prop-2-6": {
+          title: "Proposition 2.6 &mdash; Rules in Any Ring (Ch. 2, p. 2)",
+          body: "In any ring R: <strong>a)</strong> a + b = a + c &rArr; b = c. <strong>b)</strong> 0a = 0 = a0, &minus;(&minus;a) = a, (&minus;1)a = &minus;a = a(&minus;1), (&minus;a)(&minus;b) = ab."
+        },
+        "def-2-2": {
+          title: "Definition 2.2 &mdash; Operation on a Set (Ch. 2, p. 2)",
+          body: "Let M be a non-empty set. An <strong>operation</strong> on M is a mapping * : M &times; M &rarr; M, (a, b) &mapsto; a * b."
+        },
+        "def-2-7": {
+          title: "Definition 2.7 &mdash; Field (Ch. 2, p. 2)",
+          body: "A <strong>field</strong> is a commutative ring (K, +, &middot;) with 1 &ne; 0 such that <strong>(R9)</strong> every 0 &ne; a &isin; K has a multiplicative inverse a<sup>&minus;1</sup> &isin; K with aa<sup>&minus;1</sup> = 1."
+        },
+        "def-3-1": {
+          title: "Definition 3.1 &mdash; Linear &amp; Homogeneous Systems (Ch. 3, p. 3)",
+          body: "A linear system (B) over K has equations a<sub>i1</sub>x<sub>1</sub> + &hellip; + a<sub>in</sub>x<sub>n</sub> = b<sub>i</sub> (1 &le; i &le; m). It is <strong>homogeneous</strong> if all b<sub>i</sub> = 0."
+        },
+        "def-3-2": {
+          title: "Definition 3.2 &mdash; Coordinate Space K<sup>n</sup> (Ch. 3, p. 3)",
+          body: "K<sup>n</sup> := {(&xi;<sub>1</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup> &mid; &xi;<sub>i</sub> &isin; K} with entrywise addition and scalar multiplication."
+        },
+        "thm-3-3": {
+          title: "Theorem 3.3 &mdash; Linearity of Homogeneous Solutions (Ch. 3, p. 3)",
+          body: "If &xi;, &eta; &isin; K<sup>n</sup> solve a homogeneous system (H), then <strong>a)</strong> &xi; + &eta; solves (H), and <strong>b)</strong> &lambda;&xi; solves (H) for all &lambda; &isin; K."
+        },
+        "thm-3-5": {
+          title: "Theorem 3.5 &mdash; Solution Set Structure S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub> (Ch. 3, p. 3)",
+          body: "For a fixed solution &beta; of (B), S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub> := {&beta; + &xi; &mid; &xi; &isin; S<sub>H<sub>B</sub></sub>}."
+        },
+        "def-5-1": {
+          title: "Definition 5.1 &mdash; Vector Space over K (Ch. 5, p. 5)",
+          body: "A <strong>K-vector space</strong> is a set V with + : V &times; V &rarr; V and &middot; : K &times; V &rarr; V satisfying: (V1) + assoc., (V2) zero vector 0 &isin; V, (V3) opposite vector &minus;v &isin; V, (V4) + comm., (V5) (&lambda;&mu;)v = &lambda;(&mu;v), (V6) 1v = v, (V7) (&lambda;+&mu;)v = &lambda;v + &mu;v and &lambda;(v+w) = &lambda;v + &lambda;w."
+        },
+        "thm-5-2": {
+          title: "Theorem 5.2 &mdash; Arithmetic Rules in a K-Vector Space (Ch. 5, p. 5)",
+          body: "<strong>i)</strong> 0v = 0; <strong>ii)</strong> &lambda;0 = 0; <strong>iii)</strong> &lambda;v = 0 &rArr; &lambda; = 0 or v = 0; <strong>iv)</strong> (&minus;&lambda;)v = &lambda;(&minus;v) = &minus;(&lambda;v); <strong>v)</strong> &lambda;(v &minus; w) = &lambda;v &minus; &lambda;w and (&lambda; &minus; &mu;)v = &lambda;v &minus; &mu;v."
+        },
+        "def-5-3": {
+          title: "Definition 5.3 &mdash; Subspace / Subvector Space (Ch. 5, pp. 5&ndash;6)",
+          body: "A subset U &sube; V is a <strong>subspace</strong> if: <strong>(U1)</strong> 0 &isin; U, <strong>(U2)</strong> u, v &isin; U &rArr; u + v &isin; U, and <strong>(U3)</strong> &lambda; &isin; K, u &isin; U &rArr; &lambda;u &isin; U."
+        },
+        "prop-5-4": {
+          title: "Proposition 5.4 &mdash; Subspaces Are Vector Spaces (Ch. 5, p. 6)",
+          body: "Let V be a K-vector space and U &sube; V a subspace. Then U with the operations + and &middot; from V is also a K-vector space."
+        },
+        "thm-5-5": {
+          title: "Theorem 5.5 &mdash; Homogeneous Solution Subspace &amp; Affine Spaces (Ch. 5, p. 6)",
+          body: "For a homogeneous linear system (H) in n unknowns over K, S<sub>H</sub> &sube; K<sup>n</sup> is a subspace. For inhomogeneous (B), S<sub>B</sub> is an <strong>affine space</strong> A = v + U := {v + u &mid; u &isin; U}."
+        },
+        "def-5-6": {
+          title: "Definition 5.6 &mdash; Linear Combination &amp; Linear Span (Ch. 5, p. 6)",
+          body: "<strong>i)</strong> A <strong>linear combination</strong> in V is an expression &sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub> with &lambda;<sub>i</sub> &isin; K, v<sub>i</sub> &isin; V. <strong>ii)</strong> For S &sube; V, <strong>\operatorname{span}(S)</strong> is the set of all linear combinations with vectors from S."
+        },
+        "prop-5-7": {
+          title: "Proposition 5.7 &mdash; Minimal Subspace Property of \operatorname{span}(S) (Ch. 5, p. 6)",
+          body: "For any subset S &sube; V, \operatorname{span}(S) is the smallest subvector space of V which contains all vectors from S."
+        },
+        "def-5-8": {
+          title: "Definition 5.8 &mdash; Generating System &amp; Finitely Generated (Ch. 5, p. 6)",
+          body: "<strong>i)</strong> S &sube; V is a <strong>generating system</strong> of V if \operatorname{span}(S) = V. <strong>ii)</strong> V is <strong>finitely generated</strong> if there is a finite set S &sube; V with \operatorname{span}(S) = V."
+        }
+      };
+
+      const SYMBOLS = [
+        { sym: "V", name: "K-vector space ('V')", type: "Set with + and &middot; obeying (V1)&ndash;(V7)", desc: "Ambient vector space over field K (elements are called vectors)." },
+        { sym: "0 &isin; V", name: "Zero vector ('zero')", type: "Neutral element of (V, +)", desc: "Unique vector satisfying 0 + v = v = v + 0; distinct in type from scalar 0 ∈ K." },
+        { sym: "&minus;v", name: "Opposite vector ('minus v')", type: "Additive inverse in V", desc: "Unique vector w ∈ V with v + w = 0; equals (−1)v by Thm. 5.2 iv)." },
+        { sym: "(V1)&ndash;(V7)", name: "Vector space axioms", type: "Axiom system", desc: "4 addition group axioms + 2 scalar-action axioms + 2 distributive laws." },
+        { sym: "U &sube; V", name: "Subspace / subvector space ('U', Untervektorraum)", type: "Subset of V", desc: "Subset satisfying (U1) 0 ∈ U, (U2) closed under +, (U3) closed under λ·." },
+        { sym: "v + U", name: "Affine space / coset ('v plus U')", type: "Shifted subset of V", desc: "{v + u | u ∈ U} where U ⊆ V is a subspace and v ∈ V." },
+        { sym: "&sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub>", name: "Linear combination", type: "Vector in V", desc: "Finite weighted sum of vectors v_1, …, v_n ∈ V with scalars λ_1, …, λ_n ∈ K." },
+        { sym: "\operatorname{span}(S)", name: "Linear span of S", type: "Subspace of V", desc: "Set of all finite linear combinations of vectors from S; equals {0} when S = ∅." }
+      ];
+
+      // ---- Persistence (Mastery + Theme) ----
+      let chapterState = { mastery: {}, totalItems: TOTAL_ITEMS };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.mastery) chapterState = parsed;
+        }
+      } catch (e) {}
+
+      function saveState() {
+        chapterState.totalItems = TOTAL_ITEMS;
+        chapterState.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chapterState)); } catch (e) {}
+        updateMasterySummary();
+      }
+
+      function updateMasterySummary() {
+        let mastered = 0, fuzzy = 0, redrill = 0;
+        Object.values(chapterState.mastery).forEach(v => {
+          if (v === "mastered") mastered++;
+          else if (v === "fuzzy") fuzzy++;
+          else if (v === "redrill") redrill++;
+        });
+        document.getElementById("sumMastered").textContent = "Mastered: " + mastered + "/" + TOTAL_ITEMS;
+        document.getElementById("sumFuzzy").textContent = "Fuzzy: " + fuzzy;
+        document.getElementById("sumRedrill").textContent = "Re-drill: " + redrill;
+      }
+
+      const MASTERY_CYCLE = ["unrated", "mastered", "fuzzy", "redrill"];
+      const MASTERY_LABELS = { unrated: "Unrated", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+      document.querySelectorAll(".concept-card").forEach(card => {
+        const itemId = card.getAttribute("data-item-id");
+        const btn = card.querySelector(".mastery-btn");
+        const saved = chapterState.mastery[itemId] || "unrated";
+        btn.setAttribute("data-state", saved);
+        btn.textContent = MASTERY_LABELS[saved];
+
+        btn.addEventListener("click", () => {
+          const cur = btn.getAttribute("data-state");
+          const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
+          btn.setAttribute("data-state", next);
+          btn.textContent = MASTERY_LABELS[next];
+          if (next === "unrated") delete chapterState.mastery[itemId];
+          else chapterState.mastery[itemId] = next;
+          saveState();
+        });
+
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".concept-card").forEach(c => c.classList.remove("active-card"));
+          card.classList.add("active-card");
+        });
+      });
+      updateMasterySummary();
+
+      // ---- Theme ----
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("themeToggleBtn").textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+      let initTheme = "light";
+      try { initTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+      applyTheme(initTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // ---- Exam-Priority Filter ----
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          const f = btn.getAttribute("data-filter");
+          document.querySelectorAll(".concept-card").forEach(card => {
+            const tags = (card.getAttribute("data-tags") || "").split(/\s+/);
+            card.classList.toggle("dimmed", f !== "all" && !tags.includes(f));
+          });
+        });
+      });
+
+      // ---- Quiz Mode / Study Mode ----
+      const modeBtn = document.getElementById("modeToggleBtn");
+      function setQuizMode(isQuiz) {
+        document.body.classList.toggle("quiz-mode", isQuiz);
+        modeBtn.textContent = isQuiz ? "Mode: Quiz (ON)" : "Mode: Study (All Shown)";
+        modeBtn.classList.toggle("btn-accent", isQuiz);
+      }
+      setQuizMode(true);
+      modeBtn.addEventListener("click", () => setQuizMode(!document.body.classList.contains("quiz-mode")));
+
+      // ---- Proof Strategy & Step Controls ----
+      document.querySelectorAll(".reveal-strategy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ans = btn.closest(".strategy-box").querySelector(".strategy-answer");
+          const isOpen = ans.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Strategy" : "Reveal Strategy";
+        });
+      });
+
+      document.querySelectorAll(".hint-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          btn.closest(".step-item").querySelector(".step-hint").classList.toggle("open");
+        });
+      });
+
+      document.querySelectorAll(".reveal-step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const body = btn.closest(".step-item").querySelector(".step-body");
+          const isOpen = body.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Step" : "Reveal Step";
+        });
+      });
+
+      document.getElementById("revealAllBtn").addEventListener("click", () => {
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.add("revealed"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Hide Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Hide Step"; });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        setQuizMode(true);
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.remove("revealed"));
+        document.querySelectorAll(".step-hint").forEach(el => el.classList.remove("open"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Reveal Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Reveal Step"; });
+        document.querySelectorAll(".sanity-feedback").forEach(fb => { fb.className = "sanity-feedback"; fb.textContent = ""; });
+        document.querySelectorAll(".drill-result").forEach(r => { r.textContent = ""; });
+      });
+
+      // ---- Notation Decoders ----
+      let allDecodersOpen = false;
+      function setDecoder(btn, open) {
+        btn.nextElementSibling.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", String(open));
+        const sm = btn.querySelector("small");
+        if (sm) sm.textContent = open ? "Click to collapse" : "Click to expand";
+      }
+
+      document.querySelectorAll(".decoder-toggle").forEach(btn => {
+        btn.addEventListener("click", () => setDecoder(btn, !btn.nextElementSibling.classList.contains("open")));
+      });
+
+      function toggleAllDecoders() {
+        allDecodersOpen = !allDecodersOpen;
+        document.querySelectorAll(".decoder-toggle").forEach(btn => setDecoder(btn, allDecodersOpen));
+        document.getElementById("toggleAllDecodersBtn").textContent =
+          allDecodersOpen ? "Collapse All Decoders (N)" : "Expand All Decoders (N)";
+      }
+      document.getElementById("toggleAllDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+      // ---- 1-Minute Sanity Checks ----
+      document.querySelectorAll(".sanity-choice").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const box = btn.closest(".sanity-box");
+          const fb = box.querySelector(".sanity-feedback");
+          const isOk = btn.getAttribute("data-choice") === box.getAttribute("data-correct");
+          fb.className = "sanity-feedback " + (isOk ? "ok" : "bad");
+          fb.textContent = isOk ? fb.getAttribute("data-ok") : fb.getAttribute("data-bad");
+        });
+      });
+
+      // ---- Lab Drills ----
+      document.querySelectorAll(".drill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const res = btn.closest(".drill-item").querySelector(".drill-result");
+          res.style.color = btn.getAttribute("data-ok") === "true" ? "var(--ok)" : "var(--danger)";
+          res.textContent = btn.getAttribute("data-msg");
+        });
+      });
+
+      // ---- Interactive Subspace Axiom Checker ----
+      const SUBSPACE_CASES = {
+        hom: {
+          verdict: "YES — Subspace of ℝ³ (Theorem 5.5)",
+          ok: true,
+          u1: "PASS: 3(0) − 0 + 2(0) = 0, so (0, 0, 0)^T ∈ U.",
+          u2: "PASS: If 3x₁ − y₁ + 2z₁ = 0 and 3x₂ − y₂ + 2z₂ = 0, adding gives 3(x₁+x₂) − (y₁+y₂) + 2(z₁+z₂) = 0.",
+          u3: "PASS: Multiplying by λ ∈ ℝ gives 3(λx₁) − (λy₁) + 2(λz₁) = λ · 0 = 0."
+        },
+        inhom: {
+          verdict: "NO — Affine Space (1, −2, 0)^T + U_hom, NOT a Subspace",
+          ok: false,
+          u1: "FAIL: 3(0) − 0 + 2(0) = 0 ≠ 5, so 0 ∉ U.",
+          u2: "FAIL: (1, −2, 0)^T ∈ U and (0, −5, 0)^T ∈ U, but their sum (1, −7, 0)^T evaluates to 3(1) − (−7) = 10 ≠ 5.",
+          u3: "FAIL: For λ = 0, 0 · (1, −2, 0)^T = (0, 0, 0)^T ∉ U."
+        },
+        axes: {
+          verdict: "NO — Union of Two Lines Fails Addition (U2)",
+          ok: false,
+          u1: "PASS: 0 · 0 = 0, so (0, 0)^T ∈ U.",
+          u2: "FAIL: u = (1, 0)^T ∈ U (1·0 = 0) and v = (0, 1)^T ∈ U (0·1 = 0), yet u + v = (1, 1)^T has 1 · 1 = 1 ≠ 0 ∉ U!",
+          u3: "PASS: (λx)(λy) = λ²(xy) = λ² · 0 = 0 for all λ ∈ ℝ."
+        },
+        quad: {
+          verdict: "YES — Secretly the Zero Subspace {0}!",
+          ok: true,
+          u1: "PASS: 0² + 0² = 0, so (0, 0)^T ∈ U.",
+          u2: "PASS: Over ℝ, x² + y² = 0 ⇔ x = 0 and y = 0, so U = {(0, 0)^T} and 0 + 0 = 0 ∈ U! (Careful: over ℂ this would fail because 1² + i² = 0!)",
+          u3: "PASS: λ(0, 0)^T = (0, 0)^T ∈ U for all λ ∈ ℝ."
+        },
+        poly: {
+          verdict: "YES — Subspace of ℝ[x] (Evaluation Kernel)",
+          ok: true,
+          u1: "PASS: The zero polynomial satisfies 0(2) = 0, so 0 ∈ U.",
+          u2: "PASS: If p(2) = 0 and q(2) = 0, then (p + q)(2) = p(2) + q(2) = 0 + 0 = 0.",
+          u3: "PASS: For λ ∈ ℝ and p(2) = 0, (λp)(2) = λ · p(2) = λ · 0 = 0."
+        }
+      };
+
+      function renderSubspaceCase(key) {
+        const c = SUBSPACE_CASES[key];
+        const box = document.getElementById("subspaceReport");
+        box.innerHTML =
+          '<strong style="display:block; margin-bottom:6px; color:' + (c.ok ? 'var(--ok)' : 'var(--danger)') + ';">' + c.verdict + '</strong>' +
+          '<ul style="margin:0; padding-left:18px;">' +
+            '<li><strong>(U1):</strong> ' + c.u1 + '</li>' +
+            '<li><strong>(U2):</strong> ' + c.u2 + '</li>' +
+            '<li><strong>(U3):</strong> ' + c.u3 + '</li>' +
+          '</ul>';
+      }
+
+      const subspaceSelect = document.getElementById("subspaceSelect");
+      subspaceSelect.addEventListener("change", () => renderSubspaceCase(subspaceSelect.value));
+      renderSubspaceCase(subspaceSelect.value);
+
+      // ---- Citation Modal ----
+      const citeModal = document.getElementById("citeModal");
+      function openCiteModal(refId) {
+        const ref = REFERENCES[refId];
+        if (!ref) return;
+        document.getElementById("citeModalTitle").innerHTML = ref.title;
+        document.getElementById("citeModalBody").innerHTML = ref.body;
+        citeModal.classList.add("open");
+      }
+      function closeCiteModal() { citeModal.classList.remove("open"); }
+
+      document.addEventListener("click", e => {
+        const badge = e.target.closest(".cite-badge");
+        if (badge) {
+          e.stopPropagation();
+          openCiteModal(badge.getAttribute("data-ref"));
+        }
+      });
+      document.getElementById("closeCiteModalBtn").addEventListener("click", closeCiteModal);
+      citeModal.addEventListener("click", e => { if (e.target === citeModal) closeCiteModal(); });
+
+      // ---- Dual Reference Drawer (R) ----
+      const refDrawer = document.getElementById("refDrawer");
+      const drawerSearch = document.getElementById("drawerSearch");
+      const drawerContent = document.getElementById("drawerContent");
+      let activeDrawerTab = "defs";
+
+      function renderDrawer() {
+        const q = (drawerSearch.value || "").trim().toLowerCase();
+        drawerContent.innerHTML = "";
+        if (activeDrawerTab === "defs") {
+          Object.values(REFERENCES).forEach(r => {
+            const plain = (r.title + " " + r.body).replace(/<[^>]+>/g, "").toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML = "<strong>" + r.title + "</strong><div>" + r.body + "</div>";
+            drawerContent.appendChild(div);
+          });
+        } else {
+          SYMBOLS.forEach(s => {
+            const plain = (s.sym + " " + s.name + " " + s.type + " " + s.desc).toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML =
+              "<strong><var class='math' style='font-size:1.15em;margin-right:6px;'>" + s.sym + "</var> " + s.name + "</strong>" +
+              "<small style='color:var(--muted);display:block;margin-bottom:3px;'>Type: " + s.type + "</small>" +
+              "<div>" + s.desc + "</div>";
+            drawerContent.appendChild(div);
+          });
+        }
+        if (!drawerContent.children.length) {
+          drawerContent.innerHTML = "<p style='color:var(--muted);font-size:0.9rem;'>No matching entries found.</p>";
+        }
+      }
+
+      function toggleDrawer(forceOpen) {
+        const willOpen = typeof forceOpen === "boolean" ? forceOpen : !refDrawer.classList.contains("open");
+        refDrawer.classList.toggle("open", willOpen);
+        if (willOpen) {
+          renderDrawer();
+          drawerSearch.focus();
+        }
+      }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", () => toggleDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+      refDrawer.addEventListener("click", e => { if (e.target === refDrawer) toggleDrawer(false); });
+      drawerSearch.addEventListener("input", renderDrawer);
+
+      document.querySelectorAll(".drawer-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".drawer-tab-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          activeDrawerTab = btn.getAttribute("data-tab");
+          renderDrawer();
+        });
+      });
+
+      // ---- Keyboard Shortcuts (Left/Right, H, R, N, Esc) ----
+      function getActiveProofSection() {
+        const activeCard = document.querySelector(".concept-card.active-card .proof-section");
+        if (activeCard) return activeCard;
+        return document.querySelector(".proof-section");
+      }
+
+      function stepActiveProof(direction) {
+        const proof = getActiveProofSection();
+        if (!proof) return;
+        const targets = Array.from(proof.querySelectorAll(".quiz-hidden"));
+        if (direction > 0) {
+          const next = targets.find(el => !el.classList.contains("revealed"));
+          if (next) {
+            next.classList.add("revealed");
+            const btn = next.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Hide Strategy" : "Hide Step";
+            next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        } else {
+          const revealed = targets.filter(el => el.classList.contains("revealed"));
+          const last = revealed[revealed.length - 1];
+          if (last) {
+            last.classList.remove("revealed");
+            const btn = last.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Reveal Strategy" : "Reveal Step";
+          }
+        }
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) {
+          if (e.key === "Escape") {
+            closeCiteModal();
+            toggleDrawer(false);
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          closeCiteModal();
+          toggleDrawer(false);
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          toggleDrawer();
+        } else if (e.key === "n" || e.key === "N") {
+          e.preventDefault();
+          toggleAllDecoders();
+        } else if (e.key === "h" || e.key === "H" || e.key === "ArrowRight") {
+          stepActiveProof(1);
+        } else if (e.key === "ArrowLeft") {
+          stepActiveProof(-1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
