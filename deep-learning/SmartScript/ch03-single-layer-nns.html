@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch. 03: Single-Layer Neural Networks — Smarter Script</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-alt: #f0f4fa;
+    --border: #d8e1ee;
+    --text: #182230;
+    --muted: #536277;
+    --accent: #1d4ed8;
+    --accent-soft: #e0ebff;
+    --core: #b91c1c;
+    --core-bg: #fee2e2;
+    --proof: #6d28d9;
+    --proof-bg: #ede9fe;
+    --support: #0f766e;
+    --support-bg: #ccfbf1;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --bridge-bg: #eef2ff;
+    --bridge-border: #6366f1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1520;
+    --surface: #172031;
+    --surface-alt: #1f2b40;
+    --border: #2c3b55;
+    --text: #e8eef7;
+    --muted: #9eb0c9;
+    --accent: #60a5fa;
+    --accent-soft: #1d3557;
+    --core: #fca5a5;
+    --core-bg: #451a1a;
+    --proof: #c4b5fd;
+    --proof-bg: #2e1d52;
+    --support: #5eead4;
+    --support-bg: #133835;
+    --ok: #86efac;
+    --ok-bg: #143622;
+    --warn: #fcd34d;
+    --warn-bg: #422c0c;
+    --bridge-bg: #1e2340;
+    --bridge-border: #818cf8;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.62;
+  }
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px 15px 72px;
+  }
+  /* Strictly static (non-sticky) top navigation and control bar */
+  .top-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+  .nav-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+  .nav-links a:hover { border-color: var(--accent); }
+  h1 { margin: 0 0 4px; font-size: 1.55rem; line-height: 1.25; }
+  .subtitle { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active, .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .filter-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .filter-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .kbd-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  kbd {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8em;
+  }
+
+  .section-banner {
+    margin: 28px 0 14px;
+    padding: 10px 14px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 9px 9px 0;
+  }
+  .section-banner h2 { margin: 0; font-size: 1.22rem; }
+  .section-banner p { margin: 2px 0 0; font-size: 0.88rem; color: var(--muted); }
+
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    transition: opacity 0.2s;
+  }
+  .concept-card.dimmed { opacity: 0.26; }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .card-title-wrap { flex: 1 1 280px; }
+  .slide-ref {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .card-head h3 { margin: 2px 0 0; font-size: 1.12rem; }
+  .head-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-style: normal;
+  }
+  .tag-core { background: var(--core-bg); color: var(--core); }
+  .tag-proof { background: var(--proof-bg); color: var(--proof); }
+  .tag-support { background: var(--support-bg); color: var(--support); }
+
+  .mastery-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .mastery-btn[data-state="redrill"] { background: var(--core-bg); color: var(--core); border-color: var(--core); }
+
+  .formal-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .formal-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .math-scroll { overflow-x: auto; padding: 4px 0; }
+  .math-display {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.05rem;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    display: inline-block;
+    min-width: fit-content;
+    margin: 4px 0;
+  }
+  var { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+  .cite-badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+  .cite-badge:hover { background: var(--accent); color: #fff; }
+
+  .decoder-toggle {
+    background: var(--surface);
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 38px;
+    margin-bottom: 10px;
+  }
+  .decoder-panel {
+    display: none;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+  .decoder-panel.open { display: block; }
+  .decoder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .decoder-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .decoder-item strong {
+    display: block;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .bridge-box {
+    background: var(--bridge-bg);
+    border: 1px solid var(--bridge-border);
+    border-left: 4px solid var(--bridge-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  .bridge-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--bridge-border);
+    margin-bottom: 3px;
+  }
+
+  .intuition-box, .example-box, .breaks-box, .grad-callout {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 0.93rem;
+  }
+  .intuition-box { background: var(--surface); }
+  .example-box { background: var(--surface-alt); }
+  .breaks-box { background: var(--warn-bg); border-color: var(--warn); }
+  .grad-callout { background: var(--proof-bg); border-color: var(--proof); }
+  .box-head {
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+  .breaks-box .box-head { color: var(--warn); }
+  .grad-callout .box-head { color: var(--proof); }
+
+  .proof-box {
+    border: 1px solid var(--proof);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--surface-alt);
+  }
+  .proof-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .proof-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin-bottom: 9px;
+  }
+  .proof-step.active-step { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .step-prompt { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .step-reveal { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .quiz-mode .step-reveal.hidden-in-quiz { display: none; }
+
+  .sanity-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+  .sanity-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .sanity-feedback {
+    display: none;
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    font-size: 0.89rem;
+  }
+  .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+  .sanity-feedback.bad { display: block; background: var(--core-bg); color: var(--core); }
+
+  .sandbox {
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--surface);
+  }
+  .quiz-item {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+  }
+  .quiz-item:last-child { margin-bottom: 0; }
+  .tensor-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .tensor-node {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 9px;
+    padding: 10px;
+    text-align: center;
+  }
+  .tensor-shape {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--accent);
+    margin: 4px 0;
+  }
+  .slider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .slider-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+  .slider-box input[type="range"], .slider-box input[type="number"] {
+    width: 100%;
+    margin-top: 4px;
+    accent-color: var(--accent);
+  }
+  .slider-box input[type="number"] {
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin: 10px 0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-alt); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  pre {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: 8px 0;
+  }
+  .svg-wrap { width: 100%; overflow-x: auto; text-align: center; margin: 10px 0; }
+  svg { max-width: 100%; height: auto; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--surface-alt);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 900;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .overlay.open { display: flex; justify-content: center; align-items: flex-start; }
+  .modal-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .drawer-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+  .ref-entry {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--surface-alt);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body class="quiz-mode">
+<div class="page">
+
+  <!-- Static Non-Sticky Header & Controls -->
+  <header class="top-bar">
+    <nav class="nav-links">
+      <a href="index.html">&larr; Course Hub</a>
+      <a href="ch02-foundations-of-ml.html">&larr; Prev: Ch. 02 Foundations of ML</a>
+      <a href="ch04-multi-layer-nns-1.html">Next: Ch. 04 Multi-Layer NNs I &rarr;</a>
+    </nav>
+    <h1>Chapter 3: Single-Layer Neural Networks</h1>
+    <p class="subtitle">Slides 1&ndash;60 &middot; University of Passau WS26/27 &middot; Linear Regression, Gradient Descent &amp; Mini-Batch SGD, Perceptron, Logistic Regression &amp; BCE, and Computation Graphs</p>
+
+    <div class="controls">
+      <button class="btn active" id="modeToggle" type="button">Quiz Mode: ON</button>
+      <button class="btn" id="revealAllBtn" type="button">Reveal All Steps</button>
+      <button class="btn" id="resetAllBtn" type="button">Reset Steps</button>
+      <button class="btn" id="toggleDecodersBtn" type="button">Expand All Notation Decoders (N)</button>
+      <button class="btn" id="openDrawerBtn" type="button">Reference Handbook &amp; Glossary (R)</button>
+      <button class="btn" id="themeToggle" type="button">Light / Dark</button>
+    </div>
+
+    <div class="filter-row" id="priorityFilters">
+      <strong style="font-size:0.84rem;">Exam-Priority Filter:</strong>
+      <button class="filter-pill active" data-priority="all" type="button">All (14)</button>
+      <button class="filter-pill" data-priority="core" type="button">Core Exam</button>
+      <button class="filter-pill" data-priority="proof" type="button">Proof-Heavy</button>
+      <button class="filter-pill" data-priority="support" type="button">Supporting</button>
+    </div>
+
+    <div class="kbd-hint">
+      Shortcuts: <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> move proof focus &middot; <kbd>H</kbd> reveal focused step &middot; <kbd>N</kbd> toggle all Notation Decoders &middot; <kbd>R</kbd> Reference Drawer
+    </div>
+  </header>
+
+  <!-- ==================== SECTION 3.1 ==================== -->
+  <div class="section-banner">
+    <h2>3.1 Linear Regression</h2>
+    <p>Slides 2&ndash;9 &middot; Notation recap, hyperplane model, least-squares error, matrix design notation, and the closed-form Normal Equation.</p>
+  </div>
+
+  <!-- BLOCK 3.1 -->
+  <article class="concept-card" data-id="c3-1" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.1 &middot; Slides 2, 4, 6&ndash;7</div>
+        <h3>3.1.1 Notation Recap, Linear Regression Model &amp; Least-Squares Error Function</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Definitions (Slides 4, 6&ndash;7 &middot; Adapted from A. Geiger 1.3)</div>
+      <p><strong>Notation Recap (Slide 4):</strong> Dataset &#x1D49F; = {(<var>x</var><sub>1</sub>, <var>y</var><sub>1</sub>), &hellip;, (<var>x</var><sub><var>n</var></sub>, <var>y</var><sub><var>n</var></sub>)} with <var>n</var> instances; feature vector <var>x</var><sub><var>i</var></sub> = (<var>x</var><sub><var>i</var>,1</sub>, &hellip;, <var>x</var><sub><var>i</var>,<var>k</var></sub>) (<var>k</var> features); target <var>y</var><sub><var>i</var></sub> &isin; &Ropf;; model <var>f</var><sub><var>w</var></sub> with weights <var>w</var> = (<var>w</var><sub>0</sub>, &hellip;, <var>w</var><sub><var>k</var></sub>); prediction <var>&ycirc;</var><sub><var>i</var></sub> = <var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>); single-instance loss &#x2112;(<var>&ycirc;</var><sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>); total error <var>E</var>(<var>w</var>) = &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> &#x2112;(<var>&ycirc;</var><sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>). <em>(Note: "error function" E and "loss function" &#x2112; mean the same idea &mdash; E sums &#x2112; over all training instances.)</em></p>
+      <p><strong>Linear Regression Functional Form (Straight Line / Hyperplane &mdash; Slide 6):</strong> Predict continuous <var>y</var> for new (possibly multidimensional) input <var>x</var>:</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>&ycirc;</var><sub><var>i</var></sub> = <var>w</var><sub>0</sub> + <var>w</var><sub>1</sub> &middot; <var>x</var><sub><var>i</var>,1</sub> + &hellip; + <var>w</var><sub><var>k</var></sub> &middot; <var>x</var><sub><var>i</var>,<var>k</var></sub>
+        </div>
+      </div>
+      <p><strong>Least-Squares Error Function (Slide 7):</strong> Measures squared vertical displacement along the <var>y</var> dimension between data points and model predictions:</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>E</var>(<var>w</var>) = &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> (<var>f</var>(<var>x</var><sub><var>i</var></sub>, <var>w</var>) &minus; <var>y</var><sub><var>i</var></sub>)<sup>2</sup>
+          = &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> (<var>&ycirc;</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>)<sup>2</sup>
+          = &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> ((<var>w</var><sub>0</sub> + <var>w</var><sub>1</sub><var>x</var><sub><var>i</var>,1</sub> + &hellip; + <var>w</var><sub><var>k</var></sub><var>x</var><sub><var>i</var>,<var>k</var></sub>) &minus; <var>y</var><sub><var>i</var></sub>)<sup>2</sup>
+        </div>
+      </div>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: &ycirc;_i = w_0 + &Sigma; w_j x_{i,j} and E(w) = &Sigma; (&ycirc;_i &minus; y_i)^2</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "why-hat sub eye equals double-you naught plus double-you one times ecks sub eye comma one plus dot dot dot plus double-you kay times ecks sub eye comma kay"; "ee of double-you equals the sum from eye equals one to en of why-hat sub eye minus why sub eye, quantity squared."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>w</var><sub>0</sub> &isin; &Ropf; (bias/intercept scalar); <var>w</var><sub>1</sub>, &hellip;, <var>w</var><sub><var>k</var></sub> &isin; &Ropf; (feature slopes); <var>x</var><sub><var>i</var>,<var>j</var></sub> &isin; &Ropf; (feature <var>j</var> of example <var>i</var>); <var>E</var>(<var>w</var>) &isin; &Ropf;<sub>&ge;0</sub> (scalar total squared error).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          For every training point, compute the vertical gap (<var>&ycirc;</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>) between the red regression line and the green true point, square that gap (forming the shaded blue squares on Slide 7 so positive/negative errors don't cancel and big errors hurt more), and sum all squares.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Notice Slide 7 uses the un-averaged sum &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> (&ycirc;<sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>)<sup>2</sup> whereas Lecture 2 divided by <var>n</var> (MSE). Because 1/<var>n</var> &gt; 0 is a constant independent of <var>w</var>, <strong>both have the exact same minimizer <var>w</var><sup>*</sup></strong>, though the gradient is <var>n</var>&times; larger without 1/<var>n</var> (which scales your learning rate &alpha;!).
+        </div>
+      </div>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Plain-English Intuition</div>
+      Picture Slide 7's geometric plot: every training point hangs vertically from the red line by a little dashed string, and you build a square whose side length equals that string's length. Linear regression tilts and shifts the red line until the <strong>total area of all those blue squares</strong> is as small as mathematically possible!
+    </div>
+  </article>
+
+  <!-- BLOCK 3.2 -->
+  <article class="concept-card" data-id="c3-2" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.1 &middot; Slides 8&ndash;9</div>
+        <h3>3.1.2 Matrix Notation, Bias Augmentation &amp; Closed-Form Normal Equation</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Matrix Formulation &amp; Normal Equation (Slides 8&ndash;9 &middot; A. Geiger 1.3)</div>
+      <p><strong>Design Matrix with Constant Bias Column (Slide 8):</strong> Stack one training instance per row and prepend a constant column of <code>1</code>s so the intercept <var>w</var><sub>0</sub> folds cleanly into matrix-vector multiplication <var>X</var><var>w</var> (and single-point <var>f</var>(<var>w</var>, <var>x</var>) = <var>w</var><sup>T</sup><var>x</var>):</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          Optimization: &nbsp; min<sub><var>w</var></sub> ||<var>Xw</var> &minus; <var>y</var>||<sub>2</sub><sup>2</sup>
+          &nbsp;&nbsp;&nbsp;&nbsp;&rArr;&nbsp;&nbsp;&nbsp;&nbsp;
+          Normal Equation (Closed Form): &nbsp; <var>w</var> = (<var>X</var><sup>T</sup><var>X</var>)<sup>&minus;1</sup><var>X</var><sup>T</sup><var>y</var>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Moore-Penrose Pseudo-Inverse:</strong> (<var>X</var><sup>T</sup><var>X</var>)<sup>&minus;1</sup><var>X</var><sup>T</sup> is the left pseudo-inverse of <var>X</var> (assuming <var>X</var><sup>T</sup><var>X</var> is invertible).</li>
+        <li><strong>Computational Complexity (Slide 9):</strong> <var>O</var>(<var>np</var><sup>2</sup> + <var>p</var><sup>3</sup>) where <var>n</var> = number of instances, <var>p</var> = <var>k</var> + 1 = number of weights.</li>
+        <li><strong>Pros &amp; Cons:</strong> Solution is <strong>exact</strong> (up to floating-point precision), but inverting a <var>p</var>&times;<var>p</var> matrix gets <strong>prohibitively costly</strong> for large datasets / high-dimensional models &rarr; motivates Gradient Descent (Section 3.2)!</li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: min_w ||Xw &minus; y||_2^2 and w = (X^T X)^{-1} X^T y</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "minimize over double-you the squared ell-two norm of big ecks double-you minus why"; "double-you equals the inverse of big ecks transpose big ecks, times big ecks transpose, times why."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>X</var> &isin; &Ropf;<sup><var>n</var>&times;<var>p</var></sup> (design matrix: <var>n</var> rows, <var>p</var> = <var>k</var>+1 columns including the 1s column); <var>w</var> &isin; &Ropf;<sup><var>p</var></sup> (weight vector); <var>y</var> &isin; &Ropf;<sup><var>n</var></sup> (target vector); <var>X</var><sup>T</sup><var>X</var> &isin; &Ropf;<sup><var>p</var>&times;<var>p</var></sup> (square symmetric matrix); (<var>X</var><sup>T</sup><var>X</var>)<sup>&minus;1</sup><var>X</var><sup>T</sup> &isin; &Ropf;<sup><var>p</var>&times;<var>n</var></sup>.
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Computing <var>X</var><sup>T</sup><var>X</var> multiplies a <code>[p, n]</code> matrix by an <code>[n, p]</code> matrix (costing <var>O</var>(<var>np</var><sup>2</sup>)), and inverting the resulting <code>[p, p]</code> matrix costs <var>O</var>(<var>p</var><sup>3</sup>) &mdash; yielding the exact least-squares weights in one shot without iterations.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Do NOT try to distribute the inverse as <var>X</var><sup>&minus;1</sup>(<var>X</var><sup>T</sup>)<sup>&minus;1</sup>! <var>X</var> is typically tall and rectangular (<var>n</var> &gt; <var>p</var>), so <var>X</var><sup>&minus;1</sup> does not even exist &mdash; only the square matrix <var>X</var><sup>T</sup><var>X</var> can be inverted.
+        </div>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <div class="box-head">Slide 8 Concrete Matrix Example &amp; Tensor Shape Tracker</div>
+      <div class="bridge-box" style="margin-top:4px;">
+        <div class="bridge-tag">[Bridged Step / Context &mdash; OCR Verification on Slide 8]</div>
+        On Slide 8, the boxed constant column of four <code>1</code>s was slightly garbled by PDF OCR, while the printed verification reads <code>&ycirc;_0 = 1&middot;w_0 + 2&middot;w_1 + 3&middot;w_2</code>. The exact design matrix is:
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Row (<var>i</var>)</th><th>Constant Col (1)</th><th>Feature 1</th><th>Feature 2</th><th>Prediction Equation (<var>Xw</var>)<sub><var>i</var></sub></th></tr></thead>
+          <tbody>
+            <tr><td>Instance 0</td><td><strong>1</strong></td><td>2</td><td>3</td><td><var>&ycirc;</var><sub>0</sub> = 1&middot;<var>w</var><sub>0</sub> + 2&middot;<var>w</var><sub>1</sub> + 3&middot;<var>w</var><sub>2</sub></td></tr>
+            <tr><td>Instance 1</td><td><strong>1</strong></td><td>1</td><td>5</td><td><var>&ycirc;</var><sub>1</sub> = 1&middot;<var>w</var><sub>0</sub> + 1&middot;<var>w</var><sub>1</sub> + 5&middot;<var>w</var><sub>2</sub></td></tr>
+            <tr><td>Instance 2</td><td><strong>1</strong></td><td>4</td><td>5</td><td><var>&ycirc;</var><sub>2</sub> = 1&middot;<var>w</var><sub>0</sub> + 4&middot;<var>w</var><sub>1</sub> + 5&middot;<var>w</var><sub>2</sub></td></tr>
+            <tr><td>Instance 3</td><td><strong>1</strong></td><td>6</td><td>7</td><td><var>&ycirc;</var><sub>3</sub> = 1&middot;<var>w</var><sub>0</sub> + 6&middot;<var>w</var><sub>1</sub> + 7&middot;<var>w</var><sub>2</sub></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tensor-flow">
+        <div class="tensor-node"><strong>X</strong><div class="tensor-shape">[n, p] = [4, 3]</div><small>n rows, k+1 cols</small></div>
+        <div class="tensor-node"><strong>X<sup>T</sup>X</strong><div class="tensor-shape">[p, p] = [3, 3]</div><small>Cost O(np<sup>2</sup>)</small></div>
+        <div class="tensor-node"><strong>(X<sup>T</sup>X)<sup>&minus;1</sup></strong><div class="tensor-shape">[p, p] = [3, 3]</div><small>Cost O(p<sup>3</sup>)</small></div>
+        <div class="tensor-node"><strong>(X<sup>T</sup>X)<sup>&minus;1</sup>X<sup>T</sup>y</strong><div class="tensor-shape">[p, 1] = [3, 1]</div><small>Exact w*</small></div>
+      </div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? Two Features Are Perfectly Collinear (or p &gt; n)</div>
+      If feature 2 is always 2&times; feature 1 (or you have more weights <var>p</var> than data points <var>n</var>), then <var>X</var><sup>T</sup><var>X</var> is <strong>singular (non-invertible)</strong> &mdash; its determinant is 0 and (<var>X</var><sup>T</sup><var>X</var>)<sup>&minus;1</sup> blows up! (Adding L<sub>2</sub> regularization &alpha;<var>I</var> fixes invertibility, or using iterative Gradient Descent sidesteps inversion completely.)
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 3.2 ==================== -->
+  <div class="section-banner">
+    <h2>3.2 Gradient Descent &amp; Mini-Batch SGD</h2>
+    <p>Slides 10&ndash;28 &middot; Steepest descent algorithm, convexity &amp; local minima, scalar/matrix gradients, learning-rate dynamics, mini-batch SGD, and why gradient noise helps.</p>
+  </div>
+
+  <!-- BLOCK 3.3 -->
+  <article class="concept-card" data-id="c3-3" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.2 &middot; Slides 11&ndash;14</div>
+        <h3>3.2.1 Gradient Descent Algorithm &amp; What We Actually Optimize</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Algorithm: Gradient Descent (Slides 11&ndash;14)</div>
+      <p><strong>Gradient:</strong> The vector of all partial derivatives of a function &mdash; points in the direction of <strong>steepest ascent</strong>. <strong>Descent:</strong> Finding a way toward a minimum of the function.</p>
+      <p>To minimize a differentiable function <var>f</var>(<var>x</var>) (in ML: minimize error <var>E</var>(<var>w</var>) over weights <var>w</var>):</p>
+      <ol>
+        <li>Compute the gradient &nabla;<var>f</var> (derivative function).</li>
+        <li>Start at some (random) initial point <var>x</var><sub>0</sub> (in ML: random weights <var>w</var><sub>0</sub>).</li>
+        <li>Evaluate the gradient &nabla;<var>f</var>(<var>x</var><sub><var>t</var></sub>) at the current point.</li>
+        <li>Take a step in the <strong>reverse direction</strong> of the gradient:
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>x</var><sub><var>t</var>+1</sub> = <var>x</var><sub><var>t</var></sub> &minus; &alpha; &nabla;<var>f</var>(<var>x</var><sub><var>t</var></sub>)
+              &nbsp;&nbsp;&nbsp;&nbsp;(in ML: &nbsp; <var>w</var><sub><var>t</var>+1</sub> = <var>w</var><sub><var>t</var></sub> &minus; &alpha; &nabla;<sub><var>w</var></sub><var>E</var>(<var>w</var><sub><var>t</var></sub>))
+            </div>
+          </div>
+          where &alpha; &gt; 0 is the <strong>learning rate</strong> (or <strong>step size</strong>).
+        </li>
+        <li>Repeat Steps 3&ndash;4 until converged (or a maximum number of iterations is reached).</li>
+      </ol>
+      <p><strong>Critical Warnings (Slides 13&ndash;14):</strong></p>
+      <ul>
+        <li>In ML/regression, the optimization variable is the <strong>weights <var>w</var></strong> &mdash; <strong>NOT the input data <var>x</var>!</strong></li>
+        <li>Because the step magnitude is &alpha;|&nabla;<var>E</var>|, steps automatically start large on steep slopes and <strong>shrink naturally</strong> as the curve flattens near a minimum!</li>
+        <li>With <var>k</var> parameters, the error surface lives in <strong>(<var>k</var> + 1)-dimensional space</strong> (Slide 14).</li>
+      </ul>
+    </div>
+
+    <div class="grad-callout">
+      <div class="box-head">Gradient-Flow Intuition</div>
+      Even with a fixed learning rate &alpha;, Gradient Descent has built-in brakes: far from a minimum, the slope |&nabla;<var>E</var>| is steep so you take big strides downhill; right near the valley floor, |&nabla;<var>E</var>| &rarr; 0 so your strides automatically shrink to tiny refinements!
+    </div>
+  </article>
+
+  <!-- BLOCK 3.4 -->
+  <article class="concept-card" data-id="c3-4" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.2 &middot; Slides 15&ndash;17</div>
+        <h3>3.2.2 Convergence, Convexity vs. Non-Convexity &amp; Slide 17 Quiz</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Definition &amp; Convergence Guarantees (Slides 15&ndash;16)</div>
+      <p><strong>Convex Function (Geometric Definition &mdash; Slide 15):</strong> A function <var>f</var> is <em>convex</em> if the straight line segment (<strong>chord</strong>) connecting any two points (<var>x</var><sub>1</sub>, <var>f</var>(<var>x</var><sub>1</sub>)) and (<var>x</var><sub>2</sub>, <var>f</var>(<var>x</var><sub>2</sub>)) on its graph lies <strong>on or above</strong> the graph:</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          &forall;<var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>, &nbsp; &forall;&lambda; &isin; [0, 1]: &nbsp;&nbsp; <var>f</var>(&lambda;<var>x</var><sub>1</sub> + (1 &minus; &lambda;)<var>x</var><sub>2</sub>) &le; &lambda;<var>f</var>(<var>x</var><sub>1</sub>) + (1 &minus; &lambda;)<var>f</var>(<var>x</var><sub>2</sub>)
+        </div>
+      </div>
+      <div class="bridge-box" style="margin-top:6px;">
+        <div class="bridge-tag">[Bridged Step / Context]</div>
+        Slide 15 states the chord definition in words ("line segment lies on or above the graph"); the algebraic Jensen inequality above is its exact formal equivalent.
+      </div>
+      <ul>
+        <li><strong>General non-convex functions:</strong> With small enough &alpha;, GD reduces error and finds a <strong>local minimum</strong>, NOT necessarily the global minimum (may get stuck).</li>
+        <li><strong>Convex functions:</strong> <strong>Every local minimum is a global minimum!</strong> With a low enough learning rate, GD is guaranteed to find the global minimum.</li>
+        <li><strong>ML Landscape (Slide 16):</strong> Linear regression (squared error) &amp; Logistic regression (BCE) are <strong>convex</strong> &rarr; GD finds the global minimum. Deep neural networks are <strong>highly non-convex</strong> &mdash; yet GD still works surprisingly well in practice!</li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: f(&lambda;x_1 + (1&minus;&lambda;)x_2) &le; &lambda;f(x_1) + (1&minus;&lambda;)f(x_2)</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "for all ecks-one, ecks-two, and for all lambda in the closed interval zero to one, eff of lambda ecks-one plus one minus lambda times ecks-two is less than or equal to lambda times eff of ecks-one plus one minus lambda times eff of ecks-two."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>: two domain inputs; &lambda; &isin; [0, 1]: scalar mixing fraction along the segment; LHS: actual curve height at the midpoint/blend; RHS: straight-line chord height at the same <var>x</var>.
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Pick any two points on the curve and stretch a tight string (chord) between them. The curve is convex iff the entire curve sags <em>below or touching</em> that string &mdash; bowl-shaped (or V-shaped), with no hills trapping a marble!
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Convexity does <strong>NOT</strong> require differentiability! Example A on Slide 17 (<var>f</var>(<var>x</var>) = |<var>x</var>|) has a sharp kink at 0 where it is not differentiable, yet it is 100% convex! Conversely, smooth curves like &minus;<var>x</var><sup>2</sup> are <em>concave</em> (not convex).
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Slide 17 Convexity Quiz -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Slide 17 Quiz: "Which Functions Are Convex?" (All 4 Curves A&ndash;D)</div>
+      <div id="convexQuiz"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 3.5 -->
+  <article class="concept-card" data-id="c3-5" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.2 &middot; Slides 18&ndash;20</div>
+        <h3>3.2.3 Linear Regression Gradient (Scalar &amp; Matrix Proof) &amp; Update Rule</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Scalar Partial Derivatives, Matrix Gradient &amp; Update Rule (Slides 18&ndash;20)</div>
+      <p><strong>Scalar Partial Derivatives (Slide 18):</strong> For <var>E</var>(<var>w</var>) = &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> (<var>&ycirc;</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>)<sup>2</sup>:</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          &part;<var>E</var>/&part;<var>w</var><sub>0</sub> = 2 &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> (<var>&ycirc;</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>)
+          &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          &part;<var>E</var>/&part;<var>w</var><sub><var>j</var></sub> = 2 &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> (<var>&ycirc;</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>) &middot; <var>x</var><sub><var>i</var>,<var>j</var></sub> &nbsp; (<var>j</var> = 1, &hellip;, <var>k</var>)
+        </div>
+      </div>
+      <p><strong>Matrix Gradient &amp; Normal Equation Recovery (Slide 19):</strong> &nabla;<sub><var>w</var></sub> ||<var>Xw</var> &minus; <var>y</var>||<sub>2</sub><sup>2</sup> = 2<var>X</var><sup>T</sup><var>Xw</var> &minus; 2<var>X</var><sup>T</sup><var>y</var>. Setting &nabla;<sub><var>w</var></sub><var>E</var>(<var>w</var>) = 0 gives <var>X</var><sup>T</sup><var>Xw</var> = <var>X</var><sup>T</sup><var>y</var>.</p>
+      <p><strong>GD Update Rule (Slide 20, absorbing the factor 2 into &alpha;):</strong></p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>w</var><sub>0</sub><sup>new</sup> = <var>w</var><sub>0</sub><sup>old</sup> &minus; &alpha; &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> (<var>&ycirc;</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>)
+          &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          <var>w</var><sub><var>j</var></sub><sup>new</sup> = <var>w</var><sub><var>j</var></sub><sup>old</sup> &minus; &alpha; &Sigma;<sub><var>i</var>=1</sub><sup><var>n</var></sup> (<var>&ycirc;</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>) &middot; <var>x</var><sub><var>i</var>,<var>j</var></sub>
+        </div>
+      </div>
+    </div>
+
+    <!-- Forward Derivation of Matrix Gradient (Slide 19) -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Proof: Matrix Gradient &nabla;<sub><var>w</var></sub> ||<var>Xw</var> &minus; <var>y</var>||<sub>2</sub><sup>2</sup> &rarr; Normal Equation (Slide 19)</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Strategy Checkpoint: How do we turn the squared Euclidean norm ||<var>Xw</var> &minus; <var>y</var>||<sub>2</sub><sup>2</sup> into an algebraic polynomial in <var>w</var> we can differentiate with matrix calculus?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <strong>Strategy:</strong> Express ||<var>v</var>||<sub>2</sub><sup>2</sup> as the inner product <var>v</var><sup>T</sup><var>v</var>, expand using (<var>Xw</var>)<sup>T</sup> = <var>w</var><sup>T</sup><var>X</var><sup>T</sup>, differentiate term-by-term w.r.t. <var>w</var>, and set the gradient to zero.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 1: Express the squared L<sub>2</sub> norm as an inner product.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <var>E</var>(<var>w</var>) = ||<var>Xw</var> &minus; <var>y</var>||<sub>2</sub><sup>2</sup> = (<var>Xw</var> &minus; <var>y</var>)<sup>T</sup>(<var>Xw</var> &minus; <var>y</var>).
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2: Distribute the transpose and multiply out all four terms (merging the two equal scalar cross-terms).</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          (<var>w</var><sup>T</sup><var>X</var><sup>T</sup> &minus; <var>y</var><sup>T</sup>)(<var>Xw</var> &minus; <var>y</var>) = <var>w</var><sup>T</sup><var>X</var><sup>T</sup><var>Xw</var> &minus; <var>w</var><sup>T</sup><var>X</var><sup>T</sup><var>y</var> &minus; <var>y</var><sup>T</sup><var>Xw</var> + <var>y</var><sup>T</sup><var>y</var>.<br>
+          Since <var>y</var><sup>T</sup><var>Xw</var> is a 1&times;1 scalar, it equals its own transpose (<var>y</var><sup>T</sup><var>Xw</var>)<sup>T</sup> = <var>w</var><sup>T</sup><var>X</var><sup>T</sup><var>y</var>, yielding:<br>
+          <strong><var>E</var>(<var>w</var>) = <var>w</var><sup>T</sup><var>X</var><sup>T</sup><var>Xw</var> &minus; 2<var>w</var><sup>T</sup><var>X</var><sup>T</sup><var>y</var> + <var>y</var><sup>T</sup><var>y</var></strong>.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 3: Apply the matrix gradient identities <button class="cite-badge" data-ref="mat-grad" type="button">&nabla;_w(w^T A w) &amp; &nabla;_w(w^T a)</button> (noting <var>A</var> = <var>X</var><sup>T</sup><var>X</var> is symmetric!).</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          &nabla;<sub><var>w</var></sub>(<var>w</var><sup>T</sup><var>X</var><sup>T</sup><var>Xw</var>) = 2<var>X</var><sup>T</sup><var>Xw</var>; &nbsp; &nabla;<sub><var>w</var></sub>(&minus;2<var>w</var><sup>T</sup><var>X</var><sup>T</sup><var>y</var>) = &minus;2<var>X</var><sup>T</sup><var>y</var>; &nbsp; &nabla;<sub><var>w</var></sub>(<var>y</var><sup>T</sup><var>y</var>) = 0.<br>
+          Combining: <strong>&nabla;<sub><var>w</var></sub><var>E</var>(<var>w</var>) = 2<var>X</var><sup>T</sup><var>Xw</var> &minus; 2<var>X</var><sup>T</sup><var>y</var></strong>.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 4: Set the gradient to 0 to obtain the closed-form Normal Equation.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          2<var>X</var><sup>T</sup><var>Xw</var> &minus; 2<var>X</var><sup>T</sup><var>y</var> = 0 &nbsp;&hArr;&nbsp; <strong><var>X</var><sup>T</sup><var>Xw</var> = <var>X</var><sup>T</sup><var>y</var></strong> &nbsp;&rArr;&nbsp; <var>w</var> = (<var>X</var><sup>T</sup><var>X</var>)<sup>&minus;1</sup><var>X</var><sup>T</sup><var>y</var> (when <var>X</var><sup>T</sup><var>X</var> is invertible).
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 3.6 -->
+  <article class="concept-card" data-id="c3-6" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.2 &middot; Slides 21&ndash;23</div>
+        <h3>3.2.4 Worked GD Example &amp; Picking the Learning Rate &alpha; in Practice</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Worked Example &amp; Practical Diagnostics (Slides 21&ndash;23)</div>
+      <p><strong>Slide 21 Setup:</strong> Data (<var>x</var>, <var>y</var>) &isin; {(1, 2), (2, 4)}, model <var>&ycirc;</var> = <var>wx</var> (no bias), start <var>w</var><sub>0</sub> = 0:</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>E</var>(<var>w</var>) = (<var>w</var> &minus; 2)<sup>2</sup> + (2<var>w</var> &minus; 4)<sup>2</sup> = 5(<var>w</var> &minus; 2)<sup>2</sup>
+          &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          <var>E</var>'(<var>w</var>) = 2 &Sigma;<sub><var>i</var></sub> (<var>wx</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>)<var>x</var><sub><var>i</var></sub> = 10<var>w</var> &minus; 20
+        </div>
+      </div>
+      <ul>
+        <li><strong>With &alpha; = 0.05 (Good):</strong> <var>w</var>: 0 &rarr; 1 &rarr; 1.5 &rarr; 1.75 &rarr; 2 (smooth convergence to <var>E</var> = 0!).</li>
+        <li><strong>Slide 21 Quiz &mdash; With &alpha; = 0.25 (Too Large):</strong> <var>w</var>: 0 &rarr; 5 &rarr; &minus;2.5 &rarr; 8.75 &rarr; &hellip; Each step overshoots <var>w</var> = 2 by 1.5&times; more than before &rarr; <strong>GD diverges!</strong></li>
+        <li><strong>Diagnosing &alpha; from Training Loss Curves (Slides 22&ndash;23):</strong>
+          <ul>
+            <li>&alpha; too small: very slow convergence; may stop at max iterations far from the minimum.</li>
+            <li>&alpha; too large: loss jumps around, overshoots, or increases &rarr; decrease &alpha;.</li>
+            <li>Typical starting range: 10<sup>&minus;3</sup> to 10<sup>&minus;1</sup> (try values on a <strong>log scale</strong>: 0.001, 0.01, 0.1).</li>
+            <li>Outlook: learning-rate schedules (decay, warm-up). Also see <code>exercise/gradient_demo.html</code>.</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Interactive Slide 21 Learning Rate Simulator -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 1: Slide 21 GD Divergence Lab (<var>E</var>(<var>w</var>) = 5(<var>w</var>&minus;2)<sup>2</sup>, <var>E</var>'(<var>w</var>) = 10<var>w</var>&minus;20)</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn btn-primary lr-preset" data-a="0.01" type="button">&alpha; = 0.01 (Too Small)</button>
+        <button class="btn lr-preset" data-a="0.05" type="button">&alpha; = 0.05 (Slide 21 Good)</button>
+        <button class="btn lr-preset" data-a="0.18" type="button">&alpha; = 0.18 (Oscillates &rarr; Converges)</button>
+        <button class="btn lr-preset" data-a="0.25" type="button">&alpha; = 0.25 (Slide 21 Quiz: Diverges!)</button>
+      </div>
+      <div class="slider-box" style="max-width:340px;">
+        Custom &alpha; = <strong id="lrVal">0.05</strong>
+        <input id="slLr" type="range" min="0.01" max="0.28" step="0.01" value="0.05">
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Step <var>t</var></th><th><var>w</var><sub><var>t</var></sub></th><th><var>E</var>'(<var>w</var><sub><var>t</var></sub>) = 10<var>w</var><sub><var>t</var></sub> &minus; 20</th><th><var>E</var>(<var>w</var><sub><var>t</var></sub>)</th></tr></thead>
+          <tbody id="lrTableBody"></tbody>
+        </table>
+      </div>
+      <div id="lrVerdict" class="muted"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 3.7 -->
+  <article class="concept-card" data-id="c3-7" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.2 &middot; Slides 24&ndash;28</div>
+        <h3>3.2.5 Stochastic &amp; Mini-Batch GD, Epochs, Batch Size &amp; Why Noise Helps</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Mini-Batch SGD, Terminology &amp; Generalization (Slides 24&ndash;28)</div>
+      <ul>
+        <li><strong>Why Full-Batch GD Fails at Scale (Slide 24):</strong> Exact gradient sums over all <var>n</var> instances &mdash; far too slow when <var>n</var> = millions!</li>
+        <li><strong>Stochastic GD (SGD):</strong> Approximate gradient using 1 random example (jagged trajectory, Slide 26).</li>
+        <li><strong>Mini-Batch SGD (Standard):</strong> Draw a small random subset (batch) from training set, compute approximated gradient &nabla;<var>f</var>(<var>w</var><sub><var>t</var></sub>), update <var>w</var><sub><var>t</var>+1</sub> = <var>w</var><sub><var>t</var></sub> &minus; &alpha;&nabla;<var>f</var>(<var>w</var><sub><var>t</var></sub>).</li>
+        <li><strong>Core Hyperparameters (Slide 25):</strong>
+          <ul>
+            <li><strong>Batch size:</strong> # training examples looked at before one parameter update; limited by GPU/CPU memory; typical powers of 2: <code>16 &hellip; 512</code>.</li>
+            <li><strong>Epoch:</strong> One complete pass over the entire training dataset (each example seen once).</li>
+            <li><strong>Iteration (Step):</strong> One parameter update = one mini-batch. Updates per epoch = <strong>&lceil;<var>n</var> / batch_size&rceil;</strong>.</li>
+          </ul>
+        </li>
+        <li><strong>Why Mini-Batch Noise Is Not Only Bad (Slide 27 &middot; Keskar et al., ICLR 2017):</strong>
+          <ol>
+            <li><strong>Cheap:</strong> Cost per update is independent of <var>n</var> &rarr; many more parameter updates per epoch.</li>
+            <li><strong>Redundancy:</strong> Large datasets have many similar examples; a small batch already estimates the descent direction well.</li>
+            <li><strong>Escaping:</strong> Gradient noise helps jump out of saddle points and flat regions.</li>
+            <li><strong>Generalization (Implicit Regularization):</strong> Small-batch SGD tends to find <strong>"flat minima"</strong> that generalize better than sharp minima.</li>
+          </ol>
+          <em>Caveat:</em> Near the end of training, persistent noise prevents exact convergence &rarr; <strong>reduce the learning rate</strong> (learning-rate decay). <em>Outlook (Slide 28):</em> Momentum, RMSProp, Adam (Lecture 5).
+        </li>
+      </ul>
+    </div>
+
+    <!-- Interactive Slide 25 Epoch & Iteration Calculator -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 2: Epoch &amp; Mini-Batch Updates Calculator (Slide 25 Quiz)</div>
+      <div class="slider-grid">
+        <div class="slider-box">Dataset Size <var>n</var><input id="inN" type="number" min="1" value="10000"></div>
+        <div class="slider-box">Batch Size <var>B</var><input id="inB" type="number" min="1" value="32"></div>
+        <div class="slider-box">Epochs<input id="inEp" type="number" min="1" value="1"></div>
+      </div>
+      <div id="batchResult" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 3.3 ==================== -->
+  <div class="section-banner">
+    <h2>3.3 The Perceptron</h2>
+    <p>Slides 29&ndash;36 &middot; Binary linear threshold classifier, architecture, historical context, hyperplane geometry, update rule, Novikoff convergence, and XOR limits.</p>
+  </div>
+
+  <!-- BLOCK 3.8 -->
+  <article class="concept-card" data-id="c3-8" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.3 &middot; Slides 30&ndash;33</div>
+        <h3>3.3.1 Binary Perceptron Architecture, History &amp; Geometric Hyperplane View</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Perceptron Definition &amp; Geometry (Slides 30&ndash;33)</div>
+      <p>Binary classifier with labels <var>y</var> &isin; {&minus;1, +1} (note: logistic regression later uses {0, 1}). Weighted sum of inputs (with constant 1 for bias <var>w</var><sub>0</sub>) followed by a hard <strong>step function</strong> (analogy: neuron "fires" if it gets enough input):</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          Linear Regression: &nbsp; <var>f</var>(<var>w</var>, <var>x</var>) = <var>w</var><sup>T</sup><var>x</var>
+          &nbsp;&nbsp;&nbsp;&middot;&nbsp;&nbsp;&nbsp;
+          Perceptron: &nbsp; <var>f</var>(<var>w</var>, <var>x</var>) = { +1 if <var>w</var><sup>T</sup><var>x</var> &ge; 0 ; &nbsp; &minus;1 if <var>w</var><sup>T</sup><var>x</var> &lt; 0 }
+        </div>
+      </div>
+      <ul>
+        <li><strong>Geometric View (Slide 33):</strong> Decision boundary is the set <var>w</var><sup>T</sup><var>x</var> = 0 (a line in 2D, plane in 3D, hyperplane in general). Weight vector <var>w</var> (excluding <var>w</var><sub>0</sub>) is the <strong>normal vector</strong> perpendicular to the boundary; bias <var>w</var><sub>0</sub> shifts the boundary away from the origin; points on the side <var>w</var> points toward satisfy <var>w</var><sup>T</sup><var>x</var> &gt; 0 &rarr; class +1.</li>
+        <li><strong>Historical Milestones (Slide 32):</strong> 1943 McCulloch &amp; Pitts (fixed-weight threshold unit); 1958 Rosenblatt (weights learned from data, Mark I Perceptron hardware with 20&times;20 photocells); 1969 Minsky &amp; Papert (single perceptron cannot learn XOR); 1986 Rumelhart, Hinton &amp; Williams (backprop for MLPs &rarr; Lecture 4).</li>
+      </ul>
+    </div>
+
+    <!-- Inline SVG Simple Perceptron Diagram (Slide 31) -->
+    <div class="svg-wrap">
+      <svg viewBox="0 0 600 185" width="580" aria-label="Simple Perceptron architecture diagram">
+        <circle cx="45" cy="30" r="16" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="45" y="35" font-size="12" font-weight="700" text-anchor="middle" fill="#1e3a8a">x1</text>
+        <circle cx="45" cy="75" r="16" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="45" y="80" font-size="12" font-weight="700" text-anchor="middle" fill="#1e3a8a">x2</text>
+        <circle cx="45" cy="120" r="16" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="45" y="125" font-size="12" font-weight="700" text-anchor="middle" fill="#1e3a8a">xk</text>
+        <circle cx="45" cy="162" r="16" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+        <text x="45" y="167" font-size="12" font-weight="700" text-anchor="middle" fill="#92400e">1</text>
+
+        <line x1="62" y1="32" x2="215" y2="88" stroke="#475569" stroke-width="1.8"/>
+        <line x1="62" y1="76" x2="215" y2="94" stroke="#475569" stroke-width="1.8"/>
+        <line x1="62" y1="118" x2="215" y2="100" stroke="#475569" stroke-width="1.8"/>
+        <line x1="62" y1="160" x2="215" y2="107" stroke="#b45309" stroke-width="1.8"/>
+
+        <text x="132" y="50" font-size="11.5" font-weight="700" fill="#b91c1c">w1</text>
+        <text x="132" y="82" font-size="11.5" font-weight="700" fill="#b91c1c">w2</text>
+        <text x="132" y="116" font-size="11.5" font-weight="700" fill="#b91c1c">wk</text>
+        <text x="138" y="152" font-size="11.5" font-weight="700" fill="#b45309">w0 (bias)</text>
+
+        <circle cx="242" cy="96" r="25" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="242" y="103" font-size="22" font-weight="800" text-anchor="middle" fill="#b91c1c">&Sigma;</text>
+        <text x="242" y="60" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">z = w^T x</text>
+
+        <line x1="268" y1="96" x2="328" y2="96" stroke="#475569" stroke-width="2"/>
+        <rect x="330" y="68" width="84" height="56" rx="10" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+        <polyline points="348,108 372,108 372,82 396,82" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+        <text x="372" y="58" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">step function</text>
+
+        <line x1="415" y1="96" x2="475" y2="96" stroke="#475569" stroke-width="2"/>
+        <rect x="478" y="75" width="106" height="42" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="531" y="101" font-size="13" font-weight="700" text-anchor="middle" fill="#15803d">&ycirc; &isin; {-1, +1}</text>
+      </svg>
+    </div>
+  </article>
+
+  <!-- BLOCK 3.9 -->
+  <article class="concept-card" data-id="c3-9" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.3 &middot; Slides 34&ndash;36</div>
+        <h3>3.3.2 Perceptron Learning Rule, Worked Example, Novikoff Theorem &amp; XOR Limit</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Perceptron Update Rule &amp; Convergence (Slides 34&ndash;36)</div>
+      <p><strong>Why Not GD/SGD?</strong> The step/threshold function is <strong>not differentiable</strong> (derivative is 0 everywhere except at 0 where it is undefined)!</p>
+      <p><strong>Perceptron Update Rule (for one instance <var>i</var>):</strong> Adjust weights in the right direction proportionally to the input magnitude; if correctly classified (<var>&ycirc;</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub> = 0), <strong>no update occurs</strong>:</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>w</var><sup>new</sup> = <var>w</var><sup>old</sup> &minus; &alpha;(<var>&ycirc;</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>)<var>x</var><sub><var>i</var></sub>
+          &nbsp;&nbsp;&nbsp;&nbsp;&hArr;&nbsp;&nbsp;&nbsp;&nbsp;
+          <var>w</var> &larr; <var>w</var> + &alpha;' <var>y</var><sub><var>i</var></sub><var>x</var><sub><var>i</var></sub> &nbsp; (for misclassified <var>x</var><sub><var>i</var></sub>, &alpha;' = 2&alpha;)
+        </div>
+      </div>
+      <ul>
+        <li><strong>Convergence Theorem (Novikoff, 1962 &mdash; Slide 36):</strong> If the training data are <strong>linearly separable</strong>, the perceptron learning algorithm is guaranteed to converge to a separating solution after a <strong>finite number of updates</strong>. (No proof required in Lecture 3.)</li>
+        <li><strong>Fundamental Limit (Slide 36):</strong> Many problems are NOT linearly separable (e.g., <strong>XOR</strong>, unlike <strong>AND</strong> which is linearly separable) &rarr; requires multiple layers (<button class="cite-badge" data-ref="ch04-xor" type="button">Lecture 4</button>).</li>
+      </ul>
+    </div>
+
+    <!-- Interactive Slide 35 Worked Perceptron Update Sandbox -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 3: Slide 35 Perceptron Update Simulator</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Preloaded with Slide 35's exact numbers: <var>w</var> = (0, 1, &minus;1), &alpha; = 0.5, <var>x</var> = (1, 1, 2), <var>y</var> = +1. Click <strong>Apply 1 Perceptron Update</strong> to watch <var>w</var> jump from (0, 1, &minus;1) to (1, 2, 1) and fix the prediction from &minus;1 to +1!</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn btn-primary" id="percStepBtn" type="button">Apply 1 Perceptron Update</button>
+        <button class="btn" id="percResetBtn" type="button">Reset to Slide 35 Initial w = (0, 1, &minus;1)</button>
+      </div>
+      <div id="percSimBox" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 3.4 ==================== -->
+  <div class="section-banner">
+    <h2>3.4 Logistic Regression</h2>
+    <p>Slides 37&ndash;52 &middot; Activation functions, logistic sigmoid &amp; derivative, probabilistic MLE &harr; Binary Cross-Entropy, why MSE fails for classification, BCE gradient, and single-neuron linear limits.</p>
+  </div>
+
+  <!-- BLOCK 3.10 -->
+  <article class="concept-card" data-id="c3-10" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.4 &middot; Slides 38&ndash;41</div>
+        <h3>3.4.1 Two Deficits of the Perceptron, Activation Functions &amp; Sigmoid Derivative</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Perceptron Deficits &amp; Sigmoid Properties (Slides 38&ndash;41)</div>
+      <p><strong>Two Main Deficits of the Perceptron (Slide 38):</strong></p>
+      <ol>
+        <li>Learning is not a principled method like gradient descent &mdash; the step function's gradient is 0 or undefined.</li>
+        <li>Outputs only a hard yes/no class answer &mdash; no probability / confidence score (<strong>soft classification</strong>).</li>
+      </ol>
+      <p><strong>Solution (Slide 39):</strong> Replace the step function with smooth/differentiable <strong>activation functions</strong>: Sigmoid-types (logistic sigmoid, hyperbolic tangent <code>tanh</code>) and partially linear (<code>ReLU</code>, <code>Leaky ReLU</code>, <code>GELU</code>).</p>
+      <p><strong>Logistic Sigmoid Function (Slides 40&ndash;41):</strong></p>
+      <div class="math-scroll">
+        <div class="math-display">
+          &sigma;(<var>z</var>) = 1 / (1 + <var>e</var><sup>&minus;<var>z</var></sup>) = <var>e</var><sup><var>z</var></sup> / (<var>e</var><sup><var>z</var></sup> + 1) &isin; (0, 1)
+          &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          &sigma;(0) = 0.5, &nbsp; &sigma;(&minus;<var>z</var>) = 1 &minus; &sigma;(<var>z</var>)
+        </div>
+      </div>
+      <div class="math-scroll">
+        <div class="math-display">
+          Derivative: &nbsp;&nbsp; d&sigma;(<var>z</var>)/d<var>z</var> = &sigma;(<var>z</var>) &middot; (1 &minus; &sigma;(<var>z</var>))
+        </div>
+      </div>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: &sigma;(z), &sigma;(&minus;z) = 1 &minus; &sigma;(z), and d&sigma;/dz = &sigma;(z)(1 &minus; &sigma;(z))</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "sigma of zee equals one over one plus ee to the minus zee"; "sigma of minus zee equals one minus sigma of zee"; "dee sigma of zee by dee zee equals sigma of zee times one minus sigma of zee."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>z</var> &isin; &Ropf; (unbounded scalar pre-activation / logit); &sigma;(<var>z</var>) &isin; (0, 1) (open interval: strictly between 0 and 1, never reaching 0 or 1 for finite <var>z</var>); d&sigma;/d<var>z</var> &isin; (0, 0.25].
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Sigmoid squeezes any real score into a probability: large positive scores approach 1, large negative scores approach 0, and 0 sits symmetrically at 0.5. Its derivative can be computed instantly from its forward output without recomputing any exponentials!
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Notice &sigma;(0) = 0.5 whereas tanh(0) = 0; ReLU(<var>z</var>) = max(0, <var>z</var>) is unbounded on the right while GELU dips slightly negative around <var>z</var> &approx; &minus;0.75 (Slide 39 plots).
+        </div>
+      </div>
+    </div>
+
+    <!-- Forward Proof of Sigmoid Derivative (Slide 41) -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Proof: Derivative of the Sigmoid Function (Slide 41)</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Strategy Checkpoint: Write &sigma;(<var>z</var>) = (1 + <var>e</var><sup>&minus;<var>z</var></sup>)<sup>&minus;1</sup>. Which calculus rule gives d&sigma;/d<var>z</var> directly?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <strong>Strategy:</strong> Differentiate via the chain rule, factor the denominator into two copies of (1 + <var>e</var><sup>&minus;<var>z</var></sup>), and use the identity 1 &minus; &sigma;(<var>z</var>) = <var>e</var><sup>&minus;<var>z</var></sup> / (1 + <var>e</var><sup>&minus;<var>z</var></sup>).
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 1: Apply the chain rule to (1 + <var>e</var><sup>&minus;<var>z</var></sup>)<sup>&minus;1</sup>.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          d&sigma;(<var>z</var>)/d<var>z</var> = &minus;(1 + <var>e</var><sup>&minus;<var>z</var></sup>)<sup>&minus;2</sup> &middot; (&minus;<var>e</var><sup>&minus;<var>z</var></sup>) = <var>e</var><sup>&minus;<var>z</var></sup> / (1 + <var>e</var><sup>&minus;<var>z</var></sup>)<sup>2</sup>.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2: Split the fraction and substitute &sigma;(<var>z</var>) and 1 &minus; &sigma;(<var>z</var>).</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <var>e</var><sup>&minus;<var>z</var></sup> / (1 + <var>e</var><sup>&minus;<var>z</var></sup>)<sup>2</sup> = [1 / (1 + <var>e</var><sup>&minus;<var>z</var></sup>)] &middot; [<var>e</var><sup>&minus;<var>z</var></sup> / (1 + <var>e</var><sup>&minus;<var>z</var></sup>)] = <strong>&sigma;(<var>z</var>) &middot; (1 &minus; &sigma;(<var>z</var>))</strong>.
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 3.11 -->
+  <article class="concept-card" data-id="c3-11" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.4 &middot; Slides 42&ndash;46</div>
+        <h3>3.4.2 Logistic Regression, Maximum Likelihood &amp; Binary Cross-Entropy (BCE) Loss</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Model, Bernoulli Likelihood &amp; BCE Loss (Slides 42&ndash;46 &middot; A. Geiger 2.1)</div>
+      <ul>
+        <li><strong>Logistic Regression Model (Slide 42):</strong> <var>&ycirc;</var> = <var>f</var><sub><var>w</var></sub>(<var>x</var>) = &sigma;(<var>w</var><sup>T</sup><var>x</var>) = <var>P</var>(<var>y</var> = 1 | <var>x</var>), with labels <var>y</var> &isin; {0, 1}. Decision rule: predict class 1 iff <var>&ycirc;</var> &ge; 0.5 &hArr; <var>w</var><sup>T</sup><var>x</var> &ge; 0 (exact same linear decision boundary as the Perceptron, now differentiable and probabilistic!).</li>
+        <li><strong>Calibration Reminder (Slide 43):</strong> Not every certainty score is a true probability &rarr; calibration matters. Choose weights maximizing the overall likelihood of all predictions coming true.</li>
+        <li><strong>Compact Bernoulli Likelihood for One Instance (Slide 44):</strong>
+          <div class="math-scroll">
+            <div class="math-display">
+              <var>p</var><sub>model</sub>(<var>y</var> | <var>x</var>, <var>w</var>) = <var>&ycirc;</var><sup><var>y</var></sup>(1 &minus; <var>&ycirc;</var>)<sup>1&minus;<var>y</var></sup>
+              = { <var>&ycirc;</var> if <var>y</var> = 1 ; &nbsp; 1 &minus; <var>&ycirc;</var> if <var>y</var> = 0 }
+            </div>
+          </div>
+        </li>
+        <li><strong>Binary Cross-Entropy (BCE) Loss (Slides 45&ndash;46):</strong>
+          <div class="math-scroll">
+            <div class="math-display">
+              &#x2112;(<var>&ycirc;</var><sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>) = &minus;<var>y</var><sub><var>i</var></sub> log <var>&ycirc;</var><sub><var>i</var></sub> &minus; (1 &minus; <var>y</var><sub><var>i</var></sub>) log(1 &minus; <var>&ycirc;</var><sub><var>i</var></sub>)
+              = { &minus;log <var>&ycirc;</var><sub><var>i</var></sub> if <var>y</var><sub><var>i</var></sub> = 1 ; &nbsp; &minus;log(1 &minus; <var>&ycirc;</var><sub><var>i</var></sub>) if <var>y</var><sub><var>i</var></sub> = 0 }
+            </div>
+          </div>
+          Minimized at <var>&ycirc;</var><sub><var>i</var></sub> = <var>y</var><sub><var>i</var></sub> (loss &rarr; 0); <strong>confident wrong predictions are punished heavily</strong> (loss &rarr; +&infin;). Interpretation: minimizes dissimilarity between empirical data distribution <var>p</var><sub>data</sub> and <var>p</var><sub>model</sub>. Extends cleanly to &gt;2 classes (Lecture 5).
+        </li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: &ycirc;_i^{y_i}(1&minus;&ycirc;_i)^{1&minus;y_i} and BCE Loss</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "script ell of why-hat sub eye comma why sub eye equals minus why sub eye log why-hat sub eye minus one minus why sub eye times log of one minus why-hat sub eye."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>y</var><sub><var>i</var></sub> &isin; {0, 1} (binary switch selector); <var>&ycirc;</var><sub><var>i</var></sub> &isin; (0, 1) (predicted probability of class 1); &#x2112;(&ycirc;<sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>) &isin; [0, +&infin;) (scalar non-negative loss).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Because <var>y</var><sub><var>i</var></sub> is strictly 0 or 1, exactly ONE of the two terms turns on while the other is multiplied by 0: if the true label is 1, pay &minus;log(<var>&ycirc;</var><sub><var>i</var></sub>); if 0, pay &minus;log(1 &minus; <var>&ycirc;</var><sub><var>i</var></sub>). Either way, you pay &minus;log(probability assigned to the TRUE class)!
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Crucial label convention switch: Perceptron uses <var>y</var> &isin; <strong>{&minus;1, +1}</strong>, whereas Logistic Regression &amp; BCE strictly require <var>y</var> &isin; <strong>{0, 1}</strong>! Plugging <var>y</var> = &minus;1 into BCE breaks the selector trick completely.
+        </div>
+      </div>
+    </div>
+
+    <!-- Forward Derivation MLE -> BCE (Slides 44-45) -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Derivation: Maximum Likelihood &hArr; Minimizing BCE Loss (Slides 44&ndash;45)</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Strategy Checkpoint: Start from <var>&wcirc;</var><sub>ML</sub> = argmax<sub><var>w</var></sub> &Pi;<sub><var>i</var>=1</sub><sup><var>N</var></sup> <var>p</var><sub>model</sub>(<var>y</var><sub><var>i</var></sub> | <var>x</var><sub><var>i</var></sub>, <var>w</var>). How do we turn this product into a sum of BCE losses?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <strong>Strategy:</strong> Take log inside argmax (turning product into sum), plug in the compact Bernoulli formula <var>&ycirc;</var><sub><var>i</var></sub><sup><var>y</var><sub><var>i</var></sub></sup>(1 &minus; <var>&ycirc;</var><sub><var>i</var></sub>)<sup>1&minus;<var>y</var><sub><var>i</var></sub></sup>, pull exponents out with log(<var>a</var><sup><var>b</var></sup>) = <var>b</var> log(<var>a</var>), and negate argmax into argmin.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 1: Take the logarithm and substitute the Bernoulli likelihood.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <var>&wcirc;</var><sub>ML</sub> = argmax<sub><var>w</var></sub> &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> log [ <var>&ycirc;</var><sub><var>i</var></sub><sup><var>y</var><sub><var>i</var></sub></sup> (1 &minus; <var>&ycirc;</var><sub><var>i</var></sub>)<sup>1&minus;<var>y</var><sub><var>i</var></sub></sup> ].
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2: Expand the logarithm of the product and powers.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          = argmax<sub><var>w</var></sub> &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> [ <var>y</var><sub><var>i</var></sub> log <var>&ycirc;</var><sub><var>i</var></sub> + (1 &minus; <var>y</var><sub><var>i</var></sub>) log(1 &minus; <var>&ycirc;</var><sub><var>i</var></sub>) ].
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 3: Negate to switch from argmax to argmin.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          = <strong>argmin<sub><var>w</var></sub> &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> [ &minus;<var>y</var><sub><var>i</var></sub> log <var>&ycirc;</var><sub><var>i</var></sub> &minus; (1 &minus; <var>y</var><sub><var>i</var></sub>) log(1 &minus; <var>&ycirc;</var><sub><var>i</var></sub>) ]</strong> = argmin<sub><var>w</var></sub> &Sigma;<sub><var>i</var>=1</sub><sup><var>N</var></sup> &#x2112;<sub>BCE</sub>(<var>&ycirc;</var><sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>).
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- BLOCK 3.12 -->
+  <article class="concept-card" data-id="c3-12" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.4 &middot; Slides 47&ndash;52</div>
+        <h3>3.4.3 Why Not Squared Error (MSE) for Classification? &amp; Gradient of the BCE Loss</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">MSE vs. BCE Comparison, Gradient &amp; Single-Neuron Boundary (Slides 47&ndash;52)</div>
+      <ul>
+        <li><strong>Why Not MSE with Sigmoid (Slide 47):</strong>
+          <ol>
+            <li><strong>Vanishing gradient on confident mistakes:</strong> For <var>y</var> = 1 and <var>z</var> = <var>w</var><sup>T</sup><var>x</var> &ll; 0 (very wrong!), MSE (1 &minus; &sigma;(<var>z</var>))<sup>2</sup> has gradient |&part;&#x2112;/&part;<var>z</var>| &approx; 0 &rarr; learning gets stuck! In contrast, BCE's gradient |<var>&ycirc;</var> &minus; <var>y</var>| stays near <strong>1.0</strong> while wrong!</li>
+            <li><strong>Convexity:</strong> BCE with sigmoid is <strong>convex</strong> in <var>w</var>; MSE with sigmoid is <strong>non-convex</strong> in <var>w</var>!</li>
+          </ol>
+        </li>
+        <li><strong>No Closed-Form Solution (Slide 48):</strong> Unlike linear regression, BCE is not quadratic in <var>w</var> &rarr; must apply iterative gradient-based optimization.</li>
+        <li><strong>Gradient of BCE Loss (Slide 49):</strong>
+          <div class="math-scroll">
+            <div class="math-display">
+              &nabla;<sub><var>w</var></sub>&#x2112;(<var>&ycirc;</var><sub><var>i</var></sub>, <var>y</var><sub><var>i</var></sub>) = (&part;&#x2112;/&part;<var>&ycirc;</var>) &middot; (&part;<var>&ycirc;</var>/&part;<var>z</var>) &middot; (&part;<var>z</var>/&part;<var>w</var>) = (<var>&ycirc;</var><sub><var>i</var></sub> &minus; <var>y</var><sub><var>i</var></sub>)<var>x</var><sub><var>i</var></sub>
+            </div>
+          </div>
+          Same exact algebraic form as linear regression (up to factor 2) &mdash; only <var>&ycirc;</var><sub><var>i</var></sub> = &sigma;(<var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub>) differs!
+        </li>
+        <li><strong>1D Example &amp; Non-Linearity Limit (Slides 50&ndash;52):</strong> In 1D, fitted &sigma;(<var>w</var><sub>0</sub> + <var>w</var><sub>1</sub><var>x</var>) places the decision boundary where <var>&ycirc;</var> = 0.5. Even though &sigma; is nonlinear, <strong>a single neuron still produces only a linear decision boundary</strong>! Concentric-ring problems (Slide 52) require stacking neurons with nonlinear activations &rarr; <strong>Multi-Layer Networks (Lecture 4)</strong>.</li>
+      </ul>
+    </div>
+
+    <!-- Forward Derivation of BCE Gradient (Slide 49) -->
+    <div class="proof-box">
+      <div class="proof-head">
+        <strong>Interactive Forward Proof: Deriving &nabla;<sub><var>w</var></sub>&#x2112;<sub>BCE</sub> = (<var>&ycirc;</var> &minus; <var>y</var>)<var>x</var> (Slide 49)</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Strategy Checkpoint: Define the chain <var>w</var> &rarr; <var>z</var> = <var>w</var><sup>T</sup><var>x</var> &rarr; <var>&ycirc;</var> = &sigma;(<var>z</var>) &rarr; &#x2112;(<var>&ycirc;</var>, <var>y</var>). What three derivatives do we multiply?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <strong>Strategy:</strong> Compute &part;&#x2112;/&part;<var>&ycirc;</var>, &part;<var>&ycirc;</var>/&part;<var>z</var>, and &part;<var>z</var>/&part;<var>w</var> separately, then watch the <var>&ycirc;</var>(1 &minus; <var>&ycirc;</var>) factor cancel magically!
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 1: Differentiate &#x2112; = &minus;<var>y</var> log <var>&ycirc;</var> &minus; (1 &minus; <var>y</var>) log(1 &minus; <var>&ycirc;</var>) with respect to <var>&ycirc;</var> and combine over a common denominator.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          &part;&#x2112;/&part;<var>&ycirc;</var> = &minus;<var>y</var>/<var>&ycirc;</var> + (1 &minus; <var>y</var>)/(1 &minus; <var>&ycirc;</var>) = [ &minus;<var>y</var>(1 &minus; <var>&ycirc;</var>) + (1 &minus; <var>y</var>)<var>&ycirc;</var> ] / [<var>&ycirc;</var>(1 &minus; <var>&ycirc;</var>)] = <strong>(<var>&ycirc;</var> &minus; <var>y</var>) / [<var>&ycirc;</var>(1 &minus; <var>&ycirc;</var>)]</strong>.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2: Write down the sigmoid local derivative &part;<var>&ycirc;</var>/&part;<var>z</var> and linear local derivative &part;<var>z</var>/&part;<var>w</var>.</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          By Slide 41: &part;<var>&ycirc;</var>/&part;<var>z</var> = &sigma;'(<var>z</var>) = &sigma;(<var>z</var>)(1 &minus; &sigma;(<var>z</var>)) = <strong><var>&ycirc;</var>(1 &minus; <var>&ycirc;</var>)</strong>.<br>
+          And since <var>z</var> = <var>w</var><sup>T</sup><var>x</var>: &part;<var>z</var>/&part;<var>w</var> = <strong><var>x</var></strong>.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 3: Multiply all three factors by the chain rule and cancel!</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          &nabla;<sub><var>w</var></sub>&#x2112; = [ (<var>&ycirc;</var> &minus; <var>y</var>) / (<var>&ycirc;</var>(1 &minus; <var>&ycirc;</var>)) ] &middot; [<var>&ycirc;</var>(1 &minus; <var>&ycirc;</var>)] &middot; <var>x</var> = <strong>(<var>&ycirc;</var> &minus; <var>y</var>)<var>x</var></strong>! The vanishing-prone &sigma;'(<var>z</var>) cancels out cleanly!
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Slide 47 MSE vs BCE Gradient Comparator -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 4: Why BCE Beats MSE on Confident Mistakes (True Label <var>y</var> = 1 &mdash; Slide 47)</div>
+      <div class="slider-box" style="max-width:380px;">
+        Logit <var>z</var> = <var>w</var><sup>T</sup><var>x</var> = <strong id="zBceVal">-4.0</strong> (confident wrong when &ll; 0)
+        <input id="slZBce" type="range" min="-6" max="6" step="0.25" value="-4.0">
+      </div>
+      <div id="bceVsMseReadout" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 3.5 ==================== -->
+  <div class="section-banner">
+    <h2>3.5 Computation Graphs &amp; PyTorch Autograd</h2>
+    <p>Slides 53&ndash;60 &middot; Atomic decomposition, dynamic programming, node types, granularity choices, forward/backward numerical preview, and PyTorch code.</p>
+  </div>
+
+  <!-- BLOCK 3.13 -->
+  <article class="concept-card" data-id="c3-13" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.5 &middot; Slides 54&ndash;57</div>
+        <h3>3.5.1 Computation Graphs, Dynamic Programming &amp; Levels of Granularity</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Architecture of Computation Graphs (Slides 54&ndash;57 &middot; A. Geiger 2.2)</div>
+      <ul>
+        <li><strong>Definition:</strong> Decompose any complex mathematical expression into a directed sequence of atomic assignments (equivalent to source code).</li>
+        <li><strong>Forward Pass:</strong> Takes a training point (<var>x</var>, <var>y</var>) as input and computes the scalar loss, e.g., &#x2112; = &minus;log <var>p</var><sub>model</sub>(<var>y</var> | <var>x</var>, <var>w</var>).</li>
+        <li><strong>Backward Pass:</strong> Computes all parameter gradients &nabla;<sub><var>w</var></sub>&#x2112; in reverse topological order.</li>
+        <li><strong>Why It Is Fast (Key Insight):</strong> Both passes use <strong>dynamic programming</strong> &mdash; storing and reusing intermediate values from the forward pass rather than recomputing sub-expressions &rarr; foundation of <strong>backpropagation</strong>.</li>
+        <li><strong>Three Kinds of Nodes (Slides 55, 57):</strong>
+          <strong>Input nodes</strong> (green: <var>x</var>, <var>y</var>),
+          <strong>Parameter nodes</strong> (orange: <var>w</var><sub>0</sub>, <var>w</var><sub>1</sub>, <var>w</var>),
+          <strong>Compute nodes</strong> (red: <var>u</var>, <var>&ycirc;</var>, <var>z</var>, &#x2112;).
+        </li>
+        <li><strong>Levels of Granularity (Slide 56):</strong> The <em>exact same function</em> can be drawn at finer or coarser granularity (e.g., Linear Regression in 4 steps <code>u=w1*x; y_hat=w0+u; z=y_hat-y; L=z^2</code>, or 3 steps merging <code>y_hat=w0+w1*x</code>, or 2 steps merging <code>L=(y_hat-y)^2</code>).</li>
+      </ul>
+    </div>
+
+    <!-- Interactive Computation Graph Switcher (Slides 55-57) -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 5: Computation Graph Switcher (Slides 55&ndash;57)</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button class="btn active cg-btn" data-cg="lin4" type="button">Linear Reg (4 Compute Nodes &mdash; Slide 55)</button>
+        <button class="btn cg-btn" data-cg="lin2" type="button">Linear Reg (Coarse 2 Nodes &mdash; Slide 56)</button>
+        <button class="btn cg-btn" data-cg="log3" type="button">Logistic Reg (3 Nodes &mdash; Slide 57)</button>
+      </div>
+      <div class="svg-wrap">
+        <svg id="cgSvg" viewBox="0 0 600 185" width="580" aria-label="Computation graph diagram"></svg>
+      </div>
+      <div id="cgEqs" class="example-box" style="margin-bottom:0;"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 3.14 -->
+  <article class="concept-card" data-id="c3-14" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 3.5 &middot; Slides 58&ndash;60</div>
+        <h3>3.5.2 Preview of the Backward Pass &amp; PyTorch Autograd</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Worked Forward &amp; Backward Pass + PyTorch Implementation (Slides 58&ndash;59)</div>
+      <p>Linear regression graph: (1) <var>u</var> = <var>w</var><sub>1</sub><var>x</var>, (2) <var>&ycirc;</var> = <var>w</var><sub>0</sub> + <var>u</var>, (3) <var>z</var> = <var>&ycirc;</var> &minus; <var>y</var>, (4) &#x2112; = <var>z</var><sup>2</sup>, evaluated at <var>x</var> = 2, <var>y</var> = 3, <var>w</var><sub>0</sub> = 1, <var>w</var><sub>1</sub> = 0.5:</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Node</th><th>Forward Pass (Stored Values)</th><th>Backward Pass (Gradients via Chain Rule)</th></tr></thead>
+          <tbody>
+            <tr><td>&#x2112; = <var>z</var><sup>2</sup></td><td>&#x2112; = 1</td><td>&part;&#x2112;/&part;&#x2112; = 1</td></tr>
+            <tr><td><var>z</var> = <var>&ycirc;</var> &minus; <var>y</var></td><td><var>z</var> = &minus;1</td><td>&part;&#x2112;/&part;<var>z</var> = 2<var>z</var> = &minus;2</td></tr>
+            <tr><td><var>&ycirc;</var> = <var>w</var><sub>0</sub> + <var>u</var></td><td><var>&ycirc;</var> = 2</td><td>&part;&#x2112;/&part;<var>&ycirc;</var> = (&part;&#x2112;/&part;<var>z</var>) &middot; 1 = &minus;2</td></tr>
+            <tr><td><var>u</var> = <var>w</var><sub>1</sub><var>x</var></td><td><var>u</var> = 1</td><td>&part;&#x2112;/&part;<var>u</var> = (&part;&#x2112;/&part;<var>&ycirc;</var>) &middot; 1 = &minus;2</td></tr>
+            <tr><td><var>w</var><sub>0</sub>, <var>w</var><sub>1</sub></td><td><em>parameters</em></td><td><strong>&part;&#x2112;/&part;<var>w</var><sub>0</sub> = &minus;2</strong>, &nbsp; <strong>&part;&#x2112;/&part;<var>w</var><sub>1</sub> = (&part;&#x2112;/&part;<var>u</var>) &middot; <var>x</var> = &minus;4</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Exact PyTorch Autograd Code (Slide 59 &mdash; Exercise <code>02_pytorch_intro.ipynb</code>):</strong></p>
+<pre>import torch
+x, y = torch.tensor(2.0), torch.tensor(3.0)
+w0 = torch.tensor(1.0, requires_grad=True)
+w1 = torch.tensor(0.5, requires_grad=True)
+u = w1 * x             # forward pass: builds the computation graph
+y_hat = w0 + u
+z = y_hat - y
+loss = z ** 2
+loss.backward()        # backward pass: computes all gradients automatically
+print(w0.grad, w1.grad)  # tensor(-2.) tensor(-4.)</pre>
+    </div>
+
+    <!-- Interactive Live Forward + Backward Autograd Calculator -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 6: Live Forward &amp; Backward Pass Autograd Tracer (Slide 58&ndash;59)</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Edit <var>x</var>, <var>y</var>, <var>w</var><sub>0</sub>, <var>w</var><sub>1</sub> below to verify both forward values and chain-rule backward gradients in real time:</p>
+      <div class="slider-grid">
+        <div class="slider-box">Input <var>x</var><input id="agX" type="number" step="0.5" value="2"></div>
+        <div class="slider-box">Target <var>y</var><input id="agY" type="number" step="0.5" value="3"></div>
+        <div class="slider-box">Param <var>w</var><sub>0</sub><input id="agW0" type="number" step="0.5" value="1"></div>
+        <div class="slider-box">Param <var>w</var><sub>1</sub><input id="agW1" type="number" step="0.5" value="0.5"></div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Node</th><th>Forward Value</th><th>Local Derivative</th><th>Upstream &times; Local = Backprop Gradient</th></tr></thead>
+          <tbody id="agTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> In PyTorch (Slide 59), if you omit <code>requires_grad=True</code> when creating <code>w0</code> and <code>w1</code>, what happens when you try to compute parameter gradients?
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! Without requires_grad=True on leaf parameter tensors, PyTorch does not track operations on them in the computation graph, so calling loss.backward() raises a RuntimeError (no tensor requires grad) or leaves .grad as None." type="button">PyTorch does not build a gradient graph for w0/w1</button>
+        <button class="btn sanity-choice" data-correct="false" data-msg="Not quite — PyTorch only records computation graphs for tensors with requires_grad=True (or derived from them) to save memory during inference." type="button">PyTorch still computes w0.grad automatically</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Chapter 3 Summary &amp; Outlook to Chapter 4 (Slide 60)</div>
+      Single-layer models give us the entire toolkit of differentiable learning: Linear regression (least squares, Normal Equation vs. GD), Mini-batch SGD (with beneficial noise), Perceptron (linear boundary, fails on XOR), Logistic regression (sigmoid probability + MLE = BCE), and Computation graphs (forward values + backward chain rule). <strong>Next chapter (Ch. 04):</strong> XOR &amp; linear separability proof, Multi-Layer Perceptrons (hidden layers &amp; expressivity), Universal Approximation Theorem, and full Backpropagation through deep networks!
+    </div>
+  </article>
+
+  <!-- Static Bottom Navigation -->
+  <footer class="top-bar" style="margin-top:24px;">
+    <nav class="nav-links" style="margin-bottom:0;">
+      <a href="index.html">&larr; Course Hub</a>
+      <a href="ch02-foundations-of-ml.html">&larr; Prev: Ch. 02 Foundations of ML</a>
+      <a href="ch04-multi-layer-nns-1.html">Next: Ch. 04 Multi-Layer NNs I &rarr;</a>
+    </nav>
+  </footer>
+</div>
+
+<!-- Citation Modal -->
+<div class="overlay" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="citeTitle" style="margin:0;">Reference</h3>
+      <button class="btn" id="closeCiteModal" type="button">Close</button>
+    </div>
+    <div id="citeBody"></div>
+  </div>
+</div>
+
+<!-- Dual Reference Handbook & Symbol Glossary Drawer -->
+<div class="overlay" id="refDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="drawerHeading" style="margin:0;">Chapter 3 Reference Handbook &amp; Symbol Glossary</h3>
+      <button class="btn" id="closeDrawerBtn" type="button">Close (Esc)</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="btn active" id="tabDefsBtn" type="button">Definitions &amp; Theorems</button>
+      <button class="btn" id="tabSymsBtn" type="button">Global Symbol Glossary</button>
+    </div>
+    <input class="search-input" id="drawerSearch" type="search" placeholder="Filter definitions or symbols...">
+    <div id="drawerDefsTab"></div>
+    <div id="drawerSymsTab" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STATE_KEY = "compendium_dl_passau_ch03_state";
+  const THEME_KEY = "compendium_dl_passau_theme";
+
+  const REFS = {
+    "mat-grad": {
+      title: "Matrix Calculus Identities (Ch. 00 Prerequisite 0.8 &rarr; Slide 3.19)",
+      body: "For vectors w, a in R^p and matrix A in R^{p x p}:<br>&bull; &nabla;_w (w^T a) = a<br>&bull; &nabla;_w (w^T A w) = (A + A^T)w; when A is symmetric (like A = X^T X), &nabla;_w (w^T A w) = 2Aw."
+    },
+    "ch04-xor": {
+      title: "Preview: XOR Non-Separability &amp; Multi-Layer Perceptrons (Lecture 4 Slides 4&ndash;14)",
+      body: "Because linear classifiers split space into two convex half-spaces, the diagonals of XOR intersect at (0.5, 0.5) causing a contradiction. Stacking two hidden neurons (OR and NAND) followed by an AND neuron solves XOR cleanly!"
+    },
+    "normal-eq": {
+      title: "Normal Equation &amp; Moore-Penrose Pseudo-Inverse (Slides 8&ndash;9, 19)",
+      body: "Minimizing ||Xw &minus; y||_2^2 gives &nabla;_w E = 2X^T X w &minus; 2X^T y = 0 &rArr; w = (X^T X)^{-1} X^T y. Complexity O(np^2 + p^3); exact up to numerical precision, costly for large p or n."
+    },
+    "convexity": {
+      title: "Convex Function &amp; Global Optimality (Slides 15&ndash;16)",
+      body: "A function is convex if the chord between any two points on its graph lies on or above the graph. Every local minimum of a convex function is a global minimum. Linear regression (MSE) and Logistic regression (BCE) are convex in w; deep neural nets are non-convex."
+    },
+    "novikoff": {
+      title: "Novikoff's Perceptron Convergence Theorem (1962 &mdash; Slide 36)",
+      body: "If a binary training dataset is linearly separable, Rosenblatt's Perceptron update rule w &larr; w &minus; &alpha;(y_hat &minus; y)x converges to a separating hyperplane in a finite number of updates."
+    },
+    "sigmoid-bce": {
+      title: "Logistic Sigmoid, BCE Loss &amp; Exact Gradient (Slides 40&ndash;49)",
+      body: "&sigma;(z) = 1/(1 + e^{-z}), &sigma;'(z) = &sigma;(z)(1 &minus; &sigma;(z)). BCE loss L(y_hat, y) = &minus;y log y_hat &minus; (1 &minus; y) log(1 &minus; y_hat) arises from Bernoulli MLE and has gradient &nabla;_w L = (y_hat &minus; y)x."
+    },
+    "comp-graph": {
+      title: "Computation Graphs &amp; Dynamic Programming (Slides 54&ndash;59)",
+      body: "Decomposes a model + loss into Input, Parameter, and Compute nodes. Forward pass computes and caches intermediate values; backward pass applies the chain rule in reverse, reusing cached values (PyTorch Autograd)."
+    }
+  };
+
+  const SYMBOLS = [
+    { sym: "X, w, y", pron: "big ecks, double-you, why", type: "Matrix [n,p], Vectors [p], [n]", desc: "Design matrix (with constant 1s col), weight vector (w_0..w_k), target vector." },
+    { sym: "(X^T X)^{-1} X^T", pron: "Moore-Penrose pseudo-inverse", type: "Matrix [p, n]", desc: "Closed-form least-squares operator solving min ||Xw - y||_2^2." },
+    { sym: "O(np^2 + p^3)", pron: "big-oh of n p-squared plus p-cubed", type: "Asymptotic cost", desc: "Time complexity of forming and inverting X^T X." },
+    { sym: "\u03b1", pron: "alpha", type: "Scalar > 0", desc: "Learning rate / step size hyperparameter in Lecture 3 GD & Perceptron." },
+    { sym: "\u2207_w E(w)", pron: "nabla sub w of E(w)", type: "Vector in R^p", desc: "Gradient vector of partial derivatives pointing in steepest ascent." },
+    { sym: "\u2308n / B\u2309", pron: "ceiling of n over B", type: "Integer >= 1", desc: "Number of mini-batch parameter updates (iterations) per epoch." },
+    { sym: "\u03c3(z)", pron: "sigma of zee", type: "Scalar in (0, 1)", desc: "Logistic sigmoid 1/(1 + e^{-z}); derivative \u03c3(z)(1 - \u03c3(z))." },
+    { sym: "L(y_hat, y)", pron: "script ell of y-hat, y", type: "Scalar >= 0", desc: "Single-instance loss (squared error or Binary Cross-Entropy)." },
+    { sym: "u, z", pron: "you, zee", type: "Intermediate scalars", desc: "Cached compute-node values inside a computation graph." },
+    { sym: "requires_grad=True", pron: "PyTorch autograd flag", type: "Boolean tensor option", desc: "Tells PyTorch to record operations on this parameter for loss.backward()." }
+  ];
+
+  // Theme
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem(THEME_KEY, t); } catch(e) {}
+  }
+  const savedTheme = (function() { try { return localStorage.getItem(THEME_KEY); } catch(e) { return null; } })();
+  applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.getElementById("themeToggle").addEventListener("click", function() {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  // Mastery Persistence
+  const cards = Array.from(document.querySelectorAll(".concept-card"));
+  const STATES = ["unseen", "mastered", "fuzzy", "redrill"];
+  const LABELS = { unseen: "Status: Unseen", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STATE_KEY) || "null") || { total: cards.length, mastery: {} }; }
+    catch(e) { return { total: cards.length, mastery: {} }; }
+  }
+  function saveState(st) {
+    st.total = cards.length;
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch(e) {}
+  }
+  const chapterState = loadState();
+  cards.forEach(function(card) {
+    const id = card.getAttribute("data-id");
+    const btn = card.querySelector(".mastery-btn");
+    const curr = chapterState.mastery[id] || "unseen";
+    btn.setAttribute("data-state", curr);
+    btn.textContent = LABELS[curr];
+    btn.addEventListener("click", function() {
+      const next = STATES[(STATES.indexOf(btn.getAttribute("data-state")) + 1) % STATES.length];
+      btn.setAttribute("data-state", next);
+      btn.textContent = LABELS[next];
+      if (next === "unseen") delete chapterState.mastery[id];
+      else chapterState.mastery[id] = next;
+      saveState(chapterState);
+    });
+  });
+  saveState(chapterState);
+
+  // Quiz / Study Mode
+  const modeToggle = document.getElementById("modeToggle");
+  function setQuizMode(on) {
+    document.body.classList.toggle("quiz-mode", on);
+    modeToggle.classList.toggle("active", on);
+    modeToggle.textContent = on ? "Quiz Mode: ON" : "Study Mode: ON";
+  }
+  modeToggle.addEventListener("click", function() { setQuizMode(!document.body.classList.contains("quiz-mode")); });
+
+  // Proof Steppers
+  const allSteps = Array.from(document.querySelectorAll(".proof-step"));
+  let focusedStepIdx = 0;
+  function updateStepFocus(idx) {
+    if (!allSteps.length) return;
+    focusedStepIdx = Math.max(0, Math.min(allSteps.length - 1, idx));
+    allSteps.forEach(function(s, i) { s.classList.toggle("active-step", i === focusedStepIdx); });
+  }
+  allSteps.forEach(function(step, i) {
+    const btn = step.querySelector(".step-toggle");
+    const rev = step.querySelector(".step-reveal");
+    if (btn && rev) {
+      btn.addEventListener("click", function() {
+        rev.classList.toggle("hidden-in-quiz");
+        updateStepFocus(i);
+      });
+    }
+  });
+  document.querySelectorAll(".reveal-proof-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      btn.closest(".proof-box").querySelectorAll(".step-reveal").forEach(function(r) { r.classList.remove("hidden-in-quiz"); });
+    });
+  });
+  document.getElementById("revealAllBtn").addEventListener("click", function() {
+    document.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.remove("hidden-in-quiz"); });
+  });
+  document.getElementById("resetAllBtn").addEventListener("click", function() {
+    setQuizMode(true);
+    document.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.add("hidden-in-quiz"); });
+    updateStepFocus(0);
+  });
+
+  // Notation Decoders
+  let allDecodersOpen = false;
+  function toggleAllDecoders() {
+    allDecodersOpen = !allDecodersOpen;
+    document.querySelectorAll(".decoder-panel").forEach(function(p) { p.classList.toggle("open", allDecodersOpen); });
+    document.getElementById("toggleDecodersBtn").textContent = allDecodersOpen ? "Collapse All Notation Decoders (N)" : "Expand All Notation Decoders (N)";
+  }
+  document.querySelectorAll(".decoder-toggle").forEach(function(btn) {
+    btn.addEventListener("click", function() { btn.nextElementSibling.classList.toggle("open"); });
+  });
+  document.getElementById("toggleDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+  // Exam Priority Filter
+  document.querySelectorAll("#priorityFilters .filter-pill").forEach(function(pill) {
+    pill.addEventListener("click", function() {
+      document.querySelectorAll("#priorityFilters .filter-pill").forEach(function(p) { p.classList.remove("active"); });
+      pill.classList.add("active");
+      const target = pill.getAttribute("data-priority");
+      cards.forEach(function(c) { c.classList.toggle("dimmed", target !== "all" && c.getAttribute("data-priority") !== target); });
+    });
+  });
+
+  // Sanity Checks
+  document.querySelectorAll(".sanity-choice").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const fb = btn.closest(".sanity-box").querySelector(".sanity-feedback");
+      fb.className = "sanity-feedback " + (btn.getAttribute("data-correct") === "true" ? "ok" : "bad");
+      fb.textContent = btn.getAttribute("data-msg");
+    });
+  });
+
+  // Slide 17 Convexity Quiz
+  const convexItems = [
+    { label: "Curve A: f(x) = |x| (V-shape)", ans: true, exp: "CONVEX! Every chord lies on or above the V-shape, even though |x| is not differentiable at x = 0." },
+    { label: "Curve B: W-shaped curve with two valleys", ans: false, exp: "NOT CONVEX! A chord across the middle hill drops below the hill (multiple local minima)." },
+    { label: "Curve C: f(x) = e^x (rising exponential)", ans: true, exp: "CONVEX! Curving upward everywhere (f''(x) = e^x > 0), so every chord lies strictly above the curve." },
+    { label: "Curve D: f(x) = -x^2 (upside-down parabola)", ans: false, exp: "NOT CONVEX! This is strictly CONCAVE — every chord lies below the arch." }
+  ];
+  const cqWrap = document.getElementById("convexQuiz");
+  convexItems.forEach(function(item) {
+    const d = document.createElement("div");
+    d.className = "quiz-item";
+    d.innerHTML = "<div><strong>" + item.label + "</strong></div><div class='sanity-btns'></div><div class='sanity-feedback'></div>";
+    const btns = d.querySelector(".sanity-btns");
+    const fb = d.querySelector(".sanity-feedback");
+    [["Convex", true], ["Not Convex", false]].forEach(function(pair) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn"; b.textContent = pair[0];
+      b.addEventListener("click", function() {
+        const ok = pair[1] === item.ans;
+        fb.className = "sanity-feedback " + (ok ? "ok" : "bad");
+        fb.textContent = (ok ? "Correct! " : "Not quite — ") + item.exp;
+      });
+      btns.appendChild(b);
+    });
+    cqWrap.appendChild(d);
+  });
+
+  // Sandbox 1: Slide 21 GD Simulator
+  function runLrSim(alpha) {
+    document.getElementById("lrVal").textContent = alpha.toFixed(2);
+    document.getElementById("slLr").value = alpha;
+    let w = 0.0;
+    let html = "";
+    for (let t = 0; t <= 5; t++) {
+      const grad = 10 * w - 20;
+      const err = 5 * (w - 2) * (w - 2);
+      html += "<tr><td>" + t + "</td><td><strong>" + w.toFixed(3) + "</strong></td><td>" + grad.toFixed(2) + "</td><td>" + err.toFixed(2) + "</td></tr>";
+      w = w - alpha * grad;
+    }
+    document.getElementById("lrTableBody").innerHTML = html;
+    let msg = "";
+    if (alpha < 0.03) msg = "<strong>Slow convergence:</strong> Steps shrink distance very slowly (still far from w* = 2 after 5 steps).";
+    else if (alpha <= 0.10) msg = "<strong>Smooth convergence:</strong> Moves monotonically toward w* = 2 with rapidly shrinking error (matches Slide 21!).";
+    else if (alpha < 0.20) msg = "<strong>Damped oscillation:</strong> Jumps across w* = 2 back and forth, but oscillations shrink and eventually converge.";
+    else if (Math.abs(alpha - 0.20) < 0.001) msg = "<strong>Boundary oscillation:</strong> Bounces forever between w = 0 and w = 4 without converging!";
+    else msg = "<strong>Divergence!</strong> Because |1 &minus; 10&alpha;| &gt; 1, each step overshoots w* = 2 further than before (for &alpha; = 0.25: 0 &rarr; 5 &rarr; &minus;2.5 &rarr; 8.75 &rarr; &hellip;).";
+    document.getElementById("lrVerdict").innerHTML = msg;
+  }
+  document.getElementById("slLr").addEventListener("input", function() { runLrSim(parseFloat(this.value)); });
+  document.querySelectorAll(".lr-preset").forEach(function(b) {
+    b.addEventListener("click", function() {
+      document.querySelectorAll(".lr-preset").forEach(function(x) { x.classList.remove("btn-primary"); });
+      b.classList.add("btn-primary");
+      runLrSim(parseFloat(b.getAttribute("data-a")));
+    });
+  });
+  runLrSim(0.05);
+
+  // Sandbox 2: Batch / Epoch Calculator
+  function updateBatch() {
+    const n = Math.max(1, parseInt(document.getElementById("inN").value, 10) || 1);
+    const B = Math.max(1, parseInt(document.getElementById("inB").value, 10) || 1);
+    const ep = Math.max(1, parseInt(document.getElementById("inEp").value, 10) || 1);
+    const full = Math.floor(n / B);
+    const rem = n % B;
+    const perEpoch = Math.ceil(n / B);
+    document.getElementById("batchResult").innerHTML =
+      "<strong>Updates (iterations) per epoch:</strong> &lceil;" + n.toLocaleString() + " / " + B + "&rceil; = <strong>" + perEpoch.toLocaleString() + "</strong> " +
+      "(" + full.toLocaleString() + " full batches of " + B + (rem ? " + 1 remainder batch of " + rem : " — exact division") + ").<br>" +
+      "<strong>Total updates over " + ep + " epoch(s):</strong> <strong>" + (perEpoch * ep).toLocaleString() + "</strong> (compared to just " + ep + " update(s) with full-batch GD!).";
+  }
+  ["inN","inB","inEp"].forEach(function(id) { document.getElementById(id).addEventListener("input", updateBatch); });
+  updateBatch();
+
+  // Sandbox 3: Slide 35 Perceptron Simulator
+  let pw = [0, 1, -1], pIter = 0;
+  const px = [1, 1, 2], py = 1, pAlpha = 0.5;
+  function renderPercSim() {
+    const dot = pw[0]*px[0] + pw[1]*px[1] + pw[2]*px[2];
+    const pred = dot >= 0 ? 1 : -1;
+    const ok = pred === py;
+    document.getElementById("percSimBox").innerHTML =
+      "<strong>Iteration " + pIter + ":</strong> Current weights <var>w</var> = <strong>(" + pw.join(", ") + ")</strong>, input <var>x</var> = (1, 1, 2), true label <var>y</var> = +1, &alpha; = 0.5.<br>" +
+      "Raw score: <var>w</var><sup>T</sup><var>x</var> = <strong>" + dot.toFixed(1) + "</strong> &rArr; prediction <var>&ycirc;</var> = <strong>" + (pred > 0 ? "+1" : "&minus;1") + "</strong> " +
+      (ok ? "<strong style='color:var(--ok)'>(CORRECT! &ycirc; &minus; y = 0 &rArr; no further update!)</strong>"
+          : "<strong style='color:var(--core)'>(WRONG! Next update: w &larr; w &minus; 0.5(&minus;2)(1, 1, 2) = w + (1, 1, 2))</strong>");
+  }
+  document.getElementById("percStepBtn").addEventListener("click", function() {
+    const dot = pw[0]*px[0] + pw[1]*px[1] + pw[2]*px[2];
+    const pred = dot >= 0 ? 1 : -1;
+    if (pred !== py) {
+      pw = [pw[0] - pAlpha*(pred - py)*px[0], pw[1] - pAlpha*(pred - py)*px[1], pw[2] - pAlpha*(pred - py)*px[2]];
+    }
+    pIter++;
+    renderPercSim();
+  });
+  document.getElementById("percResetBtn").addEventListener("click", function() { pw = [0, 1, -1]; pIter = 0; renderPercSim(); });
+  renderPercSim();
+
+  // Sandbox 4: MSE vs BCE Gradient Comparator (Slide 47)
+  function updateBceMse() {
+    const z = parseFloat(document.getElementById("slZBce").value);
+    document.getElementById("zBceVal").textContent = z.toFixed(2);
+    const s = 1 / (1 + Math.exp(-z));
+    const bceLoss = -Math.log(Math.max(1e-12, s));
+    const mseLoss = (1 - s) * (1 - s);
+    const bceGrad = Math.abs(s - 1);
+    const mseGrad = Math.abs(2 * (s - 1) * s * (1 - s));
+    document.getElementById("bceVsMseReadout").innerHTML =
+      "Prediction &sigma;(<var>z</var>) = <strong>" + s.toFixed(4) + "</strong> (true label <var>y</var> = 1):<br>" +
+      "&bull; <strong>BCE:</strong> Loss = <strong>" + bceLoss.toFixed(3) + "</strong>, &nbsp; Gradient magnitude |&part;&#x2112;/&part;<var>z</var>| = <strong>" + bceGrad.toFixed(4) + "</strong><br>" +
+      "&bull; <strong>MSE:</strong> Loss = <strong>" + mseLoss.toFixed(3) + "</strong>, &nbsp; Gradient magnitude |&part;&#x2112;/&part;<var>z</var>| = <strong>" + mseGrad.toFixed(4) + "</strong><br>" +
+      (z <= -3 ? "<strong style='color:var(--core)'>Notice: The model is catastrophically wrong, yet MSE's gradient has almost vanished to 0, while BCE keeps a strong ~1.0 gradient pushing learning forward!</strong>"
+               : "When <var>z</var> &gg; 0 (already confident and correct), both gradients cleanly shrink toward 0.");
+  }
+  document.getElementById("slZBce").addEventListener("input", updateBceMse);
+  updateBceMse();
+
+  // Sandbox 5: Computation Graph Switcher (Slides 55-57)
+  function drawCG(kind) {
+    const svg = document.getElementById("cgSvg");
+    const eq = document.getElementById("cgEqs");
+    function node(x, y, txt, type) {
+      const fill = type === "in" ? "#dcfce7" : (type === "param" ? "#ffedd5" : "#fee2e2");
+      const stroke = type === "in" ? "#15803d" : (type === "param" ? "#c2410c" : "#b91c1c");
+      return '<circle cx="'+x+'" cy="'+y+'" r="20" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.2"/><text x="'+x+'" y="'+(y+5)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">'+txt+'</text>';
+    }
+    function edge(x1, y1, x2, y2) {
+      return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#475569" stroke-width="2"/>';
+    }
+    let out = '<text x="15" y="175" font-size="11" fill="#15803d" font-weight="700">Green = Input</text>' +
+              '<text x="115" y="175" font-size="11" fill="#c2410c" font-weight="700">Orange = Parameter</text>' +
+              '<text x="255" y="175" font-size="11" fill="#b91c1c" font-weight="700">Red = Compute Node</text>';
+    if (kind === "lin4") {
+      out += edge(60,40,175,80) + edge(60,92,175,92) + edge(210,92,295,92) + edge(192,140,295,102) + edge(330,92,415,92) + edge(312,40,415,82) + edge(450,92,525,92);
+      out += node(45,38,"x","in") + node(45,92,"w1","param") + node(192,92,"u","comp") + node(192,145,"w0","param") + node(312,38,"y","in") + node(312,92,"y_hat","comp") + node(432,92,"z","comp") + node(545,92,"L","comp");
+      eq.innerHTML = "<strong>Fine-grained Linear Regression (Slide 55):</strong> (1) <code>u = w1 * x</code> &nbsp;&rarr;&nbsp; (2) <code>y_hat = w0 + u</code> &nbsp;&rarr;&nbsp; (3) <code>z = y_hat - y</code> &nbsp;&rarr;&nbsp; (4) <code>L = z^2</code>.";
+    } else if (kind === "lin2") {
+      out += edge(95,38,240,86) + edge(95,92,240,92) + edge(95,142,240,98) + edge(278,92,430,92) + edge(260,38,430,84);
+      out += node(80,38,"x","in") + node(80,92,"w1","param") + node(80,142,"w0","param") + node(260,38,"y","in") + node(260,92,"y_hat","comp") + node(450,92,"L","comp");
+      eq.innerHTML = "<strong>Coarse-grained Linear Regression (Slide 56):</strong> Same exact mathematical function collapsed into 2 compute nodes: (1) <code>y_hat = w0 + w1*x</code> &nbsp;&rarr;&nbsp; (2) <code>L = (y_hat - y)^2</code>.";
+    } else {
+      out += edge(75,40,190,86) + edge(75,135,190,98) + edge(225,92,330,92) + edge(365,92,470,92) + edge(350,38,470,84);
+      out += node(60,38,"x","in") + node(60,138,"w","param") + node(208,92,"u","comp") + node(350,38,"y","in") + node(350,92,"y_hat","comp") + node(490,92,"L","comp");
+      eq.innerHTML = "<strong>Logistic Regression Graph (Slide 57):</strong> (1) <code>u = w^T x</code> &nbsp;&rarr;&nbsp; (2) <code>y_hat = &sigma;(u)</code> &nbsp;&rarr;&nbsp; (3) <code>L = -y log(y_hat) - (1-y) log(1-y_hat)</code>.";
+    }
+    svg.innerHTML = out;
+  }
+  document.querySelectorAll(".cg-btn").forEach(function(b) {
+    b.addEventListener("click", function() {
+      document.querySelectorAll(".cg-btn").forEach(function(x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      drawCG(b.getAttribute("data-cg"));
+    });
+  });
+  drawCG("lin4");
+
+  // Sandbox 6: Live Autograd Tracer (Slides 58-59)
+  function updateAutograd() {
+    const x = parseFloat(document.getElementById("agX").value) || 0;
+    const y = parseFloat(document.getElementById("agY").value) || 0;
+    const w0 = parseFloat(document.getElementById("agW0").value) || 0;
+    const w1 = parseFloat(document.getElementById("agW1").value) || 0;
+    const u = w1 * x;
+    const yh = w0 + u;
+    const z = yh - y;
+    const L = z * z;
+    const dL_dL = 1;
+    const dL_dz = 2 * z;
+    const dL_dyh = dL_dz * 1;
+    const dL_du = dL_dyh * 1;
+    const dL_dw0 = dL_dyh * 1;
+    const dL_dw1 = dL_du * x;
+    const rows = [
+      ["L = z^2", L.toFixed(3), "dL/dL = 1", "1"],
+      ["z = y_hat - y", z.toFixed(3), "dL/dz = 2z = " + (2*z).toFixed(3), "1 &times; " + (2*z).toFixed(3) + " = <strong>" + dL_dz.toFixed(3) + "</strong>"],
+      ["y_hat = w0 + u", yh.toFixed(3), "dz/dy_hat = 1", dL_dz.toFixed(3) + " &times; 1 = <strong>" + dL_dyh.toFixed(3) + "</strong>"],
+      ["u = w1 * x", u.toFixed(3), "dy_hat/du = 1", dL_dyh.toFixed(3) + " &times; 1 = <strong>" + dL_du.toFixed(3) + "</strong>"],
+      ["Param w0", w0.toFixed(3), "dy_hat/dw0 = 1", dL_dyh.toFixed(3) + " &times; 1 = <strong style='color:var(--accent)'>" + dL_dw0.toFixed(3) + "</strong>"],
+      ["Param w1", w1.toFixed(3), "du/dw1 = x = " + x.toFixed(3), dL_du.toFixed(3) + " &times; " + x.toFixed(3) + " = <strong style='color:var(--accent)'>" + dL_dw1.toFixed(3) + "</strong>"]
+    ];
+    document.getElementById("agTable").innerHTML = rows.map(function(r) {
+      return "<tr><td><code>" + r[0] + "</code></td><td>" + r[1] + "</td><td>" + r[2] + "</td><td>" + r[3] + "</td></tr>";
+    }).join("");
+  }
+  ["agX","agY","agW0","agW1"].forEach(function(id) { document.getElementById(id).addEventListener("input", updateAutograd); });
+  updateAutograd();
+
+  // Citation Modal & Dual Reference Drawer
+  const citeModal = document.getElementById("citeModal");
+  document.querySelectorAll(".cite-badge").forEach(function(badge) {
+    badge.addEventListener("click", function() {
+      const ref = REFS[badge.getAttribute("data-ref")];
+      if (!ref) return;
+      document.getElementById("citeTitle").innerHTML = ref.title;
+      document.getElementById("citeBody").innerHTML = "<p>" + ref.body + "</p>";
+      citeModal.classList.add("open");
+    });
+  });
+  document.getElementById("closeCiteModal").addEventListener("click", function() { citeModal.classList.remove("open"); });
+  citeModal.addEventListener("click", function(e) { if (e.target === citeModal) citeModal.classList.remove("open"); });
+
+  const refDrawer = document.getElementById("refDrawer");
+  const defsTab = document.getElementById("drawerDefsTab");
+  const symsTab = document.getElementById("drawerSymsTab");
+  const drawerSearch = document.getElementById("drawerSearch");
+
+  function renderDrawer(query) {
+    const q = (query || "").toLowerCase();
+    let dHtml = "";
+    Object.keys(REFS).forEach(function(k) {
+      const r = REFS[k];
+      if (!q || (r.title + " " + r.body).toLowerCase().indexOf(q) !== -1) {
+        dHtml += '<div class="ref-entry"><strong>' + r.title + '</strong><div style="margin-top:4px;">' + r.body + '</div></div>';
+      }
+    });
+    defsTab.innerHTML = dHtml || '<p>No matching definitions.</p>';
+
+    let sHtml = '<div class="table-scroll"><table><thead><tr><th>Symbol</th><th>Pronunciation</th><th>Type</th><th>Plain English</th></tr></thead><tbody>';
+    SYMBOLS.forEach(function(s) {
+      if (!q || (s.sym + " " + s.pron + " " + s.type + " " + s.desc).toLowerCase().indexOf(q) !== -1) {
+        sHtml += '<tr><td><code>' + s.sym + '</code></td><td>' + s.pron + '</td><td>' + s.type + '</td><td>' + s.desc + '</td></tr>';
+      }
+    });
+    sHtml += '</tbody></table></div>';
+    symsTab.innerHTML = sHtml;
+  }
+  renderDrawer("");
+  drawerSearch.addEventListener("input", function() { renderDrawer(drawerSearch.value); });
+
+  document.getElementById("tabDefsBtn").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("tabSymsBtn").classList.remove("active");
+    defsTab.style.display = "block"; symsTab.style.display = "none";
+  });
+  document.getElementById("tabSymsBtn").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("tabDefsBtn").classList.remove("active");
+    defsTab.style.display = "none"; symsTab.style.display = "block";
+  });
+  function openDrawer() { refDrawer.classList.add("open"); drawerSearch.focus(); }
+  function closeDrawer() { refDrawer.classList.remove("open"); }
+  document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+  document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+  refDrawer.addEventListener("click", function(e) { if (e.target === refDrawer) closeDrawer(); });
+
+  // Keyboard Shortcuts
+  document.addEventListener("keydown", function(e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
+      if (e.key === "Escape") { closeDrawer(); citeModal.classList.remove("open"); }
+      return;
+    }
+    if (e.key === "r" || e.key === "R") { e.preventDefault(); refDrawer.classList.contains("open") ? closeDrawer() : openDrawer(); }
+    else if (e.key === "n" || e.key === "N") { e.preventDefault(); toggleAllDecoders(); }
+    else if (e.key === "ArrowRight") { updateStepFocus(focusedStepIdx + 1); }
+    else if (e.key === "ArrowLeft") { updateStepFocus(focusedStepIdx - 1); }
+    else if (e.key === "h" || e.key === "H") {
+      const s = allSteps[focusedStepIdx];
+      if (s) s.querySelector(".step-reveal").classList.toggle("hidden-in-quiz");
+    }
+    else if (e.key === "Escape") { closeDrawer(); citeModal.classList.remove("open"); }
+  });
+})();
+</script>
+</body>
+</html>
