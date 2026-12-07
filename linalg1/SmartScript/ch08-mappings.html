@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ch. 8: Mappings — Lineare Algebra (5172 V/Ü)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --surface-code: #eef2fa;
+      --border: #d7dfec;
+      --text: #182030;
+      --muted: #51607a;
+      --accent: #2457d6;
+      --accent-soft: #e8efff;
+      --core: #b91c1c;
+      --core-bg: #fee2e2;
+      --proof: #7c3aed;
+      --proof-bg: #ede9fe;
+      --supp: #0f766e;
+      --supp-bg: #ccfbf1;
+      --bridge: #0369a1;
+      --bridge-bg: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --surface: #171f2e;
+      --surface-alt: #1f293d;
+      --surface-code: #121a28;
+      --border: #2c3954;
+      --text: #e8eef9;
+      --muted: #9aa8c3;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2d4f;
+      --core: #fca5a5;
+      --core-bg: #451a1a;
+      --proof: #d8b4fe;
+      --proof-bg: #2e1a47;
+      --supp: #5eead4;
+      --supp-bg: #133936;
+      --bridge: #7dd3fc;
+      --bridge-bg: #0c2e45;
+      --ok: #86efac;
+      --ok-bg: #143622;
+      --warn: #fcd34d;
+      --warn-bg: #3e2b0d;
+      --danger: #fca5a5;
+      --danger-bg: #451a1a;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 54px;
+    }
+
+    /* Strictly static (non-sticky) navigation and control bars */
+    .chapter-nav {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-header {
+      position: static;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3vw, 1.95rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .toolbar {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-row {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    button, .nav-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 39px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover, .nav-btn:hover { border-color: var(--accent); }
+    button:active, .nav-btn:active { transform: scale(0.98); }
+
+    .btn-accent, .btn-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mastery-summary {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-core { background: var(--core-bg); color: var(--core); }
+    .pill-proof { background: var(--proof-bg); color: var(--proof); }
+    .pill-supp { background: var(--supp-bg); color: var(--supp); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); }
+    .pill-bridge { background: var(--bridge-bg); color: var(--bridge); }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+
+    .concept-card.dimmed { opacity: 0.28; }
+
+    .concept-card.active-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.14rem;
+      line-height: 1.3;
+    }
+
+    .mastery-btn {
+      min-width: 112px;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      min-height: 36px;
+    }
+
+    .mastery-btn[data-state="unrated"] { background: var(--surface-alt); color: var(--muted); }
+    .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .mastery-btn[data-state="redrill"] { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    .formal-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .formal-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .equiv-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 6px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .equiv-list li {
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+    }
+
+    .equiv-code {
+      display: inline-block;
+      min-width: 78px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--accent);
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0;
+    }
+
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.07em;
+    }
+
+    .math-display {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 4px;
+      white-space: nowrap;
+    }
+
+    .sum-op {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      margin: 0 4px;
+    }
+
+    .sum-op .sum-top, .sum-op .sum-bot {
+      font-size: 0.68em;
+    }
+
+    .sum-op .sum-sym {
+      font-size: 1.45em;
+      line-height: 0.95;
+    }
+
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      min-height: 26px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .bridge-box {
+      background: var(--bridge-bg);
+      border: 1px solid var(--bridge);
+      border-radius: 9px;
+      padding: 10px 13px;
+      margin: 10px 0 12px;
+      font-size: 0.89rem;
+    }
+
+    .bridge-label {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bridge);
+      margin-right: 6px;
+    }
+
+    /* Notation Decoder */
+    .decoder-toggle {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .decoder-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .decoder-panel.open { display: block; }
+
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .decoder-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .decoder-cell h4 {
+      margin: 0 0 5px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .decoder-cell.warn-cell h4 { color: var(--warn); }
+
+    /* Intuition, Example, What Breaks If */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .info-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .breaks-box { border-left: 4px solid var(--warn); }
+    .breaks-box h4 { color: var(--warn); }
+
+    /* Interactive Forward Proof */
+    .proof-section {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      background: var(--surface-alt);
+    }
+
+    .proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proof-top h4 { margin: 0; font-size: 0.98rem; }
+
+    .strategy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--proof);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .strategy-answer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.91rem;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+    }
+
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-prompt {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-hint {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--text);
+      font-size: 0.87rem;
+    }
+
+    .step-hint.open { display: block; }
+
+    .step-body {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    body.quiz-mode .quiz-hidden { display: none; }
+    body.quiz-mode .quiz-hidden.revealed { display: block; }
+
+    /* Sanity Check */
+    .sanity-box {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .sanity-q {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0 0 9px;
+    }
+
+    .sanity-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sanity-feedback {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--text); }
+    .sanity-feedback.bad { display: block; background: var(--danger-bg); color: var(--text); }
+
+    /* Pure-Math Sandboxes */
+    .sandbox-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sandbox-panel h2 { margin: 0 0 6px; font-size: 1.2rem; }
+
+    .drill-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .drill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .drill-result {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .map-controls label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .map-controls select {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .lab-report {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0 4px;
+      text-align: center;
+    }
+
+    /* Overlay Modals & Dual Reference Drawer */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.58);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.55);
+      z-index: 1010;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      width: min(500px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-tabs { display: flex; gap: 8px; }
+
+    .drawer-search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .ref-entry {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      font-size: 0.89rem;
+    }
+
+    .ref-entry strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="quiz-mode">
+  <div class="page-wrap">
+    <!-- Top Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Top chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch07-dimension-and-rank.html">&larr; Ch. 7 Dimension &amp; Rank</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">Chapter 8 of 8 &middot; pp. 8&ndash;9 (Final Chapter)</small>
+      <a class="nav-btn" href="index.html">Course Complete &rarr; Hub &rarr;</a>
+    </nav>
+
+    <!-- Static Non-Sticky Header & Controls -->
+    <header class="top-header">
+      <div class="kicker">Lineare Algebra 5172 V/&Uuml; &middot; Chapter 8</div>
+      <h1>8. Mappings</h1>
+      <p class="lead">
+        Formal mappings, families, sequences, operations, image &amp; restriction (Def. 8.1), injective/surjective/bijective maps (Def. 8.2), the linear combination map <var class="math">&gamma; : K<sup>(I)</sup> &rarr; V</var> (Remark 8.3), composition &amp; identity maps (Def. 8.4, Lemma 8.5), and invertibility &hArr; bijectivity (Def. 8.6, Prop. 8.7).
+      </p>
+
+      <!-- Visual Architecture SVG -->
+      <div class="svg-wrap" aria-label="Mappings, Composition, and Invertibility Pipeline">
+        <svg viewBox="0 0 760 112" width="760" height="112" style="max-width:100%; height:auto;">
+          <rect x="6" y="10" width="174" height="90" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="93" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Maps &amp; Families</text>
+          <text x="93" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">f : X &rarr; Y &middot; Def. 8.1</text>
+          <text x="93" y="71" text-anchor="middle" font-size="10.5" fill="var(--muted)">im(f), f(A), f|_A</text>
+          <text x="93" y="88" text-anchor="middle" font-size="10.5" fill="var(--text)">(x_i)_{i&isin;I}, sequences</text>
+
+          <line x1="180" y1="55" x2="216" y2="55" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="216,55 207,50 207,60" fill="var(--accent)"/>
+
+          <rect x="220" y="10" width="180" height="90" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="310" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Inj. / Surj. / Bij.</text>
+          <text x="310" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">Def. 8.2 &amp; Remark 8.3</text>
+          <text x="310" y="71" text-anchor="middle" font-size="10.5" fill="var(--text)">&gamma; : K^{(I)} &rarr; V</text>
+          <text x="310" y="88" text-anchor="middle" font-size="10.5" fill="var(--muted)">Indep. / Gen. / Basis</text>
+
+          <line x1="400" y1="55" x2="436" y2="55" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="436,55 427,50 427,60" fill="var(--accent)"/>
+
+          <rect x="440" y="10" width="158" height="90" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="519" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Composition &amp; id</text>
+          <text x="519" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">Def. 8.4 &amp; Lemma 8.5</text>
+          <text x="519" y="71" text-anchor="middle" font-size="10.5" fill="var(--text)">(g &compfn; f)(x) := g(f(x))</text>
+          <text x="519" y="88" text-anchor="middle" font-size="10.5" fill="var(--muted)">Associative + id_X, id_Y</text>
+
+          <line x1="598" y1="55" x2="628" y2="55" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="628,55 619,50 619,60" fill="var(--accent)"/>
+
+          <rect x="632" y="10" width="122" height="90" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="693" y="33" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent)">Invertibility</text>
+          <text x="693" y="52" text-anchor="middle" font-size="10.5" fill="var(--text)">Def. 8.6 &amp;</text>
+          <text x="693" y="70" text-anchor="middle" font-size="10.5" fill="var(--text)">Prop. 8.7</text>
+          <text x="693" y="88" text-anchor="middle" font-size="10" fill="var(--muted)">f^{-1} &hArr; Bijective</text>
+        </svg>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" id="modeToggleBtn" class="btn-accent">Mode: Quiz (ON)</button>
+        <button type="button" id="revealAllBtn">Reveal All</button>
+        <button type="button" id="resetAllBtn">Reset All</button>
+        <button type="button" id="toggleAllDecodersBtn">Expand All Decoders (N)</button>
+        <button type="button" id="openDrawerBtn">Reference &amp; Glossary (R)</button>
+        <button type="button" id="themeToggleBtn">Dark Mode</button>
+      </div>
+
+      <div class="filter-row">
+        <strong style="font-size:0.84rem; color:var(--muted);">Exam Priority:</strong>
+        <button type="button" class="filter-btn btn-active" data-filter="all">All (7)</button>
+        <button type="button" class="filter-btn" data-filter="core">Core Exam</button>
+        <button type="button" class="filter-btn" data-filter="proof">Proof-Heavy</button>
+        <button type="button" class="filter-btn" data-filter="supporting">Supporting</button>
+        <div class="mastery-summary" id="masterySummary">
+          <b class="pill pill-ok" id="sumMastered">Mastered: 0/7</b>
+          <b class="pill pill-warn" id="sumFuzzy">Fuzzy: 0</b>
+          <b class="pill pill-danger" id="sumRedrill">Re-drill: 0</b>
+        </div>
+      </div>
+
+      <div class="shortcut-hint">
+        Shortcuts: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> step active proof &middot; <kbd>H</kbd> reveal next step &middot; <kbd>N</kbd> toggle all notation decoders &middot; <kbd>R</kbd> Reference &amp; Glossary &middot; <kbd>Esc</kbd> close overlays
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 1: Definition 8.1 (Mappings, Families, Image)    -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-8-1" data-item-id="def-8-1" data-tags="core supporting">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 8.1</b>
+          <h2 class="card-title">Mappings, Families, Sequences, Operations, Image &amp; Restriction</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-supp">Supporting</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 8)</div>
+        <p style="margin:0 0 8px;">
+          Let <var class="math">X, Y</var> be sets. A <strong>mapping</strong> (or <strong>map</strong>, <strong>function</strong>) <var class="math">f</var> from <var class="math">X</var> to <var class="math">Y</var> (write <var class="math">f : X &rarr; Y</var>) is a rule assigning to each <var class="math">x &isin; X</var> <strong>exactly one</strong> <var class="math">y &isin; Y</var>, denoted <var class="math">f(x) := y</var>.
+        </p>
+        <p style="margin:0 0 8px;">
+          A mapping <var class="math">x : I &rarr; X</var> with &ldquo;<strong>index set</strong>&rdquo; <var class="math">I</var> is called a <strong>family</strong>, writing <var class="math">(x<sub>i</sub>)<sub>i &isin; I</sub></var> with <var class="math">x<sub>i</sub> := x(i)</var>; in the case <var class="math">I = &Nopf;</var> we call <var class="math">(x<sub>n</sub>)<sub>n &isin; &Nopf;</sub></var> a &ldquo;<strong>sequence</strong>&rdquo;. A mapping <var class="math">* : <button type="button" class="cite-badge" data-ref="def-2-1">X &times; X</button> &rarr; X</var> is called <strong>operation</strong>, and we write <var class="math">x * y := *(x, y)</var>.
+        </p>
+        <p style="margin:0;">
+          Denote by <var class="math">\operatorname{im}(f) := { f(x) &mid; x &isin; X } &sube; Y</var> the <strong>image</strong> of <var class="math">f</var>; for <var class="math">A &sube; X</var> let <var class="math">f(A) := { f(a) &mid; a &isin; A } &sube; Y</var> and <var class="math">f|<sub>A</sub> : A &rarr; Y</var>, <var class="math">(f|<sub>A</sub>)(a) := f(a)</var> the <strong>restriction</strong> on <var class="math">A</var>.
+        </p>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context &mdash; OCR Typo Corrected]</b>
+        In <code>contents.pdf</code> p. 8, the subscript in <code>writing (x<sub>i</sub>)<sub>i &isin; J</sub></code> printed <code>J</code> instead of the index set <code>I</code> introduced four words earlier. Restored to <var class="math">(x<sub>i</sub>)<sub>i &isin; I</sub></var>.
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: f : X &rarr; Y, (x<sub>i</sub>)<sub>i &isin; I</sub>, \operatorname{im}(f), f(A), f|<sub>A</sub></strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">f : X &rarr; Y</var>: "f from X to Y" (<var class="math">X</var> = domain, <var class="math">Y</var> = codomain).<br>
+            <var class="math">(x<sub>i</sub>)<sub>i &isin; I</sub></var>: "the family x sub i, indexed by i in I."<br>
+            <var class="math">\operatorname{im}(f)</var>: "the image of f" (note <var class="math">\operatorname{im}(f) = f(X)</var>).<br>
+            <var class="math">f|<sub>A</sub></var>: "f restricted to A."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">f</var> is a <strong>mapping</strong> from domain <var class="math">X</var> to codomain <var class="math">Y</var>.<br>
+            A family <var class="math">(x<sub>i</sub>)<sub>i &isin; I</sub></var> is secretly a <strong>mapping <var class="math">I &rarr; X</var></strong> — so unlike a <em>set</em> <var class="math">{x<sub>i</sub> &mid; i &isin; I}</var>, a family <strong>remembers indices and allows repeated elements</strong> (<var class="math">x<sub>1</sub> = x<sub>2</sub></var> is legal in a family!).<br>
+            <var class="math">\operatorname{im}(f)</var> and <var class="math">f(A)</var> are <strong>subsets of <var class="math">Y</var></strong>; <var class="math">f|<sub>A</sub></var> is a <strong>new mapping</strong> with smaller domain <var class="math">A</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Every input <var class="math">x &isin; X</var> must hit <em>at least one</em> and <em>at most one</em> output <var class="math">f(x) &isin; Y</var> (total &amp; single-valued). Two maps <var class="math">f, g</var> are equal if and only if they have the same domain <var class="math">X</var>, same codomain <var class="math">Y</var>, and <var class="math">f(x) = g(x)</var> for all <var class="math">x &isin; X</var>.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. Family <var class="math">(v<sub>i</sub>)<sub>i &isin; I</sub></var> vs. Set <var class="math">{v<sub>i</sub> &mid; i &isin; I}</var>:</strong> A set collapses duplicates (<var class="math">{v, v} = {v}</var>), whereas a family keeps distinct index slots <var class="math">i = 1, 2</var> even if <var class="math">v<sub>1</sub> = v<sub>2</sub></var>! Look how crucial that is in <button type="button" class="cite-badge" data-ref="rem-8-3">Remark 8.3</button>!<br>
+            <strong>2. <var class="math">f(a)</var> vs. <var class="math">f(A)</var>:</strong> For an element <var class="math">a &isin; X</var>, <var class="math">f(a) &isin; Y</var> is an element; for a subset <var class="math">A &sube; X</var>, <var class="math">f(A) &sube; Y</var> is a subset.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Definition 8.1 unifies four seemingly different objects under one roof: ordinary functions (<var class="math">f : X &rarr; Y</var>), indexed tuples/families (<var class="math">I &rarr; X</var>), infinite sequences (<var class="math">&Nopf; &rarr; X</var>), and binary operations from Chapter 2 (<var class="math">X &times; X &rarr; X</var>) are all just mappings!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          Let <var class="math">f : &Ropf; &rarr; &Ropf;</var>, <var class="math">f(x) := x<sup>2</sup></var>.<br>
+          &bull; Image: <var class="math">\operatorname{im}(f) = f(&Ropf;) = [0, &infin;) &sube; &Ropf;</var>.<br>
+          &bull; Image of subset <var class="math">A = {&minus;2, 0, 2}</var>: <var class="math">f(A) = {0, 4}</var>.<br>
+          &bull; Restriction <var class="math">f|<sub>[0, &infin;)</sub> : [0, &infin;) &rarr; &Ropf;</var> has the same formula <var class="math">x &mapsto; x<sup>2</sup></var> on a smaller domain.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. An input <var class="math">x &isin; X</var> has 0 outputs or 2 outputs:</strong> <var class="math">x &mapsto; 1/x</var> on <var class="math">X = &Ropf;</var> is <em>not</em> a mapping (undefined at <var class="math">0</var>); <var class="math">x &mapsto; &plusmn;&radic;x</var> is <em>not</em> a mapping (assigns two outputs to <var class="math">x = 4</var>).<br>
+        <strong>2. Empty domain <var class="math">X = &empty;</var>:</strong> For any set <var class="math">Y</var> (even <var class="math">Y = &empty;</var>), there is 1 empty mapping <var class="math">&empty; &rarr; Y</var> (vacuously assigning to each <var class="math">x &isin; &empty;</var> one <var class="math">y &isin; Y</var>); if <var class="math">X &ne; &empty;</var> and <var class="math">Y = &empty;</var>, NO mapping <var class="math">X &rarr; &empty;</var> exists!
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Are the mapping f : &Ropf; &rarr; &Ropf;, f(x) = x&sup2; and the restriction f|<sub>[0, &infin;)</sub> : [0, &infin;) &rarr; &Ropf;, f|<sub>[0, &infin;)</sub>(x) = x&sup2; the SAME mapping?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; they use the exact same formula x&sup2;</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; they have different domains (&Ropf; vs. [0, &infin;))</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! A mapping is defined by THREE pieces of data: domain X, codomain Y, and rule x ↦ f(x). Changing the domain from ℝ to [0, ∞) creates a distinct mapping (and turns a non-injective map into an injective one!)." data-bad="Never ignore the domain! Two mappings are equal only if their domains, codomains, AND rules all match. Here ℝ ≠ [0, ∞), so f ≠ f|_{[0, ∞)}!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 2: Definition 8.2 (Injective, Surjective, Bij.)  -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-8-2" data-item-id="def-8-2" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 8.2</b>
+          <h2 class="card-title">Injective, Surjective, and Bijective Mappings</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 8)</div>
+        <p style="margin:0 0 6px;">
+          A <button type="button" class="cite-badge" data-ref="def-8-1">mapping</button> <var class="math">f : X &rarr; Y</var> is called:
+        </p>
+        <ul class="equiv-list">
+          <li><b class="equiv-code">injective</b> if <var class="math">&forall;x, x' &isin; X : f(x) = f(x') &rArr; x = x'</var>,</li>
+          <li><b class="equiv-code">surjective</b> if <var class="math">&forall;y &isin; Y &exist;x &isin; X : f(x) = y</var>,</li>
+          <li><b class="equiv-code">bijective</b> if <var class="math">f</var> is injective and surjective.</li>
+        </ul>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: &forall;x, x' (f(x) = f(x') &rArr; x = x'), &forall;y &exist;x (f(x) = y), im(f) = Y</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <strong>Injective:</strong> "for all x and x-prime in X, if f of x equals f of x-prime, then x equals x-prime" (contrapositive: <var class="math">x &ne; x' &rArr; f(x) &ne; f(x')</var>, "distinct inputs give distinct outputs").<br>
+            <strong>Surjective:</strong> "for every y in Y, there exists at least one x in X such that f of x equals y" (equivalently: <var class="math">\operatorname{im}(f) = Y</var>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            Three fundamental <strong>structural properties</strong> of a mapping <var class="math">f : X &rarr; Y</var>, counting preimages <var class="math">f<sup>&minus;1</sup>({y})</var> for each <var class="math">y &isin; Y</var>:<br>
+            &bull; Injective: every <var class="math">y &isin; Y</var> is hit <strong>at most once</strong> (<var class="math">&le; 1</var>).<br>
+            &bull; Surjective: every <var class="math">y &isin; Y</var> is hit <strong>at least once</strong> (<var class="math">&ge; 1</var>).<br>
+            &bull; Bijective: every <var class="math">y &isin; Y</var> is hit <strong>exactly once</strong> (<var class="math">= 1</var>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            <strong>Injective</strong> = no two inputs collide on the same output (lossless encoding).<br>
+            <strong>Surjective</strong> = no target value in <var class="math">Y</var> is left unhit (full coverage of codomain).<br>
+            <strong>Bijective</strong> = a perfect 1-to-1 pairing between <var class="math">X</var> and <var class="math">Y</var>.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. How to prove injectivity on an exam:</strong> Almost NEVER try to prove <var class="math">x &ne; x' &rArr; f(x) &ne; f(x')</var> directly! Always start with <var class="math">f(x) = f(x')</var> and deduce algebraically that <var class="math">x = x'</var>!<br>
+            <strong>2. Surjectivity depends on the CODOMAIN <var class="math">Y</var>!</strong> <var class="math">f : &Ropf; &rarr; &Ropf;, x &mapsto; x<sup>2</sup></var> is NOT surjective (<var class="math">&minus;1</var> has no real square root), whereas <var class="math">g : &Ropf; &rarr; [0, &infin;), x &mapsto; x<sup>2</sup></var> IS surjective!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of <var class="math">X</var> as keys and <var class="math">Y</var> as locks: <strong>injective</strong> means no two keys open the same lock; <strong>surjective</strong> means every lock has at least one key; <strong>bijective</strong> means every lock has one and only one key!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Examples</h4>
+          &bull; <var class="math">f : &Zopf; &rarr; &Zopf;, n &mapsto; 2n</var>: <strong>injective</strong> (<var class="math">2n = 2n' &rArr; n = n'</var>), NOT surjective (<var class="math">1 &notin; \operatorname{im}(f)</var>).<br>
+          &bull; <var class="math">g : &Zopf; &rarr; &Zopf;, n &mapsto; \lfloor n/2 \rfloor</var>: <strong>surjective</strong> (<var class="math">g(2y) = y</var>), NOT injective (<var class="math">g(0) = g(1) = 0</var>).<br>
+          &bull; <var class="math">h : &Ropf; &rarr; &Ropf;, x &mapsto; 2x + 3</var>: <strong>bijective</strong> (unique preimage <var class="math">x = (y &minus; 3)/2</var>).
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Reversing the quantifiers in surjectivity (<var class="math">&exist;x &isin; X &forall;y &isin; Y : f(x) = y</var>):</strong> Putting <var class="math">&exist;x</var> before <var class="math">&forall;y</var> would require a <em>single</em> input <var class="math">x</var> to equal <em>every</em> <var class="math">y &isin; Y</var> simultaneously (impossible whenever <var class="math">|Y| &ge; 2</var>)! Always write <var class="math">&forall;y &isin; Y &exist;x &isin; X</var> (<var class="math">x</var> is allowed to depend on <var class="math">y</var>).
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If X and Y are FINITE sets with the exact same cardinality |X| = |Y| &lt; &infin;, is an injective map f : X &rarr; Y automatically bijective?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; Pigeonhole Principle forces |im(f)| = |X| = |Y|, so im(f) = Y</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; injectivity never implies surjectivity, even for finite sets</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! For finite sets of the same size |X| = |Y|, injective ⇔ surjective ⇔ bijective (just like Corollary 7.5 c) & d) for bases of size n!). By contrast, for INFINITE sets like ℕ, n ↦ n + 1 is injective without being surjective!" data-bad="For FINITE sets with |X| = |Y|, n distinct inputs hit n distinct elements inside the n-element set Y, so im(f) = Y automatically! (This fails only when X is infinite, like n ↦ n + 1 on ℕ.)"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 3: Remark 8.3 (Linear Combination Mapping gamma) -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-rem-8-3" data-item-id="rem-8-3" data-tags="core proof supporting">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Remark 8.3</b>
+          <h2 class="card-title">Linear Combination Mapping <var class="math">&gamma; : K<sup>(I)</sup> &rarr; V</var> &amp; Basis Criterion</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 9)</div>
+        <p style="margin:0 0 8px;">
+          Let <var class="math">V</var> be a <button type="button" class="cite-badge" data-ref="def-5-1">vector space</button> over a field <var class="math">K</var> and let <var class="math">(v<sub>i</sub>)<sub>i &isin; I</sub></var> be a <button type="button" class="cite-badge" data-ref="def-8-1">family</button> in <var class="math">V</var>. Denoting by <var class="math">K<sup>(I)</sup></var> the set of all families <var class="math">(&lambda;<sub>i</sub>)<sub>i &isin; I</sub></var> in <var class="math">K</var> such that <var class="math">&lambda;<sub>i</sub> &ne; 0</var> for <strong>only finitely many <var class="math">i</var></strong>, there is a &ldquo;<strong>linear combination mapping</strong>&rdquo;
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            &gamma; : K<sup>(I)</sup> &rarr; V, \qquad (&lambda;<sub>i</sub>)<sub>i &isin; I</sub> &mapsto; <var class="sum-op"><i class="sum-top"></i><i class="sum-sym">&sum;</i><i class="sum-bot">i &isin; I</i></var> &lambda;<sub>i</sub> v<sub>i</sub>.
+          </div>
+        </div>
+        <p style="margin:6px 0 0;">
+          Then <var class="math"><button type="button" class="cite-badge" data-ref="def-8-1">\operatorname{im}(\gamma)</button> = <button type="button" class="cite-badge" data-ref="def-5-6">\operatorname{span}(S)</button></var> with <var class="math">S := {v<sub>i</sub> &mid; i &isin; I}</var>. When <var class="math">v<sub>i</sub> &ne; v<sub>i'</sub></var> for <var class="math">i &ne; i'</var>, then <var class="math">S</var> is <button type="button" class="cite-badge" data-ref="def-6-1">linearly independent</button> / <button type="button" class="cite-badge" data-ref="def-5-8">generating</button> / <button type="button" class="cite-badge" data-ref="def-6-3">basis</button> precisely if <var class="math">&gamma;</var> is <button type="button" class="cite-badge" data-ref="def-8-2">injective / surjective / bijective</button>.
+        </p>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context &mdash; OCR Typo Corrected]</b>
+        In <code>contents.pdf</code> p. 9, the last word of Remark 8.3 printed <code>precisely if y is injective / surjective / bijective</code> (OCR misread Greek <var class="math">&gamma;</var> as Latin <code>y</code>). Restored to <var class="math">&gamma;</var>.
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: K<sup>(I)</sup> (Finite Support), &gamma; : K<sup>(I)</sup> &rarr; V, v<sub>i</sub> &ne; v<sub>i'</sub> for i &ne; i'</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">K<sup>(I)</sup></var>: "K to the parenthesized I — the space of finitely supported scalar families indexed by I."<br>
+            <var class="math">&gamma; : K<sup>(I)</sup> &rarr; V</var>: "gamma from K-parenthesized-I to V, sending a finitely supported family lambda sub i to the sum over i in I of lambda sub i times v sub i."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">K<sup>(I)</sup></var> is a <strong><var class="math">K</var>-vector space</strong> (note: when <var class="math">I = {1, &hellip;, n}</var> is finite, <var class="math">K<sup>(I)</sup> = K<sup>n</sup></var>; when <var class="math">I</var> is infinite, parentheses in <var class="math">K<sup>(I)</sup></var> restrict to <em>finitely many</em> nonzero entries, unlike <var class="math">K<sup>I</sup></var>!).<br>
+            <var class="math">&gamma;</var> is a <strong>linear mapping</strong> (homomorphism) translating coordinate families into vectors in <var class="math">V</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Remark 8.3 unites <strong>Chapters 5, 6, and 8</strong> in one sweeping Rosetta Stone:<br>
+            &bull; <strong>Image of <var class="math">&gamma;</var></strong> = <var class="math">\operatorname{span}(S)</var>, so <strong><var class="math">&gamma;</var> surjective</strong> &hArr; <var class="math">S</var> generates <var class="math">V</var>!<br>
+            &bull; <strong><var class="math">&gamma;</var> injective</strong> (when <var class="math">i &mapsto; v<sub>i</sub></var> has no duplicates) &hArr; <var class="math">S</var> is linearly independent!<br>
+            &bull; <strong><var class="math">&gamma;</var> bijective</strong> &hArr; <var class="math">S</var> is a basis of <var class="math">V</var> (giving the inverse coordinate map <var class="math">&gamma;<sup>&minus;1</sup> : V &rarr; K<sup>(I)</sup></var>)!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. Why the parentheses in <var class="math">K<sup>(I)</sup></var> vs. <var class="math">K<sup>I</sup></var>?</strong> Without parentheses, <var class="math">K<sup>I</sup></var> allows <em>infinitely</em> many nonzero scalars, which would make <var class="math">&sum;<sub>i &isin; I</sub> &lambda;<sub>i</sub> v<sub>i</sub></var> an undefined infinite sum! The parentheses <var class="math">K<sup>(I)</sup></var> enforce <strong>finite support</strong> (<var class="math">|{i &isin; I &mid; &lambda;<sub>i</sub> &ne; 0}| &lt; &infin;</var>), so the sum is always a valid finite linear combination (<button type="button" class="cite-badge" data-ref="def-5-6">Def. 5.6</button>)!<br>
+            <strong>2. Why is "<var class="math">v<sub>i</sub> &ne; v<sub>i'</sub></var> for <var class="math">i &ne; i'</var>" essential for injectivity?</strong> If <var class="math">v<sub>1</sub> = v<sub>2</sub> = e<sub>1</sub></var>, then <var class="math">S = {e<sub>1</sub>}</var> IS linearly independent as a set, yet <var class="math">&gamma;(1, 0) = e<sub>1</sub> = &gamma;(0, 1)</var> is NOT injective!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          When <var class="math">I = {1, &hellip;, n}</var> and <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; K<sup>m</sup></var>, <var class="math">&gamma; : K<sup>n</sup> &rarr; K<sup>m</sup></var> is literally matrix multiplication <var class="math">x &mapsto; A &middot; x</var> where <var class="math">A</var> has columns <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub></var>! Remark 8.3 generalizes matrix multiplication to <em>arbitrary</em> vector spaces and <em>arbitrary</em> (even infinite!) index sets <var class="math">I</var>.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (<var class="math">I = &Nopf;</var>, <var class="math">V = &Ropf;[x]</var>)</h4>
+          Take the family <var class="math">(x<sup>n</sup>)<sub>n &isin; &Nopf;<sub>0</sub></sub> = (1, x, x<sup>2</sup>, &hellip;)</var> in <var class="math">&Ropf;[x]</var>.<br>
+          Here <var class="math">&Ropf;<sup>(&Nopf;<sub>0</sub>)</sup></var> is the space of eventually-zero sequences <var class="math">(&lambda;<sub>0</sub>, &lambda;<sub>1</sub>, &lambda;<sub>2</sub>, &hellip;)</var>.<br>
+          Since <var class="math">{1, x, x<sup>2</sup>, &hellip;}</var> is a basis of <var class="math">&Ropf;[x]</var>, <var class="math">&gamma; : &Ropf;<sup>(&Nopf;<sub>0</sub>)</sup> &rarr; &Ropf;[x]</var> is <strong>bijective</strong>!
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-8-3">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Verifying <var class="math">\operatorname{im}(\gamma) = \operatorname{span}(S)</var> and the Three Equivalences</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we connect <var class="math">\gamma</var>'s injectivity, surjectivity, and bijectivity directly to Chapter 6?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            First verify <var class="math">\operatorname{im}(\gamma) = \operatorname{span}(S)</var> by comparing <button type="button" class="cite-badge" data-ref="def-5-6">Definition 5.6</button> with finite-support families in <var class="math">K<sup>(I)</sup></var> (which immediately gives "<var class="math">&gamma;</var> surjective &hArr; <var class="math">\operatorname{im}(\gamma) = V</var> &hArr; <var class="math">\operatorname{span}(S) = V</var>"). Next, when <var class="math">v<sub>i</sub> &ne; v<sub>i'</sub></var> for <var class="math">i &ne; i'</var>, use linearity of <var class="math">&gamma;</var> (<var class="math">&gamma;(&lambda;) = &gamma;(&mu;) &hArr; &gamma;(&lambda; &minus; &mu;) = 0</var>) to match injectivity with <button type="button" class="cite-badge" data-ref="def-6-1">Definition 6.1</button>!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (<var class="math">\operatorname{im}(\gamma) = \operatorname{span}(S)</var> &amp; Surjectivity &hArr; Generating): Compare finite linear combinations in <var class="math">S</var> with elements of <var class="math">K<sup>(I)</sup></var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">For <var class="math">&lambda; = (&lambda;<sub>i</sub>)<sub>i &isin; I</sub> &isin; K<sup>(I)</sup></var>, let <var class="math">{i<sub>1</sub>, &hellip;, i<sub>n</sub>} &sube; I</var> contain all indices where <var class="math">&lambda;<sub>i</sub> &ne; 0</var>; then <var class="math">&gamma;(&lambda;) = &sum;<sub>k=1</sub><sup>n</sup> &lambda;<sub>i<sub>k</sub></sub> v<sub>i<sub>k</sub></sub> &isin; \operatorname{span}(S)</var>. Conversely, any <var class="math">&sum;<sub>k=1</sub><sup>n</sup> c<sub>k</sub> v<sub>i<sub>k</sub></sub> &isin; \operatorname{span}(S)</var> (with <var class="math">i<sub>1</sub>, &hellip;, i<sub>n</sub></var> distinct) equals <var class="math">&gamma;(&lambda;)</var> by setting <var class="math">&lambda;<sub>i<sub>k</sub></sub> := c<sub>k</sub></var> and <var class="math">&lambda;<sub>i</sub> := 0</var> elsewhere.</div>
+          <div class="step-body quiz-hidden">
+            For any <var class="math">&lambda; = (&lambda;<sub>i</sub>)<sub>i &isin; I</sub> &isin; K<sup>(I)</sup></var>, only finitely many indices <var class="math">i<sub>1</sub>, &hellip;, i<sub>n</sub> &isin; I</var> have <var class="math">&lambda;<sub>i</sub> &ne; 0</var>, so <var class="math">&gamma;(&lambda;) = &sum;<sub>k=1</sub><sup>n</sup> &lambda;<sub>i<sub>k</sub></sub> v<sub>i<sub>k</sub></sub> &isin; \operatorname{span}(S)</var>. Conversely, any element of <var class="math">\operatorname{span}(S)</var> can be written (collecting like terms if needed) as <var class="math">&sum;<sub>k=1</sub><sup>n</sup> c<sub>k</sub> v<sub>i<sub>k</sub></sub></var> with distinct <var class="math">i<sub>1</sub>, &hellip;, i<sub>n</sub> &isin; I</var>; defining <var class="math">&lambda; &isin; K<sup>(I)</sup></var> by <var class="math">&lambda;<sub>i<sub>k</sub></sub> := c<sub>k</sub></var> and <var class="math">&lambda;<sub>i</sub> := 0</var> for <var class="math">i &notin; {i<sub>1</sub>, &hellip;, i<sub>n</sub>}</var> yields <var class="math">&gamma;(&lambda;) = &sum;<sub>k=1</sub><sup>n</sup> c<sub>k</sub> v<sub>i<sub>k</sub></sub></var>. Hence <var class="math">\operatorname{im}(\gamma) = \operatorname{span}(S)</var>.<br>
+            Consequently, <var class="math">&gamma;</var> is surjective &hArr; <var class="math">\operatorname{im}(\gamma) = V</var> &hArr; <var class="math">\operatorname{span}(S) = V</var> &hArr; <var class="math">S</var> is a generating system of <var class="math">V</var> (<button type="button" class="cite-badge" data-ref="def-5-8">Def. 5.8 i)</button>).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Injectivity &hArr; Linear Independence &amp; Bijectivity &hArr; Basis when <var class="math">v<sub>i</sub> &ne; v<sub>i'</sub></var> for <var class="math">i &ne; i'</var>): Finish the proof.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Use <var class="math">&gamma;(&lambda;) = &gamma;(&mu;) &hArr; &gamma;(&lambda; &minus; &mu;) = 0</var>, so <var class="math">&gamma;</var> is injective &hArr; (<var class="math">&gamma;(&nu;) = 0 &rArr; &nu; = 0</var>). Since <var class="math">i &mapsto; v<sub>i</sub></var> is injective, distinct indices <var class="math">i<sub>1</sub>, &hellip;, i<sub>n</sub> &isin; I</var> correspond bijectively to distinct vectors <var class="math">v<sub>i<sub>1</sub></sub>, &hellip;, v<sub>i<sub>n</sub></sub> &isin; S</var>!</div>
+          <div class="step-body quiz-hidden">
+            Assume <var class="math">v<sub>i</sub> &ne; v<sub>i'</sub></var> for all <var class="math">i &ne; i'</var>. Since <var class="math">&gamma;(&lambda;) &minus; &gamma;(&mu;) = &gamma;(&lambda; &minus; &mu;)</var>, we have:
+            <div class="math-scroll">
+              <div class="math-display">
+                &gamma; \text{ is injective} &nbsp;&hArr;&nbsp; \forall \nu \in K^{(I)} : (\gamma(\nu) = 0 \Rightarrow \nu = 0).
+              </div>
+            </div>
+            Because <var class="math">v<sub>i</sub> &ne; v<sub>i'</sub></var> for <var class="math">i &ne; i'</var>, choosing finitely many distinct indices <var class="math">i<sub>1</sub>, &hellip;, i<sub>n</sub> &isin; I</var> is equivalent to choosing finitely many distinct vectors <var class="math">v<sub>i<sub>1</sub></sub>, &hellip;, v<sub>i<sub>n</sub></sub> &isin; S</var>. Hence "<var class="math">&sum;<sub>k=1</sub><sup>n</sup> &nu;<sub>i<sub>k</sub></sub> v<sub>i<sub>k</sub></sub> = 0 &rArr; &nu;<sub>i<sub>k</sub></sub> = 0</var> for all <var class="math">k</var>" is literally <button type="button" class="cite-badge" data-ref="def-6-1">Definition 6.1</button> of linear independence of <var class="math">S</var>.<br>
+            Combining both equivalences: <var class="math">&gamma;</var> is bijective &hArr; <var class="math">&gamma;</var> is injective and surjective &hArr; <var class="math">S</var> is linearly independent and generating &hArr; <var class="math">S</var> is a basis of <var class="math">V</var> (<button type="button" class="cite-badge" data-ref="def-6-3">Def. 6.3</button>). <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: In &Ropf;<sup>2</sup>, take the family (v<sub>1</sub>, v<sub>2</sub>) = (e<sub>1</sub>, e<sub>1</sub>) (repeating e<sub>1</sub> twice!). Then S = {v<sub>1</sub>, v<sub>2</sub>} = {e<sub>1</sub>} IS linearly independent as a set. Is &gamma; : &Ropf;<sup>2</sup> &rarr; &Ropf;<sup>2</sup> injective?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; S is linearly independent</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; &gamma;(1, 0) = e<sub>1</sub> = &gamma;(0, 1) (violates v<sub>i</sub> &ne; v<sub>i'</sub> for i &ne; i'!)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! That is the exact reason Remark 8.3 explicitly includes the hypothesis 'When v_i ≠ v_{i′} for i ≠ i′'! Duplicate entries in the family kill injectivity of γ even when the underlying set S is linearly independent." data-bad="Look at the hypothesis in Remark 8.3: 'When v_i ≠ v_{i′} for i ≠ i′'! Here v₁ = v₂ = e₁ violates that condition, and γ(1, 0) = 1·e₁ + 0·e₁ = e₁ = 0·e₁ + 1·e₁ = γ(0, 1), so γ is NOT injective!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 4: Definition 8.4 (Composition & Identity Map)   -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-8-4" data-item-id="def-8-4" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 8.4</b>
+          <h2 class="card-title">Composition of Mappings <var class="math">g &compfn; f</var> and Identity Map <var class="math">\mathrm{id}_X</var></h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 9)</div>
+        <p style="margin:0 0 8px;">
+          Let <var class="math">X, Y, Z</var> be sets and <var class="math">f : X &rarr; Y</var>, <var class="math">g : Y &rarr; Z</var> <button type="button" class="cite-badge" data-ref="def-8-1">maps</button>. Then there is a map <var class="math">g &compfn; f : X &rarr; Z</var>,
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            (g &compfn; f)(x) := g(f(x)),
+          </div>
+        </div>
+        <p style="margin:4px 0 0;">
+          called <strong>composition</strong> &ldquo;<var class="math">g</var> after <var class="math">f</var>&rdquo;. Moreover, we denote by <var class="math">\mathrm{id}_X : X &rarr; X</var>, <var class="math">x &mapsto; x</var> the &ldquo;<strong>identity map</strong>&rdquo;.
+        </p>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context &mdash; OCR Typos Corrected]</b>
+        In <code>contents.pdf</code> p. 9, <code>g &compfn; f : X &rarr; Z</code> rendered as <code>go f: XZ</code> and <code>&ldquo;g after f&rdquo;</code> rendered as <code>${}^{\omega}g$ after $f^{\prime\prime}$</code>. Restored cleanly to <var class="math">g &compfn; f : X &rarr; Z</var> and &ldquo;<var class="math">g</var> after <var class="math">f</var>&rdquo;.
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: (g &compfn; f)(x) := g(f(x)) ("g After f"), \mathrm{id}_X : X &rarr; X</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">g &compfn; f</var>: "g composed with f" or "g after f" (read right-to-left: <var class="math">f</var> acts FIRST, then <var class="math">g</var> acts on the result!).<br>
+            <var class="math">\mathrm{id}_X</var>: "the identity map on X."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">g &compfn; f</var> is a <strong>mapping with domain <var class="math">X</var> and codomain <var class="math">Z</var></strong>.<br>
+            <var class="math">\mathrm{id}_X</var> is a <strong>bijective mapping from <var class="math">X</var> to <var class="math">X</var></strong> (every set <var class="math">X</var> has its own distinct identity map <var class="math">\mathrm{id}_X</var>!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Feed <var class="math">x &isin; X</var> into <var class="math">f</var> to get <var class="math">f(x) &isin; Y</var>, then immediately feed that output into <var class="math">g</var> to land at <var class="math">g(f(x)) &isin; Z</var>. The identity map <var class="math">\mathrm{id}_X</var> is the "do-nothing" map that leaves every element of <var class="math">X</var> unchanged.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Right-to-left order trap (<var class="math">g &compfn; f</var> vs. <var class="math">f &compfn; g</var>):</strong><br>
+            <strong>1.</strong> For <var class="math">g &compfn; f</var> to even be defined, the <em>codomain of <var class="math">f</var></em> must match the <em>domain of <var class="math">g</var></em> (<var class="math">X &xrightarrow{f} Y &xrightarrow{g} Z</var>).<br>
+            <strong>2.</strong> Even when <var class="math">X = Y = Z</var>, composition is <strong>NOT commutative</strong> (<var class="math">g &compfn; f &ne; f &compfn; g</var> in general — just like matrix multiplication <var class="math">BA &ne; AB</var>, which in fact IS composition of linear maps!).
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of <var class="math">f</var> and <var class="math">g</var> as assembly-line stations: <var class="math">g &compfn; f</var> bolts station <var class="math">f</var> followed by station <var class="math">g</var> into a single machine from <var class="math">X</var> directly to <var class="math">Z</var>.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Non-Commutativity)</h4>
+          Let <var class="math">f, g : &Ropf; &rarr; &Ropf;</var> with <var class="math">f(x) = x + 1</var> and <var class="math">g(x) = x<sup>2</sup></var>.<br>
+          &bull; <var class="math">(g &compfn; f)(x) = g(f(x)) = (x + 1)<sup>2</sup></var>.<br>
+          &bull; <var class="math">(f &compfn; g)(x) = f(g(x)) = x<sup>2</sup> + 1 &ne; (x + 1)<sup>2</sup></var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Composing in the wrong direction:</strong> If <var class="math">f : &Ropf;<sup>2</sup> &rarr; &Ropf;<sup>3</sup></var> and <var class="math">g : &Ropf;<sup>3</sup> &rarr; &Ropf;</var>, then <var class="math">g &compfn; f : &Ropf;<sup>2</sup> &rarr; &Ropf;</var> is valid, whereas <var class="math">f &compfn; g</var> is <strong>completely undefined</strong> because <var class="math">g</var> outputs a number in <var class="math">&Ropf;</var> while <var class="math">f</var> expects a vector in <var class="math">&Ropf;<sup>2</sup></var>.
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If f : A &rarr; B and g : B &rarr; C are mappings, what are the domain and codomain of g &compfn; f?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Domain A and codomain C (g &compfn; f : A &rarr; C)</button>
+          <button type="button" class="sanity-choice" data-choice="no">Domain C and codomain A (g &compfn; f : C &rarr; A)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! You start in A (input to f), pass through B, and land in C (output of g), so g ∘ f : A → C!" data-bad="Trace the input x ∈ A: f sends x ∈ A to f(x) ∈ B, and g sends f(x) ∈ B to g(f(x)) ∈ C — so g ∘ f : A → C!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 5: Lemma 8.5 (Identity & Associativity Laws)     -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-lem-8-5" data-item-id="lem-8-5" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Lemma 8.5</b>
+          <h2 class="card-title">Identity Laws and Associativity of Mapping Composition</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 9)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">f : X &rarr; Y</var>, <var class="math">g : Y &rarr; Z</var>, and <var class="math">h : Z &rarr; W</var> be <button type="button" class="cite-badge" data-ref="def-8-1">maps</button>. Then there holds:
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            \mathrm{id}_Y &compfn; f = f = f &compfn; \mathrm{id}_X, \qquad \text{and} \qquad (h &compfn; g) &compfn; f = h &compfn; (g &compfn; f).
+          </div>
+        </div>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context &mdash; OCR Typo Corrected]</b>
+        In <code>contents.pdf</code> p. 9, <var class="math">\mathrm{id}_Y</var> rendered as <code>idy</code>. Restored to <var class="math">\mathrm{id}_Y</var>.
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: \mathrm{id}_Y &compfn; f = f = f &compfn; \mathrm{id}_X, (h &compfn; g) &compfn; f = h &compfn; (g &compfn; f)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "Identity on Y composed with f equals f equals f composed with identity on X; and h composed with g, all composed with f, equals h composed with g-composed-with-f."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <strong>Function equalities</strong>: both sides of the first chain are maps <var class="math">X &rarr; Y</var>; both sides of the second equation are maps <var class="math">X &rarr; W</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            1. Pre-composing with <var class="math">\mathrm{id}_X</var> or post-composing with <var class="math">\mathrm{id}_Y</var> leaves <var class="math">f</var> completely unchanged (so <var class="math">\mathrm{id}_X</var> is the neutral element for composition on <var class="math">X \to X</var>!).<br>
+            2. Composition is <strong>always associative</strong> — which is the deep reason why matrix multiplication <var class="math">(AB)C = A(BC)</var> is associative!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Notice the two DIFFERENT identity maps <var class="math">\mathrm{id}_Y</var> and <var class="math">\mathrm{id}_X</var>!</strong> When <var class="math">X &ne; Y</var>, you MUST write <var class="math">\mathrm{id}_Y</var> on the left of <var class="math">f</var> (since <var class="math">f</var> outputs into <var class="math">Y</var>) and <var class="math">\mathrm{id}_X</var> on the right of <var class="math">f</var> (since <var class="math">f</var> takes inputs from <var class="math">X</var>)!
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-8-5">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Pointwise Evaluation on Arbitrary <var class="math">x &isin; X</var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do you prove two mappings <var class="math">&phi;, &psi; : X &rarr; W</var> are equal?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Verify they share the exact same domain and codomain, then pick an arbitrary <var class="math">x &isin; X</var> and unpack <button type="button" class="cite-badge" data-ref="def-8-4">Definition 8.4</button> on both sides to show <var class="math">&phi;(x) = &psi;(x)</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Identity Laws): Check domains/codomains and evaluate <var class="math">(\mathrm{id}_Y &compfn; f)(x)</var> and <var class="math">(f &compfn; \mathrm{id}_X)(x)</var> at every <var class="math">x &isin; X</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Apply <button type="button" class="cite-badge" data-ref="def-8-4">Def. 8.4</button> (<var class="math">\mathrm{id}_Y(y) = y</var> for <var class="math">y = f(x) &isin; Y</var>, and <var class="math">\mathrm{id}_X(x) = x</var>).</div>
+          <div class="step-body quiz-hidden">
+            All three maps <var class="math">\mathrm{id}_Y &compfn; f</var>, <var class="math">f</var>, and <var class="math">f &compfn; \mathrm{id}_X</var> have domain <var class="math">X</var> and codomain <var class="math">Y</var>. For every <var class="math">x &isin; X</var>:
+            <div class="math-scroll">
+              <div class="math-display">
+                (\mathrm{id}_Y &compfn; f)(x) = \mathrm{id}_Y(f(x)) = f(x) = f(\mathrm{id}_X(x)) = (f &compfn; \mathrm{id}_X)(x).
+              </div>
+            </div>
+            Hence <var class="math">\mathrm{id}_Y &compfn; f = f = f &compfn; \mathrm{id}_X</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Associativity): Check domains/codomains and evaluate both <var class="math">((h &compfn; g) &compfn; f)(x)</var> and <var class="math">(h &compfn; (g &compfn; f))(x)</var> at every <var class="math">x &isin; X</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Unpack the outer composition first and the inner composition second on both sides; both evaluate to <var class="math">h(g(f(x)))</var>.</div>
+          <div class="step-body quiz-hidden">
+            Both <var class="math">(h &compfn; g) &compfn; f</var> and <var class="math">h &compfn; (g &compfn; f)</var> map <var class="math">X &rarr; W</var>. For every <var class="math">x &isin; X</var>, applying <button type="button" class="cite-badge" data-ref="def-8-4">Definition 8.4</button> twice gives:
+            <div class="math-scroll">
+              <div class="math-display">
+                ((h &compfn; g) &compfn; f)(x) = (h &compfn; g)(f(x)) = h(g(f(x))) = h((g &compfn; f)(x)) = (h &compfn; (g &compfn; f))(x).
+              </div>
+            </div>
+            Therefore <var class="math">(h &compfn; g) &compfn; f = h &compfn; (g &compfn; f)</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Why does Lemma 8.5 immediately tell us that if a map f : X &rarr; Y has an inverse map g : Y &rarr; X, that inverse g MUST be unique (as stated in Definition 8.6)?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Because if g, g' : Y &rarr; X both satisfy g &compfn; f = \mathrm{id}_X and f &compfn; g' = \mathrm{id}_Y, then g = g &compfn; \mathrm{id}_Y = g &compfn; (f &compfn; g') = (g &compfn; f) &compfn; g' = \mathrm{id}_X &compfn; g' = g'!</button>
+          <button type="button" class="sanity-choice" data-choice="no">Because composition of maps is commutative</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! That is the exact same associativity-plus-identity sandwich from Proposition 2.4 — proving why f⁻¹ in Definition 8.6 is uniquely determined!" data-bad="Composition is NOT commutative! Instead, associativity + identity laws from Lemma 8.5 give g = g ∘ id_Y = g ∘ (f ∘ g') = (g ∘ f) ∘ g' = id_X ∘ g' = g'!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 6: Definition 8.6 (Invertible Map & Inverse f^-1)-->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-8-6" data-item-id="def-8-6" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 8.6</b>
+          <h2 class="card-title">Invertible Mapping and Uniqueness of the Inverse Map <var class="math">f<sup>&minus;1</sup></var></h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 9)</div>
+        <p style="margin:0;">
+          A <button type="button" class="cite-badge" data-ref="def-8-1">map</button> <var class="math">f : X &rarr; Y</var> is called <strong>invertible</strong> if
+          <var class="math">g <button type="button" class="cite-badge" data-ref="def-8-4">&compfn;</button> f = <button type="button" class="cite-badge" data-ref="def-8-4">\mathrm{id}_X</button></var>
+          and
+          <var class="math">f &compfn; g = \mathrm{id}_Y</var>
+          for some map <var class="math">g : Y &rarr; X</var>. This map is then <strong>unique</strong> and is called <strong>inverse map</strong> <var class="math">f<sup>&minus;1</sup> := g</var>.
+        </p>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context &mdash; OCR Typo Corrected]</b>
+        In <code>contents.pdf</code> p. 9, <var class="math">\mathrm{id}_Y</var> rendered as <code>idy</code>. Restored to <var class="math">\mathrm{id}_Y</var>.
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: g &compfn; f = \mathrm{id}_X AND f &compfn; g = \mathrm{id}_Y, f<sup>&minus;1</sup> := g</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "f is invertible if there exists g from Y to X such that g after f equals the identity on X AND f after g equals the identity on Y. That unique map g is denoted f inverse."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">f<sup>&minus;1</sup> : Y &rarr; X</var> is a <strong>mapping in the reverse direction</strong> (domain <var class="math">Y</var>, codomain <var class="math">X</var>), well-defined because uniqueness holds by <button type="button" class="cite-badge" data-ref="lem-8-5">Lemma 8.5</button>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            <var class="math">g &compfn; f = \mathrm{id}_X</var> says "<var class="math">g</var> undoes <var class="math">f</var>" (<var class="math">g(f(x)) = x</var> for all <var class="math">x &isin; X</var>), and <var class="math">f &compfn; g = \mathrm{id}_Y</var> says "<var class="math">f</var> undoes <var class="math">g</var>" (<var class="math">f(g(y)) = y</var> for all <var class="math">y &isin; Y</var>). Both conditions are required!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. Why BOTH <var class="math">g &compfn; f = \mathrm{id}_X</var> AND <var class="math">f &compfn; g = \mathrm{id}_Y</var> are mandatory!</strong><br>
+            Take <var class="math">f : &Nopf; &rarr; &Nopf;, f(n) = n + 1</var> and <var class="math">g : &Nopf; &rarr; &Nopf;</var> with <var class="math">g(1) = 1</var> and <var class="math">g(n) = n &minus; 1</var> for <var class="math">n &ge; 2</var>. Then <var class="math">(g &compfn; f)(n) = g(n + 1) = n</var> holds for ALL <var class="math">n &isin; &Nopf;</var> (<var class="math">g &compfn; f = \mathrm{id}_{&Nopf;}</var>), YET <var class="math">(f &compfn; g)(1) = f(1) = 2 &ne; 1</var> (<var class="math">f &compfn; g &ne; \mathrm{id}_{&Nopf;}</var>), and <var class="math">f</var> is NOT invertible!<br>
+            <strong>2. Preimage notation <var class="math">f<sup>&minus;1</sup>(B)</var> vs. Inverse map <var class="math">f<sup>&minus;1</sup> : Y &rarr; X</var>:</strong> The inverse <em>map</em> <var class="math">f<sup>&minus;1</sup> : Y &rarr; X</var> exists <strong>only</strong> when <var class="math">f</var> is invertible (bijective).
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-8-6">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Uniqueness of the Inverse Map <var class="math">g</var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we prove that <var class="math">g : Y &rarr; X</var> in Definition 8.6 is unique?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Assume <var class="math">g, g' : Y &rarr; X</var> both satisfy <var class="math">g &compfn; f = \mathrm{id}_X = g' &compfn; f</var> and <var class="math">f &compfn; g = \mathrm{id}_Y = f &compfn; g'</var>, and chain equalities forward from <var class="math">g</var> to <var class="math">g'</var> using <button type="button" class="cite-badge" data-ref="lem-8-5">Lemma 8.5</button>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1: Chain <var class="math">g &rarr; g &compfn; \mathrm{id}_Y &rarr; g &compfn; (f &compfn; g') &rarr; (g &compfn; f) &compfn; g' &rarr; \mathrm{id}_X &compfn; g' &rarr; g'</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Justify every equality using <button type="button" class="cite-badge" data-ref="lem-8-5">Lemma 8.5</button> (right identity, associativity, left identity) and the inverse equations for <var class="math">g</var> and <var class="math">g'</var>.</div>
+          <div class="step-body quiz-hidden">
+            Suppose <var class="math">g, g' : Y &rarr; X</var> both satisfy <var class="math">g &compfn; f = \mathrm{id}_X</var> and <var class="math">f &compfn; g' = \mathrm{id}_Y</var>. Using <button type="button" class="cite-badge" data-ref="lem-8-5">Lemma 8.5</button>:
+            <div class="math-scroll">
+              <div class="math-display">
+                g = g &compfn; \mathrm{id}_Y = g &compfn; (f &compfn; g') = (g &compfn; f) &compfn; g' = \mathrm{id}_X &compfn; g' = g'.
+              </div>
+            </div>
+            Hence <var class="math">g = g'</var>, so the inverse map <var class="math">f<sup>&minus;1</sup> := g</var> is unique. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If f : X &rarr; Y and g : Y &rarr; Z are both invertible, what is the inverse of the composition (g &compfn; f) : X &rarr; Z?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">f<sup>&minus;1</sup> &compfn; g<sup>&minus;1</sup> : Z &rarr; X (reversed order!)</button>
+          <button type="button" class="sanity-choice" data-choice="no">g<sup>&minus;1</sup> &compfn; f<sup>&minus;1</sup></button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Shoes-and-socks rule: if you put on socks (f) then shoes (g), you take off shoes (g⁻¹) first and socks (f⁻¹) second: (f⁻¹ ∘ g⁻¹) ∘ (g ∘ f) = f⁻¹ ∘ (g⁻¹ ∘ g) ∘ f = f⁻¹ ∘ id_Y ∘ f = id_X!" data-bad="Watch the domains and order! g⁻¹ maps Z → Y and f⁻¹ maps Y → X, so only f⁻¹ ∘ g⁻¹ : Z → X even has matching domains (the socks-and-shoes rule)!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 7: Proposition 8.7 (Invertible <=> Bijective)    -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-prop-8-7" data-item-id="prop-8-7" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Proposition 8.7</b>
+          <h2 class="card-title">A Mapping Is Invertible Precisely If It Is Bijective</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 9)</div>
+        <p style="margin:0;">
+          A <button type="button" class="cite-badge" data-ref="def-8-1">mapping</button> <var class="math">f : X &rarr; Y</var> is <button type="button" class="cite-badge" data-ref="def-8-6">invertible</button> precisely if it is <button type="button" class="cite-badge" data-ref="def-8-2">bijective</button>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: (\exists g : g &compfn; f = \mathrm{id}_X \land f &compfn; g = \mathrm{id}_Y) &hArr; (f Injective \land f Surjective)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "A mapping f from X to Y has a two-sided inverse g from Y to X if and only if f is both injective and surjective."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            The <strong>fundamental equivalence</strong> linking the algebraic definition of invertibility (<button type="button" class="cite-badge" data-ref="def-8-6">Def. 8.6</button>) with the pointwise quantifier definition of bijectivity (<button type="button" class="cite-badge" data-ref="def-8-2">Def. 8.2</button>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Notice how each half of invertibility corresponds to one half of bijectivity:<br>
+            &bull; Having a <em>left</em> inverse (<var class="math">g &compfn; f = \mathrm{id}_X</var>) forces <var class="math">f</var> to be <strong>injective</strong>.<br>
+            &bull; Having a <em>right</em> inverse (<var class="math">f &compfn; g = \mathrm{id}_Y</var>) forces <var class="math">f</var> to be <strong>surjective</strong>.<br>
+            &bull; Conversely, when <var class="math">f</var> is both injective and surjective, every <var class="math">y &isin; Y</var> has a <em>unique</em> <var class="math">x &isin; X</var> with <var class="math">f(x) = y</var>, which directly defines <var class="math">g(y) := x</var>!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Exam Strategy Payoff:</strong> When asked to prove a map <var class="math">f : X &rarr; Y</var> is bijective, you now have <strong>two equally valid weapons</strong>:<br>
+            <strong>Method 1:</strong> Prove <var class="math">f</var> is injective AND surjective directly (<button type="button" class="cite-badge" data-ref="def-8-2">Def. 8.2</button>).<br>
+            <strong>Method 2:</strong> Write down an explicit candidate formula <var class="math">g : Y &rarr; X</var>, verify <var class="math">g(f(x)) = x</var> and <var class="math">f(g(y)) = y</var>, and cite <strong>Proposition 8.7</strong>! (And Method 2 gives you <var class="math">f<sup>&minus;1</sup> = g</var> at the same time!)
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Why do bijectivity and invertibility match 100%? Because constructing a map <var class="math">g : Y &rarr; X</var> (<button type="button" class="cite-badge" data-ref="def-8-1">Def. 8.1</button>) requires assigning to each <var class="math">y &isin; Y</var> <strong>at least one</strong> <var class="math">x</var> (that's <em>surjectivity</em>!) and <strong>at most one</strong> <var class="math">x</var> (that's <em>injectivity</em>!).
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Remark 8.3 + Prop. 8.7)</h4>
+          When <var class="math">(v<sub>i</sub>)<sub>i &isin; I</sub></var> is a basis of <var class="math">V</var> (with <var class="math">v<sub>i</sub> &ne; v<sub>i'</sub></var> for <var class="math">i &ne; i'</var>), Remark 8.3 says <var class="math">&gamma; : K<sup>(I)</sup> &rarr; V</var> is <strong>bijective</strong>. By Proposition 8.7, <var class="math">&gamma;</var> is invertible — and its inverse <var class="math">&gamma;<sup>&minus;1</sup> : V &rarr; K<sup>(I)</sup></var> is literally the <strong>coordinate map</strong> assigning to each vector <var class="math">v &isin; V</var> its unique basis coefficients!
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-8-7">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Two-Way Constructive Proof (&rArr; and &lArr;)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we prove both directions of "invertible &hArr; bijective" cleanly?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            <strong>(&rArr;)</strong> Given <var class="math">g : Y &rarr; X</var> with <var class="math">g &compfn; f = \mathrm{id}_X</var> and <var class="math">f &compfn; g = \mathrm{id}_Y</var>: apply <var class="math">g</var> to <var class="math">f(x) = f(x')</var> to get <var class="math">x = x'</var> (injective), and for any <var class="math">y &isin; Y</var> set <var class="math">x := g(y)</var> to get <var class="math">f(x) = y</var> (surjective).<br>
+            <strong>(&lArr;)</strong> Assume <var class="math">f</var> is bijective. For each <var class="math">y &isin; Y</var>, surjectivity gives at least one <var class="math">x &isin; X</var> with <var class="math">f(x) = y</var>, and injectivity proves this <var class="math">x</var> is unique; define <var class="math">g(y) := x</var> and verify <var class="math">(g &compfn; f)(x) = x</var> and <var class="math">(f &compfn; g)(y) = y</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (&rArr;: Invertible &rArr; Bijective): Assume <var class="math">g : Y &rarr; X</var> satisfies <var class="math">g &compfn; f = \mathrm{id}_X</var> and <var class="math">f &compfn; g = \mathrm{id}_Y</var>, and verify injectivity and surjectivity of <var class="math">f</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">For injectivity: start from <var class="math">f(x) = f(x')</var>, apply <var class="math">g</var> to both sides, and use <var class="math">g(f(x)) = (g &compfn; f)(x) = \mathrm{id}_X(x) = x</var>. For surjectivity: given <var class="math">y &isin; Y</var>, choose <var class="math">x := g(y) &isin; X</var> and compute <var class="math">f(x) = f(g(y)) = (f &compfn; g)(y) = \mathrm{id}_Y(y) = y</var>.</div>
+          <div class="step-body quiz-hidden">
+            <strong>(&rArr;)</strong> Suppose <var class="math">f : X &rarr; Y</var> is invertible, so there exists <var class="math">g : Y &rarr; X</var> with <var class="math">g &compfn; f = \mathrm{id}_X</var> and <var class="math">f &compfn; g = \mathrm{id}_Y</var>.<br>
+            &bull; <strong>Injective:</strong> Let <var class="math">x, x' &isin; X</var> satisfy <var class="math">f(x) = f(x')</var>. Applying <var class="math">g</var> to both sides gives:
+            <div class="math-scroll">
+              <div class="math-display">
+                x = \mathrm{id}_X(x) = (g &compfn; f)(x) = g(f(x)) = g(f(x')) = (g &compfn; f)(x') = \mathrm{id}_X(x') = x'.
+              </div>
+            </div>
+            &bull; <strong>Surjective:</strong> Let <var class="math">y &isin; Y</var>. Set <var class="math">x := g(y) &isin; X</var>. Then:
+            <div class="math-scroll">
+              <div class="math-display">
+                f(x) = f(g(y)) = (f &compfn; g)(y) = \mathrm{id}_Y(y) = y.
+              </div>
+            </div>
+            Hence <var class="math">f</var> is injective and surjective, i.e., bijective (<button type="button" class="cite-badge" data-ref="def-8-2">Def. 8.2</button>).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (&lArr;: Bijective &rArr; Invertible): Construct <var class="math">g : Y &rarr; X</var> explicitly and prove <var class="math">g &compfn; f = \mathrm{id}_X</var> and <var class="math">f &compfn; g = \mathrm{id}_Y</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">For every <var class="math">y &isin; Y</var>, surjectivity gives at least one <var class="math">x &isin; X</var> with <var class="math">f(x) = y</var>, and injectivity ensures there is at most one such <var class="math">x</var>. Define <var class="math">g(y) := x</var> (a valid map by <button type="button" class="cite-badge" data-ref="def-8-1">Def. 8.1</button>!). Check <var class="math">f(g(y)) = y</var> by definition of <var class="math">g</var>, and check <var class="math">g(f(x)) = x</var> using <var class="math">f(g(f(x))) = f(x)</var> + injectivity of <var class="math">f</var>!</div>
+          <div class="step-body quiz-hidden">
+            <strong>(&lArr;)</strong> Conversely, suppose <var class="math">f : X &rarr; Y</var> is bijective. Fix any <var class="math">y &isin; Y</var>: because <var class="math">f</var> is surjective, there exists <var class="math">x &isin; X</var> with <var class="math">f(x) = y</var>; because <var class="math">f</var> is injective, if <var class="math">f(x') = y = f(x)</var> then <var class="math">x' = x</var>. Thus each <var class="math">y &isin; Y</var> determines <strong>exactly one</strong> <var class="math">x &isin; X</var> with <var class="math">f(x) = y</var>, so setting <var class="math">g(y) := x</var> defines a valid mapping <var class="math">g : Y &rarr; X</var> (<button type="button" class="cite-badge" data-ref="def-8-1">Def. 8.1</button>).<br>
+            &bull; For every <var class="math">y &isin; Y</var>, by definition of <var class="math">g(y)</var> we have <var class="math">(f &compfn; g)(y) = f(g(y)) = y = \mathrm{id}_Y(y)</var>, so <var class="math">f &compfn; g = \mathrm{id}_Y</var>.<br>
+            &bull; For every <var class="math">x &isin; X</var>, applying the previous identity to <var class="math">y := f(x)</var> gives <var class="math">f(g(f(x))) = f(x)</var>. Since <var class="math">f</var> is injective, <var class="math">g(f(x)) = x</var>, i.e., <var class="math">(g &compfn; f)(x) = \mathrm{id}_X(x)</var>, so <var class="math">g &compfn; f = \mathrm{id}_X</var>.<br>
+            Thus <var class="math">f</var> is invertible (<button type="button" class="cite-badge" data-ref="def-8-6">Def. 8.6</button>). <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Suppose f : X &rarr; Y and g : Y &rarr; X satisfy ONLY g &compfn; f = \mathrm{id}_X (without assuming f &compfn; g = \mathrm{id}_Y). Which property of f is STILL guaranteed?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">f is injective (Step 1's injectivity proof only used g &compfn; f = \mathrm{id}_X!)</button>
+          <button type="button" class="sanity-choice" data-choice="no">f is surjective</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Look at Step 1: g ∘ f = id_X ⇒ f is injective (and g is surjective!), whereas f ∘ g = id_Y ⇒ f is surjective (and g is injective!). You need BOTH to make f bijective and invertible!" data-bad="Check Step 1! Having a left inverse g ∘ f = id_X proves f is INJECTIVE (for example, f(n) = n + 1 on ℕ has a left inverse and is injective, not surjective)."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PURE MATH INTERACTIVE SANDBOXES (CH. 8)               -->
+    <!-- ===================================================== -->
+    <section class="sandbox-panel" aria-label="Interactive Mappings & Remark 8.3 Lab">
+      <h2>Chapter 8 Active-Learning Lab (Finite Map Builder &amp; Remark 8.3 Tester)</h2>
+      <p style="margin:0 0 10px; font-size:0.9rem; color:var(--muted);">
+        Build your own mapping <var class="math">f : {1, 2, 3} &rarr; {a, b, c}</var> to test <button type="button" class="cite-badge" data-ref="def-8-2">Definition 8.2</button> and <button type="button" class="cite-badge" data-ref="prop-8-7">Proposition 8.7</button> live, then drill <button type="button" class="cite-badge" data-ref="rem-8-3">Remark 8.3</button>.
+      </p>
+
+      <!-- Sandbox 1: Interactive Finite Mapping Builder -->
+      <div class="drill-item">
+        <strong>Lab 1 &middot; Interactive Mapping Analyzer (<var class="math">f : {1, 2, 3} &rarr; {a, b, c}</var>):</strong>
+        Assign each input in <var class="math">X = {1, 2, 3}</var> to an output in <var class="math">Y = {a, b, c}</var>:
+        <div class="map-controls">
+          <label for="map1">f(1) =
+            <select id="map1">
+              <option value="a" selected>a</option>
+              <option value="b">b</option>
+              <option value="c">c</option>
+            </select>
+          </label>
+          <label for="map2">f(2) =
+            <select id="map2">
+              <option value="a">a</option>
+              <option value="b" selected>b</option>
+              <option value="c">c</option>
+            </select>
+          </label>
+          <label for="map3">f(3) =
+            <select id="map3">
+              <option value="a">a</option>
+              <option value="b">b</option>
+              <option value="c" selected>c</option>
+            </select>
+          </label>
+        </div>
+        <div class="lab-report" id="mapLabOutput"></div>
+      </div>
+
+      <!-- Sandbox 2: Remark 8.3 Synthesis Drill -->
+      <div class="drill-item">
+        <strong>Lab 2 &middot; Synthesis Drill (Remark 8.3 + Chapter 7):</strong>
+        Let <var class="math">V</var> be a <var class="math">K</var>-vector space with <var class="math">\dim V = 4</var>, and let <var class="math">(v<sub>1</sub>, v<sub>2</sub>, v<sub>3</sub>, v<sub>4</sub>, v<sub>5</sub>)</var> be a family of <var class="math">5</var> vectors in <var class="math">V</var>. Can the linear combination map <var class="math">&gamma; : K<sup>5</sup> &rarr; V</var> ever be <strong>injective</strong>?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Nailed it! Either two vectors in the family are equal (so γ fails injectivity immediately), or S = {v₁, …, v₅} has 5 distinct vectors in a 4-dimensional space — which MUST be linearly dependent by Corollary 7.5 b), so γ fails injectivity by Remark 8.3!">No &mdash; either two v<sub>i</sub> coincide or S is linearly dependent by Corollary 7.5 b) (so &gamma; is never injective)</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Check Corollary 7.5 b)! Since dim V = 4, any linearly independent subset of V has at most 4 elements — so 5 vectors can NEVER be linearly independent!">Yes &mdash; if the 5 vectors span V</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Bottom chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch07-dimension-and-rank.html">&larr; Ch. 7 Dimension &amp; Rank</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">End of Chapter 8 &middot; Full Syllabus Complete!</small>
+      <a class="nav-btn" href="index.html">Finish &rarr; Course Hub &rarr;</a>
+    </nav>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- IN-PLACE CITATION MODAL (Zero Bare Citations)         -->
+  <!-- ===================================================== -->
+  <div class="overlay-backdrop" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 id="citeModalTitle" style="margin:0; font-size:1.08rem;">Reference</h3>
+        <button type="button" id="closeCiteModalBtn">Close (Esc)</button>
+      </div>
+      <div id="citeModalBody" style="font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- DUAL REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER (R)  -->
+  <!-- ===================================================== -->
+  <div class="drawer-backdrop" id="refDrawer" role="dialog" aria-modal="true" aria-label="Reference Handbook and Symbol Glossary">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0; font-size:1.12rem;">Reference &amp; Symbol Drawer</h2>
+        <button type="button" id="closeDrawerBtn">Close (Esc)</button>
+      </div>
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab-btn btn-active" data-tab="defs" style="flex:1;">Definitions &amp; Theorems</button>
+        <button type="button" class="drawer-tab-btn" data-tab="syms" style="flex:1;">Global Symbol Glossary</button>
+      </div>
+      <input type="search" id="drawerSearch" class="drawer-search" placeholder="Filter definitions, theorems, or symbols...">
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "compendium_linalg5172_ch08_state";
+      const THEME_KEY = "compendium_linalg5172_theme";
+      const TOTAL_ITEMS = 7;
+
+      const REFERENCES = {
+        "def-2-1": { title: "Definition 2.1 &mdash; Cartesian Product (Ch. 2, p. 2)", body: "A &times; B := {(a, b) &mid; a &isin; A, b &isin; B}." },
+        "def-5-1": { title: "Definition 5.1 &mdash; K-Vector Space (Ch. 5, p. 5)", body: "A set V with + and &middot; satisfying axioms (V1)&ndash;(V7)." },
+        "def-5-6": { title: "Definition 5.6 &mdash; Linear Combination &amp; span(S) (Ch. 5, p. 6)", body: "span(S) is the set of all finite linear combinations &sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub> with &lambda;<sub>i</sub> &isin; K and v<sub>i</sub> &isin; S." },
+        "def-5-8": { title: "Definition 5.8 &mdash; Generating System (Ch. 5, p. 6)", body: "S &sube; V is a generating system of V if span(S) = V." },
+        "def-6-1": { title: "Definition 6.1 &mdash; Linearly Independent (Ch. 6, p. 6)", body: "S &sube; V is linearly independent if &sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub> = 0 (with v<sub>i</sub> &isin; S distinct) &rArr; &lambda;<sub>i</sub> = 0 for all i." },
+        "def-6-3": { title: "Definition 6.3 &mdash; Basis of V (Ch. 6, p. 7)", body: "S &sube; V is a basis of V if span(S) = V and S is linearly independent." },
+        "def-8-1": { title: "Definition 8.1 &mdash; Mapping, Family, Sequence, Operation, Image &amp; Restriction (Ch. 8, p. 8)", body: "f : X &rarr; Y assigns to each x &isin; X exactly one y &isin; Y, denoted f(x) := y. A map x : I &rarr; X is a family (x<sub>i</sub>)<sub>i &isin; I</sub> (a sequence if I = &Nopf;). * : X &times; X &rarr; X is an operation. im(f) := {f(x) &mid; x &isin; X} &sube; Y; for A &sube; X, f(A) := {f(a) &mid; a &isin; A} and f|<sub>A</sub> : A &rarr; Y, (f|<sub>A</sub>)(a) := f(a)." },
+        "def-8-2": { title: "Definition 8.2 &mdash; Injective, Surjective, Bijective (Ch. 8, p. 8)", body: "f : X &rarr; Y is <strong>injective</strong> if &forall;x, x' &isin; X: f(x) = f(x') &rArr; x = x'; <strong>surjective</strong> if &forall;y &isin; Y &exist;x &isin; X: f(x) = y; <strong>bijective</strong> if injective and surjective." },
+        "rem-8-3": { title: "Remark 8.3 &mdash; Linear Combination Mapping &gamma; : K<sup>(I)</sup> &rarr; V (Ch. 8, p. 9)", body: "For a family (v<sub>i</sub>)<sub>i &isin; I</sub> in V, &gamma; : K<sup>(I)</sup> &rarr; V sends (&lambda;<sub>i</sub>)<sub>i &isin; I</sub> &mapsto; &sum;<sub>i &isin; I</sub> &lambda;<sub>i</sub> v<sub>i</sub>. Then im(&gamma;) = span(S) with S := {v<sub>i</sub> &mid; i &isin; I}. When v<sub>i</sub> &ne; v<sub>i'</sub> for i &ne; i', S is linearly independent / generating / basis iff &gamma; is injective / surjective / bijective." },
+        "def-8-4": { title: "Definition 8.4 &mdash; Composition &amp; Identity Map (Ch. 8, p. 9)", body: "For f : X &rarr; Y and g : Y &rarr; Z, g &compfn; f : X &rarr; Z is defined by (g &compfn; f)(x) := g(f(x)). The identity map is \mathrm{id}_X : X &rarr; X, x &mapsto; x." },
+        "lem-8-5": { title: "Lemma 8.5 &mdash; Identity &amp; Associativity Laws (Ch. 8, p. 9)", body: "For f : X &rarr; Y, g : Y &rarr; Z, h : Z &rarr; W: \mathrm{id}_Y &compfn; f = f = f &compfn; \mathrm{id}_X, and (h &compfn; g) &compfn; f = h &compfn; (g &compfn; f)." },
+        "def-8-6": { title: "Definition 8.6 &mdash; Invertible Mapping &amp; Inverse Map (Ch. 8, p. 9)", body: "f : X &rarr; Y is invertible if g &compfn; f = \mathrm{id}_X and f &compfn; g = \mathrm{id}_Y for some map g : Y &rarr; X (which is then unique and denoted f<sup>&minus;1</sup> := g)." },
+        "prop-8-7": { title: "Proposition 8.7 &mdash; Invertible &hArr; Bijective (Ch. 8, p. 9)", body: "A mapping f : X &rarr; Y is invertible precisely if it is bijective." }
+      };
+
+      const SYMBOLS = [
+        { sym: "f : X &rarr; Y", name: "Mapping ('f from X to Y')", type: "Function from domain X to codomain Y", desc: "Assigns to each x ∈ X a unique output f(x) ∈ Y." },
+        { sym: "(x_i)_{i &isin; I}", name: "Indexed family", type: "Mapping I &rarr; X", desc: "Assigns x_i := x(i) ∈ X to each index i ∈ I (sequence when I = ℕ)." },
+        { sym: "\operatorname{im}(f)", name: "Image of f", type: "Subset of codomain Y", desc: "{f(x) | x ∈ X} = f(X); equals Y iff f is surjective." },
+        { sym: "f|_A", name: "Restriction of f to A &sube; X", type: "Mapping A &rarr; Y", desc: "Defined by (f|_A)(a) := f(a) for all a ∈ A." },
+        { sym: "K^{(I)}", name: "Finitely supported scalar families", type: "K-vector space", desc: "All families (λ_i)_{i ∈ I} in K with λ_i ≠ 0 for only finitely many i ∈ I." },
+        { sym: "&gamma; : K^{(I)} &rarr; V", name: "Linear combination mapping", type: "Linear mapping", desc: "Sends (λ_i)_{i ∈ I} ↦ ∑_{i ∈ I} λ_i v_i." },
+        { sym: "g &compfn; f", name: "Composition ('g after f')", type: "Mapping X &rarr; Z", desc: "Defined by (g ∘ f)(x) := g(f(x)) for f : X → Y and g : Y → Z." },
+        { sym: "\mathrm{id}_X", name: "Identity map on X", type: "Bijective mapping X &rarr; X", desc: "Sends x ↦ x for all x ∈ X." },
+        { sym: "f^{-1}", name: "Inverse map ('f inverse')", type: "Bijective mapping Y &rarr; X", desc: "Unique map satisfying f⁻¹ ∘ f = id_X and f ∘ f⁻¹ = id_Y (exists iff f is bijective)." }
+      ];
+
+      // ---- Persistence (Mastery + Theme) ----
+      let chapterState = { mastery: {}, totalItems: TOTAL_ITEMS };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.mastery) chapterState = parsed;
+        }
+      } catch (e) {}
+
+      function saveState() {
+        chapterState.totalItems = TOTAL_ITEMS;
+        chapterState.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chapterState)); } catch (e) {}
+        updateMasterySummary();
+      }
+
+      function updateMasterySummary() {
+        let mastered = 0, fuzzy = 0, redrill = 0;
+        Object.values(chapterState.mastery).forEach(v => {
+          if (v === "mastered") mastered++;
+          else if (v === "fuzzy") fuzzy++;
+          else if (v === "redrill") redrill++;
+        });
+        document.getElementById("sumMastered").textContent = "Mastered: " + mastered + "/" + TOTAL_ITEMS;
+        document.getElementById("sumFuzzy").textContent = "Fuzzy: " + fuzzy;
+        document.getElementById("sumRedrill").textContent = "Re-drill: " + redrill;
+      }
+
+      const MASTERY_CYCLE = ["unrated", "mastered", "fuzzy", "redrill"];
+      const MASTERY_LABELS = { unrated: "Unrated", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+      document.querySelectorAll(".concept-card").forEach(card => {
+        const itemId = card.getAttribute("data-item-id");
+        const btn = card.querySelector(".mastery-btn");
+        const saved = chapterState.mastery[itemId] || "unrated";
+        btn.setAttribute("data-state", saved);
+        btn.textContent = MASTERY_LABELS[saved];
+
+        btn.addEventListener("click", () => {
+          const cur = btn.getAttribute("data-state");
+          const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
+          btn.setAttribute("data-state", next);
+          btn.textContent = MASTERY_LABELS[next];
+          if (next === "unrated") delete chapterState.mastery[itemId];
+          else chapterState.mastery[itemId] = next;
+          saveState();
+        });
+
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".concept-card").forEach(c => c.classList.remove("active-card"));
+          card.classList.add("active-card");
+        });
+      });
+      updateMasterySummary();
+
+      // ---- Theme ----
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("themeToggleBtn").textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+      let initTheme = "light";
+      try { initTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+      applyTheme(initTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // ---- Exam-Priority Filter ----
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          const f = btn.getAttribute("data-filter");
+          document.querySelectorAll(".concept-card").forEach(card => {
+            const tags = (card.getAttribute("data-tags") || "").split(/\s+/);
+            card.classList.toggle("dimmed", f !== "all" && !tags.includes(f));
+          });
+        });
+      });
+
+      // ---- Quiz Mode / Study Mode ----
+      const modeBtn = document.getElementById("modeToggleBtn");
+      function setQuizMode(isQuiz) {
+        document.body.classList.toggle("quiz-mode", isQuiz);
+        modeBtn.textContent = isQuiz ? "Mode: Quiz (ON)" : "Mode: Study (All Shown)";
+        modeBtn.classList.toggle("btn-accent", isQuiz);
+      }
+      setQuizMode(true);
+      modeBtn.addEventListener("click", () => setQuizMode(!document.body.classList.contains("quiz-mode")));
+
+      // ---- Proof Strategy & Step Controls ----
+      document.querySelectorAll(".reveal-strategy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ans = btn.closest(".strategy-box").querySelector(".strategy-answer");
+          const isOpen = ans.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Strategy" : "Reveal Strategy";
+        });
+      });
+
+      document.querySelectorAll(".hint-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          btn.closest(".step-item").querySelector(".step-hint").classList.toggle("open");
+        });
+      });
+
+      document.querySelectorAll(".reveal-step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const body = btn.closest(".step-item").querySelector(".step-body");
+          const isOpen = body.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Step" : "Reveal Step";
+        });
+      });
+
+      document.getElementById("revealAllBtn").addEventListener("click", () => {
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.add("revealed"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Hide Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Hide Step"; });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        setQuizMode(true);
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.remove("revealed"));
+        document.querySelectorAll(".step-hint").forEach(el => el.classList.remove("open"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Reveal Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Reveal Step"; });
+        document.querySelectorAll(".sanity-feedback").forEach(fb => { fb.className = "sanity-feedback"; fb.textContent = ""; });
+        document.querySelectorAll(".drill-result").forEach(r => { r.textContent = ""; });
+      });
+
+      // ---- Notation Decoders ----
+      let allDecodersOpen = false;
+      function setDecoder(btn, open) {
+        btn.nextElementSibling.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", String(open));
+        const sm = btn.querySelector("small");
+        if (sm) sm.textContent = open ? "Click to collapse" : "Click to expand";
+      }
+
+      document.querySelectorAll(".decoder-toggle").forEach(btn => {
+        btn.addEventListener("click", () => setDecoder(btn, !btn.nextElementSibling.classList.contains("open")));
+      });
+
+      function toggleAllDecoders() {
+        allDecodersOpen = !allDecodersOpen;
+        document.querySelectorAll(".decoder-toggle").forEach(btn => setDecoder(btn, allDecodersOpen));
+        document.getElementById("toggleAllDecodersBtn").textContent =
+          allDecodersOpen ? "Collapse All Decoders (N)" : "Expand All Decoders (N)";
+      }
+      document.getElementById("toggleAllDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+      // ---- 1-Minute Sanity Checks ----
+      document.querySelectorAll(".sanity-choice").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const box = btn.closest(".sanity-box");
+          const fb = box.querySelector(".sanity-feedback");
+          const isOk = btn.getAttribute("data-choice") === box.getAttribute("data-correct");
+          fb.className = "sanity-feedback " + (isOk ? "ok" : "bad");
+          fb.textContent = isOk ? fb.getAttribute("data-ok") : fb.getAttribute("data-bad");
+        });
+      });
+
+      // ---- Lab Drills ----
+      document.querySelectorAll(".drill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const res = btn.closest(".drill-item").querySelector(".drill-result");
+          res.style.color = btn.getAttribute("data-ok") === "true" ? "var(--ok)" : "var(--danger)";
+          res.textContent = btn.getAttribute("data-msg");
+        });
+      });
+
+      // ---- Interactive Finite Mapping Analyzer ----
+      function updateMapLab() {
+        const y1 = document.getElementById("map1").value;
+        const y2 = document.getElementById("map2").value;
+        const y3 = document.getElementById("map3").value;
+        const vals = [y1, y2, y3];
+        const distinct = Array.from(new Set(vals));
+        const isInj = distinct.length === 3;
+        const isSurj = distinct.length === 3;
+        const isBij = isInj && isSurj;
+
+        const out = document.getElementById("mapLabOutput");
+        let invHtml = "";
+        if (isBij) {
+          const invMap = {};
+          invMap[y1] = 1;
+          invMap[y2] = 2;
+          invMap[y3] = 3;
+          invHtml =
+            "<br><strong style='color:var(--ok);'>Invertible (Prop. 8.7):</strong> " +
+            "<var class='math'>f<sup>&minus;1</sup>(a) = " + invMap["a"] +
+            ", f<sup>&minus;1</sup>(b) = " + invMap["b"] +
+            ", f<sup>&minus;1</sup>(c) = " + invMap["c"] + "</var>.";
+        } else {
+          const missed = ["a", "b", "c"].filter(k => !distinct.includes(k));
+          invHtml =
+            "<br><strong style='color:var(--danger);'>Not Invertible:</strong> Output collision(s) break injectivity, and <var class='math'>{" +
+            missed.join(", ") + "}</var> in <var class='math'>Y</var> has no preimage (breaking surjectivity).";
+        }
+
+        out.innerHTML =
+          "<strong>Image:</strong> <var class='math'>\operatorname{im}(f) = {" + distinct.join(", ") + "}</var> &middot; " +
+          "<strong>Injective:</strong> " + (isInj ? "YES" : "NO") + " &middot; " +
+          "<strong>Surjective:</strong> " + (isSurj ? "YES" : "NO") + " &middot; " +
+          "<strong>Bijective:</strong> " + (isBij ? "YES" : "NO") +
+          invHtml;
+      }
+
+      ["map1", "map2", "map3"].forEach(id => {
+        document.getElementById(id).addEventListener("change", updateMapLab);
+      });
+      updateMapLab();
+
+      // ---- Citation Modal ----
+      const citeModal = document.getElementById("citeModal");
+      function openCiteModal(refId) {
+        const ref = REFERENCES[refId];
+        if (!ref) return;
+        document.getElementById("citeModalTitle").innerHTML = ref.title;
+        document.getElementById("citeModalBody").innerHTML = ref.body;
+        citeModal.classList.add("open");
+      }
+      function closeCiteModal() { citeModal.classList.remove("open"); }
+
+      document.addEventListener("click", e => {
+        const badge = e.target.closest(".cite-badge");
+        if (badge) {
+          e.stopPropagation();
+          openCiteModal(badge.getAttribute("data-ref"));
+        }
+      });
+      document.getElementById("closeCiteModalBtn").addEventListener("click", closeCiteModal);
+      citeModal.addEventListener("click", e => { if (e.target === citeModal) closeCiteModal(); });
+
+      // ---- Dual Reference Drawer (R) ----
+      const refDrawer = document.getElementById("refDrawer");
+      const drawerSearch = document.getElementById("drawerSearch");
+      const drawerContent = document.getElementById("drawerContent");
+      let activeDrawerTab = "defs";
+
+      function renderDrawer() {
+        const q = (drawerSearch.value || "").trim().toLowerCase();
+        drawerContent.innerHTML = "";
+        if (activeDrawerTab === "defs") {
+          Object.values(REFERENCES).forEach(r => {
+            const plain = (r.title + " " + r.body).replace(/<[^>]+>/g, "").toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML = "<strong>" + r.title + "</strong><div>" + r.body + "</div>";
+            drawerContent.appendChild(div);
+          });
+        } else {
+          SYMBOLS.forEach(s => {
+            const plain = (s.sym + " " + s.name + " " + s.type + " " + s.desc).toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML =
+              "<strong><var class='math' style='font-size:1.15em;margin-right:6px;'>" + s.sym + "</var> " + s.name + "</strong>" +
+              "<small style='color:var(--muted);display:block;margin-bottom:3px;'>Type: " + s.type + "</small>" +
+              "<div>" + s.desc + "</div>";
+            drawerContent.appendChild(div);
+          });
+        }
+        if (!drawerContent.children.length) {
+          drawerContent.innerHTML = "<p style='color:var(--muted);font-size:0.9rem;'>No matching entries found.</p>";
+        }
+      }
+
+      function toggleDrawer(forceOpen) {
+        const willOpen = typeof forceOpen === "boolean" ? forceOpen : !refDrawer.classList.contains("open");
+        refDrawer.classList.toggle("open", willOpen);
+        if (willOpen) {
+          renderDrawer();
+          drawerSearch.focus();
+        }
+      }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", () => toggleDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+      refDrawer.addEventListener("click", e => { if (e.target === refDrawer) toggleDrawer(false); });
+      drawerSearch.addEventListener("input", renderDrawer);
+
+      document.querySelectorAll(".drawer-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".drawer-tab-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          activeDrawerTab = btn.getAttribute("data-tab");
+          renderDrawer();
+        });
+      });
+
+      // ---- Keyboard Shortcuts (Left/Right, H, R, N, Esc) ----
+      function getActiveProofSection() {
+        const activeCard = document.querySelector(".concept-card.active-card .proof-section");
+        if (activeCard) return activeCard;
+        return document.querySelector(".proof-section");
+      }
+
+      function stepActiveProof(direction) {
+        const proof = getActiveProofSection();
+        if (!proof) return;
+        const targets = Array.from(proof.querySelectorAll(".quiz-hidden"));
+        if (direction > 0) {
+          const next = targets.find(el => !el.classList.contains("revealed"));
+          if (next) {
+            next.classList.add("revealed");
+            const btn = next.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Hide Strategy" : "Hide Step";
+            next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        } else {
+          const revealed = targets.filter(el => el.classList.contains("revealed"));
+          const last = revealed[revealed.length - 1];
+          if (last) {
+            last.classList.remove("revealed");
+            const btn = last.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Reveal Strategy" : "Reveal Step";
+          }
+        }
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) {
+          if (e.key === "Escape") {
+            closeCiteModal();
+            toggleDrawer(false);
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          closeCiteModal();
+          toggleDrawer(false);
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          toggleDrawer();
+        } else if (e.key === "n" || e.key === "N") {
+          e.preventDefault();
+          toggleAllDecoders();
+        } else if (e.key === "h" || e.key === "H" || e.key === "ArrowRight") {
+          stepActiveProof(1);
+        } else if (e.key === "ArrowLeft") {
+          stepActiveProof(-1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
