@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch 03: Random Variables &amp; Discrete Distributions — Introduction to Stochastics</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --border: #dce2ee;
+      --text: #182030;
+      --muted: #556178;
+      --accent: #2557d6;
+      --accent-soft: #e8effe;
+      --core: #b42318;
+      --core-bg: #fef0ee;
+      --proof: #6938ef;
+      --proof-bg: #f3eeff;
+      --support: #067647;
+      --support-bg: #ecfdf3;
+      --warn: #b54708;
+      --warn-bg: #fffaeb;
+      --mastered: #0e9f6e;
+      --fuzzy: #d97706;
+      --redrill: #e02424;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f131c;
+      --surface: #171d2a;
+      --surface-alt: #1f2738;
+      --border: #2c364d;
+      --text: #e9eef8;
+      --muted: #9aa7c2;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2c4f;
+      --core: #fda29b;
+      --core-bg: #3b191a;
+      --proof: #c4b5fd;
+      --proof-bg: #291e47;
+      --support: #6ce9a6;
+      --support-bg: #133126;
+      --warn: #fec84b;
+      --warn-bg: #382812;
+      --mastered: #31c48d;
+      --fuzzy: #fbbf24;
+      --redrill: #f98080;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-shell {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 16px 14px 56px;
+    }
+
+    /* Static (Non-Sticky) Navigation & Header */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .top-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0 0 4px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3vw, 1.92rem);
+      line-height: 1.22;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .toc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      min-height: 44px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-primary, .btn.active-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover, .btn.active-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      filter: brightness(1.08);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .progress-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .seg-mastered { background: var(--mastered); height: 100%; transition: width 0.25s; }
+    .seg-fuzzy { background: var(--fuzzy); height: 100%; transition: width 0.25s; }
+    .seg-redrill { background: var(--redrill); height: 100%; transition: width 0.25s; }
+
+    /* Section Divider Banner */
+    .sec-banner {
+      margin: 26px 0 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border-left: 5px solid var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-banner h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      color: var(--accent);
+    }
+
+    .sec-banner small {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Tags & Citations */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .tag-core { background: var(--core-bg); color: var(--core); border-color: var(--core); }
+    .tag-proof { background: var(--proof-bg); color: var(--proof); border-color: var(--proof); }
+    .tag-support { background: var(--support-bg); color: var(--support); border-color: var(--support); }
+
+    .cite-badge {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      margin: 0 2px;
+      vertical-align: baseline;
+    }
+
+    .cite-badge:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+
+    .concept-card.dimmed { opacity: 0.3; }
+    .concept-card.focused-card { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-id {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card-header h3 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .mastery-group {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .m-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 6px 10px;
+      min-height: 36px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .m-btn[data-state="mastered"].active { background: var(--mastered); color: #ffffff; border-color: var(--mastered); }
+    .m-btn[data-state="fuzzy"].active { background: var(--fuzzy); color: #182030; border-color: var(--fuzzy); }
+    .m-btn[data-state="redrill"].active { background: var(--redrill); color: #ffffff; border-color: var(--redrill); }
+
+    /* Formal Statement */
+    .formal-box {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .formal-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .math-display {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 11px;
+      margin: 8px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-math);
+      font-size: 1.03rem;
+      white-space: nowrap;
+    }
+
+    .math-inline {
+      font-family: var(--font-math);
+      font-size: 1.03em;
+    }
+
+    .errata-note {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+
+    .bridged-note {
+      background: var(--proof-bg);
+      border: 1px solid var(--proof);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-top: 8px;
+      font-size: 0.86rem;
+    }
+
+    /* Notation Decoder */
+    .decoder-wrap { margin-bottom: 14px; }
+
+    .decoder-panel {
+      display: none;
+      margin-top: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .decoder-panel.open { display: block; }
+
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .decoder-cell {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .decoder-cell h4 {
+      margin: 0 0 5px;
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .decoder-cell.warn-cell {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+    }
+
+    .decoder-cell.warn-cell h4 { color: var(--warn); }
+
+    /* Sub-boxes */
+    .block-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sub-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      font-size: 0.9rem;
+    }
+
+    .sub-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .breaks-box {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+    }
+
+    .breaks-box h4 { color: var(--warn); }
+
+    /* Interactive Proof Box */
+    .proof-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+      margin-bottom: 14px;
+    }
+
+    .proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proof-top h4 {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .strategy-box {
+      background: var(--surface);
+      border: 1px dashed var(--proof);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.89rem;
+    }
+
+    .strategy-answer {
+      display: none;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .strategy-box.revealed .strategy-answer,
+    body.study-mode .strategy-answer {
+      display: block;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+    }
+
+    .step-prompt { font-size: 0.89rem; font-weight: 600; margin-bottom: 5px; }
+    .step-hint { font-size: 0.84rem; color: var(--muted); margin-bottom: 8px; }
+
+    .step-reveal {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .step-item.revealed .step-reveal,
+    body.study-mode .step-reveal {
+      display: block;
+    }
+
+    /* Sanity Check */
+    .sanity-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+    }
+
+    .sanity-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--support);
+    }
+
+    .sanity-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sanity-feedback {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .sanity-feedback.ok { display: block; background: var(--support-bg); color: var(--support); border: 1px solid var(--support); }
+    .sanity-feedback.no { display: block; background: var(--core-bg); color: var(--core); border: 1px solid var(--core); }
+
+    /* Interactive Sandboxes */
+    .sandbox-card {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin: 14px 0 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sandbox-card h4 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      color: var(--accent);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 10px 0 12px;
+    }
+
+    .slider-group {
+      flex: 1 1 180px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.87rem;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      margin-top: 6px;
+      accent-color: var(--accent);
+    }
+
+    .scroll-x {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      margin: 8px 0;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: var(--surface-alt); font-weight: 700; }
+
+    .cell-joint { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
+    .cell-marg { color: var(--core); font-weight: 700; background: var(--core-bg); }
+
+    /* Modals */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 19, 28, 0.62);
+      z-index: 100;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 14px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .muted { color: var(--muted); }
+    .footer-note { text-align: center; font-size: 0.84rem; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- TOP NAVIGATION (NON-STICKY) -->
+    <nav class="chapter-nav" aria-label="Chapter navigation top">
+      <a class="btn" href="ch02-independence-conditioning-products.html">&larr; Prev: Sec 2 Independence &amp; Bayes</a>
+      <a class="btn" href="index.html">Course Hub</a>
+      <a class="btn btn-primary" href="ch04-expectation-variance.html">Next: Sec 4 Expectation &amp; Variance &rarr;</a>
+    </nav>
+
+    <!-- STATIC (NON-STICKY) TOP BAR -->
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <div>
+          <p class="kicker">Chapter I: Discrete Probability Theory &bull; Section 3 (pp. 42–55)</p>
+          <h1>3. Random Variables and Discrete Distributions</h1>
+          <p class="subtitle">
+            Complete active-learning compendium covering Random Variables, Pre-Images, Pushforward Distributions, Joint &amp; Marginal Distributions, Independent RVs, Conditional Distributions, Blocking Lemma, Uniform/Bernoulli/Binomial/Geometric/Poisson Distributions, and the Poisson Limit Theorem. Unless stated otherwise, <var class="math-inline">(&Omega;, &#8473;)</var> denotes a discrete probability space.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="openDrawerBtn">Reference &amp; Glossary <kbd>R</kbd></button>
+          <button type="button" class="btn" id="themeToggleBtn">Dark Mode <kbd>T</kbd></button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="btn active-btn" id="modeToggleBtn">Mode: Quiz (Active)</button>
+        <button type="button" class="btn" id="revealAllBtn">Reveal All</button>
+        <button type="button" class="btn" id="resetAllBtn">Reset Steps</button>
+        <button type="button" class="btn" id="toggleDecodersBtn">Expand All Notation <kbd>N</kbd></button>
+        <button type="button" class="btn active-btn" data-priority="all">All (15)</button>
+        <button type="button" class="btn" data-priority="core">Core Exam</button>
+        <button type="button" class="btn" data-priority="proof">Proof-Heavy</button>
+        <button type="button" class="btn" data-priority="support">Supporting</button>
+      </div>
+
+      <div class="toc-pills" aria-label="Jump to subsection">
+        <a class="btn btn-sm" href="#sec-3-1">3.1 RVs &amp; Distributions</a>
+        <a class="btn btn-sm" href="#sec-3-2">3.2 Joint &amp; Independent RVs</a>
+        <a class="btn btn-sm" href="#sec-3-3">3.3 Conditional Dist.</a>
+        <a class="btn btn-sm" href="#sec-3-4">3.4 Functions &amp; Blocking</a>
+        <a class="btn btn-sm" href="#sec-3-5">3.5 Key Distributions &amp; Poisson Limit</a>
+      </div>
+
+      <div class="progress-strip">
+        <div id="progressText">Mastered: 0/15 &bull; Fuzzy: 0 &bull; Re-drill: 0</div>
+        <div>Shortcuts: <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> Card &bull; <kbd>H</kbd> Next Step &bull; <kbd>N</kbd> Notation &bull; <kbd>R</kbd> Reference</div>
+      </div>
+      <div class="progress-track" style="margin-top:6px;">
+        <div class="seg-mastered" id="barMastered" style="width:0%"></div>
+        <div class="seg-fuzzy" id="barFuzzy" style="width:0%"></div>
+        <div class="seg-redrill" id="barRedrill" style="width:0%"></div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3.1 -->
+    <!-- ========================================================= -->
+    <div class="sec-banner" id="sec-3-1">
+      <h2>3.1 Random Variables and their Distributions</h2>
+      <small>pp. 42–45 &bull; Ex. 3.1 – Ex. 3.7</small>
+    </div>
+
+    <div class="sub-box" style="margin-bottom:16px;">
+      <strong>Motivation (p. 42):</strong> Random Variables (RVs) are <strong>functions</strong> that derive new values from results of random experiments. As such, they are a core tool to formulate and solve questions in stochastics.
+    </div>
+
+    <!-- CARD 1: Ex 3.1, Def 3.2 & Remark -->
+    <article class="concept-card" id="card-c1" data-id="c1" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Ex. 3.1 &bull; Def. 3.2 &bull; Remark</div>
+          <h3>Random Variables, Outcome Spaces &amp; Event Shorthand</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c1">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, pp. 42–43)</div>
+        <p style="margin:0 0 6px;"><strong>Definition 3.2.</strong> Let <var class="math-inline">(&Omega;, &#8473;)</var> be a discrete probability space (<button type="button" class="cite-badge" data-ref="def1_10">Def. 1.10</button>) and <var class="math-inline">&Omega;&prime; &ne; &empty;</var> be a (finite or countably infinite) <strong>outcome space</strong>. A mapping <var class="math-inline">X : &Omega; &rarr; &Omega;&prime;</var> is called a <strong>random variable (RV)</strong> with values in <var class="math-inline">&Omega;&prime;</var>.</p>
+        <ul style="margin:4px 0 8px 20px; padding:0;">
+          <li>If <var class="math-inline">&Omega;&prime; &sube; &#8477;</var>, <var class="math-inline">X</var> is called <strong>real-valued</strong>.</li>
+          <li>If <var class="math-inline">&Omega;&prime; &sube; &#8477;<sup>d</sup></var>, <var class="math-inline">X</var> is a <strong><var class="math-inline">d</var>-dimensional RV</strong> (or equivalently a <strong>random vector</strong>).</li>
+        </ul>
+        <p style="margin:0 0 6px;"><strong>Remark (p. 43):</strong> RVs need be neither injective (see Ex. 3.1.1) nor surjective (<var class="math-inline">X(&Omega;) &subneq; &Omega;&prime;</var> is allowed). For notational convenience, for <var class="math-inline">x &in; &Omega;&prime;</var> and <var class="math-inline">A&prime; &sube; &Omega;&prime;</var>, we write:</p>
+        <div class="math-display">{X = x} := {&omega; &in; &Omega; : X(&omega;) = x} &sube; &Omega; , &nbsp;&nbsp;&nbsp; {X &in; A&prime;} := {&omega; &in; &Omega; : X(&omega;) &in; A&prime;} &sube; &Omega;</div>
+        <div class="errata-note"><strong>Script Typo Flag (p. 43, Remark):</strong> The manuscript prints <code>for &omega; &in; &Omega;&prime;</code> after <code>{X = x}</code> and in the next line (<code>preimage of &omega; &in; &Omega;&prime;</code>); clearly both refer to <code>x &in; &Omega;&prime;</code>!</div>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">X : &Omega; &rarr; &Omega;&prime;</var>&rdquo;: capital X maps Omega to Omega-prime. &ldquo;<var class="math-inline">{X = x}</var>&rdquo;: the event that X equals x (curly braces indicate it is a <em>subset of <var class="math-inline">&Omega;</var></em>!).
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">X</var> is a <strong>deterministic function</strong>, NOT a mysterious &ldquo;random number.&rdquo; All randomness lives in which <var class="math-inline">&omega; &in; &Omega;</var> nature draws; <var class="math-inline">X</var> then deterministically reads off a numerical summary <var class="math-inline">X(&omega;)</var>.
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              In discrete probability, ANY function out of <var class="math-inline">&Omega;</var> into a countable target <var class="math-inline">&Omega;&prime;</var> is a valid RV (no measurability restriction yet because the domain &sigma;-algebra is the full power set <var class="math-inline">P(&Omega;)</var>). The shorthand <var class="math-inline">{X = x}</var> collects all original outcomes <var class="math-inline">&omega;</var> that produce readout <var class="math-inline">x</var>.
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>Capital <var class="math-inline">X</var> vs. lowercase <var class="math-inline">x</var>:</strong> <var class="math-inline">X</var> is a <em>function</em> <var class="math-inline">&Omega; &rarr; &Omega;&prime;</var>; <var class="math-inline">x</var> is a fixed <em>value</em> in <var class="math-inline">&Omega;&prime;</var>. Also, <var class="math-inline">{X = x}</var> lives inside <var class="math-inline">&Omega;</var> (the <em>domain</em>), NOT inside <var class="math-inline">&Omega;&prime;</var>!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block-grid">
+        <div class="sub-box">
+          <h4>Example 3.1 (pp. 42–43)</h4>
+          <strong>1. Throwing a die twice:</strong> <var class="math-inline">&Omega; = {1,&hellip;,6}<sup>2</sup></var>, <var class="math-inline">&omega; = (a<sub>1</sub>, a<sub>2</sub>)</var>.<br />
+          &bull; Sum RV: <var class="math-inline">X(a<sub>1</sub>, a<sub>2</sub>) = a<sub>1</sub> + a<sub>2</sub></var>. Then <var class="math-inline">{X = 4} = {(1,3), (2,2), (3,1)}</var>; for <var class="math-inline">A&prime; = {3, 4}</var>, <var class="math-inline">{X &in; A&prime;} = {(1,2),(2,1),(1,3),(2,2),(3,1)}</var>.<br />
+          &bull; Max RV: <var class="math-inline">X(a<sub>1</sub>, a<sub>2</sub>) = max{a<sub>1</sub>, a<sub>2</sub>}</var>.<br />
+          <strong>2. Tossing a coin <var class="math-inline">n</var> times:</strong> <var class="math-inline">&Omega; = {0, 1}<sup>n</sup></var> (1=H, 0=T). Success-count RV <var class="math-inline">X(a<sub>1</sub>,&hellip;,a<sub>n</sub>) = &sum;<sub>i=1</sub><sup>n</sup> a<sub>i</sub></var>; <var class="math-inline">{X = k} = {(a<sub>1</sub>,&hellip;,a<sub>n</sub>) &in; &Omega; : &sum;<sub>i=1</sub><sup>n</sup> a<sub>i</sub> = k}</var>.
+        </div>
+        <div class="sub-box">
+          <h4>Plain-English Intuition</h4>
+          Think of <var class="math-inline">X</var> as a &ldquo;sensor&rdquo; or &ldquo;readout dial&rdquo; attached to a random experiment. Many different detailed outcomes <var class="math-inline">&omega;</var> (like <var class="math-inline">(1,3), (2,2), (3,1)</var>) can trigger the exact same dial reading <var class="math-inline">4</var>.
+        </div>
+      </div>
+
+      <div class="sanity-box" data-answer="omega">
+        <h4>1-Minute Sanity Check</h4>
+        <p style="margin:0;">For <var class="math-inline">X : &Omega; &rarr; &Omega;&prime;</var> and <var class="math-inline">A&prime; &sube; &Omega;&prime;</var>, which space is the event <var class="math-inline">{X &in; A&prime;}</var> a subset of?</p>
+        <div class="sanity-options">
+          <button type="button" class="btn btn-sm sanity-choice" data-val="omega">Subset of &Omega; (the original sample space)</button>
+          <button type="button" class="btn btn-sm sanity-choice" data-val="omegap">Subset of &Omega;&prime; (the outcome space)</button>
+        </div>
+        <div class="sanity-feedback"></div>
+        <div class="sanity-explain" hidden><strong>Correct: Subset of <var class="math-inline">&Omega;</var>!</strong> By definition, <var class="math-inline">{X &in; A&prime;} = {&omega; &in; &Omega; : X(&omega;) &in; A&prime;} &sube; &Omega;</var>, which is why we can apply <var class="math-inline">&#8473;</var> directly to it!</div>
+      </div>
+    </article>
+
+    <!-- CARD 2: Def 3.3 & Thm 3.4 -->
+    <article class="concept-card" id="card-c2" data-id="c2" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 3.3 &bull; Thm. 3.4</div>
+          <h3>Pre-Image Map <var class="math-inline">X<sup>&minus;1</sup></var> &amp; Set-Operation Exchangeability</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c2">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statements (Verbatim + Complete, pp. 43–44)</div>
+        <p style="margin:0 0 6px;"><strong>Definition 3.3.</strong> With power sets <var class="math-inline">P(&Omega;), P(&Omega;&prime;)</var>, define the <strong>pre-image map</strong> <var class="math-inline">X<sup>&minus;1</sup> : P(&Omega;&prime;) &rarr; P(&Omega;)</var> by:</p>
+        <div class="math-display">A&prime; &mapsto; X<sup>&minus;1</sup>(A&prime;) := {&omega; &in; &Omega; : X(&omega;) &in; A&prime;}</div>
+        <p style="margin:6px 0 4px;"><strong>Theorem 3.4 (Exchangeability with all set operations; proof left as exercise).</strong> For <var class="math-inline">X<sup>&minus;1</sup></var> as in Def. 3.3, any index set <var class="math-inline">I &ne; &empty;</var>, sets <var class="math-inline">(A<sub>i</sub>&prime;)<sub>i&in;I</sub> &sube; P(&Omega;&prime;)</var>, and any <var class="math-inline">A&prime; &sube; &Omega;&prime;</var>:</p>
+        <ol style="margin:4px 0 0 20px; padding:0;">
+          <li><var class="math-inline">X<sup>&minus;1</sup>(X(&Omega;)) = &Omega;</var> (and consequently <var class="math-inline">X<sup>&minus;1</sup>(&Omega;&prime;) = &Omega;</var>);</li>
+          <li><var class="math-inline">X<sup>&minus;1</sup>(&bigcup;<sub>i&in;I</sub> A<sub>i</sub>&prime;) = &bigcup;<sub>i&in;I</sub> X<sup>&minus;1</sup>(A<sub>i</sub>&prime;)</var>;</li>
+          <li><var class="math-inline">X<sup>&minus;1</sup>(&bigcap;<sub>i&in;I</sub> A<sub>i</sub>&prime;) = &bigcap;<sub>i&in;I</sub> X<sup>&minus;1</sup>(A<sub>i</sub>&prime;)</var>;</li>
+          <li><var class="math-inline">X<sup>&minus;1</sup>(&Omega;&prime; \ A&prime;) = &Omega; \ X<sup>&minus;1</sup>(A&prime;)</var>, equivalently <var class="math-inline">X<sup>&minus;1</sup>(A&prime;<sup>c</sup>) = (X<sup>&minus;1</sup>(A&prime;))<sup>c</sup></var>.</li>
+        </ol>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">X<sup>&minus;1</sup>(A&prime;)</var>&rdquo;: X-preimage of A-prime. &ldquo;<var class="math-inline">X<sup>&minus;1</sup>(A&prime;<sup>c</sup>) = (X<sup>&minus;1</sup>(A&prime;))<sup>c</sup></var>&rdquo;: the preimage of A-prime complement equals the complement of the preimage of A-prime.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">X<sup>&minus;1</sup></var> is a <strong>set-to-set map</strong> from subsets of <var class="math-inline">&Omega;&prime;</var> back to subsets of <var class="math-inline">&Omega;</var>. It always exists regardless of whether <var class="math-inline">X</var> is invertible!
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Pulling sets backward through <var class="math-inline">X</var> preserves EVERY set operation—unions, intersections, disjointness, and complements—without any distortion.
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>Complement ambiguity!</strong> On the left side of (4), <var class="math-inline">A&prime;<sup>c</sup> = &Omega;&prime; \ A&prime;</var> is taken inside <var class="math-inline">&Omega;&prime;</var>; on the right side, <var class="math-inline">(X<sup>&minus;1</sup>(A&prime;))<sup>c</sup> = &Omega; \ X<sup>&minus;1</sup>(A&prime;)</var> is taken inside <var class="math-inline">&Omega;</var>! Also remember from <button type="button" class="cite-badge" data-ref="prereq2">Prereq 0.2</button> that forward image <var class="math-inline">X(&middot;)</var> does NOT commute with intersections or complements.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>[Bridged Step / Context] Forward Exercise Proof of Thm. 3.4 (Parts 2 &amp; 4)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> How do you verify any preimage set identity in 3 lines?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Take arbitrary <var class="math-inline">&omega; &in; &Omega;</var> and apply a chain of &ldquo;iff&rdquo; (<var class="math-inline">&hArr;</var>) equivalences using <var class="math-inline">&omega; &in; X<sup>&minus;1</sup>(S) &hArr; X(&omega;) &in; S</var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (Part 2 — Unions): Unpack <var class="math-inline">&omega; &in; X<sup>&minus;1</sup>(&bigcup;<sub>i&in;I</sub> A<sub>i</sub>&prime;)</var>.</div>
+          <div class="step-hint">Hint: Use Def. 1.7 (<var class="math-inline">&exist; i &in; I</var>) for membership in a union.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal"><var class="math-inline">&omega; &in; X<sup>&minus;1</sup>(&bigcup;<sub>i&in;I</sub> A<sub>i</sub>&prime;) &hArr; X(&omega;) &in; &bigcup;<sub>i&in;I</sub> A<sub>i</sub>&prime; &hArr; &exist; i &in; I : X(&omega;) &in; A<sub>i</sub>&prime; &hArr; &exist; i &in; I : &omega; &in; X<sup>&minus;1</sup>(A<sub>i</sub>&prime;) &hArr; &omega; &in; &bigcup;<sub>i&in;I</sub> X<sup>&minus;1</sup>(A<sub>i</sub>&prime;)</var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (Part 4 — Complements): Unpack <var class="math-inline">&omega; &in; X<sup>&minus;1</sup>(&Omega;&prime; \ A&prime;)</var>.</div>
+          <div class="step-hint">Hint: Since <var class="math-inline">X(&omega;) &in; &Omega;&prime;</var> always holds, <var class="math-inline">X(&omega;) &in; &Omega;&prime; \ A&prime; &hArr; X(&omega;) &notin; A&prime;</var>.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal"><var class="math-inline">&omega; &in; X<sup>&minus;1</sup>(&Omega;&prime; \ A&prime;) &hArr; X(&omega;) &notin; A&prime; &hArr; &omega; &notin; X<sup>&minus;1</sup>(A&prime;) &hArr; &omega; &in; &Omega; \ X<sup>&minus;1</sup>(A&prime;)</var>. &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 3: Thm 3.5, Def 3.6 & Ex 3.7 -->
+    <article class="concept-card" id="card-c3" data-id="c3" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Thm. 3.5 &bull; Def. 3.6 &bull; Ex. 3.7</div>
+          <h3>Distribution <var class="math-inline">&#8473;<sup>X</sup></var> (Pushforward Measure) of a Random Variable</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c3">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statements (Verbatim + Complete, pp. 44–45)</div>
+        <p style="margin:0 0 6px;"><strong>Theorem 3.5.</strong> Let <var class="math-inline">(&Omega;, &#8473;)</var> be a discrete probability space and <var class="math-inline">X : &Omega; &rarr; &Omega;&prime;</var> be a RV (<button type="button" class="cite-badge" data-ref="def3_2">Def. 3.2</button>). The mapping</p>
+        <div class="math-display">&#8473;<sup>X</sup> : P(&Omega;&prime;) &rarr; &#8477; , &nbsp;&nbsp; A&prime; &mapsto; &#8473;<sup>X</sup>(A&prime;) := &#8473;(X<sup>&minus;1</sup>(A&prime;))</div>
+        <p style="margin:6px 0;">is a probability distribution on <var class="math-inline">&Omega;&prime;</var>, and <var class="math-inline">(&Omega;&prime;, &#8473;<sup>X</sup>)</var> is a probability space.</p>
+        <p style="margin:6px 0;"><strong>Definition 3.6.</strong> <var class="math-inline">&#8473;<sup>X</sup></var> is called the <strong>distribution of <var class="math-inline">X</var> (under <var class="math-inline">&#8473;</var>)</strong>.</p>
+        <p style="margin:6px 0 0;"><strong>Remarks (pp. 44–45):</strong> (1) Often we simply speak of an &ldquo;<var class="math-inline">&Omega;&prime;</var>-valued RV <var class="math-inline">X</var> with distribution <var class="math-inline">&#8473;<sup>X</sup></var>&rdquo; without naming the underlying <var class="math-inline">(&Omega;, &#8473;)</var>. (2) Shorthand: <var class="math-inline">&#8473;(X = x) := &#8473;({X = x}) = &#8473;<sup>X</sup>({x})</var> and <var class="math-inline">&#8473;(X &in; A&prime;) := &#8473;({X &in; A&prime;}) = &#8473;<sup>X</sup>(A&prime;)</var>.</p>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">&#8473;<sup>X</sup>(A&prime;) = &#8473;(X<sup>&minus;1</sup>(A&prime;))</var>&rdquo;: P-upper-X of A-prime equals P of X-preimage of A-prime.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">&#8473;<sup>X</sup></var> is a <strong>new probability measure</strong> living on <var class="math-inline">&Omega;&prime;</var> (the range of <var class="math-inline">X</var>), pushed forward from <var class="math-inline">&#8473;</var> on <var class="math-inline">&Omega;</var>. The superscript <var class="math-inline">X</var> is a label, NOT an exponent!
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              To find the probability that <var class="math-inline">X</var> lands in a target set <var class="math-inline">A&prime;</var>, ask &ldquo;which original outcomes <var class="math-inline">&omega;</var> produce a value inside <var class="math-inline">A&prime;</var>?&rdquo; and measure that set in <var class="math-inline">&Omega;</var> using <var class="math-inline">&#8473;</var>.
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>Two different RVs can share the EXACT same distribution <var class="math-inline">&#8473;<sup>X</sup> = &#8473;<sup>Y</sup></var> without being equal!</strong> For a fair coin <var class="math-inline">&Omega; = {H, T}</var>, <var class="math-inline">X(H)=1, X(T)=0</var> and <var class="math-inline">Y(H)=0, Y(T)=1</var> satisfy <var class="math-inline">&#8473;<sup>X</sup> = &#8473;<sup>Y</sup></var> even though <var class="math-inline">X(&omega;) &ne; Y(&omega;)</var> for every <var class="math-inline">&omega;</var>!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Theorem 3.5 (p. 44)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> How do we verify Kolmogorov axioms A1, A2, A3 for <var class="math-inline">&#8473;<sup>X</sup></var> using <button type="button" class="cite-badge" data-ref="thm3_4">Thm. 3.4</button>?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Pull every set in <var class="math-inline">&Omega;&prime;</var> back through <var class="math-inline">X<sup>&minus;1</sup></var>, use Thm. 3.4 to verify that <var class="math-inline">X<sup>&minus;1</sup></var> preserves <var class="math-inline">&Omega;&prime; &rarr; &Omega;</var>, pairwise disjointness, and countable unions, then apply A1–A3 of <var class="math-inline">&#8473;</var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (A1 &amp; A2): Check non-negativity and normalization of <var class="math-inline">&#8473;<sup>X</sup></var>.</div>
+          <div class="step-hint">Hint: For A2, note <var class="math-inline">X(&Omega;) &sube; &Omega;&prime;</var>, so <var class="math-inline">X<sup>&minus;1</sup>(&Omega;&prime;) = &Omega;</var> by Thm. 3.4(1).</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">A1: For all <var class="math-inline">A&prime; &sube; &Omega;&prime;</var>, <var class="math-inline">&#8473;<sup>X</sup>(A&prime;) = &#8473;(X<sup>&minus;1</sup>(A&prime;)) &ge; 0</var> (since <var class="math-inline">&#8473;</var> satisfies A1). A2: <var class="math-inline">&#8473;<sup>X</sup>(&Omega;&prime;) = &#8473;(X<sup>&minus;1</sup>(&Omega;&prime;)) = &#8473;(&Omega;) = 1</var> (by Thm. 3.4(1) and A2 of <var class="math-inline">&#8473;</var>).</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (A3 — &sigma;-additivity): Let <var class="math-inline">(A<sub>i</sub>&prime;)<sub>i&in;&#8469;</sub> &sube; P(&Omega;&prime;)</var> be pairwise disjoint. First verify <var class="math-inline">(X<sup>&minus;1</sup>(A<sub>i</sub>&prime;))</var> is p.d.!</div>
+          <div class="step-hint">Hint: Apply Thm. 3.4(3) to <var class="math-inline">X<sup>&minus;1</sup>(A<sub>i</sub>&prime;) &cap; X<sup>&minus;1</sup>(A<sub>j</sub>&prime;)</var>, then Thm. 3.4(2) and A3 of <var class="math-inline">&#8473;</var>.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">For <var class="math-inline">i &ne; j</var>, <var class="math-inline">A<sub>i</sub>&prime; &cap; A<sub>j</sub>&prime; = &empty;</var>, so by Thm. 3.4(3), <var class="math-inline">X<sup>&minus;1</sup>(A<sub>i</sub>&prime;) &cap; X<sup>&minus;1</sup>(A<sub>j</sub>&prime;) = X<sup>&minus;1</sup>(A<sub>i</sub>&prime; &cap; A<sub>j</sub>&prime;) = X<sup>&minus;1</sup>(&empty;) = &empty;</var>. Hence <var class="math-inline">(X<sup>&minus;1</sup>(A<sub>i</sub>&prime;))</var> is p.d. Applying Thm. 3.4(2) and A3 of <var class="math-inline">&#8473;</var>:
+            <div class="math-display">&#8473;<sup>X</sup>(&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub>&prime;) = &#8473;(X<sup>&minus;1</sup>(&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub>&prime;)) = &#8473;(&bigcup;<sub>i&in;&#8469;</sub> X<sup>&minus;1</sup>(A<sub>i</sub>&prime;)) = &sum;<sub>i&in;&#8469;</sub> &#8473;(X<sup>&minus;1</sup>(A<sub>i</sub>&prime;)) = &sum;<sub>i&in;&#8469;</sub> &#8473;<sup>X</sup>(A<sub>i</sub>&prime;) &nbsp; &#8718;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <h4>Example 3.7 (Complete Worked Distributions, pp. 44–45)</h4>
+        <strong>1. Single die indicator:</strong> <var class="math-inline">&Omega; = {1,&hellip;,6}</var> (Laplace), <var class="math-inline">X(&omega;) = 1</var> if <var class="math-inline">&omega; &in; {5,6}</var> else <var class="math-inline">0</var> (<var class="math-inline">&Omega;&prime; = {0, 1}</var>). Then <var class="math-inline">&#8473;<sup>X</sup>({1}) = &#8473;({5, 6}) = 1/3</var>, <var class="math-inline">&#8473;<sup>X</sup>({0}) = 1 &minus; 1/3 = 2/3</var>.<br />
+        <strong>2. Max of two dice:</strong> <var class="math-inline">&Omega; = {1,&hellip;,6}<sup>2</sup></var> (Laplace), <var class="math-inline">X(a<sub>1</sub>, a<sub>2</sub>) = max{a<sub>1</sub>, a<sub>2</sub>}</var> (<var class="math-inline">&Omega;&prime; = {1,&hellip;,6}</var>). Decomposing <var class="math-inline">{max = x} = {a<sub>1</sub>=x, a<sub>2</sub>&lt;x} &#8846; {a<sub>2</sub>=x, a<sub>1</sub>&lt;x} &#8846; {a<sub>1</sub>=x=a<sub>2</sub>}</var> counts <var class="math-inline">(x&minus;1) + (x&minus;1) + 1 = 2x &minus; 1</var> pairs, giving <var class="math-inline">&#8473;<sup>X</sup>({x}) = (2x &minus; 1) / 36</var> for <var class="math-inline">x &in; {1,&hellip;,6}</var>.
+      </div>
+    </article>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3.2 -->
+    <!-- ========================================================= -->
+    <div class="sec-banner" id="sec-3-2">
+      <h2>3.2 Joint Distribution and Independent Random Variables</h2>
+      <small>pp. 45–48 &bull; Def. 3.8 – Ex. 3.12</small>
+    </div>
+
+    <!-- CARD 4: Def 3.8, Remarks & Ex 3.9 -->
+    <article class="concept-card" id="card-c4" data-id="c4" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 3.8 &bull; Remarks &bull; Ex. 3.9</div>
+          <h3>Joint Distribution, Marginals &amp; Marginalisation</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c4">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, pp. 45–47)</div>
+        <p style="margin:0 0 6px;">Let <var class="math-inline">X<sub>i</sub> : &Omega; &rarr; &Omega;<sub>i</sub></var> (<var class="math-inline">i &in; [n]</var>) be RVs defined on the <strong>same</strong> probability space <var class="math-inline">(&Omega;, &#8473;)</var>, forming the random vector <var class="math-inline">X(&omega;) := (X<sub>1</sub>(&omega;), &hellip;, X<sub>n</sub>(&omega;))</var> into <var class="math-inline">&Omega;&prime; := &Omega;<sub>1</sub> &times; &hellip; &times; &Omega;<sub>n</sub></var>.</p>
+        <p style="margin:0 0 6px;">For <var class="math-inline">x = (x<sub>1</sub>,&hellip;,x<sub>n</sub>) &in; &Omega;&prime;</var> and <var class="math-inline">A&prime; = A<sub>1</sub>&prime; &times; &hellip; &times; A<sub>n</sub>&prime;</var>:</p>
+        <div class="math-display">&#8473;<sup>X</sup>({x}) = &#8473;(X<sub>1</sub> = x<sub>1</sub>, &hellip;, X<sub>n</sub> = x<sub>n</sub>) = &#8473;(&bigcap;<sub>i=1</sub><sup>n</sup> X<sub>i</sub><sup>&minus;1</sup>({x<sub>i</sub>})) , &nbsp;&nbsp; &#8473;<sup>X</sup>(A&prime;) = &#8473;(X<sub>1</sub> &in; A<sub>1</sub>&prime;, &hellip;, X<sub>n</sub> &in; A<sub>n</sub>&prime;) = &#8473;(&bigcap;<sub>i=1</sub><sup>n</sup> X<sub>i</sub><sup>&minus;1</sup>(A<sub>i</sub>&prime;))</div>
+        <p style="margin:6px 0;"><strong>Definition 3.8.</strong> The <strong>joint distribution</strong> of <var class="math-inline">X<sub>1</sub>,&hellip;,X<sub>n</sub></var> on <var class="math-inline">&Omega;&prime;</var> is <var class="math-inline">&#8473;<sup>X</sup> = &#8473;<sup>(X<sub>1</sub>,&hellip;,X<sub>n</sub>)</sup></var> with joint PMF <var class="math-inline">p(x<sub>1</sub>,&hellip;,x<sub>n</sub>) := &#8473;(X<sub>1</sub>=x<sub>1</sub>,&hellip;,X<sub>n</sub>=x<sub>n</sub>)</var>. For <var class="math-inline">1 &le; i<sub>1</sub> &lt; &hellip; &lt; i<sub>k</sub> &le; n</var>, the joint distribution of <var class="math-inline">(X<sub>i<sub>1</sub></sub>,&hellip;,X<sub>i<sub>k</sub></sub>)</var> is a <strong><var class="math-inline">k</var>-dimensional marginal distribution</strong> (for <var class="math-inline">k=1</var>, <var class="math-inline">&#8473;<sup>X<sub>i</sub></sup></var> is a <strong>1-dimensional marginal</strong>).</p>
+        <p style="margin:6px 0 0;"><strong>Remarks (p. 46):</strong> (1) Write <var class="math-inline">&#8473;<sup>X</sup>(x<sub>1</sub>,&hellip;,x<sub>n</sub>)</var> for <var class="math-inline">&#8473;<sup>X</sup>({(x<sub>1</sub>,&hellip;,x<sub>n</sub>)})</var>. (2) <strong>Marginalisation (<var class="math-inline">n=2</var>):</strong> Sum out the unwanted variable:</p>
+        <div class="math-display">&#8473;<sup>X<sub>1</sub></sup>(x<sub>1</sub>) = &#8473;(X<sub>1</sub> = x<sub>1</sub>) = &#8473;(&bigcup;<sub>x<sub>2</sub>&in;&Omega;<sub>2</sub></sub> ({X<sub>1</sub> = x<sub>1</sub>} &cap; {X<sub>2</sub> = x<sub>2</sub>})) = &sum;<sub>x<sub>2</sub>&in;&Omega;<sub>2</sub></sub> &#8473;(X<sub>1</sub> = x<sub>1</sub>, X<sub>2</sub> = x<sub>2</sub>)</div>
+        <div class="errata-note"><strong>Script Typo Flag (p. 46):</strong> The manuscript prints extra curly braces around the set <var class="math-inline">A<sub>i</sub>&prime;</var> in <var class="math-inline">X<sub>i</sub><sup>&minus;1</sup>({A<sub>i</sub>&prime;})</var>; the exact preimage is <var class="math-inline">X<sub>i</sub><sup>&minus;1</sup>(A<sub>i</sub>&prime;)</var>.</div>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">&#8473;(X<sub>1</sub> = x<sub>1</sub>, X<sub>2</sub> = x<sub>2</sub>)</var>&rdquo;: probability that X-1 equals x-1 <em>AND</em> X-2 equals x-2 (the comma inside <var class="math-inline">&#8473;(&hellip;)</var> always means intersection <var class="math-inline">&cap;</var>!).
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">&#8473;<sup>(X<sub>1</sub>,&hellip;,X<sub>n</sub>)</sup></var>: a single probability distribution on the Cartesian product <var class="math-inline">&Omega;<sub>1</sub> &times; &hellip; &times; &Omega;<sub>n</sub></var>.
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              The joint distribution is the full 2D (or <var class="math-inline">n</var>D) probability table recording how all RVs move together. &ldquo;Marginalising&rdquo; means adding across rows or columns to write the individual distributions along the <em>margins</em> (edges) of the table!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>One-way street!</strong> The joint distribution uniquely determines ALL marginal distributions (by summing). The reverse is <strong>FALSE</strong>: knowing only <var class="math-inline">&#8473;<sup>X<sub>1</sub></sup></var> and <var class="math-inline">&#8473;<sup>X<sub>2</sub></sup></var> does NOT determine <var class="math-inline">&#8473;<sup>(X<sub>1</sub>,X<sub>2</sub>)</sup></var> (unless you also know <var class="math-inline">X<sub>1</sub>, X<sub>2</sub></var> are independent)!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <h4>Example 3.9 (Fair Tetrahedron Twice, p. 47)</h4>
+        <var class="math-inline">&Omega; = {1, 2, 3, 4}<sup>2</sup></var> (Laplace, <var class="math-inline">|&Omega;| = 16</var>). Define <var class="math-inline">X<sub>1</sub>(a<sub>1</sub>, a<sub>2</sub>) := min{a<sub>1</sub>, a<sub>2</sub>}</var> and <var class="math-inline">X<sub>2</sub>(a<sub>1</sub>, a<sub>2</sub>) := max{a<sub>1</sub>, a<sub>2</sub>}</var>.<br />
+        For instance, <var class="math-inline">&#8473;<sup>(X<sub>1</sub>, X<sub>2</sub>)</sup>(2, 3) = &#8473;(X<sub>1</sub>=2, X<sub>2</sub>=3) = &#8473;({(2,3), (3,2)}) = 2/16</var>. Note that <var class="math-inline">&#8473;(X<sub>1</sub> &gt; X<sub>2</sub>) = 0</var> (impossible since min &le; max!).
+      </div>
+    </article>
+
+    <!-- CARD 5: Def 3.10 -->
+    <article class="concept-card" id="card-c5" data-id="c5" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 3.10</div>
+          <h3>Independent Random Variables</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c5">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, p. 47)</div>
+        <strong>Definition 3.10.</strong> The random variables <var class="math-inline">X<sub>1</sub>, &hellip;, X<sub>n</sub></var> (defined on <var class="math-inline">(&Omega;, &#8473;)</var>) are called <strong>independent</strong> if
+        <div class="math-display">&#8473;<sup>(X<sub>1</sub>, &hellip;, X<sub>n</sub>)</sup> = &otimes;<sub>i=1</sub><sup>n</sup> &#8473;<sup>X<sub>i</sub></sup> &nbsp;&nbsp; on &Omega;<sub>1</sub> &times; &hellip; &times; &Omega;<sub>n</sub></div>
+        that is, the joint distribution equals the product measure (<button type="button" class="cite-badge" data-ref="def2_22">Def. 2.22</button>) of the 1-dimensional marginal distributions.
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">&#8473;<sup>(X<sub>1</sub>,&hellip;,X<sub>n</sub>)</sup> = &otimes;<sub>i=1</sub><sup>n</sup> &#8473;<sup>X<sub>i</sub></sup></var>&rdquo;: the joint distribution of X-1 through X-n equals the product measure of the individual distributions P-upper-X-i.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              Equality of two <strong>probability measures</strong> on <var class="math-inline">P(&Omega;<sub>1</sub> &times; &hellip; &times; &Omega;<sub>n</sub>)</var> (an identity that holds on EVERY subset <var class="math-inline">B &sube; &Omega;<sub>1</sub> &times; &hellip; &times; &Omega;<sub>n</sub></var>).
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Random variables are independent precisely when their joint behavior carries zero extra coupling beyond what their individual marginal distributions already specify!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              Unlike Def. 2.4 for events (which had to check all subsets <var class="math-inline">J &sube; [n]</var>), checking ALL combinations <var class="math-inline">x<sub>i</sub> &in; &Omega;<sub>i</sub></var> in Def. 3.10 / Thm. 3.11(iii) automatically implies independence of every subcollection too (by summing out unwanted coordinates)!
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 6: Thm 3.11, Remarks, Tetrahedron Non-Indep, Ex 3.12 + INTERACTIVE CONTINGENCY SANDBOX -->
+    <article class="concept-card" id="card-c6" data-id="c6" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Thm. 3.11 &bull; Ex. 3.12</div>
+          <h3>Equivalent Criteria for Independent RVs &amp; Contingency Table Check</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c6">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, pp. 47–48)</div>
+        <strong>Theorem 3.11.</strong> The following statements are equivalent:
+        <ol style="margin:6px 0 6px 20px; padding:0;">
+          <li><strong>(i)</strong> <var class="math-inline">X<sub>1</sub>, &hellip;, X<sub>n</sub></var> are independent (<button type="button" class="cite-badge" data-ref="def3_10">Def. 3.10</button>);</li>
+          <li><strong>(ii)</strong> For any <var class="math-inline">A<sub>i</sub> &sube; &Omega;<sub>i</sub></var> (<var class="math-inline">i &in; [n]</var>): <var class="math-inline">&#8473;(X<sub>1</sub> &in; A<sub>1</sub>, &hellip;, X<sub>n</sub> &in; A<sub>n</sub>) = &prod;<sub>i=1</sub><sup>n</sup> &#8473;(X<sub>i</sub> &in; A<sub>i</sub>)</var>;</li>
+          <li><strong>(iii)</strong> For any <var class="math-inline">x<sub>i</sub> &in; &Omega;<sub>i</sub></var> (<var class="math-inline">i &in; [n]</var>): <var class="math-inline">&#8473;(X<sub>1</sub> = x<sub>1</sub>, &hellip;, X<sub>n</sub> = x<sub>n</sub>) = &prod;<sub>i=1</sub><sup>n</sup> &#8473;(X<sub>i</sub> = x<sub>i</sub>)</var>.</li>
+        </ol>
+        <p style="margin:6px 0 0;"><strong>Remarks (p. 48):</strong> (1) Equivalence <strong>(i) &hArr; (ii)</strong> generalizes to RVs on general probability spaces (for measurable <var class="math-inline">A<sub>i</sub></var>). (2) For <var class="math-inline">n = 2</var>, equivalence <strong>(i) &hArr; (iii)</strong> gives: <var class="math-inline">X<sub>1</sub>, X<sub>2</sub></var> are independent iff <var class="math-inline">&#8473;(X<sub>1</sub>=x<sub>1</sub>, X<sub>2</sub>=x<sub>2</sub>) = &#8473;(X<sub>1</sub>=x<sub>1</sub>)&#8473;(X<sub>2</sub>=x<sub>2</sub>)</var> for all <var class="math-inline">(x<sub>1</sub>, x<sub>2</sub>) &in; &Omega;<sub>1</sub> &times; &Omega;<sub>2</sub></var>.</p>
+        <div class="errata-note"><strong>Script Typo Flags (p. 48, Remarks):</strong> The manuscript accidentally swaps the Roman numerals in the two remarks on p. 48—writing <code>(ii) &hArr; (iii)</code> for general spaces (where actually <code>(i) &hArr; (ii)</code> holds, since continuous RVs have <var class="math-inline">&#8473;(X=x)=0</var> everywhere!) and <code>(i) &hArr; (ii)</code> right before writing the point-value formula <code>(iii)</code>.</div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Theorem 3.11 (pp. 47–48)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> How do we close the 3-step cycle <var class="math-inline">(i) &rArr; (ii) &rArr; (iii) &rArr; (i)</var> using theorems we already proved?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">(i)&rArr;(ii) uses product-event factorization (<button type="button" class="cite-badge" data-ref="thm2_25">Thm. 2.25</button>); (ii)&rArr;(iii) plugs in singletons <var class="math-inline">A<sub>i</sub> = {x<sub>i</sub>}</var>; (iii)&rArr;(i) observes the two PMFs coincide and invokes the PMF-measure bijection (<button type="button" class="cite-badge" data-ref="thm1_19">Thm. 1.19</button>)!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (<var class="math-inline">(i) &rArr; (ii)</var>): Apply Def. 3.10 and Thm. 2.25 to the product event <var class="math-inline">A<sub>1</sub> &times; &hellip; &times; A<sub>n</sub></var>.</div>
+          <div class="step-hint">Hint: Write <var class="math-inline">&#8473;(X<sub>1</sub> &in; A<sub>1</sub>, &hellip;, X<sub>n</sub> &in; A<sub>n</sub>) = &#8473;<sup>(X<sub>1</sub>,&hellip;,X<sub>n</sub>)</sup>(A<sub>1</sub> &times; &hellip; &times; A<sub>n</sub>)</var>.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">
+            <div class="math-display">&#8473;(X<sub>1</sub> &in; A<sub>1</sub>, &hellip;, X<sub>n</sub> &in; A<sub>n</sub>) = &#8473;<sup>(X<sub>1</sub>,&hellip;,X<sub>n</sub>)</sup>(A<sub>1</sub> &times; &hellip; &times; A<sub>n</sub>) = (&otimes;<sub>i=1</sub><sup>n</sup> &#8473;<sup>X<sub>i</sub></sup>)(A<sub>1</sub> &times; &hellip; &times; A<sub>n</sub>) = &prod;<sub>i=1</sub><sup>n</sup> &#8473;<sup>X<sub>i</sub></sup>(A<sub>i</sub>) = &prod;<sub>i=1</sub><sup>n</sup> &#8473;(X<sub>i</sub> &in; A<sub>i</sub>)</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (<var class="math-inline">(ii) &rArr; (iii)</var> and <var class="math-inline">(iii) &rArr; (i)</var>): Specialize to singletons, then invoke Thm. 1.19.</div>
+          <div class="step-hint">Hint: Set <var class="math-inline">A<sub>i</sub> := {x<sub>i</sub>}</var> for (ii)&rArr;(iii). For (iii)&rArr;(i), compare the PMFs of <var class="math-inline">&#8473;<sup>(X<sub>1</sub>,&hellip;,X<sub>n</sub>)</sup></var> and <var class="math-inline">&otimes;<sub>i=1</sub><sup>n</sup> &#8473;<sup>X<sub>i</sub></sup></var>.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">(ii)&rArr;(iii): Plug <var class="math-inline">A<sub>i</sub> = {x<sub>i</sub>}</var> for every <var class="math-inline">i &in; [n]</var>. (iii)&rArr;(i): Condition (iii) says precisely that the PMF of <var class="math-inline">&#8473;<sup>(X<sub>1</sub>,&hellip;,X<sub>n</sub>)</sup></var> equals the PMF of <var class="math-inline">&otimes;<sub>i=1</sub><sup>n</sup> &#8473;<sup>X<sub>i</sub></sup></var> at every tuple <var class="math-inline">(x<sub>1</sub>,&hellip;,x<sub>n</sub>)</var>. By Thm. 1.19 (bijection between PMFs and measures), the two probability measures coincide! &#8718;</div>
+        </div>
+      </div>
+
+      <div class="block-grid">
+        <div class="sub-box">
+          <h4>Unnumbered Example (p. 48): Tetrahedron <var class="math-inline">min, max</var> NOT Independent</h4>
+          In Ex. 3.9, <var class="math-inline">&#8473;(X<sub>1</sub>=1, X<sub>2</sub>=1) = &#8473;({(1,1)}) = 1/16</var>, while <var class="math-inline">&#8473;(X<sub>1</sub>=1) = 7/16</var> and <var class="math-inline">&#8473;(X<sub>2</sub>=1) = 1/16</var>, so <var class="math-inline">1/16 &ne; (7/16)(1/16)</var> &rArr; <strong>NOT independent</strong>!
+        </div>
+        <div class="sub-box">
+          <h4>Example 3.12 (Joint &amp; Marginal Table, p. 48)</h4>
+          <var class="math-inline">X<sub>1</sub>, X<sub>2</sub></var> with values in <var class="math-inline">{0, 1}</var>, <var class="math-inline">&#8473;(X<sub>1</sub>=1) = 0.6</var>, <var class="math-inline">&#8473;(X<sub>2</sub>=1) = 0.7</var>:
+          <div class="scroll-x">
+            <table>
+              <thead><tr><th><var class="math-inline">x<sub>1</sub> \ x<sub>2</sub></var></th><th>0</th><th>1</th><th><var class="math-inline">&#8473;<sup>X<sub>1</sub></sup>(x<sub>1</sub>)</var></th></tr></thead>
+              <tbody>
+                <tr><th>0</th><td class="cell-joint">12/100</td><td class="cell-joint">28/100</td><td class="cell-marg">4/10</td></tr>
+                <tr><th>1</th><td class="cell-joint">18/100</td><td class="cell-joint">42/100</td><td class="cell-marg">6/10</td></tr>
+                <tr><th><var class="math-inline">&#8473;<sup>X<sub>2</sub></sup>(x<sub>2</sub>)</var></th><td class="cell-marg">3/10</td><td class="cell-marg">7/10</td><td><strong>1</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          Every blue cell = product of its red row &amp; column marginals &rArr; <strong>independent</strong>!
+          <div class="errata-note"><strong>OCR Note (p. 48, Ex. 3.12):</strong> The PDF OCR misread the bottom marginals <var class="math-inline">3/10, 7/10</var> as <code>1/10</code>; exact column sums are <var class="math-inline">(12+18)/100 = 3/10</var> and <var class="math-inline">(28+42)/100 = 7/10</var>.</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE JOINT & CONDITIONAL CONTINGENCY EXPLORER -->
+      <div class="sandbox-card">
+        <h4>Interactive Sandbox: Joint, Marginal &amp; Conditional Independence Tester</h4>
+        <p class="muted" style="margin:0 0 8px; font-size:0.86rem;">Start from Ex. 3.12 (<var class="math-inline">p<sub>1</sub> = 0.6, p<sub>2</sub> = 0.7</var>, coupling <var class="math-inline">&delta; = 0</var>). Drag the coupling slider <var class="math-inline">&delta;</var> away from 0 to see how the marginals stay IDENTICAL while independence breaks and conditional distributions diverge!</p>
+        <div class="slider-row">
+          <div class="slider-group">
+            <label for="jtP1"><strong>P(X<sub>1</sub>=1) = <output id="jtP1Val">0.60</output></strong></label>
+            <input type="range" id="jtP1" min="0.20" max="0.80" step="0.05" value="0.60" />
+          </div>
+          <div class="slider-group">
+            <label for="jtP2"><strong>P(X<sub>2</sub>=1) = <output id="jtP2Val">0.70</output></strong></label>
+            <input type="range" id="jtP2" min="0.20" max="0.80" step="0.05" value="0.70" />
+          </div>
+          <div class="slider-group">
+            <label for="jtDelta"><strong>Coupling &delta; = <output id="jtDeltaVal">0.00</output></strong></label>
+            <input type="range" id="jtDelta" min="-0.15" max="0.15" step="0.01" value="0.00" />
+          </div>
+        </div>
+        <div id="jtOutput" class="scroll-x"></div>
+      </div>
+    </article>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3.3 -->
+    <!-- ========================================================= -->
+    <div class="sec-banner" id="sec-3-3">
+      <h2>3.3 Conditional Distribution</h2>
+      <small>pp. 48–49 &bull; Def. 3.13, Rem. 3.14, Ex. 3.15, Remark</small>
+    </div>
+
+    <!-- CARD 7: Def 3.13, Rem 3.14, Ex 3.15 & Remark -->
+    <article class="concept-card" id="card-c7" data-id="c7" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 3.13 &bull; Rem. 3.14 &bull; Ex. 3.15</div>
+          <h3>Conditional Distribution &amp; Conditional PMF <var class="math-inline">p<sub>Y|X=x</sub>(y)</var></h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c7">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, pp. 48–49)</div>
+        <p style="margin:0 0 6px;"><strong>Definition 3.13.</strong> Let <var class="math-inline">X : &Omega; &rarr; &Omega;&prime;</var>, <var class="math-inline">Y : &Omega; &rarr; &Omega;&Prime;</var> be RVs on <var class="math-inline">(&Omega;, &#8473;)</var>. For every <var class="math-inline">x &in; &Omega;&prime;</var> with <var class="math-inline">&#8473;(X = x) &gt; 0</var>, the <strong>conditional distribution of <var class="math-inline">Y</var> given <var class="math-inline">X = x</var></strong> is defined as:</p>
+        <div class="math-display">&#8473;(Y &in; &middot; | X = x) : P(&Omega;&Prime;) &rarr; [0, 1] , &nbsp;&nbsp; A &mapsto; &#8473;(Y &in; A | X = x) := &#8473;(Y &in; A, X = x) / &#8473;(X = x)</div>
+        <p style="margin:6px 0;"><strong>Remark 3.14.</strong> (1) <var class="math-inline">A &mapsto; &#8473;(Y &in; A | X = x)</var> is indeed a probability distribution on <var class="math-inline">&Omega;&Prime;</var> (analogous to <button type="button" class="cite-badge" data-ref="thm2_11">Thm. 2.11</button>). (2) With joint PMF <var class="math-inline">p<sub>X,Y</sub>(x,y) := &#8473;(X=x, Y=y)</var> and marginal PMF <var class="math-inline">p<sub>X</sub>(x) := &#8473;(X=x)</var>, the <strong>conditional PMF</strong> is:</p>
+        <div class="math-display">p<sub>Y|X=x</sub>(y) := p<sub>X,Y</sub>(x, y) / p<sub>X</sub>(x) , &nbsp;&nbsp; y &in; &Omega;&Prime;</div>
+        <p style="margin:6px 0 0;"><strong>Remark (Independence Criterion, p. 49):</strong> <var class="math-inline">X</var> and <var class="math-inline">Y</var> are independent <strong>if and only if</strong> for all <var class="math-inline">x &in; &Omega;&prime;</var> with <var class="math-inline">&#8473;(X=x) &gt; 0</var> and all <var class="math-inline">y &in; &Omega;&Prime;</var>, <var class="math-inline">&#8473;(Y = y | X = x) = &#8473;(Y = y)</var>.</p>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">p<sub>Y|X=x</sub>(y)</var>&rdquo;: p of Y given X equals x, evaluated at y.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              For each fixed <var class="math-inline">x</var> (with <var class="math-inline">p<sub>X</sub>(x) &gt; 0</var>), <var class="math-inline">y &mapsto; p<sub>Y|X=x</sub>(y)</var> is a complete PMF on <var class="math-inline">&Omega;&Prime;</var> summing to 1 over <var class="math-inline">y</var>!
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              In a joint contingency table, pick ONE row <var class="math-inline">X = x</var> and divide every entry in that row by the row&rsquo;s total <var class="math-inline">p<sub>X</sub>(x)</var>. That renormalized row IS the conditional PMF of <var class="math-inline">Y</var> given <var class="math-inline">X = x</var>!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>Which variable sums to 1?</strong> <var class="math-inline">&sum;<sub>y&in;&Omega;&Prime;</sub> p<sub>Y|X=x</sub>(y) = 1</var> (summing over <var class="math-inline">y</var> for fixed <var class="math-inline">x</var>). Summing over <var class="math-inline">x</var> for fixed <var class="math-inline">y</var> does NOT generally equal 1!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-box" style="margin-bottom:12px;">
+        <h4>Example 3.15 (Tetrahedron Twice — Conditional PMF of <var class="math-inline">max</var> given <var class="math-inline">min = 1</var>, p. 49)</h4>
+        From Ex. 3.9, <var class="math-inline">{X<sub>1</sub> = 1} = {(1,1), (1,2), (2,1), (1,3), (3,1), (1,4), (4,1)}</var> has size 7 (<var class="math-inline">p<sub>X<sub>1</sub></sub>(1) = 7/16</var>). Among these 7 pairs, <var class="math-inline">X<sub>2</sub> = 1</var> occurs once (<var class="math-inline">(1,1)</var>), while <var class="math-inline">X<sub>2</sub> = 2, 3, 4</var> each occur twice. By Rem. 3.14(2):
+        <div class="math-display">p<sub>X<sub>2</sub>|X<sub>1</sub>=1</sub>(x<sub>2</sub>) = 1/7 if x<sub>2</sub> = 1, &nbsp;&nbsp; 2/7 if x<sub>2</sub> &in; {2, 3, 4} &nbsp;&nbsp; (check sum: 1/7 + 2/7 + 2/7 + 2/7 = 1!)</div>
+        <div class="errata-note"><strong>Script Wording Note (p. 49, Ex. 3.15):</strong> The question text asks &ldquo;What is the marginal distribution of <var class="math-inline">X<sub>2</sub></var> given <var class="math-inline">X<sub>1</sub>=1</var>?&rdquo; — here it clearly means the <strong>conditional distribution</strong> of <var class="math-inline">X<sub>2</sub></var> given <var class="math-inline">X<sub>1</sub>=1</var>.</div>
+      </div>
+
+      <div class="sanity-box" data-answer="2">
+        <h4>1-Minute Sanity Check</h4>
+        <p style="margin:0;">In Ex. 3.15, what is <var class="math-inline">p<sub>X<sub>2</sub>|X<sub>1</sub>=3</sub>(2)</var> (probability that <var class="math-inline">max = 2</var> given <var class="math-inline">min = 3</var>)?</p>
+        <div class="sanity-options">
+          <button type="button" class="btn btn-sm sanity-choice" data-val="1">2/3</button>
+          <button type="button" class="btn btn-sm sanity-choice" data-val="2">0 (since max &ge; min always!)</button>
+        </div>
+        <div class="sanity-feedback"></div>
+        <div class="sanity-explain" hidden><strong>Correct: 0!</strong> <var class="math-inline">p<sub>X<sub>1</sub>,X<sub>2</sub></sub>(3, 2) = 0</var>, whereas <var class="math-inline">p<sub>X<sub>1</sub></sub>(3) = 3/16 &gt; 0</var> (pairs <var class="math-inline">(3,3),(3,4),(4,3)</var>), so <var class="math-inline">0 / (3/16) = 0</var>.</div>
+      </div>
+    </article>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3.4 -->
+    <!-- ========================================================= -->
+    <div class="sec-banner" id="sec-3-4">
+      <h2>3.4 Functions of Random Variables and Independence</h2>
+      <small>pp. 49–51 &bull; Def. 3.16 – Ex. 3.19</small>
+    </div>
+
+    <!-- CARD 8: Def 3.16, Remark & Ex 3.17 -->
+    <article class="concept-card" id="card-c8" data-id="c8" data-priority="support">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 3.16 &bull; Remark &bull; Ex. 3.17</div>
+          <h3>Functions (Transformations) of Random Variables</h3>
+          <b class="tag tag-support">Supporting</b>
+        </div>
+        <div class="mastery-group" data-card="c8">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, p. 50)</div>
+        <p style="margin:0 0 6px;"><strong>Definition 3.16 (Functions of Random Variables).</strong> Let <var class="math-inline">&Omega;&prime;, &Omega;&Prime;</var> be sample spaces (non-empty countable sets), <var class="math-inline">X : &Omega; &rarr; &Omega;&prime;</var> a RV, and <var class="math-inline">g : &Omega;&prime; &rarr; &Omega;&Prime;</var> an arbitrary function. The composition</p>
+        <div class="math-display">Y := g(X) = g &compfn; X : &Omega; &rarr; &Omega;&Prime; , &nbsp;&nbsp; &omega; &mapsto; (g &compfn; X)(&omega;) = g(X(&omega;))</div>
+        <p style="margin:6px 0 0;">is an <var class="math-inline">&Omega;&Prime;</var>-valued RV defined on <var class="math-inline">&Omega;</var>.<br />
+        <strong>Remark (p. 50):</strong> Often <var class="math-inline">g</var> is defined on an uncountable superset of <var class="math-inline">&Omega;&prime;</var> (such as <var class="math-inline">&#8477;</var> or <var class="math-inline">&#8477;<sup>d</sup></var>). We implicitly restrict <var class="math-inline">g</var> to <var class="math-inline">&Omega;&prime;</var> and pick a countable <var class="math-inline">&Omega;&Prime; &supe; g(&Omega;&prime;)</var> (e.g. <var class="math-inline">&Omega;&Prime; := g(&Omega;&prime;)</var>, automatically countable since <var class="math-inline">&Omega;&prime;</var> is countable!).</p>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">g &compfn; X</var>&rdquo;: g composed with X (first apply <var class="math-inline">X</var> to <var class="math-inline">&omega;</var>, then apply <var class="math-inline">g</var> to the result).
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">g(X)</var> is a brand-new function <var class="math-inline">&Omega; &rarr; &Omega;&Prime;</var> (a RV on the original probability space <var class="math-inline">(&Omega;, &#8473;)</var>).
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Passing a random variable (or random vector) through any deterministic formula—like summing entries, scaling by <var class="math-inline">a</var>, or squaring—produces a new discrete random variable!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              For discrete RVs, ANY function <var class="math-inline">g</var> works with zero extra conditions. In general probability theory (Chapter III), <var class="math-inline">g</var> will have to be <em>measurable</em>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <h4>Example 3.17 (p. 50)</h4>
+        <strong>(1)</strong> For an <var class="math-inline">n</var>-dimensional random vector <var class="math-inline">X = (X<sub>1</sub>,&hellip;,X<sub>n</sub>) : &Omega; &rarr; &Omega;&prime; &sube; &#8477;<sup>n</sup></var>, taking <var class="math-inline">g(x<sub>1</sub>,&hellip;,x<sub>n</sub>) = &sum;<sub>i=1</sub><sup>n</sup> x<sub>i</sub></var> restricted to <var class="math-inline">&Omega;&prime;</var> produces the sum RV <var class="math-inline">g(X) = &sum;<sub>i=1</sub><sup>n</sup> X<sub>i</sub></var>.<br />
+        <strong>(2)</strong> For real-valued <var class="math-inline">X</var>, <var class="math-inline">g(x) = a &middot; x</var> (<var class="math-inline">a &in; &#8477;</var>) and <var class="math-inline">g(x) = x<sup>2</sup></var> yield the new RVs <var class="math-inline">aX</var> and <var class="math-inline">X<sup>2</sup></var>.
+      </div>
+    </article>
+
+    <!-- CARD 9: Thm 3.18 (Blocking Lemma) & Ex 3.19 -->
+    <article class="concept-card" id="card-c9" data-id="c9" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Thm. 3.18 (Blocking Lemma) &bull; Ex. 3.19</div>
+          <h3>Blocking Lemma: Independence Under Disjoint Functional Blocks</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c9">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Complete, pp. 50–51)</div>
+        <p style="margin:0 0 6px;"><strong>Block Notation (p. 50):</strong> Let <var class="math-inline">X<sub>1</sub>, &hellip;, X<sub>n</sub></var> be <strong>independent</strong> RVs with <var class="math-inline">X<sub>i</sub> : &Omega; &rarr; &Omega;<sub>i</sub>&prime;</var>. For an index subset <var class="math-inline">I = {i<sub>1</sub>, &hellip;, i<sub>m</sub>} &sube; [n]</var> (<var class="math-inline">i<sub>1</sub> &lt; &hellip; &lt; i<sub>m</sub></var>), write <var class="math-inline">X<sub>I</sub> := (X<sub>i<sub>1</sub></sub>, &hellip;, X<sub>i<sub>m</sub></sub>)</var>.</p>
+        <p style="margin:0 0 6px;"><strong>Theorem 3.18 (Blocking Lemma).</strong> Let <var class="math-inline">X<sub>1</sub>, &hellip;, X<sub>n</sub></var> be independent RVs, let <var class="math-inline">I<sub>1</sub>, &hellip;, I<sub>k</sub> &sube; [n]</var> (<var class="math-inline">k &in; &#8469;</var>) be <strong>pairwise disjoint</strong> index sets, and for each <var class="math-inline">j &in; [k]</var> let <var class="math-inline">g<sub>j</sub> : (&times;<sub>i&in;I<sub>j</sub></sub> &Omega;<sub>i</sub>&prime;) &rarr; &Omega;<sub>j</sub>&Prime;</var>. Then the transformed RVs</p>
+        <div class="math-display">Y<sub>j</sub> := g<sub>j</sub>(X<sub>I<sub>j</sub></sub>) , &nbsp;&nbsp; j &in; [k] , &nbsp;&nbsp; are independent!</div>
+        <div class="errata-note"><strong>Script / OCR Note (p. 51, Thm. 3.18):</strong> The manuscript accidentally omitted the opening words &ldquo;Let <var class="math-inline">X<sub>1</sub>,&hellip;,X<sub>n</sub></var> be independent and for&rdquo; right before &ldquo;<var class="math-inline">k &in; &#8469;</var> index sets&rdquo; (and OCR rendered <var class="math-inline">&times;<sub>i&in;I<sub>j</sub></sub></var> as <var class="math-inline">&sum;<sub>i&in;I<sub>j</sub></sub></var>). Both are restored above. Proof is left for exercise classes (walkthrough included below).</div>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">Y<sub>j</sub> := g<sub>j</sub>(X<sub>I<sub>j</sub></sub>)</var>&rdquo;: Y-sub-j equals g-sub-j applied to the block sub-vector X-sub-I-j.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">I<sub>1</sub>, &hellip;, I<sub>k</sub></var>: pairwise disjoint subsets of indices <var class="math-inline">{1,&hellip;,n}</var> (not required to cover all of <var class="math-inline">[n]</var>—unused indices like <var class="math-inline">X<sub>5</sub></var> in Ex. 3.19 are fine!).
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Partition (or pick disjoint groups of) independent RVs into separate &ldquo;blocks&rdquo; so NO single <var class="math-inline">X<sub>i</sub></var> feeds into two different blocks. You can then apply ANY wild deterministic function inside each block and the block outputs remain completely independent!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>CRITICAL: Disjoint index sets <var class="math-inline">I<sub>j</sub></var>!</strong> The moment two outputs share even ONE input variable (e.g., <var class="math-inline">Y<sub>1</sub> = X<sub>1</sub> + X<sub>2</sub></var> and <var class="math-inline">Y<sub>2</sub> = X<sub>2</sub> + X<sub>3</sub></var>, where <var class="math-inline">I<sub>1</sub> &cap; I<sub>2</sub> = {2} &ne; &empty;</var>), the Blocking Lemma does NOT apply and <var class="math-inline">Y<sub>1</sub>, Y<sub>2</sub></var> are typically dependent!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block-grid">
+        <div class="sub-box">
+          <h4>Example 3.19 (p. 51)</h4>
+          Let <var class="math-inline">X<sub>1</sub>, &hellip;, X<sub>6</sub></var> be independent real-valued RVs. By Thm. 3.18:<br />
+          <strong>1.</strong> For any <var class="math-inline">g<sub>1</sub>,&hellip;,g<sub>6</sub> : &#8477; &rarr; &#8477;</var>, <var class="math-inline">g<sub>1</sub>(X<sub>1</sub>), &hellip;, g<sub>6</sub>(X<sub>6</sub>)</var> are independent (singleton blocks <var class="math-inline">I<sub>j</sub> = {j}</var>).<br />
+          <strong>2.</strong> <var class="math-inline">X<sub>1</sub> &middot; cos(X<sub>3</sub>)</var>, <var class="math-inline">X<sub>2</sub> &middot; e<sup>X<sub>4</sub></sup></var>, and <var class="math-inline">|X<sub>6</sub>|</var> are independent (p.d. blocks <var class="math-inline">I<sub>1</sub> = {1, 3}</var>, <var class="math-inline">I<sub>2</sub> = {2, 4}</var>, <var class="math-inline">I<sub>3</sub> = {6}</var>; note <var class="math-inline">X<sub>5</sub></var> is unused!).
+        </div>
+        <div class="sub-box breaks-box">
+          <h4>What Breaks If <var class="math-inline">I<sub>1</sub> &cap; I<sub>2</sub> &ne; &empty;</var>?</h4>
+          Let <var class="math-inline">X<sub>1</sub>, X<sub>2</sub></var> be independent fair coin flips (<var class="math-inline">{0, 1}</var>). Set <var class="math-inline">Y<sub>1</sub> = X<sub>1</sub> + X<sub>2</sub></var> and <var class="math-inline">Y<sub>2</sub> = X<sub>2</sub></var> (sharing index 2). Knowing <var class="math-inline">Y<sub>1</sub> = 2</var> forces <var class="math-inline">Y<sub>2</sub> = 1</var> with probability 1 (not 1/2), destroying independence!
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>[Bridged Step / Context] Forward Exercise Proof of Blocking Lemma (Thm. 3.18)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> Using <button type="button" class="cite-badge" data-ref="thm3_11">Thm. 3.11(ii)</button>, how do we show <var class="math-inline">&#8473;(Y<sub>1</sub> &in; B<sub>1</sub>, &hellip;, Y<sub>k</sub> &in; B<sub>k</sub>) = &prod;<sub>j=1</sub><sup>k</sup> &#8473;(Y<sub>j</sub> &in; B<sub>j</sub>)</var>?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Rewrite each <var class="math-inline">{g<sub>j</sub>(X<sub>I<sub>j</sub></sub>) &in; B<sub>j</sub>}</var> as <var class="math-inline">{X<sub>I<sub>j</sub></sub> &in; g<sub>j</sub><sup>&minus;1</sup>(B<sub>j</sub>)}</var>, sum over tuples <var class="math-inline">x<sub>I<sub>j</sub></sub> &in; g<sub>j</sub><sup>&minus;1</sup>(B<sub>j</sub>)</var>, and factor the joint PMF of the disjoint coordinate blocks via Thm. 3.11(iii)!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1: Pull back each <var class="math-inline">B<sub>j</sub> &sube; &Omega;<sub>j</sub>&Prime;</var> through <var class="math-inline">g<sub>j</sub></var> and expand over all block tuples.</div>
+          <div class="step-hint">Hint: Define <var class="math-inline">C<sub>j</sub> := g<sub>j</sub><sup>&minus;1</sup>(B<sub>j</sub>) &sube; &times;<sub>i&in;I<sub>j</sub></sub> &Omega;<sub>i</sub>&prime;</var>. Note that the index sets <var class="math-inline">I<sub>1</sub>,&hellip;,I<sub>k</sub></var> are pairwise disjoint!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">Let <var class="math-inline">C<sub>j</sub> := g<sub>j</sub><sup>&minus;1</sup>(B<sub>j</sub>)</var>. Because <var class="math-inline">I<sub>1</sub>,&hellip;,I<sub>k</sub></var> are p.d., by Thm. 3.11(iii) (marginalizing out any unused indices in <var class="math-inline">[n] \ &bigcup;<sub>j</sub> I<sub>j</sub></var>), <var class="math-inline">&#8473;(X<sub>I<sub>1</sub></sub> = x<sub>I<sub>1</sub></sub>, &hellip;, X<sub>I<sub>k</sub></sub> = x<sub>I<sub>k</sub></sub>) = &prod;<sub>j=1</sub><sup>k</sup> &prod;<sub>i&in;I<sub>j</sub></sub> &#8473;(X<sub>i</sub> = x<sub>i</sub>) = &prod;<sub>j=1</sub><sup>k</sup> &#8473;(X<sub>I<sub>j</sub></sub> = x<sub>I<sub>j</sub></sub>)</var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2: Sum over <var class="math-inline">x<sub>I<sub>j</sub></sub> &in; C<sub>j</sub></var> and factor across <var class="math-inline">j = 1,&hellip;,k</var>.</div>
+          <div class="step-hint">Hint: Non-negative finite/countable sum of products over independent blocks factors into a product of sums!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">
+            <div class="math-display">&#8473;(Y<sub>1</sub> &in; B<sub>1</sub>, &hellip;, Y<sub>k</sub> &in; B<sub>k</sub>) = &sum;<sub>x<sub>I<sub>1</sub></sub>&in;C<sub>1</sub></sub> &hellip; &sum;<sub>x<sub>I<sub>k</sub></sub>&in;C<sub>k</sub></sub> &prod;<sub>j=1</sub><sup>k</sup> &#8473;(X<sub>I<sub>j</sub></sub> = x<sub>I<sub>j</sub></sub>) = &prod;<sub>j=1</sub><sup>k</sup> (&sum;<sub>x<sub>I<sub>j</sub></sub>&in;C<sub>j</sub></sub> &#8473;(X<sub>I<sub>j</sub></sub> = x<sub>I<sub>j</sub></sub>)) = &prod;<sub>j=1</sub><sup>k</sup> &#8473;(Y<sub>j</sub> &in; B<sub>j</sub>) &nbsp; &#8718;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-answer="no">
+        <h4>1-Minute Sanity Check</h4>
+        <p style="margin:0;">Let <var class="math-inline">X<sub>1</sub>, X<sub>2</sub>, X<sub>3</sub></var> be independent RVs. Does the Blocking Lemma guarantee that <var class="math-inline">X<sub>1</sub> + X<sub>2</sub></var> and <var class="math-inline">X<sub>2</sub> + X<sub>3</sub></var> are independent?</p>
+        <div class="sanity-options">
+          <button type="button" class="btn btn-sm sanity-choice" data-val="yes">Yes, both are sums of independent RVs</button>
+          <button type="button" class="btn btn-sm sanity-choice" data-val="no">No, their index sets I_1 = {1,2} and I_2 = {2,3} overlap at index 2!</button>
+        </div>
+        <div class="sanity-feedback"></div>
+        <div class="sanity-explain" hidden><strong>Correct: No!</strong> Both blocks use <var class="math-inline">X<sub>2</sub></var>, violating pairwise disjointness of <var class="math-inline">I<sub>1</sub>, I<sub>2</sub></var>. By contrast, <var class="math-inline">X<sub>1</sub> + X<sub>2</sub></var> and <var class="math-inline">X<sub>3</sub><sup>2</sup></var> ARE independent (<var class="math-inline">{1,2} &cap; {3} = &empty;</var>).</div>
+      </div>
+    </article>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3.5 -->
+    <!-- ========================================================= -->
+    <div class="sec-banner" id="sec-3-5">
+      <h2>3.5 Important Discrete Distributions of Random Variables</h2>
+      <small>pp. 51–55 &bull; Def. 3.20 – Thm. 3.24 &amp; Remark</small>
+    </div>
+
+    <!-- CARD 10: Def 3.20 -->
+    <article class="concept-card" id="card-c10" data-id="c10" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 3.20</div>
+          <h3>Uniform, Bernoulli &amp; Binomial Random Variables</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c10">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, pp. 51–52)</div>
+        <strong>Definition 3.20 (Uniform-, Bernoulli-, Binomial distributions).</strong> Let <var class="math-inline">X</var> be a real-valued RV on <var class="math-inline">(&Omega;, &#8473;)</var>.
+        <ul style="margin:6px 0 0 20px; padding:0;">
+          <li><strong>(a) Discrete Uniform:</strong> For <var class="math-inline">N &in; &#8469;</var> and <var class="math-inline">X(&Omega;) = {x<sub>1</sub>,&hellip;,x<sub>N</sub>} &sub; &#8477;</var>, <var class="math-inline">X</var> is <strong>uniformly distributed</strong> on <var class="math-inline">{x<sub>1</sub>,&hellip;,x<sub>N</sub>}</var> if <var class="math-inline">&#8473;(X = x<sub>k</sub>) = 1/N</var> for all <var class="math-inline">k &in; [N]</var>.</li>
+          <li><strong>(b) Bernoulli (<var class="math-inline">X ~ Bin(1, p)</var>):</strong> For <var class="math-inline">p &in; [0, 1]</var> and <var class="math-inline">X(&Omega;) = {0,1}</var> if <var class="math-inline">p &in; (0,1)</var>, <var class="math-inline">{0}</var> if <var class="math-inline">p = 0</var>, <var class="math-inline">{1}</var> if <var class="math-inline">p = 1</var>:
+            <div class="math-display">&#8473;(X = 1) = p , &nbsp;&nbsp; &#8473;(X = 0) = 1 &minus; p</div>
+          </li>
+          <li><strong>(c) Binomial (<var class="math-inline">X ~ Bin(n, p)</var>):</strong> For <var class="math-inline">n &in; &#8469;</var>, <var class="math-inline">p &in; [0, 1]</var> and <var class="math-inline">X(&Omega;) = {0,&hellip;,n}</var> if <var class="math-inline">p &in; (0,1)</var>, <var class="math-inline">{0}</var> if <var class="math-inline">p = 0</var>, <var class="math-inline">{n}</var> if <var class="math-inline">p = 1</var>:
+            <div class="math-display">&#8473;(X = k) = C(n, k) p<sup>k</sup> (1 &minus; p)<sup>n&minus;k</sup> &nbsp;&nbsp; &forall; k &in; {0, &hellip;, n}</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">X ~ Bin(n, p)</var>&rdquo;: X is distributed as (or follows) a Binomial distribution with parameters n and p. Tilde &ldquo;~&rdquo; reads &ldquo;is distributed as.&rdquo;
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">X(&Omega;)</var>: image (support set) of the RV <var class="math-inline">X</var> in <var class="math-inline">&#8477;</var>. Notice how the script writes <var class="math-inline">Bin(1, p)</var> for Bernoulli (also written <var class="math-inline">Ber(p)</var> later in Ex. 5.38).
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Writing <var class="math-inline">X ~ Bin(n, p)</var> is a compact way to say &ldquo;the pushforward distribution <var class="math-inline">&#8473;<sup>X</sup></var> equals the binomial distribution <var class="math-inline">bin<sub>n,p</sub></var> from Def. 1.25.&rdquo;
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong><var class="math-inline">~</var> overload!</strong> In Sec. 3.5 &amp; 4, <var class="math-inline">X ~ D</var> means &ldquo;RV <var class="math-inline">X</var> has distribution <var class="math-inline">D</var>.&rdquo; In Sec. 5.6 (Thm. 5.43), <var class="math-inline">x ~ y</var> means an equivalence relation (<var class="math-inline">x &minus; y &in; &#8474;</var>). Also note the tiny OCR typo <code>p &in; {0,1)</code> on p. 52 instead of <code>p &in; (0,1)</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 11: Thm 3.21 -->
+    <article class="concept-card" id="card-c11" data-id="c11" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Thm. 3.21</div>
+          <h3>Sum of Independent Bernoulli RVs is Binomial</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c11">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, p. 52)</div>
+        <strong>Theorem 3.21 (Sum of independent Bernoulli RVs).</strong> For <var class="math-inline">n &in; &#8469;</var>, <var class="math-inline">p &in; [0, 1]</var>, and <strong>independent</strong> RVs <var class="math-inline">X<sub>1</sub>, &hellip;, X<sub>n</sub></var> with <var class="math-inline">X<sub>i</sub> ~ Bin(1, p)</var> for every <var class="math-inline">i &in; [n]</var>:
+        <div class="math-display">X := &sum;<sub>i=1</sub><sup>n</sup> X<sub>i</sub> &nbsp; ~ &nbsp; Bin(n, p)</div>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">&sum;<sub>i=1</sub><sup>n</sup> X<sub>i</sub> ~ Bin(n, p)</var>&rdquo;: the sum of i from 1 to n of X-sub-i is binomially distributed with parameters n and p.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              Each <var class="math-inline">X<sub>i</sub></var> is a 0/1 indicator RV; their sum <var class="math-inline">X</var> takes values in <var class="math-inline">{0, &hellip;, n}</var>.
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              This decomposition is a superpower for Chapter 4: instead of computing <var class="math-inline">&#120124;[Bin(n,p)]</var> and <var class="math-inline">V(Bin(n,p))</var> via ugly binomial-coefficient sums, we split <var class="math-inline">X = X<sub>1</sub> + &hellip; + X<sub>n</sub></var> and immediately get <var class="math-inline">np</var> and <var class="math-inline">np(1&minus;p)</var> in one line!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>Both &ldquo;independent&rdquo; AND &ldquo;same <var class="math-inline">p</var>&rdquo; are essential!</strong> If <var class="math-inline">X<sub>1</sub> = X<sub>2</sub> = &hellip; = X<sub>n</sub> ~ Bin(1, p)</var> (totally dependent), then <var class="math-inline">&sum; X<sub>i</sub> = n X<sub>1</sub></var> only takes values <var class="math-inline">0</var> or <var class="math-inline">n</var>, NOT <var class="math-inline">Bin(n, p)</var>!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Theorem 3.21 (p. 52)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> How do we evaluate <var class="math-inline">&#8473;(&sum;<sub>i=1</sub><sup>n</sup> X<sub>i</sub> = k)</var> for fixed <var class="math-inline">k &in; {0,&hellip;,n}</var>?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Decompose <var class="math-inline">{&sum; X<sub>i</sub> = k}</var> over all binary tuples <var class="math-inline">(a<sub>1</sub>,&hellip;,a<sub>n</sub>) &in; {0,1}<sup>n</sup></var> summing to <var class="math-inline">k</var>, factor each tuple&rsquo;s probability via <button type="button" class="cite-badge" data-ref="thm3_11">Thm. 3.11(iii)</button>, and count the <var class="math-inline">C(n, k)</var> identical terms!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1: Decompose <var class="math-inline">&#8473;(&sum;<sub>i=1</sub><sup>n</sup> X<sub>i</sub> = k)</var> into disjoint binary configurations and apply independence (Thm. 3.11(iii)).</div>
+          <div class="step-hint">Hint: Each <var class="math-inline">(a<sub>1</sub>,&hellip;,a<sub>n</sub>) &in; {0,1}<sup>n</sup></var> with <var class="math-inline">&sum; a<sub>i</sub> = k</var> has exactly <var class="math-inline">k</var> ones and <var class="math-inline">n &minus; k</var> zeros.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">
+            <div class="math-display">&#8473;(X = k) = &sum;<sub>(a<sub>1</sub>,&hellip;,a<sub>n</sub>)&in;{0,1}<sup>n</sup>, &sum; a<sub>i</sub>=k</sub> &#8473;(X<sub>1</sub>=a<sub>1</sub>,&hellip;,X<sub>n</sub>=a<sub>n</sub>) = &sum;<sub>&sum; a<sub>i</sub>=k</sub> &prod;<sub>i=1</sub><sup>n</sup> &#8473;(X<sub>i</sub>=a<sub>i</sub>) = &sum;<sub>&sum; a<sub>i</sub>=k</sub> p<sup>k</sup> (1 &minus; p)<sup>n&minus;k</sup></div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2: Count the number of summands.</div>
+          <div class="step-hint">Hint: How many binary strings of length <var class="math-inline">n</var> contain exactly <var class="math-inline">k</var> ones?</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">There are <var class="math-inline">C(n, k)</var> such tuples, all contributing the identical value <var class="math-inline">p<sup>k</sup>(1&minus;p)<sup>n&minus;k</sup></var>. Thus <var class="math-inline">&#8473;(X = k) = C(n, k) p<sup>k</sup> (1 &minus; p)<sup>n&minus;k</sup></var>, i.e., <var class="math-inline">X ~ Bin(n, p)</var>. &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 12: Def 3.22 & Geometric Example (Survival + Memorylessness) -->
+    <article class="concept-card" id="card-c12" data-id="c12" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 3.22 &bull; Example</div>
+          <h3>Geometric RV <var class="math-inline">Geo(p)</var>, Survival &amp; Memorylessness</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c12">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement &amp; Key Properties (Verbatim + Complete, p. 53)</div>
+        <p style="margin:0 0 6px;"><strong>Definition 3.22 (Geometric Distribution).</strong> With parameter <var class="math-inline">p &in; (0, 1]</var> (and <var class="math-inline">0<sup>0</sup> := 1</var>), a RV <var class="math-inline">X</var> with <var class="math-inline">X(&Omega;) = {1}</var> (if <var class="math-inline">p = 1</var>) or <var class="math-inline">&#8469;</var> (if <var class="math-inline">p &in; (0, 1)</var>) is <strong>geometrically distributed</strong> (<var class="math-inline">X ~ Geo(p)</var>) if:</p>
+        <div class="math-display">&#8473;(X = k) = (1 &minus; p)<sup>k&minus;1</sup> &middot; p , &nbsp;&nbsp; k &in; &#8469;</div>
+        <p style="margin:6px 0 4px;"><strong>Example (Machine Component Failure, p. 53) — Two Crucial Properties:</strong></p>
+        <ul style="margin:4px 0 0 20px; padding:0;">
+          <li><strong>Probability of Survival (no failure before time <var class="math-inline">k</var>):</strong>
+            <div class="math-display">&#8473;(X &gt; k &minus; 1) = &#8473;(X &ge; k) = &sum;<sub>j=k</sub><sup>&infin;</sup> (1 &minus; p)<sup>j&minus;1</sup> p = (1 &minus; p)<sup>k&minus;1</sup> &sum;<sub>m=0</sub><sup>&infin;</sup> (1 &minus; p)<sup>m</sup> p = (1 &minus; p)<sup>k&minus;1</sup></div>
+          </li>
+          <li><strong>Memorylessness Property:</strong> For all <var class="math-inline">j, k &in; &#8469;</var> and <var class="math-inline">p &in; (0, 1)</var>:
+            <div class="math-display">&#8473;(X &ge; k + j | X &gt; j) = &#8473;(X &ge; k)</div>
+            Intuitively, the probability a machine survives at least <var class="math-inline">k</var> more steps given it already survived through step <var class="math-inline">j</var> is identical to that of a brand-new component!
+          </li>
+        </ul>
+        <div class="errata-note"><strong>Script Typo Flag (p. 53, Survival Derivation):</strong> In the middle equality of <var class="math-inline">&#8473;(X &ge; k)</var>, the manuscript writes <var class="math-inline">&sum;<sub>j=1</sub><sup>&infin;</sup> (1&minus;p)<sup>j</sup> p</var> (which starts at <var class="math-inline">j=1</var> instead of <var class="math-inline">j=0</var> or exponent <var class="math-inline">j&minus;1</var>); shifting index <var class="math-inline">m = j &minus; k</var> starts at <var class="math-inline">m = 0</var>, so <var class="math-inline">&sum;<sub>m=0</sub><sup>&infin;</sup> (1&minus;p)<sup>m</sup> p = 1</var>, confirming the final answer <var class="math-inline">(1 &minus; p)<sup>k&minus;1</sup></var>.</div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>[Bridged Step / Context] 2-Line Verification of Memorylessness</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1: Apply Def. 2.9 and substitute the survival formula <var class="math-inline">&#8473;(X &ge; m) = (1 &minus; p)<sup>m&minus;1</sup></var>.</div>
+          <div class="step-hint">Hint: Since <var class="math-inline">X &in; &#8469;</var>, note <var class="math-inline">{X &ge; k + j} &sube; {X &gt; j} = {X &ge; j + 1}</var>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">
+            <div class="math-display">&#8473;(X &ge; k + j | X &gt; j) = &#8473;(X &ge; k + j, X &ge; j + 1) / &#8473;(X &ge; j + 1) = &#8473;(X &ge; k + j) / &#8473;(X &ge; j + 1) = (1 &minus; p)<sup>k+j&minus;1</sup> / (1 &minus; p)<sup>j</sup> = (1 &minus; p)<sup>k&minus;1</sup> = &#8473;(X &ge; k) &nbsp; &#8718;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-answer="same">
+        <h4>1-Minute Sanity Check</h4>
+        <p style="margin:0;">You roll a fair die waiting for your first 6 (<var class="math-inline">X ~ Geo(1/6)</var>). You have already rolled 10 non-sixes in a row. Is the probability that the 6 takes at least 3 more rolls higher, lower, or equal to <var class="math-inline">&#8473;(X &ge; 3)</var>?</p>
+        <div class="sanity-options">
+          <button type="button" class="btn btn-sm sanity-choice" data-val="lower">Lower (a 6 is &ldquo;overdue&rdquo;!)</button>
+          <button type="button" class="btn btn-sm sanity-choice" data-val="same">Exactly equal: (5/6)^2 (memorylessness!)</button>
+        </div>
+        <div class="sanity-feedback"></div>
+        <div class="sanity-explain" hidden><strong>Correct: Exactly equal!</strong> The die has no memory of past failures: <var class="math-inline">&#8473;(X &ge; 13 | X &gt; 10) = &#8473;(X &ge; 3) = (5/6)<sup>2</sup></var>.</div>
+      </div>
+    </article>
+
+    <!-- CARD 13: Def 3.23 & Remarks (Poisson) -->
+    <article class="concept-card" id="card-c13" data-id="c13" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 3.23 &bull; Remarks</div>
+          <h3>Poisson Distribution <var class="math-inline">Poi(&lambda;)</var></h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c13">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Complete, p. 54)</div>
+        <p style="margin:0 0 6px;"><strong>Definition 3.23 (Poisson Distribution).</strong> A random variable <var class="math-inline">X</var> with <var class="math-inline">X(&Omega;) = &#8469;<sub>0</sub> := {0, 1, 2, &hellip;}</var> is called <strong>Poisson-distributed</strong> with parameter <var class="math-inline">&lambda; &in; (0, &infin;)</var> (denoted <var class="math-inline">X ~ Poi(&lambda;)</var>) if:</p>
+        <div class="math-display">&#8473;(X = k) = poi<sub>&lambda;</sub>(k) := e<sup>&minus;&lambda;</sup> &middot; (&lambda;<sup>k</sup> / k!) &nbsp;&nbsp; for k &in; &#8469;<sub>0</sub></div>
+        <p style="margin:6px 0 0;"><strong>Remarks (p. 54):</strong> (1) Valid PMF on <var class="math-inline">&#8469;<sub>0</sub></var> since <var class="math-inline">&sum;<sub>k=0</sub><sup>&infin;</sup> e<sup>&minus;&lambda;</sup> &lambda;<sup>k</sup>/k! = e<sup>&minus;&lambda;</sup> &middot; e<sup>&lambda;</sup> = 1</var> (<button type="button" class="cite-badge" data-ref="prereq5">Prereq 0.5</button>). (2) Models counts of <strong>&ldquo;rare events&rdquo;</strong> repeated independently &ldquo;very often&rdquo; (e.g., radioactive decay per unit time, traffic accidents in an area per unit time). (3) Unlike <var class="math-inline">Bin(n, p)</var> (capped at <var class="math-inline">n</var>), <var class="math-inline">Poi(&lambda;)</var> has no finite upper cap on occurrences.</p>
+        <div class="errata-note"><strong>Script Typo Flag (p. 54, Def. 3.23):</strong> The manuscript prints <var class="math-inline">&lambda; &in; (0, 1)</var> inside Def. 3.23, immediately contradicted by Theorem 3.24 right below it on the same page (<var class="math-inline">&lambda; &in; (0, &infin;)</var>). The true Poisson rate parameter range is <var class="math-inline">&lambda; &in; (0, &infin;)</var>!</div>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">X ~ Poi(&lambda;)</var>&rdquo;: X is Poisson-distributed with rate lambda. &ldquo;<var class="math-inline">e<sup>&minus;&lambda;</sup> &lambda;<sup>k</sup> / k!</var>&rdquo;: e to the minus lambda, times lambda to the k, over k factorial.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">X(&Omega;) = &#8469;<sub>0</sub></var> (starts at <strong>0</strong>, unlike Geometric which starts at 1!). <var class="math-inline">&lambda; &gt; 0</var> is a positive real number (in Sec. 4 we prove <var class="math-inline">&#120124;(X) = &lambda;</var> and <var class="math-inline">V(X) = &lambda;</var>!).
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Think of <var class="math-inline">&lambda;</var> as the average number of rare events per time window. Then <var class="math-inline">e<sup>&minus;&lambda;</sup></var> is the chance of seeing ZERO events, and multiplying by <var class="math-inline">&lambda;<sup>k</sup>/k!</var> weights every count <var class="math-inline">k = 0, 1, 2, &hellip;</var>.
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong><var class="math-inline">&lambda;</var> overload!</strong> In Ch. I, <var class="math-inline">&lambda; &gt; 0</var> is the scalar rate parameter of <var class="math-inline">Poi(&lambda;)</var>. In Ch. II (Sec. 5), <var class="math-inline">&lambda;</var> denotes the <strong>Lebesgue measure</strong> on <var class="math-inline">B(&#8477;)</var>!
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 14: Thm 3.24 (Poisson Limit Theorem) + LIVE SVG VISUALIZER -->
+    <article class="concept-card" id="card-c14" data-id="c14" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Thm. 3.24 &bull; Remark</div>
+          <h3>Poisson Limit Theorem (Law of Small Numbers)</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c14">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, pp. 54–55)</div>
+        <p style="margin:0 0 6px;"><strong>Theorem 3.24 (Poisson Limit Theorem).</strong> For any <var class="math-inline">n &in; &#8469;</var>, let <var class="math-inline">X<sub>n</sub> ~ Bin(n, p<sub>n</sub>)</var> with <var class="math-inline">p<sub>n</sub> &in; (0, 1)</var>, and assume <var class="math-inline">lim<sub>n&rarr;&infin;</sub> n &middot; p<sub>n</sub> = &lambda; &in; (0, &infin;)</var>. Then:</p>
+        <div class="math-display">lim<sub>n&rarr;&infin;</sub> &#8473;(X<sub>n</sub> = k) = poi<sub>&lambda;</sub>(k) = e<sup>&minus;&lambda;</sup> &middot; (&lambda;<sup>k</sup> / k!) &nbsp;&nbsp; &forall; k &in; &#8469;<sub>0</sub></div>
+        <p style="margin:6px 0 0;"><strong>Remark (p. 55):</strong> This justifies approximating <var class="math-inline">Bin(n, p)</var> by <var class="math-inline">Poi(&lambda;)</var> with <var class="math-inline">&lambda; = n &middot; p</var> whenever <var class="math-inline">n</var> is &ldquo;huge&rdquo; and <var class="math-inline">p &gt; 0</var> is &ldquo;tiny.&rdquo;</p>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">lim<sub>n&rarr;&infin;</sub> n &middot; p<sub>n</sub> = &lambda;</var>&rdquo;: the expected number of successes n times p-sub-n stabilizes to the positive constant lambda as n tends to infinity.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">(X<sub>n</sub>)<sub>n&in;&#8469;</sub></var>: a sequence of Binomial RVs whose trial count <var class="math-inline">n &rarr; &infin;</var> while success probability <var class="math-inline">p<sub>n</sub> &rarr; 0</var> at exact rate <var class="math-inline">&lambda;/n</var>.
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              If you run hugely many independent rare trials whose average total hits stay near <var class="math-inline">&lambda;</var>, the exact Binomial probabilities become virtually indistinguishable from <var class="math-inline">Poi(&lambda;)</var>!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>What breaks if <var class="math-inline">p</var> stays fixed instead of shrinking like <var class="math-inline">&lambda;/n</var>?</strong> If <var class="math-inline">p &gt; 0</var> is constant, then <var class="math-inline">n p &rarr; &infin;</var> (violating <var class="math-inline">n p<sub>n</sub> &rarr; &lambda; &lt; &infin;</var>), and <var class="math-inline">&#8473;(X<sub>n</sub> = k) &rarr; 0</var> for every fixed <var class="math-inline">k</var> (that regime leads to the Normal / Central Limit Theorem instead!).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Theorem 3.24 (p. 54 — Flagship Exam Proof!)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> How do we algebraically rearrange <var class="math-inline">C(n, k) p<sub>n</sub><sup>k</sup> (1 &minus; p<sub>n</sub>)<sup>n&minus;k</sup></var> so that the target <var class="math-inline">&lambda;<sup>k</sup> / k!</var> pops out cleanly and every other factor has a simple limit?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Rewrite <var class="math-inline">C(n, k) = (n<sup>k</sup>/k!) &prod;<sub>i=0</sub><sup>k&minus;1</sup> (n&minus;i)/n</var> (<button type="button" class="cite-badge" data-ref="prereq4">Prereq 0.4</button>), multiply &amp; divide by <var class="math-inline">&lambda;<sup>k</sup></var>, split <var class="math-inline">(1 &minus; p<sub>n</sub>)<sup>n&minus;k</sup> = (1 &minus; p<sub>n</sub>)<sup>n</sup> / (1 &minus; p<sub>n</sub>)<sup>k</sup></var>, and take limits factor-by-factor using <button type="button" class="cite-badge" data-ref="prereq8">Prereq 0.8</button>!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1: For <var class="math-inline">n &ge; k</var>, expand <var class="math-inline">C(n, k)</var> into <var class="math-inline">(n<sup>k</sup>/k!) &prod;<sub>i=0</sub><sup>k&minus;1</sup> (n&minus;i)/n</var> and isolate <var class="math-inline">&lambda;<sup>k</sup> / k!</var>.</div>
+          <div class="step-hint">Hint: Pair <var class="math-inline">n<sup>k</sup></var> with <var class="math-inline">p<sub>n</sub><sup>k</sup></var> to form <var class="math-inline">(n p<sub>n</sub> / &lambda;)<sup>k</sup></var>, and rewrite <var class="math-inline">(1 &minus; p<sub>n</sub>)<sup>n</sup> = (1 &minus; (n p<sub>n</sub>)/n)<sup>n</sup></var>.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">
+            <div class="math-display">bin<sub>n,p<sub>n</sub></sub>(k) = (n<sup>k</sup>/k!) [&prod;<sub>i=0</sub><sup>k&minus;1</sup> (n&minus;i)/n] &middot; p<sub>n</sub><sup>k</sup> (1&minus;p<sub>n</sub>)<sup>n&minus;k</sup> = (&lambda;<sup>k</sup>/k!) &middot; (n p<sub>n</sub> / &lambda;)<sup>k</sup> &middot; [(1 &minus; n p<sub>n</sub> / n)<sup>n</sup> / (1 &minus; p<sub>n</sub>)<sup>k</sup>] &middot; &prod;<sub>i=0</sub><sup>k&minus;1</sup> (n&minus;i)/n</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2: Evaluate each of the 4 <var class="math-inline">n</var>-dependent limits as <var class="math-inline">n &rarr; &infin;</var> (for fixed <var class="math-inline">k</var>).</div>
+          <div class="step-hint">Hint: Since <var class="math-inline">n p<sub>n</sub> &rarr; &lambda;</var>, we also have <var class="math-inline">p<sub>n</sub> = (n p<sub>n</sub>)/n &rarr; 0</var>. Check each factor separately!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">
+            1. <var class="math-inline">lim<sub>n&rarr;&infin;</sub> (n p<sub>n</sub> / &lambda;)<sup>k</sup> = (&lambda;/&lambda;)<sup>k</sup> = 1</var>;<br />
+            2. Since <var class="math-inline">p<sub>n</sub> &rarr; 0</var>, <var class="math-inline">lim<sub>n&rarr;&infin;</sub> (1 &minus; p<sub>n</sub>)<sup>k</sup> = 1</var>;<br />
+            3. By the generalized Euler limit (<button type="button" class="cite-badge" data-ref="prereq8">Prereq 0.8</button>), <var class="math-inline">lim<sub>n&rarr;&infin;</sub> (1 &minus; (n p<sub>n</sub>)/n)<sup>n</sup> = e<sup>&minus;&lambda;</sup></var>;<br />
+            4. Finite product of <var class="math-inline">k</var> terms: <var class="math-inline">lim<sub>n&rarr;&infin;</sub> &prod;<sub>i=0</sub><sup>k&minus;1</sup> (1 &minus; i/n) = 1</var>.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 3: Multiply the 4 limits together.</div>
+          <div class="step-hint">Hint: Limit of a finite product of convergent sequences equals the product of their limits.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 3</button>
+          <div class="step-reveal">
+            <div class="math-display">lim<sub>n&rarr;&infin;</sub> bin<sub>n, p<sub>n</sub></sub>(k) = (&lambda;<sup>k</sup> / k!) &middot; 1 &middot; (e<sup>&minus;&lambda;</sup> / 1) &middot; 1 = e<sup>&minus;&lambda;</sup> &middot; (&lambda;<sup>k</sup> / k!) = poi<sub>&lambda;</sub>(k) &nbsp; &#8718;</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SVG POISSON LIMIT VISUALIZER -->
+      <div class="sandbox-card">
+        <h4>Interactive SVG Visualizer: Poisson Limit Theorem (<var class="math-inline">Bin(n, &lambda;/n) &rarr; Poi(&lambda;)</var>)</h4>
+        <p class="muted" style="margin:0 0 8px; font-size:0.86rem;">Compare <strong style="color:var(--accent);">Bin(n, &lambda;/n)</strong> (blue) against <strong style="color:var(--support);">Poi(&lambda;)</strong> (green) as <var class="math-inline">n</var> grows and <var class="math-inline">p<sub>n</sub> = &lambda;/n</var> shrinks!</p>
+        <div class="slider-row">
+          <div class="slider-group">
+            <label for="plLam"><strong>Rate &lambda; = <output id="plLamVal">3.0</output></strong></label>
+            <input type="range" id="plLam" min="0.5" max="8.0" step="0.5" value="3.0" />
+          </div>
+          <div class="slider-group">
+            <label for="plN"><strong>Trials n = <output id="plNVal">12</output></strong></label>
+            <input type="range" id="plN" min="8" max="100" step="1" value="12" />
+          </div>
+        </div>
+        <div class="scroll-x">
+          <svg id="plSvg" viewBox="0 0 660 220" width="660" height="220" role="img" aria-label="Poisson Limit Theorem comparison chart" style="display:block; background:var(--surface-alt); border:1px solid var(--border); border-radius:10px;"></svg>
+        </div>
+        <div id="plReadout" style="margin-top:8px; font-size:0.86rem; font-family:var(--font-mono);"></div>
+      </div>
+    </article>
+
+    <!-- CARD 15: Decision Table — Which Discrete Distribution Applies? -->
+    <article class="concept-card" id="card-c15" data-id="c15" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Sec. 3.5 Synthesis</div>
+          <h3>&ldquo;Which Discrete Distribution Applies?&rdquo; Exam Decision Table</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c15">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="scroll-x">
+        <table>
+          <thead>
+            <tr>
+              <th>Distribution</th>
+              <th>Support <var class="math-inline">X(&Omega;)</var></th>
+              <th>PMF <var class="math-inline">&#8473;(X = k)</var></th>
+              <th>When to Choose It (Exam Cue)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Discrete Uniform</strong><br />Def. 3.20(a)</td>
+              <td><var class="math-inline">{x<sub>1</sub>,&hellip;,x<sub>N</sub>}</var></td>
+              <td><var class="math-inline">1 / N</var></td>
+              <td>Finite menu where every value is equally likely (fair die, random index).</td>
+            </tr>
+            <tr>
+              <td><strong>Bernoulli</strong><br /><var class="math-inline">Bin(1, p)</var>, Def. 3.20(b)</td>
+              <td><var class="math-inline">{0, 1}</var></td>
+              <td><var class="math-inline">p</var> (<var class="math-inline">k=1</var>), <var class="math-inline">1&minus;p</var> (<var class="math-inline">k=0</var>)</td>
+              <td>Single binary yes/no trial (indicator <var class="math-inline">1<sub>A</sub></var> of an event <var class="math-inline">A</var>).</td>
+            </tr>
+            <tr>
+              <td><strong>Binomial</strong><br /><var class="math-inline">Bin(n, p)</var>, Def. 3.20(c)</td>
+              <td><var class="math-inline">{0, &hellip;, n}</var></td>
+              <td><var class="math-inline">C(n,k) p<sup>k</sup> (1&minus;p)<sup>n&minus;k</sup></var></td>
+              <td>Fixed <var class="math-inline">n</var> independent trials (or urn <strong>with</strong> replacement); count total successes.</td>
+            </tr>
+            <tr>
+              <td><strong>Hypergeometric</strong><br /><var class="math-inline">hyp<sub>n,N,R</sub></var>, Def. 1.28</td>
+              <td><var class="math-inline">{max(0,n+R&minus;N),&hellip;,min(n,R)}</var></td>
+              <td><var class="math-inline">C(R,k)C(N&minus;R,n&minus;k) / C(N,n)</var></td>
+              <td>Draw <var class="math-inline">n</var> from finite urn <var class="math-inline">N</var> (<var class="math-inline">R</var> red) <strong>without</strong> replacement; count red balls.</td>
+            </tr>
+            <tr>
+              <td><strong>Geometric</strong><br /><var class="math-inline">Geo(p)</var>, Def. 3.22</td>
+              <td><var class="math-inline">&#8469; = {1, 2, &hellip;}</var></td>
+              <td><var class="math-inline">(1 &minus; p)<sup>k&minus;1</sup> p</var></td>
+              <td>Repeat independent trials until <strong>1st success</strong>; memoryless waiting time.</td>
+            </tr>
+            <tr>
+              <td><strong>Poisson</strong><br /><var class="math-inline">Poi(&lambda;)</var>, Def. 3.23</td>
+              <td><var class="math-inline">&#8469;<sub>0</sub> = {0, 1, 2, &hellip;}</var></td>
+              <td><var class="math-inline">e<sup>&minus;&lambda;</sup> &lambda;<sup>k</sup> / k!</var></td>
+              <td>Count of <strong>rare events</strong> per interval (no upper cap <var class="math-inline">n</var>), or huge-<var class="math-inline">n</var> / tiny-<var class="math-inline">p</var> approximation of <var class="math-inline">Bin(n, p)</var> with <var class="math-inline">&lambda; = np</var>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sanity-box" data-answer="poi" style="margin-top:12px;">
+        <h4>1-Minute Sanity Check</h4>
+        <p style="margin:0;">A factory produces <var class="math-inline">n = 10,000</var> microchips per day, each independently defective with probability <var class="math-inline">p = 0.0002</var>. Which distribution approximates the daily defect count cleanly with parameter <var class="math-inline">&lambda; = 2</var>?</p>
+        <div class="sanity-options">
+          <button type="button" class="btn btn-sm sanity-choice" data-val="geo">Geometric Geo(0.0002)</button>
+          <button type="button" class="btn btn-sm sanity-choice" data-val="poi">Poisson Poi(2) via Thm. 3.24</button>
+          <button type="button" class="btn btn-sm sanity-choice" data-val="hyp">Hypergeometric</button>
+        </div>
+        <div class="sanity-feedback"></div>
+        <div class="sanity-explain" hidden><strong>Correct: <var class="math-inline">Poi(2)</var>!</strong> Exact distribution is <var class="math-inline">Bin(10000, 0.0002)</var>; because <var class="math-inline">n</var> is huge and <var class="math-inline">p</var> is tiny with <var class="math-inline">np = 2</var>, Thm. 3.24 gives <var class="math-inline">Poi(2)</var> to within <var class="math-inline">&lt; 10<sup>&minus;4</sup></var>!</div>
+      </div>
+    </article>
+
+    <!-- BOTTOM NAVIGATION (NON-STICKY) -->
+    <nav class="chapter-nav" aria-label="Chapter navigation bottom">
+      <a class="btn" href="ch02-independence-conditioning-products.html">&larr; Prev: Sec 2 Independence &amp; Bayes</a>
+      <a class="btn" href="index.html">Course Hub</a>
+      <a class="btn btn-primary" href="ch04-expectation-variance.html">Next: Sec 4 Expectation &amp; Variance &rarr;</a>
+    </nav>
+
+    <p class="footer-note">
+      Ch 03 Random Variables &amp; Discrete Distributions &bull; Zero-CDN Offline Compendium &bull; Progress synced to <code>compendium_stochastics_ch03_state</code>
+    </p>
+  </div>
+
+  <!-- IN-PLACE CITATION MODAL -->
+  <div class="backdrop" id="citeBackdrop" role="dialog" aria-modal="true" aria-labelledby="citeTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="citeTitle" style="margin:0; font-size:1.08rem;">Referenced Statement</h3>
+        <button type="button" class="btn btn-sm" id="closeCiteBtn">Close <kbd>Esc</kbd></button>
+      </div>
+      <div id="citeBody" style="font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <!-- REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER -->
+  <div class="backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="drawerTitle" style="margin:0; font-size:1.12rem;">Sec. 3 Reference Handbook &amp; Symbol Glossary</h3>
+        <button type="button" class="btn btn-sm" id="closeDrawerBtn">Close <kbd>Esc</kbd></button>
+      </div>
+      <div class="tab-bar">
+        <button type="button" class="btn btn-sm active-btn" data-dtab="dtabDefs">Definitions &amp; Theorems</button>
+        <button type="button" class="btn btn-sm" data-dtab="dtabSyms">Sec. 3 Symbol Glossary</button>
+      </div>
+      <div id="dtabDefs" class="tab-panel active">
+        <input type="search" id="defSearch" class="search-box" placeholder="Search definitions &amp; theorems..." />
+        <div id="defList"></div>
+      </div>
+      <div id="dtabSyms" class="tab-panel">
+        <input type="search" id="symSearch" class="search-box" placeholder="Filter symbols..." />
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Symbol</th><th>Pronunciation</th><th>Type</th><th>Meaning</th></tr></thead>
+            <tbody id="symBody">
+              <tr><td class="math-inline">X : &Omega; &rarr; &Omega;&prime;</td><td>X maps Omega to Omega-prime</td><td>Random variable</td><td>Function assigning values in countable &Omega;&prime; to results &omega;</td></tr>
+              <tr><td class="math-inline">{X = x}, {X &in; A&prime;}</td><td>event X equals x / X in A-prime</td><td>Subsets of &Omega;</td><td>Preimages {&omega; &in; &Omega; : X(&omega;) = x} / X(&omega;) &in; A&prime;</td></tr>
+              <tr><td class="math-inline">X<sup>&minus;1</sup>(A&prime;)</td><td>X-preimage of A-prime</td><td>Subset of &Omega;</td><td>Preimage map P(&Omega;&prime;) &rarr; P(&Omega;)</td></tr>
+              <tr><td class="math-inline">&#8473;<sup>X</sup></td><td>P upper X</td><td>Prob. measure on &Omega;&prime;</td><td>Distribution of X under &#8473;: &#8473;<sup>X</sup>(A&prime;) = &#8473;(X<sup>&minus;1</sup>(A&prime;))</td></tr>
+              <tr><td class="math-inline">&#8473;<sup>(X<sub>1</sub>,&hellip;,X<sub>n</sub>)</sup></td><td>joint distribution</td><td>Prob. measure</td><td>Distribution of random vector (X<sub>1</sub>,&hellip;,X<sub>n</sub>)</td></tr>
+              <tr><td class="math-inline">p<sub>Y|X=x</sub>(y)</td><td>conditional PMF</td><td>PMF on &Omega;&Prime;</td><td>p<sub>X,Y</sub>(x,y) / p<sub>X</sub>(x) for p<sub>X</sub>(x) &gt; 0</td></tr>
+              <tr><td class="math-inline">g &compfn; X, g(X)</td><td>g composed with X</td><td>Random variable</td><td>Transformed RV &omega; &mapsto; g(X(&omega;))</td></tr>
+              <tr><td class="math-inline">X<sub>I</sub></td><td>X sub I</td><td>Sub-vector RV</td><td>Block vector (X<sub>i<sub>1</sub></sub>,&hellip;,X<sub>i<sub>m</sub></sub>) for I &sube; [n]</td></tr>
+              <tr><td class="math-inline">Bin(1, p), Bin(n, p)</td><td>Bernoulli / Binomial</td><td>Distributions</td><td>Single binary trial / sum of n indep. Bernoulli(p)</td></tr>
+              <tr><td class="math-inline">Geo(p)</td><td>Geometric of p</td><td>Dist. on &#8469;</td><td>Waiting time until 1st success: (1&minus;p)<sup>k&minus;1</sup> p</td></tr>
+              <tr><td class="math-inline">Poi(&lambda;)</td><td>Poisson of lambda</td><td>Dist. on &#8469;<sub>0</sub></td><td>Rare-event count: e<sup>&minus;&lambda;</sup> &lambda;<sup>k</sup> / k! (&lambda; &gt; 0)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "compendium_stochastics_ch03_state";
+      const THEME_KEY = "compendium_stochastics_theme";
+
+      const REFS = {
+        def1_10: {
+          title: "Def. 1.10 — Discrete Probability Space / Kolmogorov Axioms (Sec. 1, p. 6)",
+          body: "(&Omega;, &#8473;) with countable &Omega; &ne; &empty; and &#8473; : P(&Omega;) &rarr; &#8477; satisfying A1) &#8473;(A) &ge; 0; A2) &#8473;(&Omega;) = 1; A3) &sigma;-additivity on p.d. sequences."
+        },
+        thm1_19: {
+          title: "Thm. 1.19 — Bijection Between PMFs and Probability Measures (Sec. 1, p. 14)",
+          body: "On a discrete sample space &Omega;, p &mapsto; &#8473;<sub>p</sub> with &#8473;<sub>p</sub>(A) := &sum;<sub>&omega;&in;A</sub> p(&omega;) is a bijection between all PMFs and all probability measures."
+        },
+        thm2_11: {
+          title: "Thm. 2.11 — Conditional Probability Measure (Sec. 2, p. 31)",
+          body: "For fixed B &sube; &Omega; with &#8473;(B) &gt; 0, A &mapsto; &#8473;(A | B) defines a probability distribution on &Omega;."
+        },
+        def2_22: {
+          title: "Def. 2.22 — Product Probability Space (Sec. 2, p. 38)",
+          body: "&Omega; = &times;<sub>i=1</sub><sup>n</sup> &Omega;<sub>i</sub> with product measure &otimes;<sub>i=1</sub><sup>n</sup> &#8473;<sub>i</sub> determined by PMF p(a<sub>1</sub>,&hellip;,a<sub>n</sub>) = &prod;<sub>i=1</sub><sup>n</sup> &#8473;<sub>i</sub>({a<sub>i</sub>})."
+        },
+        thm2_25: {
+          title: "Thm. 2.25 — Product Event Factorization (Sec. 2, p. 39)",
+          body: "In (&times;<sub>i=1</sub><sup>n</sup> &Omega;<sub>i</sub>, &otimes;<sub>i=1</sub><sup>n</sup> &#8473;<sub>i</sub>), &#8473;(A<sub>1</sub> &times; &hellip; &times; A<sub>n</sub>) = &prod;<sub>i=1</sub><sup>n</sup> &#8473;<sub>i</sub>(A<sub>i</sub>)."
+        },
+        def3_2: {
+          title: "Def. 3.2 — Random Variable (Sec. 3.1, p. 43)",
+          body: "A mapping X : &Omega; &rarr; &Omega;&prime; from a discrete probability space (&Omega;, &#8473;) into a non-empty countable outcome space &Omega;&prime;."
+        },
+        thm3_4: {
+          title: "Thm. 3.4 — Pre-Image Exchangeability (Sec. 3.1, pp. 43–44)",
+          body: "X<sup>&minus;1</sup>(X(&Omega;)) = &Omega;, and X<sup>&minus;1</sup> commutes with arbitrary unions, arbitrary intersections, and complements."
+        },
+        def3_10: {
+          title: "Def. 3.10 — Independent Random Variables (Sec. 3.2, p. 47)",
+          body: "X<sub>1</sub>,&hellip;,X<sub>n</sub> are independent iff &#8473;<sup>(X<sub>1</sub>,&hellip;,X<sub>n</sub>)</sup> = &otimes;<sub>i=1</sub><sup>n</sup> &#8473;<sup>X<sub>i</sub></sup>."
+        },
+        thm3_11: {
+          title: "Thm. 3.11 — Equivalent Criteria for Independent RVs (Sec. 3.2, p. 47)",
+          body: "Equivalent: (i) independent; (ii) &#8473;(X<sub>1</sub>&in;A<sub>1</sub>,&hellip;,X<sub>n</sub>&in;A<sub>n</sub>) = &prod; &#8473;(X<sub>i</sub>&in;A<sub>i</sub>); (iii) &#8473;(X<sub>1</sub>=x<sub>1</sub>,&hellip;,X<sub>n</sub>=x<sub>n</sub>) = &prod; &#8473;(X<sub>i</sub>=x<sub>i</sub>)."
+        },
+        prereq2: {
+          title: "Prereq 0.2 — Preimage vs. Forward Image (Ch 00)",
+          body: "Preimages commute with all set operations; forward images do NOT commute with intersections or complements."
+        },
+        prereq4: {
+          title: "Prereq 0.4 — Falling-Factorial Rewrite of C(n, k) (Ch 00)",
+          body: "C(n, k) = (n<sup>k</sup> / k!) &prod;<sub>i=0</sub><sup>k&minus;1</sup> ((n &minus; i) / n) for n &ge; k."
+        },
+        prereq5: {
+          title: "Prereq 0.5 — Exponential Series (Ch 00)",
+          body: "&sum;<sub>k=0</sub><sup>&infin;</sup> &lambda;<sup>k</sup> / k! = e<sup>&lambda;</sup> for all &lambda; &in; &#8477;."
+        },
+        prereq8: {
+          title: "Prereq 0.8 — Generalized Euler Limit (Ch 00)",
+          body: "If c<sub>n</sub> &rarr; c, then lim<sub>n&rarr;&infin;</sub> (1 + c<sub>n</sub>/n)<sup>n</sup> = e<sup>c</sup> (with c<sub>n</sub> = &minus;n p<sub>n</sub> &rarr; &minus;&lambda;, yields e<sup>&minus;&lambda;</sup>)."
+        }
+      };
+
+      let studyMode = false;
+      let allDecodersOpen = false;
+      let activePriority = "all";
+      let focusedCardIdx = 0;
+
+      const cards = Array.from(document.querySelectorAll(".concept-card"));
+
+      function readState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed.mastery ? parsed : { mastery: parsed || {} };
+        } catch (e) {
+          return { mastery: {} };
+        }
+      }
+
+      function writeState(st) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+      }
+
+      function updateMasteryUI() {
+        const st = readState().mastery || {};
+        let m = 0, f = 0, r = 0;
+        const total = cards.length;
+        document.querySelectorAll(".mastery-group").forEach(function (grp) {
+          const id = grp.getAttribute("data-card");
+          const cur = st[id] || "";
+          if (cur === "mastered") m++;
+          else if (cur === "fuzzy") f++;
+          else if (cur === "redrill") r++;
+          grp.querySelectorAll(".m-btn").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-state") === cur);
+          });
+        });
+        document.getElementById("progressText").textContent =
+          "Mastered: " + m + "/" + total + " \u2022 Fuzzy: " + f + " \u2022 Re-drill: " + r;
+        document.getElementById("barMastered").style.width = ((m / total) * 100).toFixed(1) + "%";
+        document.getElementById("barFuzzy").style.width = ((f / total) * 100).toFixed(1) + "%";
+        document.getElementById("barRedrill").style.width = ((r / total) * 100).toFixed(1) + "%";
+      }
+
+      document.querySelectorAll(".mastery-group").forEach(function (grp) {
+        grp.addEventListener("click", function (e) {
+          const btn = e.target.closest(".m-btn");
+          if (!btn) return;
+          const id = grp.getAttribute("data-card");
+          const val = btn.getAttribute("data-state");
+          const st = readState();
+          st.mastery[id] = st.mastery[id] === val ? "" : val;
+          writeState(st);
+          updateMasteryUI();
+        });
+      });
+
+      function syncMode() {
+        document.body.classList.toggle("study-mode", studyMode);
+        const btn = document.getElementById("modeToggleBtn");
+        btn.textContent = studyMode ? "Mode: Study (All Shown)" : "Mode: Quiz (Active)";
+        btn.classList.toggle("active-btn", !studyMode);
+      }
+
+      document.getElementById("modeToggleBtn").addEventListener("click", function () {
+        studyMode = !studyMode;
+        syncMode();
+      });
+
+      document.getElementById("revealAllBtn").addEventListener("click", function () {
+        document.querySelectorAll(".step-item, .strategy-box").forEach(function (el) { el.classList.add("revealed"); });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", function () {
+        studyMode = false;
+        syncMode();
+        document.querySelectorAll(".step-item, .strategy-box").forEach(function (el) { el.classList.remove("revealed"); });
+        document.querySelectorAll(".sanity-feedback").forEach(function (fb) {
+          fb.className = "sanity-feedback";
+          fb.textContent = "";
+        });
+      });
+
+      document.querySelectorAll(".decoder-toggle").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const open = btn.nextElementSibling.classList.toggle("open");
+          btn.textContent = open ? "Hide Notation Decoder" : "Decode Notation";
+        });
+      });
+
+      function toggleAllDecoders() {
+        allDecodersOpen = !allDecodersOpen;
+        document.querySelectorAll(".decoder-toggle").forEach(function (btn) {
+          btn.nextElementSibling.classList.toggle("open", allDecodersOpen);
+          btn.textContent = allDecodersOpen ? "Hide Notation Decoder" : "Decode Notation";
+        });
+        document.getElementById("toggleDecodersBtn").innerHTML =
+          (allDecodersOpen ? "Collapse All Notation" : "Expand All Notation") + " <kbd>N</kbd>";
+      }
+
+      document.getElementById("toggleDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+      document.querySelectorAll(".reveal-step-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { btn.closest(".step-item").classList.toggle("revealed"); });
+      });
+
+      document.querySelectorAll(".toggle-strategy").forEach(function (btn) {
+        btn.addEventListener("click", function () { btn.closest(".strategy-box").classList.toggle("revealed"); });
+      });
+
+      document.querySelectorAll(".reveal-card-steps").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          btn.closest(".proof-box").querySelectorAll(".step-item, .strategy-box").forEach(function (el) { el.classList.add("revealed"); });
+        });
+      });
+
+      document.querySelectorAll(".sanity-box").forEach(function (box) {
+        const expected = box.getAttribute("data-answer");
+        const fb = box.querySelector(".sanity-feedback");
+        const explain = box.querySelector(".sanity-explain").innerHTML;
+        box.querySelectorAll(".sanity-choice").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const ok = btn.getAttribute("data-val") === expected;
+            fb.className = "sanity-feedback " + (ok ? "ok" : "no");
+            fb.innerHTML = ok ? explain : "Not quite. " + explain;
+          });
+        });
+      });
+
+      document.querySelectorAll("button[data-priority]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("button[data-priority]").forEach(function (b) { b.classList.remove("active-btn"); });
+          btn.classList.add("active-btn");
+          activePriority = btn.getAttribute("data-priority");
+          cards.forEach(function (c) {
+            c.classList.toggle("dimmed", activePriority !== "all" && c.getAttribute("data-priority") !== activePriority);
+          });
+        });
+      });
+
+      // Sandbox 1: Joint & Conditional Independence Tester
+      function updateJointSandbox() {
+        const p1 = parseFloat(document.getElementById("jtP1").value);
+        const p2 = parseFloat(document.getElementById("jtP2").value);
+        const q1 = 1 - p1;
+        const q2 = 1 - p2;
+
+        const maxPos = Math.min(p1 * q2, q1 * p2);
+        const maxNeg = -Math.min(p1 * p2, q1 * q2);
+        const dSlider = document.getElementById("jtDelta");
+        let d = parseFloat(dSlider.value);
+        d = Math.max(maxNeg, Math.min(maxPos, d));
+
+        document.getElementById("jtP1Val").textContent = p1.toFixed(2);
+        document.getElementById("jtP2Val").textContent = p2.toFixed(2);
+        document.getElementById("jtDeltaVal").textContent = (d >= 0 ? "+" : "") + d.toFixed(2);
+
+        const p00 = q1 * q2 + d;
+        const p01 = q1 * p2 - d;
+        const p10 = p1 * q2 - d;
+        const p11 = p1 * p2 + d;
+
+        const cond1Given0 = p01 / q1;
+        const cond1Given1 = p11 / p1;
+        const isIndep = Math.abs(d) < 1e-9;
+
+        document.getElementById("jtOutput").innerHTML =
+          '<table>' +
+            '<thead><tr><th>x<sub>1</sub> \\ x<sub>2</sub></th><th>0</th><th>1</th><th>Marginal P(X<sub>1</sub> = x<sub>1</sub>)</th><th>Cond. P(X<sub>2</sub> = 1 | X<sub>1</sub> = x<sub>1</sub>)</th></tr></thead>' +
+            '<tbody>' +
+              '<tr><th>0</th><td class="cell-joint">' + p00.toFixed(3) + '</td><td class="cell-joint">' + p01.toFixed(3) + '</td><td class="cell-marg">' + q1.toFixed(2) + '</td><td><strong>' + cond1Given0.toFixed(3) + '</strong></td></tr>' +
+              '<tr><th>1</th><td class="cell-joint">' + p10.toFixed(3) + '</td><td class="cell-joint">' + p11.toFixed(3) + '</td><td class="cell-marg">' + p1.toFixed(2) + '</td><td><strong>' + cond1Given1.toFixed(3) + '</strong></td></tr>' +
+              '<tr><th>Marginal P(X<sub>2</sub> = x<sub>2</sub>)</th><td class="cell-marg">' + q2.toFixed(2) + '</td><td class="cell-marg">' + p2.toFixed(2) + '</td><td><strong>1.00</strong></td><td>Marginal P(X<sub>2</sub>=1) = ' + p2.toFixed(2) + '</td></tr>' +
+            '</tbody>' +
+          '</table>' +
+          '<div style="margin-top:6px; font-weight:700; color:' + (isIndep ? 'var(--support)' : 'var(--core)') + ';">' +
+            (isIndep
+              ? 'INDEPENDENT (&delta; = 0): Every cell equals row &times; col, and P(X_2=1 | X_1=0) = P(X_2=1 | X_1=1) = P(X_2=1)!'
+              : 'DEPENDENT (&delta; = ' + d.toFixed(2) + '): Marginals are unchanged, yet P(X_2=1 | X_1=0) = ' + cond1Given0.toFixed(3) + ' &ne; ' + cond1Given1.toFixed(3) + ' = P(X_2=1 | X_1=1)!') +
+          '</div>';
+      }
+
+      document.getElementById("jtP1").addEventListener("input", updateJointSandbox);
+      document.getElementById("jtP2").addEventListener("input", updateJointSandbox);
+      document.getElementById("jtDelta").addEventListener("input", updateJointSandbox);
+      updateJointSandbox();
+
+      // Sandbox 2: Poisson Limit Theorem Visualizer
+      function logFact(k) {
+        let s = 0;
+        for (let i = 2; i <= k; i++) s += Math.log(i);
+        return s;
+      }
+
+      function binPMF(n, p, k) {
+        if (k < 0 || k > n) return 0;
+        if (p <= 0) return k === 0 ? 1 : 0;
+        if (p >= 1) return k === n ? 1 : 0;
+        const logC = logFact(n) - logFact(k) - logFact(n - k);
+        return Math.exp(logC + k * Math.log(p) + (n - k) * Math.log(1 - p));
+      }
+
+      function poiPMF(lam, k) {
+        return Math.exp(-lam + k * Math.log(lam) - logFact(k));
+      }
+
+      function updatePLSandbox() {
+        const lam = parseFloat(document.getElementById("plLam").value);
+        const nSlider = document.getElementById("plN");
+        const minN = Math.max(8, Math.ceil(lam) + 1);
+        nSlider.min = String(minN);
+        let n = Math.max(minN, parseInt(nSlider.value, 10));
+        nSlider.value = String(n);
+
+        document.getElementById("plLamVal").textContent = lam.toFixed(1);
+        document.getElementById("plNVal").textContent = String(n);
+
+        const p = lam / n;
+        const maxK = Math.min(18, Math.max(10, Math.ceil(lam + 4 * Math.sqrt(lam))));
+        const bVals = [];
+        const pVals = [];
+        let maxP = 0.05;
+        let maxErr = 0;
+
+        for (let k = 0; k <= maxK; k++) {
+          const bv = binPMF(n, p, k);
+          const pv = poiPMF(lam, k);
+          bVals.push(bv);
+          pVals.push(pv);
+          maxP = Math.max(maxP, bv, pv);
+          maxErr = Math.max(maxErr, Math.abs(bv - pv));
+        }
+
+        const W = 660, H = 220, padL = 48, padR = 16, padT = 26, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const slotW = plotW / (maxK + 1);
+        const barW = Math.max(4, Math.min(16, slotW * 0.36));
+
+        let bars = "";
+        for (let k = 0; k <= maxK; k++) {
+          const cx = padL + (k + 0.5) * slotW;
+          const bH = (bVals[k] / maxP) * plotH;
+          const pH = (pVals[k] / maxP) * plotH;
+          bars += '<rect x="' + (cx - barW - 1).toFixed(1) + '" y="' + (H - padB - bH).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bH.toFixed(1) + '" rx="2" fill="var(--accent)" opacity="0.82" />';
+          bars += '<rect x="' + (cx + 1).toFixed(1) + '" y="' + (H - padB - pH).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + pH.toFixed(1) + '" rx="2" fill="var(--support)" opacity="0.86" />';
+          bars += '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" fill="var(--muted)" font-size="10.5">' + k + '</text>';
+        }
+
+        document.getElementById("plSvg").innerHTML =
+          '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (H - padB) + '" stroke="var(--muted)" stroke-width="1.2" />' +
+          '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="var(--muted)" stroke-width="1.2" />' +
+          '<text x="8" y="' + (padT + 5) + '" fill="var(--muted)" font-size="10.5">' + maxP.toFixed(2) + '</text>' +
+          '<text x="8" y="' + (H - padB + 4) + '" fill="var(--muted)" font-size="10.5">0.00</text>' +
+          '<rect x="405" y="5" width="12" height="10" rx="2" fill="var(--accent)" />' +
+          '<text x="422" y="14" fill="var(--text)" font-size="11" font-weight="700">Bin(n, &lambda;/n)</text>' +
+          '<rect x="522" y="5" width="12" height="10" rx="2" fill="var(--support)" />' +
+          '<text x="539" y="14" fill="var(--text)" font-size="11" font-weight="700">Poi(&lambda;)</text>' +
+          bars;
+
+        document.getElementById("plReadout").textContent =
+          "p_n = " + p.toFixed(4) +
+          "  |  Bin(0) = " + bVals[0].toFixed(4) +
+          " vs Poi(0) = " + pVals[0].toFixed(4) +
+          "  |  max_k |Bin(k) - Poi(k)| = " + maxErr.toFixed(4);
+      }
+
+      document.getElementById("plLam").addEventListener("input", updatePLSandbox);
+      document.getElementById("plN").addEventListener("input", updatePLSandbox);
+      updatePLSandbox();
+
+      // Citation Modal
+      const citeBackdrop = document.getElementById("citeBackdrop");
+      document.addEventListener("click", function (e) {
+        const b = e.target.closest(".cite-badge");
+        if (!b) return;
+        const item = REFS[b.getAttribute("data-ref")];
+        if (!item) return;
+        document.getElementById("citeTitle").textContent = item.title;
+        document.getElementById("citeBody").innerHTML = "<p style='margin:0;'>" + item.body + "</p>";
+        citeBackdrop.classList.add("open");
+      });
+      document.getElementById("closeCiteBtn").addEventListener("click", function () { citeBackdrop.classList.remove("open"); });
+      citeBackdrop.addEventListener("click", function (e) { if (e.target === citeBackdrop) citeBackdrop.classList.remove("open"); });
+
+      // Reference Drawer
+      const drawer = document.getElementById("drawerBackdrop");
+      function populateDefs(q) {
+        const list = document.getElementById("defList");
+        list.innerHTML = "";
+        Object.keys(REFS).forEach(function (k) {
+          const item = REFS[k];
+          if (q && (item.title + " " + item.body).toLowerCase().indexOf(q) === -1) return;
+          const div = document.createElement("div");
+          div.style.cssText = "border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:8px; background:var(--surface-alt); font-size:0.88rem;";
+          div.innerHTML = "<strong>" + item.title + "</strong><div style='margin-top:4px;'>" + item.body + "</div>";
+          list.appendChild(div);
+        });
+      }
+      populateDefs("");
+      document.getElementById("defSearch").addEventListener("input", function (e) { populateDefs(e.target.value.trim().toLowerCase()); });
+      document.getElementById("symSearch").addEventListener("input", function (e) {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll("#symBody tr").forEach(function (tr) {
+          tr.style.display = !q || tr.textContent.toLowerCase().indexOf(q) !== -1 ? "" : "none";
+        });
+      });
+
+      document.getElementById("openDrawerBtn").addEventListener("click", function () { drawer.classList.add("open"); });
+      document.getElementById("closeDrawerBtn").addEventListener("click", function () { drawer.classList.remove("open"); });
+      drawer.addEventListener("click", function (e) { if (e.target === drawer) drawer.classList.remove("open"); });
+
+      document.querySelectorAll("[data-dtab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-dtab");
+          document.querySelectorAll("[data-dtab]").forEach(function (b) { b.classList.remove("active-btn"); });
+          document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
+          btn.classList.add("active-btn");
+          document.getElementById(target).classList.add("active");
+        });
+      });
+
+      // Theme sync
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.getElementById("themeToggleBtn").innerHTML =
+          (theme === "dark" ? "Light Mode" : "Dark Mode") + " <kbd>T</kbd>";
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+      const initTheme = (function () {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === "dark" || saved === "light") return saved;
+        } catch (e) {}
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      })();
+      applyTheme(initTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", function () {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // Keyboard Shortcuts
+      function focusCard(idx) {
+        focusedCardIdx = Math.max(0, Math.min(cards.length - 1, idx));
+        cards.forEach(function (c, i) { c.classList.toggle("focused-card", i === focusedCardIdx); });
+        cards[focusedCardIdx].scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (e.key === "Escape") {
+          citeBackdrop.classList.remove("open");
+          drawer.classList.remove("open");
+          return;
+        }
+        if (tag === "input" || tag === "textarea") return;
+        if (e.key === "r" || e.key === "R") { e.preventDefault(); drawer.classList.toggle("open"); }
+        else if (e.key === "n" || e.key === "N") { e.preventDefault(); toggleAllDecoders(); }
+        else if (e.key === "t" || e.key === "T") { e.preventDefault(); applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); focusCard(focusedCardIdx + 1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); focusCard(focusedCardIdx - 1); }
+        else if (e.key === "h" || e.key === "H") {
+          e.preventDefault();
+          const card = cards[focusedCardIdx];
+          if (!card) return;
+          const nextHidden = card.querySelector(".strategy-box:not(.revealed), .step-item:not(.revealed)");
+          if (nextHidden) nextHidden.classList.add("revealed");
+        }
+      });
+
+      syncMode();
+      updateMasteryUI();
+    })();
+  </script>
+</body>
+</html>
