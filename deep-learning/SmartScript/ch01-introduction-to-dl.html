@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch. 01: Introduction to Deep Learning — Smarter Script</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-alt: #f0f4fa;
+    --border: #d8e1ee;
+    --text: #182230;
+    --muted: #536277;
+    --accent: #1d4ed8;
+    --accent-soft: #e0ebff;
+    --core: #b91c1c;
+    --core-bg: #fee2e2;
+    --proof: #6d28d9;
+    --proof-bg: #ede9fe;
+    --support: #0f766e;
+    --support-bg: #ccfbf1;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --bridge-bg: #eef2ff;
+    --bridge-border: #6366f1;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1520;
+    --surface: #172031;
+    --surface-alt: #1f2b40;
+    --border: #2c3b55;
+    --text: #e8eef7;
+    --muted: #9eb0c9;
+    --accent: #60a5fa;
+    --accent-soft: #1d3557;
+    --core: #fca5a5;
+    --core-bg: #451a1a;
+    --proof: #c4b5fd;
+    --proof-bg: #2e1d52;
+    --support: #5eead4;
+    --support-bg: #133835;
+    --ok: #86efac;
+    --ok-bg: #143622;
+    --warn: #fcd34d;
+    --warn-bg: #422c0c;
+    --bridge-bg: #1e2340;
+    --bridge-border: #818cf8;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.62;
+  }
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px 15px 72px;
+  }
+  /* Strictly static (non-sticky) top navigation and control bar */
+  .top-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+  .nav-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+  .nav-links a:hover { border-color: var(--accent); }
+  h1 { margin: 0 0 4px; font-size: 1.55rem; line-height: 1.25; }
+  .subtitle { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active, .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .filter-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .filter-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .kbd-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  kbd {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8em;
+  }
+
+  .section-banner {
+    margin: 28px 0 14px;
+    padding: 10px 14px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 9px 9px 0;
+  }
+  .section-banner h2 {
+    margin: 0;
+    font-size: 1.22rem;
+  }
+  .section-banner p {
+    margin: 2px 0 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    transition: opacity 0.2s;
+  }
+  .concept-card.dimmed { opacity: 0.26; }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .card-title-wrap { flex: 1 1 280px; }
+  .slide-ref {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .card-head h3 {
+    margin: 2px 0 0;
+    font-size: 1.12rem;
+  }
+  .head-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-style: normal;
+  }
+  .tag-core { background: var(--core-bg); color: var(--core); }
+  .tag-proof { background: var(--proof-bg); color: var(--proof); }
+  .tag-support { background: var(--support-bg); color: var(--support); }
+
+  .mastery-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .mastery-btn[data-state="redrill"] { background: var(--core-bg); color: var(--core); border-color: var(--core); }
+
+  .formal-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  .formal-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .math-scroll {
+    overflow-x: auto;
+    padding: 4px 0;
+  }
+  .math-display {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.08rem;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    display: inline-block;
+    min-width: fit-content;
+    margin: 4px 0;
+  }
+  var {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+  }
+  .vec { font-weight: 700; font-style: normal; font-family: Georgia, serif; }
+  .cite-badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+  .cite-badge:hover { background: var(--accent); color: #fff; }
+
+  .decoder-toggle {
+    background: var(--surface);
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 38px;
+    margin-bottom: 10px;
+  }
+  .decoder-panel {
+    display: none;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+  .decoder-panel.open { display: block; }
+  .decoder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .decoder-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .decoder-item strong {
+    display: block;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .bridge-box {
+    background: var(--bridge-bg);
+    border: 1px solid var(--bridge-border);
+    border-left: 4px solid var(--bridge-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    margin: 10px 0;
+    font-size: 0.91rem;
+  }
+  .bridge-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--bridge-border);
+    margin-bottom: 3px;
+  }
+
+  .intuition-box, .example-box, .breaks-box {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 0.93rem;
+  }
+  .intuition-box { background: var(--surface); }
+  .example-box { background: var(--surface-alt); }
+  .breaks-box { background: var(--warn-bg); border-color: var(--warn); }
+  .box-head {
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+  .breaks-box .box-head { color: var(--warn); }
+
+  /* Interactive Proof / Derivation Stepper */
+  .proof-box {
+    border: 1px solid var(--proof);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--surface-alt);
+  }
+  .proof-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .proof-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin-bottom: 9px;
+  }
+  .proof-step.active-step { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .step-prompt { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .step-reveal { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .quiz-mode .step-reveal.hidden-in-quiz { display: none; }
+
+  /* Sanity Check */
+  .sanity-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+  .sanity-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .sanity-feedback {
+    display: none;
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    font-size: 0.89rem;
+  }
+  .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+  .sanity-feedback.bad { display: block; background: var(--core-bg); color: var(--core); }
+
+  /* Deep Learning Sandboxes */
+  .sandbox {
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    background: var(--surface);
+  }
+  .tensor-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .tensor-node {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 9px;
+    padding: 10px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .tensor-node.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .tensor-shape {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--accent);
+    margin: 4px 0;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin: 10px 0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-alt); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+
+  .slider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .slider-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+  .slider-box input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+  /* Modal & Reference Drawer (opened on demand) */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 900;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .overlay.open { display: flex; justify-content: center; align-items: flex-start; }
+  .modal-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .drawer-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+  .ref-entry {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--surface-alt);
+    font-size: 0.9rem;
+  }
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    text-align: center;
+    margin: 10px 0;
+  }
+  svg { max-width: 100%; height: auto; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--surface-alt);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body class="quiz-mode">
+<div class="page">
+
+  <!-- Static Non-Sticky Header & Controls -->
+  <header class="top-bar">
+    <nav class="nav-links">
+      <a href="index.html">&larr; Course Hub</a>
+      <a href="ch00-prerequisites.html">Ch. 00: Prerequisites</a>
+      <a href="ch02-foundations-of-ml.html">Next: Ch. 02 Foundations of ML &rarr;</a>
+    </nav>
+    <h1>Chapter 1: Introduction to Deep Learning &mdash; Overview &amp; History</h1>
+    <p class="subtitle">Slides 1&ndash;79 &middot; University of Passau WS26/27 &middot; Prof. Florian Lemmerich (based on A. Geiger, T&uuml;bingen)</p>
+
+    <div class="controls">
+      <button class="btn active" id="modeToggle" type="button">Quiz Mode: ON</button>
+      <button class="btn" id="revealAllBtn" type="button">Reveal All Steps</button>
+      <button class="btn" id="resetAllBtn" type="button">Reset Steps</button>
+      <button class="btn" id="toggleDecodersBtn" type="button">Expand All Notation Decoders (N)</button>
+      <button class="btn" id="openDrawerBtn" type="button">Reference Handbook &amp; Glossary (R)</button>
+      <button class="btn" id="themeToggle" type="button">Light / Dark</button>
+    </div>
+
+    <div class="filter-row" id="priorityFilters">
+      <strong style="font-size:0.84rem;">Exam-Priority Filter:</strong>
+      <button class="filter-pill active" data-priority="all" type="button">All (12)</button>
+      <button class="filter-pill" data-priority="core" type="button">Core Exam</button>
+      <button class="filter-pill" data-priority="proof" type="button">Proof-Heavy</button>
+      <button class="filter-pill" data-priority="support" type="button">Supporting</button>
+    </div>
+
+    <div class="kbd-hint">
+      Shortcuts: <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> move proof focus &middot; <kbd>H</kbd> reveal focused step &middot; <kbd>N</kbd> toggle all Notation Decoders &middot; <kbd>R</kbd> Reference Drawer
+    </div>
+  </header>
+
+  <!-- ==================== SECTION 1.1 ==================== -->
+  <div class="section-banner">
+    <h2>1.1 Welcome, Motivation &amp; Applications</h2>
+    <p>Slides 1&ndash;22 &middot; Why Deep Learning matters now, 2024 Nobel Prizes, real-world domains, and the Passau teaching team.</p>
+  </div>
+
+  <!-- BLOCK 1 -->
+  <article class="concept-card" data-id="c1-1" data-priority="support">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.1 &middot; Slides 1&ndash;19</div>
+        <h3>1.1.1 Motivation, 2024 Nobel Prizes &amp; Deep Learning Application Landscape</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-support">Supporting</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Verbatim Slide Coverage (Slides 1&ndash;19)</div>
+      <p><strong>Course Attribution (Slide 2):</strong> Based on Andreas Geiger (University of T&uuml;bingen), <em>Deep Learning</em>, Slide Deck 1 (Introduction). Welcome includes AI-generated guest video demos (<code>tryparrotai.com</code>, Slide 4).</p>
+      <p><strong>2024 Nobel Prizes Recognizing Neural Networks &amp; AI (Slides 5&ndash;6):</strong></p>
+      <ul>
+        <li><strong>Nobel Prize in Physics 2024:</strong> John Hopfield &amp; Geoffrey Hinton &mdash; <em>"for foundational discoveries and inventions that enable machine learning with artificial neural networks."</em></li>
+        <li><strong>Nobel Prize in Chemistry 2024:</strong> David Baker &mdash; <em>"for computational protein design"</em>; Demis Hassabis &amp; John Jumper &mdash; <em>"for protein structure prediction"</em> (<button class="cite-badge" data-ref="alphafold" type="button">AlphaFold</button>).</li>
+      </ul>
+      <p><strong>Application Domains Featured on Slides 7&ndash;18:</strong></p>
+      <ul>
+        <li><strong>Vision &amp; Medicine:</strong> Medical image classification (MRI Glioma tumor in central nervous system vs. No Tumor, Slide 7); Object detection (street crowd pedestrian bounding boxes + confidence %, Ruikun Li, Slide 10); Image generation / Neural Style Transfer (DeepDreamGenerator combining Passau panorama + Van Gogh's <em>Starry Night</em>, Slides 15&ndash;16); Unpaired Image-to-Image translation (CycleGAN horse &rarr; zebra, Slide 17); Image caption generation (Slide 18).</li>
+        <li><strong>Language, Speech &amp; Agents:</strong> Speech recognition (Echo Dot, Slide 9); Neural machine translation (German &rarr; English Passau welcome, Slide 11); Chatbots leap from 2021 menu/intent bots (Lidl UK wine pairing, Slide 13) to 2023 generative LLMs (ChatGPT explaining backpropagation with pseudo-code, Slide 14); Grammar checkers, gender detection from text, news aggregators with sentiment (Slide 18).</li>
+        <li><strong>Games, Graphs &amp; Discovery:</strong> Board games (Go / AlphaGo, Slide 12) &amp; arcade games; Credit card fraud detection (Slides 8, 18); Link prediction in social networks; <strong>Inventing new algorithms (!)</strong> (Slide 18).</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Plain-English Intuition</div>
+      Notice the unifying thread across every example: MRI scans, raw audio waves, street photos, Go boards, and human sentences all lack simple hand-written <code>if-else</code> rules. Deep Learning succeeded wherever raw high-dimensional sensory or symbolic data must be mapped to high-level decisions or generations.
+    </div>
+
+    <div class="bridge-box">
+      <div class="bridge-tag">[Bridged Step / Context]</div>
+      The "inventing new algorithms" bullet on Slide 18 refers to systems like DeepMind's AlphaTensor (discovering faster matrix multiplication algorithms) and AlphaDev (discovering faster sorting instruction sequences via reinforcement learning).
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> Which 2024 Nobel Prize recognized <em>foundational inventions enabling ML with artificial neural networks</em>?
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! John Hopfield and Geoffrey Hinton won the 2024 Nobel Prize in Physics for foundational neural-network discoveries, while Baker, Hassabis, and Jumper won Chemistry for protein design and structure prediction." type="button">Physics (Hopfield &amp; Hinton)</button>
+        <button class="btn sanity-choice" data-correct="false" data-msg="Not quite — Chemistry 2024 went to Baker (computational protein design) and Hassabis &amp; Jumper (AlphaFold protein structure prediction). Foundational ANN methods won Physics 2024." type="button">Chemistry (Hassabis &amp; Jumper)</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 1.2 ==================== -->
+  <div class="section-banner">
+    <h2>1.2 Course Organization, Schedule &amp; Exam Logistics</h2>
+    <p>Slides 20&ndash;32 &middot; Teaching team, attendance/recording rules, 15-session plan, exam format, prerequisites, and literature.</p>
+  </div>
+
+  <!-- BLOCK 2 -->
+  <article class="concept-card" data-id="c1-2" data-priority="support">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.2 &middot; Slides 20&ndash;32</div>
+        <h3>1.2.1 Course Goals, Logistics, Exam Rules &amp; Assumed Knowledge</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-support">Supporting</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Complete Course Specification (Slides 20&ndash;32)</div>
+      <ul>
+        <li><strong>Instructors (Slides 20&ndash;21):</strong> Prof. Florian Lemmerich (CS/Math/History W&uuml;rzburg; PhD Data Mining W&uuml;rzburg; Postdoc GESIS Cologne; Senior Postdoc RWTH 2017&ndash;2021; Professor for Applied ML at Passau since April 2021). Exercise TA: Andreas Einwiller, M.Sc. (M.Sc. 2025).</li>
+        <li><strong>Goals (Slide 24):</strong> Understand DL fundamentals; master core concepts, terminology, and algorithms so you can look up new papers quickly; apply DL in small projects (coding in exercises); get a glimpse into current research (scratching the surface).</li>
+        <li><strong>Times &amp; Policy (Slides 25&ndash;27):</strong> Lectures Fri 10:15&ndash;11:45 in (WIWI) HS 8 (16.10.2026&ndash;05.02.2027). Master exercises Thu 12:15&ndash;13:45 or 14:15&ndash;15:45 in (WIWI) SR 029; Bachelor exercises Tue 14:00&ndash;14:45. Language: English. Slides on StudIP, but completeness is not guaranteed &mdash; <strong>"The spoken word counts"</strong>. <strong>No lecture recordings</strong> (course under development, encourages interactive questions, allows speaking off the record; do not record privately).</li>
+        <li><strong>Exam Format (Slide 29):</strong> <strong>90-minute written exam</strong>; no participation prerequisites (no exercise point threshold); no bonus; register on time; covers <strong>everything in lectures &amp; exercises</strong> (may include coding, explicitly includes <strong>1st and last lecture</strong>); resit before next semester.</li>
+        <li><strong>Assumed Knowledge (Slide 30):</strong> <button class="cite-badge" data-ref="prereq-math" type="button">Math Prerequisites</button> &mdash; Linear Algebra (vectors, matrices, multiplication, matrices as functions), Statistics (data types, conditional/joint probability, likelihood, distributions), Calculus (minima/maxima, derivatives, differentiation rules, partial derivatives &amp; gradients). Recommended free book: Deisenroth, Faisal, Ong (<code>mml-book.github.io</code>).</li>
+        <li><strong>References (Slides 31&ndash;32):</strong> Geiger (T&uuml;bingen YouTube playlist, closest to course); Goodfellow, Bengio, Courville (<em>Deep Learning</em>); Aggarwal (<em>Neural Networks and Deep Learning</em>); Zhang, Lipton, Li, Smola (<em>Dive into Deep Learning</em>, <code>d2l.ai</code>).</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Exam Strategy Takeaway</div>
+      Slide 29 explicitly warns: <em>"Including first (!) and last (!) lecture."</em> Never treat Lecture 1 as throwaway syllabus chatter &mdash; the definitions of AI/ML/Representation Learning/DL, the McCulloch-Pitts neuron, the Perceptron criterion, the RLHF 3-step pipeline, and major historical milestones are fair game on the 90-minute written exam.
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 1.3 ==================== -->
+  <div class="section-banner">
+    <h2>1.3 What is Deep Learning?</h2>
+    <p>Slides 33&ndash;56 &middot; Taxonomy (AI &sup; ML &sup; Representation Learning &sup; DL), Domingos paradigm shift, feature learning, biological vs. functional views, and scaling claims.</p>
+  </div>
+
+  <!-- BLOCK 3 -->
+  <article class="concept-card" data-id="c1-3" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.3 &middot; Slides 34&ndash;44</div>
+        <h3>1.3.1 Taxonomy: AI &sup; Machine Learning &sup; Representation Learning &sup; Deep Learning</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Definitions &amp; Perspectives (Slides 34&ndash;44)</div>
+      <ul>
+        <li><strong>Terminology (Slide 34):</strong> "Deep Learning" is a buzzword / "marketing trick" &mdash; formerly called <em>multilayer artificial neural networks</em> or <em>multilayer perceptrons</em>.</li>
+        <li><strong>Artificial Intelligence (Slides 36&ndash;38):</strong> <em>"Intelligence exhibited by machines or software."</em> Intelligence definitions: Stern (1914): general capacity consciously to adjust thinking to new requirements; Boring (1912): what an intelligence test measures. Moving goalposts aphorism: <em>"AI is whatever computers cannot do yet."</em> AI subfields: Logic &amp; Reasoning, Knowledge Representation, Automated Planning &amp; Scheduling, and Machine Learning (e.g., constraint solving, manual rules).</li>
+        <li><strong>Limits of Pure DL (Gary Marcus, Slide 39):</strong> DL is only part of building intelligent machines &mdash; it lacks native causal representations, obvious logical inference, and abstract knowledge about what objects are for. Powerful systems (e.g., Watson) combine DL with Bayesian inference and deductive reasoning.</li>
+        <li><strong>Machine Learning (Slides 40&ndash;41):</strong> Computer algorithms that improve automatically through experience and data, building a model from <em>training data</em> to make predictions/decisions without explicit programming. Core tasks: Classification, Regression (numeric prediction), Structured Prediction, Clustering, Reinforcement Learning.</li>
+        <li><strong>Deep Learning via Brain Analogy (Brownlee 2016, Slide 42):</strong> Subfield of ML concerned with algorithms inspired by the structure and function of the brain called <em>artificial neural networks</em>.</li>
+        <li><strong>Paradigm Shift (Pedro Domingos, Slide 43):</strong>
+          Traditional Programming: <code>(Data, Code) &rarr; Computer &rarr; Output</code>.<br>
+          Machine Learning: <code>(Data, Example Outputs) &rarr; Computer &rarr; Code (Model)</code>.
+        </li>
+      </ul>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 680 230" width="660" aria-label="Nested AI ML Representation Learning Deep Learning diagram and Domingos paradigm shift">
+        <!-- Left: Nested Venn -->
+        <ellipse cx="185" cy="118" rx="170" ry="102" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <text x="275" y="192" font-size="13" font-weight="700" fill="#1e293b" text-anchor="middle">Artificial Intelligence</text>
+        <ellipse cx="155" cy="108" rx="125" ry="76" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+        <text x="228" y="112" font-size="12" font-weight="700" fill="#1e293b" text-anchor="middle">Machine</text>
+        <text x="228" y="128" font-size="12" font-weight="700" fill="#1e293b" text-anchor="middle">Learning</text>
+        <ellipse cx="122" cy="104" rx="84" ry="54" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+        <text x="160" y="99" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Representation</text>
+        <text x="160" y="114" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Learning</text>
+        <circle cx="84" cy="104" r="39" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+        <text x="84" y="100" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">Deep</text>
+        <text x="84" y="116" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">Learning</text>
+
+        <!-- Right: Domingos Shift -->
+        <rect x="382" y="18" width="286" height="90" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="525" y="38" font-size="12" font-weight="800" fill="#334155" text-anchor="middle">Traditional Programming</text>
+        <rect x="394" y="50" width="76" height="42" rx="6" fill="#e2e8f0" stroke="#64748b"/>
+        <text x="432" y="68" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Data +</text>
+        <text x="432" y="83" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Code</text>
+        <text x="484" y="75" font-size="16" font-weight="800" fill="#475569">&rarr;</text>
+        <rect x="502" y="50" width="66" height="42" rx="6" fill="#334155"/>
+        <text x="535" y="75" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">CPU</text>
+        <text x="582" y="75" font-size="16" font-weight="800" fill="#475569">&rarr;</text>
+        <rect x="598" y="50" width="60" height="42" rx="6" fill="#dcfce7" stroke="#15803d"/>
+        <text x="628" y="75" font-size="11" font-weight="700" fill="#15803d" text-anchor="middle">Output</text>
+
+        <rect x="382" y="122" width="286" height="92" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="525" y="142" font-size="12" font-weight="800" fill="#1d4ed8" text-anchor="middle">Machine Learning (Domingos)</text>
+        <rect x="394" y="154" width="76" height="44" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+        <text x="432" y="172" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">Data +</text>
+        <text x="432" y="187" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">Outputs</text>
+        <text x="484" y="180" font-size="16" font-weight="800" fill="#1d4ed8">&rarr;</text>
+        <rect x="502" y="154" width="66" height="44" rx="6" fill="#1d4ed8"/>
+        <text x="535" y="180" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Learner</text>
+        <text x="582" y="180" font-size="16" font-weight="800" fill="#1d4ed8">&rarr;</text>
+        <rect x="598" y="154" width="60" height="44" rx="6" fill="#fef3c7" stroke="#b45309"/>
+        <text x="628" y="172" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">Code</text>
+        <text x="628" y="187" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">(Model)</text>
+      </svg>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Plain-English Intuition</div>
+      Think of Russian nesting dolls: <strong>AI</strong> is the entire ambition of smart machines (including hand-crafted chess heuristics and SAT solvers); <strong>ML</strong> narrows to systems that learn from data instead of hand-written rules; <strong>Representation Learning</strong> lets the system invent its own useful features; <strong>Deep Learning</strong> stacks many layers of learned representations into a hierarchy.
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> True or False: Every Machine Learning algorithm is a Deep Learning algorithm.
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="false" data-msg="False! Deep Learning is a strict subset of Representation Learning, which is a subset of Machine Learning (e.g., decision trees, SVMs, and k-NN are ML but not DL)." type="button">True</button>
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! The hierarchy is DL &sub; Representation Learning &sub; ML &sub; AI. Classical ML models like linear regression or decision trees are ML without being Deep Learning." type="button">False</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 4 -->
+  <article class="concept-card" data-id="c1-4" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.3 &middot; Slides 45&ndash;50</div>
+        <h3>1.3.2 Representation Learning &amp; Where Learning Happens</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Definition &amp; Pipeline (Goodfellow et al. 2016; Bengio et al. 2013 &mdash; Slide 46)</div>
+      <p>Use machine learning to discover <strong>not only</strong> the mapping from representation to output, <strong>but also</strong> the representation itself &mdash; learning representations of the data that make it easier to extract useful information when building classifiers or other predictors.</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>x</var> &nbsp;&longrightarrow;&nbsp; <var>h</var> = &phi;(<var>x</var>) &nbsp;&longrightarrow;&nbsp; <var>&ycirc;</var> = <var>g</var>(&phi;(<var>x</var>))
+        </div>
+      </div>
+      <p><strong>Goal:</strong> Learn <strong>both</strong> the predictor <var>g</var> and the feature representation <var>&phi;</var> jointly from data. (Contrast with <button class="cite-badge" data-ref="four-paradigms" type="button">Goodfellow Fig. 1.5</button>: Rule-based = all hand-designed; Classic ML = hand-designed features + learned mapping; Representation Learning = learned features + learned mapping; Deep Learning = simple &rarr; abstract multi-layer learned features + learned mapping.)</p>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: x &rarr; h = &phi;(x) &rarr; &ycirc; = g(&phi;(x))</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "ecks maps to aitch equals phi of ecks, which maps to why-hat equals gee of phi of ecks."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>x</var>: raw input data vector/tensor (e.g., 784 pixel intensities). &phi;: feature-extraction function (representation map). <var>h</var>: hidden/latent feature vector. <var>g</var>: predictor/classifier function. <var>&ycirc;</var>: predicted output (class probability or scalar).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Take a raw observation <var>x</var>; transform it through a learned encoder &phi; into a cleaner internal representation <var>h</var>; then apply a learned predictor <var>g</var> to <var>h</var> to produce the final prediction <var>&ycirc;</var>.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Do not confuse <var>&ycirc;</var> ("y-hat", model prediction) with <var>y</var> (ground-truth label). Also, &phi; (phi) is written as &psi; (psi) in Lecture 4 (Slide 4.9) for the same concept of a feature map.
+        </div>
+      </div>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Plain-English Intuition</div>
+      A hard problem often becomes trivial once you look at it in the right coordinate system. Look at Glassner's digit "7" (Slide 48): raw pixels are brittle when shifted slightly, whereas decomposing "7" into <code>horizontal line + NE-SW diagonal + lines meet at upper right</code> makes classification easy. Representation learning automates discovering that decomposition instead of paying human experts to hand-engineer it.
+    </div>
+
+    <!-- Deep Learning Tensor Shape & Dimension Tracker (Slide 47) -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Deep Learning Sandbox 1: Tensor Shape &amp; Representation Tracker (MNIST CNN &mdash; Slide 47)</div>
+      <p style="margin:4px 0 8px; font-size:0.89rem;">Click any layer below and adjust batch size <code>B</code> to trace how a single handwritten digit "7" changes representation across layers (Slide 47: 60,000 training images, 2 epochs, 96% test accuracy, zero hand-designed features).</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:0.85rem;">Batch size B:</strong>
+        <button class="filter-pill active batch-btn" data-b="1" type="button">B = 1 (single image)</button>
+        <button class="filter-pill batch-btn" data-b="32" type="button">B = 32 (mini-batch)</button>
+        <button class="filter-pill batch-btn" data-b="64" type="button">B = 64</button>
+      </div>
+      <div class="tensor-flow" id="mnistTracker">
+        <div class="tensor-node selected" data-idx="0">
+          <strong>Input</strong>
+          <div class="tensor-shape" data-shape="[B, 1, 28, 28]">[1, 1, 28, 28]</div>
+          <small>784 raw pixels</small>
+        </div>
+        <div class="tensor-node" data-idx="1">
+          <strong>Layer 1</strong>
+          <div class="tensor-shape" data-shape="[B, 8, 28, 28]">[1, 8, 28, 28]</div>
+          <small>8 stroke/edge maps</small>
+        </div>
+        <div class="tensor-node" data-idx="2">
+          <strong>Layer 2</strong>
+          <div class="tensor-shape" data-shape="[B, 16, 14, 14]">[1, 16, 14, 14]</div>
+          <small>16 stroke combinations</small>
+        </div>
+        <div class="tensor-node" data-idx="3">
+          <strong>Layer 3</strong>
+          <div class="tensor-shape" data-shape="[B, 16]">[1, 16]</div>
+          <small>16 numbers (h)</small>
+        </div>
+        <div class="tensor-node" data-idx="4">
+          <strong>Output</strong>
+          <div class="tensor-shape" data-shape="[B, 10]">[1, 10]</div>
+          <small>P("7") &gt; 99%</small>
+        </div>
+      </div>
+      <div id="mnistExplain" class="example-box" style="margin-top:10px; margin-bottom:0;">
+        <strong>Input Layer:</strong> Raw grayscale grid of 28 &times; 28 = 784 pixel intensities. No semantic meaning yet &mdash; moving the "7" by two pixels changes almost every coordinate.
+      </div>
+      <div class="bridge-box" style="margin-bottom:0;">
+        <div class="bridge-tag">[Bridged Step / Context]</div>
+        Slide 47 specifies the channel/feature counts verbatim (784 pixels &rarr; 8 stroke/edge maps &rarr; 16 stroke combinations &rarr; 16 numbers &rarr; 10 class probabilities). Spatial dimensions <code>28&times;28</code> and <code>14&times;14</code> illustrate a standard padded Conv + 2&times;2 Pool CNN layout matching MNIST's 28&times;28 resolution.
+      </div>
+    </div>
+
+    <!-- Cartesian vs Polar Interactive Sandbox (Slide 49) -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Deep Learning Sandbox 2: Why Representation Matters &mdash; Cartesian vs. Polar (Slide 49)</div>
+      <p style="margin:4px 0 8px; font-size:0.89rem;">Toggle the feature representation &phi;(<var>x</var>) to see why a linear classifier fails in raw Cartesian coordinates yet achieves 100% accuracy in Polar coordinates.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <button class="btn active" id="btnCartesian" type="button">Cartesian (x<sub>1</sub>, x<sub>2</sub>)</button>
+        <button class="btn" id="btnPolar" type="button">Polar &phi;(x) = (r, &theta;)</button>
+      </div>
+      <div class="svg-wrap">
+        <svg id="coordSvg" viewBox="0 0 420 220" width="420" aria-label="Cartesian versus Polar separability"></svg>
+      </div>
+      <div id="coordCaption" class="muted"><strong>Cartesian view:</strong> Green points sit inside a ring of blue points. No single straight line can separate green from blue!</div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? You Keep Raw Features Without Representation Learning</div>
+      If you restrict yourself to a simple linear classifier directly on raw Cartesian coordinates (<var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>) in the concentric-circle dataset (Slide 49), <em>no choice of weights</em> can ever separate the inner green cluster from the outer blue ring &mdash; accuracy stays stuck near chance on the inner class. Adding the nonlinear map &phi;(<var>x</var>) = (<var>r</var>, &theta;) with <var>r</var> = &radic;(<var>x</var><sub>1</sub><sup>2</sup> + <var>x</var><sub>2</sub><sup>2</sup>) makes a single threshold <var>r</var> &lt; <var>r</var><sub>0</sub> 100% accurate.
+    </div>
+  </article>
+
+  <!-- BLOCK 5 -->
+  <article class="concept-card" data-id="c1-5" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.3 &middot; Slides 51&ndash;56</div>
+        <h3>1.3.3 Formal Definition of Deep Learning, Hierarchical Features &amp; Data Scaling Claim</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Two-Part Definition (Zhang et al., 2018 &mdash; Slide 54)</div>
+      <p><em>"Deep learning is a class of machine learning algorithms that: <strong>(1)</strong> use a cascade of multiple layers of nonlinear processing units for feature extraction and transformation. Each successive layer uses the output from the previous layer as input, <strong>(2)</strong> learn multiple levels of representations that correspond to different levels of abstraction; the levels form a hierarchy of concepts."</em></p>
+      <ul>
+        <li><strong>Hierarchical Features (Slide 51, MIT 6.S191):</strong> Low-Level (Lines &amp; Edges) &rarr; Mid-Level (Eyes, Nose, Ears) &rarr; High-Level (Facial Structure).</li>
+        <li><strong>Biological Inspiration (Slide 52):</strong> Human neurons are electrically excitable cells connected via synapses.</li>
+        <li><strong>Composite Functions (Slide 53):</strong> Artificial neural networks are composite functions; "Shallow" = 1 hidden layer, "Deep" = many stacked hidden layers.</li>
+        <li><strong>Main Claim of Deep Learning (Slide 55):</strong> While traditional ML performance plateaus as training data grows, Deep Learning models keep improving with more training data (though traditional ML can match or beat DL in very low-data regimes).</li>
+        <li><strong>Application-Driven Field (Slide 56):</strong> Practical success is often valued more than theory/rigor &mdash; raising the debate: <em>"More engineering discipline than science?"</em></li>
+      </ul>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 540 210" width="520" aria-label="Performance versus Training Data scaling curve">
+        <line x1="55" y1="175" x2="500" y2="175" stroke="#475569" stroke-width="2.5"/>
+        <line x1="55" y1="175" x2="55" y2="20" stroke="#475569" stroke-width="2.5"/>
+        <text x="278" y="200" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle">More Training Data &rarr;</text>
+        <text x="20" y="100" font-size="13" font-weight="700" fill="currentColor" text-anchor="middle" transform="rotate(-90 20 100)">Performance</text>
+        <!-- Traditional ML -->
+        <path d="M 55 175 Q 155 100, 235 95 T 470 86" fill="none" stroke="#ef4444" stroke-width="3.5"/>
+        <text x="415" y="106" font-size="12" font-weight="700" fill="#ef4444" text-anchor="middle">Traditional ML Model</text>
+        <!-- Deep Learning -->
+        <path d="M 55 175 Q 165 120, 230 85 T 470 32" fill="none" stroke="#2563eb" stroke-width="3.5"/>
+        <text x="395" y="34" font-size="12" font-weight="700" fill="#2563eb" text-anchor="middle">Deep Learning Model</text>
+      </svg>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? You Drop the Word "Nonlinear" from Zhang et al.'s Definition</div>
+      If every layer in the cascade were purely linear (<var>h</var><sub>&ell;</sub> = <var>W</var><sub>&ell;</sub> <var>h</var><sub>&ell;&minus;1</sub>), stacking 100 layers would collapse mathematically into a single matrix multiplication <var>W</var><sub>total</sub><var>x</var> (proven formally in Lecture 4, Slide 4.24). Nonlinearity is what gives depth real expressive power!
+    </div>
+  </article>
+
+  <!-- ==================== SECTION 1.4 ==================== -->
+  <div class="section-banner">
+    <h2>1.4 A Short History of Deep Learning (1943 &ndash; 2026)</h2>
+    <p>Slides 57&ndash;79 &middot; From McCulloch-Pitts and Rosenblatt to Backpropagation, AlexNet, Transformers, RLHF, Frontier Reasoning Agents, Challenges, and Scaling Charts.</p>
+  </div>
+
+  <!-- BLOCK 6 -->
+  <article class="concept-card" data-id="c1-6" data-priority="proof">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.4 &middot; Slides 58&ndash;60</div>
+        <h3>1.4.1 Early Models: McCulloch-Pitts Neuron (1943), Rosenblatt's Perceptron (1958&ndash;62) &amp; Minsky-Papert (1969)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <em class="tag tag-proof">Proof-Heavy</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Formal Statements (Slides 58&ndash;60)</div>
+      <p><strong>1943 McCulloch &amp; Pitts &mdash; Binary Linear Threshold Neuron:</strong></p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>f</var><sub><var>w</var></sub>(<var>x</var>) = { +1 &nbsp; if <var>w</var><sup>T</sup><var>x</var> &ge; 0 ; &nbsp;&minus;1 &nbsp; otherwise }
+        </div>
+      </div>
+      <p><strong>1958&ndash;1962 Rosenblatt's Perceptron:</strong> First algorithm &amp; hardware implementation to train a single linear threshold neuron by minimizing the <strong>Perceptron Criterion</strong> (sum over the set <var>&#x2133;</var> of misclassified examples):</p>
+      <div class="math-scroll">
+        <div class="math-display">
+          <var>E</var>(<var>w</var>) = &minus; &Sigma;<sub><var>i</var> &isin; &#x2133;</sub> <var>y</var><sub><var>i</var></sub> <var>w</var><sup>T</sup> <var>x</var><sub><var>i</var></sub>
+        </div>
+      </div>
+      <p><strong>1979 Fukushima's Neocognitron:</strong> Multilayer network with different cell types; inspiration for modern CNNs.</p>
+      <p><strong>1969 Minsky &amp; Papert (<em>Perceptrons</em>, Slide 60):</strong> Proved negative results &mdash; famously the <strong>XOR problem</strong> (single perceptrons cannot learn non-linearly-separable functions) &rarr; triggered the first <strong>"AI Winter"</strong>; Symbolic AI dominated the 1970s and 1980s. (Slide 59 references the 1950s media viewpoint on early neural hardware.)</p>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: f_w(x) and Perceptron Criterion E(w)</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "eff sub double-you of ecks equals plus one if double-you transpose ecks is greater than or equal to zero, minus one otherwise." And: "ee of double-you equals minus the sum over eye in calligraphic em of why sub eye times double-you transpose ecks sub eye."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          <var>w</var> &isin; &Ropf;<sup><var>d</var></sup>: parameter weight vector. <var>x</var><sub><var>i</var></sub> &isin; &Ropf;<sup><var>d</var></sup>: feature vector of example <var>i</var> (often augmented with constant 1 for bias). <var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> &isin; &Ropf;: scalar inner product. <var>y</var><sub><var>i</var></sub> &isin; {&minus;1, +1}: binary ground-truth label. &#x2133;: index set of currently misclassified examples. <var>E</var>(<var>w</var>) &isin; &Ropf;<sub>&ge;0</sub>: scalar error objective.
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Score an input by taking a weighted sum of its features; predict +1 if the score is non-negative, else &minus;1. To measure total error <var>E</var>(<var>w</var>), collect every training point the model gets wrong (&#x2133;), multiply its true sign <var>y</var><sub><var>i</var></sub> by its raw score <var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> (which is negative because the sign disagreed!), flip the sign with a leading minus so every mistake adds a positive penalty, and sum them up.
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Notice the <strong>minus sign</strong> in front of the sum: beginners often think <var>E</var>(<var>w</var>) is negative, when in fact each misclassified term has <var>y</var><sub><var>i</var></sub><var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> &le; 0, making &minus;<var>y</var><sub><var>i</var></sub><var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> &ge; 0! Also note binary labels here are {&minus;1, +1}, whereas logistic regression (Lecture 3) uses {0, 1}.
+        </div>
+      </div>
+    </div>
+
+    <!-- Forward Derivation Stepper -->
+    <div class="proof-box" data-proof="perceptron-nonneg">
+      <div class="proof-head">
+        <strong>Interactive Forward Verification: Why <var>E</var>(<var>w</var>) &ge; 0 Always &amp; Vanishes at Correct Classification</strong>
+        <button class="btn reveal-proof-btn" type="button">Reveal This Proof</button>
+      </div>
+      <div class="bridge-box" style="margin-top:0;">
+        <div class="bridge-tag">[Bridged Step / Context]</div>
+        Slide 58 states the Perceptron criterion formula directly without deriving its sign properties; these forward steps unpack why the leading minus sign makes minimizing <var>E</var>(<var>w</var>) valid.
+      </div>
+      <div class="proof-step active-step">
+        <div class="step-prompt">Strategy Checkpoint: Given an arbitrary misclassified example <var>i</var> &isin; &#x2133;, how should we analyze the sign of the product <var>y</var><sub><var>i</var></sub>(<var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub>)?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          <strong>Strategy:</strong> Split into the two possible ground-truth labels <var>y</var><sub><var>i</var></sub> = +1 and <var>y</var><sub><var>i</var></sub> = &minus;1, apply the threshold definition <var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) &ne; <var>y</var><sub><var>i</var></sub> to constrain <var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub>, and multiply.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 1: Suppose <var>i</var> &isin; &#x2133; and <var>y</var><sub><var>i</var></sub> = +1. What does misclassification force <var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) and <var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> to be?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          Since <var>y</var><sub><var>i</var></sub> = +1 is misclassified, <var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) = &minus;1. By the McCulloch-Pitts rule, this occurs iff <var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> &lt; 0. Multiplying by <var>y</var><sub><var>i</var></sub> = +1 yields <var>y</var><sub><var>i</var></sub><var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> &lt; 0, so &minus;<var>y</var><sub><var>i</var></sub><var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> &gt; 0.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 2: Now suppose <var>i</var> &isin; &#x2133; and <var>y</var><sub><var>i</var></sub> = &minus;1. What inequality holds for <var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> and &minus;<var>y</var><sub><var>i</var></sub><var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub>?</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          Since <var>y</var><sub><var>i</var></sub> = &minus;1 is misclassified, <var>f</var><sub><var>w</var></sub>(<var>x</var><sub><var>i</var></sub>) = +1, which occurs iff <var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> &ge; 0. Multiplying by <var>y</var><sub><var>i</var></sub> = &minus;1 reverses the inequality: <var>y</var><sub><var>i</var></sub><var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> &le; 0, so &minus;<var>y</var><sub><var>i</var></sub><var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> &ge; 0.
+        </div>
+      </div>
+      <div class="proof-step">
+        <div class="step-prompt">Step 3: Combine Steps 1 and 2 across all <var>i</var> &isin; &#x2133; to conclude the lower bound on <var>E</var>(<var>w</var>).</div>
+        <button class="btn step-toggle" type="button">Show / Hide Step</button>
+        <div class="step-reveal hidden-in-quiz">
+          Every summand &minus;<var>y</var><sub><var>i</var></sub><var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> is non-negative, so their sum satisfies <var>E</var>(<var>w</var>) = &minus;&Sigma;<sub><var>i</var>&isin;&#x2133;</sub> <var>y</var><sub><var>i</var></sub><var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> &ge; 0. When all points are correctly classified, &#x2133; = &empty; and <var>E</var>(<var>w</var>) = 0 (its global minimum). (Edge case: a negative point sitting exactly on the boundary <var>w</var><sup>T</sup><var>x</var><sub><var>i</var></sub> = 0 is misclassified as +1 yet contributes 0 to the sum.)
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Perceptron Sandbox -->
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Sandbox 3: Live McCulloch-Pitts &amp; Perceptron Criterion Evaluator</div>
+      <p style="margin:4px 0 8px; font-size:0.88rem;">Adjust weights <var>w</var> = (<var>w</var><sub>0</sub>, <var>w</var><sub>1</sub>, <var>w</var><sub>2</sub>) on 3 points <var>x</var> = (1, <var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>) and watch the misclassified set &#x2133; and <var>E</var>(<var>w</var>) update live:</p>
+      <div class="slider-grid">
+        <div class="slider-box">
+          Bias <var>w</var><sub>0</sub> = <strong id="valW0">0.0</strong>
+          <input id="slW0" type="range" min="-3" max="3" step="0.5" value="0">
+        </div>
+        <div class="slider-box">
+          Weight <var>w</var><sub>1</sub> = <strong id="valW1">1.0</strong>
+          <input id="slW1" type="range" min="-3" max="3" step="0.5" value="1">
+        </div>
+        <div class="slider-box">
+          Weight <var>w</var><sub>2</sub> = <strong id="valW2">-1.0</strong>
+          <input id="slW2" type="range" min="-3" max="3" step="0.5" value="-1">
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Point i</th><th>x = (1, x<sub>1</sub>, x<sub>2</sub>)</th><th>True y<sub>i</sub></th><th>Score w<sup>T</sup>x<sub>i</sub></th><th>Pred f<sub>w</sub>(x<sub>i</sub>)</th><th>In &#x2133;?</th><th>Contribution &minus;y<sub>i</sub>w<sup>T</sup>x<sub>i</sub></th></tr></thead>
+          <tbody id="percTableBody"></tbody>
+        </table>
+      </div>
+      <div style="font-weight:700; font-size:0.95rem;">Total Perceptron Criterion <var>E</var>(<var>w</var>) = <strong id="percTotal" style="color:var(--accent);">0.0</strong></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 7 -->
+  <article class="concept-card" data-id="c1-7" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.4 &middot; Slides 61&ndash;64</div>
+        <h3>1.4.2 Revival Foundations: Backpropagation (1986), LSTM (1997), CNN (1998) &amp; "Deep Learning" (2006)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Core Milestones (Slides 61&ndash;64)</div>
+      <ul>
+        <li><strong>1986 &mdash; Backpropagation (Rumelhart, Hinton &amp; Williams, <em>Nature</em> 1986):</strong> Efficient calculation of gradients in a deep network w.r.t. the network weights, enabling gradient-based learning in multi-layer networks. Underlying mathematical idea is older (Kelley 1960, Linnainmaa 1970, Werbos 1982), but 1986 achieved the first empirical success for neural networks. Remains the main workhorse today.</li>
+        <li><strong>1997 &mdash; Long Short-Term Memory (LSTM, Hochreiter &amp; Schmidhuber):</strong> Built on Sepp Hochreiter's 1991 diploma thesis demonstrating the <strong>vanishing/exploding gradient problem</strong>. Designed for sequence modeling using feedback and <strong>forget/keep gates</strong>. Citations exploded from near-zero (2007&ndash;2013) to ~16,000/year by 2019.</li>
+        <li><strong>1998 &mdash; Convolutional Neural Networks (LeCun et al., MNIST):</strong> Similar to Fukushima's Neocognitron, but trained <strong>end-to-end with backpropagation</strong>. Implements spatial invariance via <strong>convolutions and max-pooling</strong>; <strong>weight sharing</strong> reduces parameter count; used tanh/softmax activations; strong MNIST results, but did not yet scale to large images.</li>
+        <li><strong>2006 &mdash; Term "Deep Learning" (Hinton et al., Deep Belief Networks):</strong> Intentional re-branding of multilayer neural networks; no single magic new invention &mdash; rather many small improvements plus scaling to large datasets.</li>
+      </ul>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Plain-English Intuition</div>
+      Notice the four bottlenecks solved in order: (1) Backprop unlocked training hidden layers; (2) LSTMs protected gradients from vanishing across long time sequences via gating; (3) CNNs exploited image geometry through weight sharing so parameter counts didn't explode; (4) the 2006 rebrand helped neural nets escape the stigma of the AI Winter right before GPUs and ImageNet arrived.
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> Which 1998 architectural mechanism dramatically reduced the number of parameters in CNNs compared to fully connected networks?
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! Weight sharing (applying the same small convolutional filter across every spatial location) slashes parameter count while providing spatial invariance." type="button">Weight sharing via convolutions</button>
+        <button class="btn sanity-choice" data-correct="false" data-msg="Forget/keep gates belong to LSTMs (1997) for sequence modeling, not CNN parameter reduction." type="button">Forget/keep gates</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+  </article>
+
+  <!-- BLOCK 8 -->
+  <article class="concept-card" data-id="c1-8" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.4 &middot; Slides 65&ndash;68</div>
+        <h3>1.4.3 The Modern Breakthrough (2009&ndash;2018): ImageNet, GPUs, AlexNet, Embeddings &amp; Transformers</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Breakthrough Chain (Slides 65&ndash;68)</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Year</th><th>Milestone</th><th>Key Technical Details (Verbatim from Slides)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>2009</strong></td><td>ImageNet</td><td>Large benchmark dataset: &gt;14 million images, &gt;20,000 categories. ILSVRC challenge subset: 1.2M training images, 1,000 classes.</td></tr>
+            <tr><td><strong>2009/10</strong></td><td>GPU Compute</td><td>Raina and Ciresan train deep neural networks on GPUs; massive parallelism unlocks large-scale training.</td></tr>
+            <tr><td><strong>2012</strong></td><td><strong>AlexNet</strong></td><td>Krizhevsky, Sutskever, Hinton (NIPS 2012): Deep CNN trained on GPUs wins ILSVRC with <strong>15.3% top-5 error</strong> vs. <strong>26.2%</strong> runner-up.</td></tr>
+            <tr><td><strong>2013/14</strong></td><td>Word Embeddings</td><td><strong>Word2Vec, GloVe</strong>: self-supervised word representations trained on large general text corpora, reused on smaller task datasets (<strong>transfer learning</strong>) &mdash; precursor to <em>foundation models</em> (term coined 2021).</td></tr>
+            <tr><td><strong>2014&ndash;20</strong></td><td>Towards the Hype</td><td>DL dominates ML (images &rarr; text &rarr; graphs/complex data). 2016: WaveNet (raw audio speech &amp; music), Style Transfer, AlphaGo; 2016+: 3D DL (e.g., Differentiable Volumetric Rendering, CVPR 2020).</td></tr>
+            <tr><td><strong>2017/18</strong></td><td><strong>Transformers &amp; BERT</strong></td><td><strong>Transformers:</strong> Attention replaces recurrence and convolutions. <strong>BERT:</strong> pretraining language models on unlabeled text; superhuman GLUE scores (paraphrase, QA), though computers still failed at open dialogue.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="example-box">
+      <div class="box-head">Concrete Impact Number to Remember</div>
+      AlexNet did not beat traditional hand-engineered vision pipelines by 1% &mdash; it cut ILSVRC Top-5 error by <strong>10.9 percentage points</strong> (from <code>26.2%</code> down to <code>15.3%</code>), an almost 42% relative error reduction in a single year! That shockwave pivoted the entire computer vision field toward deep learning.
+    </div>
+  </article>
+
+  <!-- BLOCK 9 -->
+  <article class="concept-card" data-id="c1-9" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.4 &middot; Slides 69&ndash;71</div>
+        <h3>1.4.4 Large Language Models, Instruction Tuning &amp; 3-Step RLHF (2020&ndash;2022)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">GPT-3 &rarr; InstructGPT (RLHF) &rarr; ChatGPT (Slides 69&ndash;71)</div>
+      <ul>
+        <li><strong>GPT-3 (2020, Slide 69):</strong> OpenAI LLM with <strong>175 billion parameters</strong>; text-in / text-out interface; coding, poetry, blogging, news articles, chatbots; sparked intense debate.</li>
+        <li><strong>Core Alignment Problem (Slide 70):</strong> A pretrained LM only <em>continues text</em> &mdash; it does not naturally follow user instructions or behave like a helpful assistant.</li>
+        <li><strong>Solution &mdash; InstructGPT / RLHF (Ouyang et al., NeurIPS 2022, Slide 70):</strong> Fine-tune with human feedback in <strong>3 sequential steps</strong>:
+          <ol>
+            <li><strong>Supervised Fine-Tuning (SFT):</strong> Humans write example answers to prompts; the model is trained to imitate them.</li>
+            <li><strong>Reward Model (RM):</strong> Humans rank several model answers; a second model learns to predict those human preferences.</li>
+            <li><strong>Reinforcement Learning (PPO):</strong> The language model is optimized using <button class="cite-badge" data-ref="ppo" type="button">PPO</button> to produce answers with high predicted reward.</li>
+          </ol>
+          <strong>Headline Empirical Finding:</strong> Human labelers preferred the <strong>1.3B-parameter InstructGPT</strong> over the <strong>175B-parameter GPT-3</strong> (over 100&times; smaller!).
+        </li>
+        <li><strong>ChatGPT (November 2022, Slide 71):</strong> Based on GPT-3.5; first LLM with deep societal impact; reached an estimated <strong>100 million users within two months</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="sandbox">
+      <div class="box-head" style="color:var(--accent);">Interactive Walkthrough: 3-Step RLHF Pipeline (Slide 70)</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin:8px 0;">
+        <button class="filter-pill active rlhf-btn" data-step="0" type="button">Step 1: SFT</button>
+        <button class="filter-pill rlhf-btn" data-step="1" type="button">Step 2: Reward Model</button>
+        <button class="filter-pill rlhf-btn" data-step="2" type="button">Step 3: RL (PPO)</button>
+      </div>
+      <div id="rlhfPanel" class="example-box" style="margin-bottom:0;">
+        <strong>Step 1 &mdash; Supervised Fine-Tuning (SFT):</strong> Input: human-authored (prompt, ideal answer) pairs. Training signal: standard supervised next-token imitation. Result: the base text-completer learns the format of following instructions.
+      </div>
+    </div>
+
+    <div class="breaks-box">
+      <div class="box-head">What Breaks If...? You Skip Instruction Tuning / RLHF</div>
+      If you prompt a raw pretrained next-token predictor with <em>"Explain the moon landing to a 6-year-old"</em>, it may simply continue with a list of similar homework prompts (<em>"Explain gravity to a 6-year-old. Explain photosynthesis..."</em>) because that continuation is statistically plausible internet text!
+    </div>
+  </article>
+
+  <!-- BLOCK 10 -->
+  <article class="concept-card" data-id="c1-10" data-priority="support">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.4 &middot; Slides 72&ndash;75</div>
+        <h3>1.4.5 Frontier AI (2023&ndash;2026), Multimodal Generation &amp; Scientific Recognition</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-support">Supporting</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Timeline 2023&ndash;2026 &amp; Major Awards (Slides 72&ndash;75)</div>
+      <ul>
+        <li><strong>2023 (Competition):</strong> GPT-4 (text + image input), Claude, Gemini; open-weight models Llama &amp; Mistral; LLMs become a product category.</li>
+        <li><strong>2024 (Multimodality):</strong> GPT-4o (real-time speech, images, text), Sora (text-to-video), o1 ("reasoning" by thinking longer before answering), Nobel Prizes for AI research.</li>
+        <li><strong>2025 (Reasoning &amp; Agents):</strong> DeepSeek-R1 (open reasoning model trained with RL), Agents (tool use, web browsing, writing &amp; running code), video with sound (Veo 3). Overarching trends: RL post-training &amp; test-time compute; chatting &rarr; acting; open models closing the gap.</li>
+        <li><strong>2026 &mdash; Where Are We Now? (Slide 73):</strong> Chain-of-thought reasoning is standard (more test-time compute yields stronger math &amp; science); production coding/computer-use/workflow agents whose completable task horizon doubles roughly <strong>every 7 months</strong> (Kwa et al. / METR 2025); open-weight models (DeepSeek, Qwen) near frontier at far lower cost; new frontier models every few weeks &amp; massive compute investments (International AI Safety Report 2026).</li>
+        <li><strong>Image &amp; Video Generation from Prompts (Slide 74):</strong> 2021 DALL-E &amp; CLIP (connecting text and images); 2022 diffusion breakthrough (DALL-E 2, Midjourney, open-weight Stable Diffusion); 2025 native image gen inside multimodal LLMs (GPT-4o, Gemini "Nano Banana" &mdash; readable text in images, conversational editing); Current model families: GPT Image, Nano Banana, Midjourney, Seedream; open weights: FLUX (Black Forest Labs), Qwen-Image; Video: Sora, Veo, Kling.</li>
+        <li><strong>Major Recognition (Slide 75):</strong>
+          2018 Turing Award (Yoshua Bengio, Geoffrey Hinton, Yann LeCun &mdash; deep neural networks);
+          2024 Nobel Physics (John Hopfield, Geoffrey Hinton &mdash; ANNs);
+          2024 Nobel Chemistry (David Baker; Demis Hassabis &amp; John Jumper &mdash; protein design &amp; AlphaFold);
+          2024 Turing Award (Andrew Barto, Richard Sutton &mdash; reinforcement learning).
+        </li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- BLOCK 11 -->
+  <article class="concept-card" data-id="c1-11" data-priority="core">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.4 &middot; Slide 76</div>
+        <h3>1.4.6 Current Challenges in Deep Learning (Three Pillars)</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-core">Core Exam</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Three-Pillar Challenge Matrix (Slide 76)</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Trustworthiness</th><th>Safety &amp; Society</th><th>Resources &amp; Rules</th></tr></thead>
+          <tbody>
+            <tr><td>Hallucinations</td><td>Alignment (do models do what we intend?)</td><td>Energy and compute cost</td></tr>
+            <tr><td>Interpretability (what happens inside?)</td><td>Autonomous agents acting in the real world</td><td>Running out of training data; synthetic data</td></tr>
+            <tr><td>Robustness (adversarial attacks, jailbreaks, prompt injection)</td><td>Deepfakes and misinformation</td><td>Copyright and privacy of training data</td></tr>
+            <tr><td>Bias and fairness</td><td>Impact on education and jobs</td><td>Regulation: <strong>EU AI Act</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="intuition-box">
+      <div class="box-head">Plain-English Intuition</div>
+      Notice the exam-friendly symmetry: <strong>Trustworthiness</strong> asks "can we rely on a single output?", <strong>Safety &amp; Society</strong> asks "what happens when millions deploy autonomous models?", and <strong>Resources &amp; Rules</strong> asks "can we legally, energetically, and data-wise sustain scaling?"
+    </div>
+  </article>
+
+  <!-- BLOCK 12 -->
+  <article class="concept-card" data-id="c1-12" data-priority="support">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <div class="slide-ref">Section 1.4 &middot; Slides 77&ndash;79</div>
+        <h3>1.4.7 Exponential Growth: Training Data, Model Parameters &amp; Compute</h3>
+      </div>
+      <div class="head-controls">
+        <em class="tag tag-support">Supporting</em>
+        <button class="mastery-btn" data-state="unseen" type="button">Status: Unseen</button>
+      </div>
+    </div>
+
+    <div class="formal-box">
+      <div class="formal-label">Quantitative Scaling Trends (Epoch AI 2026 / Our World in Data &mdash; Slides 77&ndash;79)</div>
+      <p>All three vertical axes are plotted on a <strong>logarithmic scale</strong> (each horizontal gridline multiplies by orders of magnitude):</p>
+      <ul>
+        <li><strong>Growing Dataset Sizes (Slide 77):</strong> From ~10<sup>2</sup> datapoints (1950s&ndash;70s) to 10<sup>13</sup>&ndash;10<sup>14</sup> (10&ndash;100 trillion) by 2025&ndash;26. <em>Important caveat:</em> datapoint units are domain-specific (images for vision, words/tokens for language, timesteps for games), so systems can only be compared directly <strong>within the same domain</strong>.</li>
+        <li><strong>Growing Model Sizes (Slide 78):</strong> Parameters (trainable weights adjusted during training) grew from ~10<sup>2</sup> to &gt;10<sup>12</sup> (1 trillion+). Estimates from literature carry ~factor-of-10 uncertainty.</li>
+        <li><strong>Growing Training Compute (Slide 79):</strong> Measured in total <strong>petaFLOP</strong>, where:
+          <div class="math-scroll"><div class="math-display">1 petaFLOP = 10<sup>15</sup> floating-point operations</div></div>
+          Scaled from &lt;10<sup>&minus;11</sup> petaFLOP in early systems to &gt;10<sup>8</sup> (100 million+) petaFLOP in frontier 2025&ndash;26 runs (accurate within a factor of 2, or factor of 5 for undisclosed models like GPT-4).
+        </li>
+      </ul>
+    </div>
+
+    <button class="decoder-toggle" type="button">Decode Notation: 1 petaFLOP = 10^15 FLOPs &amp; Log-Axis Reading</button>
+    <div class="decoder-panel">
+      <div class="decoder-grid">
+        <div class="decoder-item">
+          <strong>1. How to Say It Out Loud</strong>
+          "One peta-flop equals ten to the fifteenth power floating-point operations."
+        </div>
+        <div class="decoder-item">
+          <strong>2. Object Type</strong>
+          Scalar count of arithmetic operations (total compute budget, NOT operations per second).
+        </div>
+        <div class="decoder-item">
+          <strong>3. Clause-by-Clause English</strong>
+          Each floating-point addition or multiplication counts as 1 FLOP; 10<sup>15</sup> of them equal 1 petaFLOP. On Slide 79's log axis, moving up one tick from 1 to 10,000 is a 10,000&times; jump in total compute!
+        </div>
+        <div class="decoder-item">
+          <strong>4. Look-Alike / Overload Warning</strong>
+          Do not confuse <strong>petaFLOP</strong> (total operations done during an entire training run) with <strong>petaFLOP/s</strong> (hardware speed per second). Also remember: straight upward trends on a logarithmic y-axis signify <strong>exponential</strong> growth, not linear growth!
+        </div>
+      </div>
+    </div>
+
+    <div class="sanity-box">
+      <strong>1-Minute Sanity Check:</strong> On Slide 77, can you directly compare a vision model trained on 10<sup>9</sup> datapoints with a language model trained on 10<sup>12</sup> datapoints as "1000&times; more raw information"?
+      <div class="sanity-btns">
+        <button class="btn sanity-choice" data-correct="false" data-msg="Careful! Slide 77 explicitly notes that datapoint units differ by domain (images vs. words vs. game timesteps), so systems can only be compared directly within the same domain." type="button">Yes, datapoints share a universal unit</button>
+        <button class="btn sanity-choice" data-correct="true" data-msg="Correct! An image, a word, and a game timestep are completely different units — direct comparison is only valid within the same domain." type="button">No, units are domain-specific</button>
+      </div>
+      <div class="sanity-feedback"></div>
+    </div>
+  </article>
+
+  <!-- Static Bottom Navigation -->
+  <footer class="top-bar" style="margin-top:24px;">
+    <nav class="nav-links" style="margin-bottom:0;">
+      <a href="index.html">&larr; Back to Course Hub</a>
+      <a href="ch00-prerequisites.html">Ch. 00: Math Prerequisites</a>
+      <a href="ch02-foundations-of-ml.html">Next: Ch. 02 Foundations of ML &rarr;</a>
+    </nav>
+  </footer>
+</div>
+
+<!-- In-place Citation Modal -->
+<div class="overlay" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="citeTitle" style="margin:0;">Reference</h3>
+      <button class="btn" id="closeCiteModal" type="button">Close</button>
+    </div>
+    <div id="citeBody"></div>
+  </div>
+</div>
+
+<!-- Dual Reference Handbook & Symbol Glossary Drawer -->
+<div class="overlay" id="refDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="drawerHeading" style="margin:0;">Chapter 1 Reference Handbook &amp; Symbol Glossary</h3>
+      <button class="btn" id="closeDrawerBtn" type="button">Close (Esc)</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="btn active" id="tabDefsBtn" type="button">Definitions &amp; Concepts</button>
+      <button class="btn" id="tabSymsBtn" type="button">Global Symbol Glossary</button>
+    </div>
+    <input class="search-input" id="drawerSearch" type="search" placeholder="Filter definitions or symbols...">
+    <div id="drawerDefsTab"></div>
+    <div id="drawerSymsTab" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STATE_KEY = "compendium_dl_passau_ch01_state";
+  const THEME_KEY = "compendium_dl_passau_theme";
+
+  const REFS = {
+    "alphafold": {
+      title: "AlphaFold (Chemistry Nobel Prize 2024 &mdash; Slides 6, 75)",
+      body: "Deep learning system developed by Demis Hassabis, John Jumper, and the DeepMind team that predicts 3D protein structures from amino-acid sequences with near-experimental accuracy. Recognized with half of the 2024 Nobel Prize in Chemistry (shared with David Baker for computational protein design)."
+    },
+    "prereq-math": {
+      title: "Assumed Mathematical Prerequisites (Slide 30)",
+      body: "<strong>Linear Algebra:</strong> Vectors, matrices, vector/matrix operations (e.g., multiplication), matrices as functions.<br><strong>Statistics:</strong> Data types, conditional &amp; joint probability, likelihood, distributions.<br><strong>Calculus:</strong> Minima, maxima, derivatives, differentiation rules, partial derivatives &amp; gradients.<br><em>Free reference:</em> Deisenroth, Faisal, Ong &mdash; Mathematics for Machine Learning (mml-book.github.io)."
+    },
+    "four-paradigms": {
+      title: "Where Does Learning Happen? (Goodfellow et al., Fig. 1.5 &mdash; Slide 50)",
+      body: "<strong>1. Rule-based systems:</strong> Input &rarr; [Hand-designed program] &rarr; Output.<br><strong>2. Classic ML:</strong> Input &rarr; [Hand-designed features] &rarr; [Learned mapping from features] &rarr; Output.<br><strong>3. Representation Learning:</strong> Input &rarr; [Learned features] &rarr; [Learned mapping] &rarr; Output.<br><strong>4. Deep Learning:</strong> Input &rarr; [Simple learned features] &rarr; [More abstract features across more layers] &rarr; [Learned mapping] &rarr; Output."
+    },
+    "ppo": {
+      title: "PPO &mdash; Proximal Policy Optimization (Slide 70)",
+      body: "A reinforcement learning policy-gradient algorithm used in Step 3 of InstructGPT's RLHF pipeline to update the language model's parameters so it generates responses scoring higher under the learned Reward Model without drifting too far from the SFT reference policy."
+    },
+    "rep-learning": {
+      title: "Representation Learning (Goodfellow 2016; Bengio 2013 &mdash; Slide 46)",
+      body: "Using machine learning to discover both the representation h = &phi;(x) and the predictor &ycirc; = g(&phi;(x)) directly from data, making it easier to extract useful information for downstream classification or regression."
+    },
+    "dl-def": {
+      title: "Deep Learning (Zhang et al., 2018 &mdash; Slide 54)",
+      body: "A class of ML algorithms that (1) use a cascade of multiple layers of nonlinear processing units for feature extraction and transformation (each layer taking the previous layer's output as input), and (2) learn multiple levels of representations forming a hierarchy of concepts."
+    },
+    "mcculloch": {
+      title: "McCulloch-Pitts Linear Threshold Neuron (1943 &mdash; Slide 58)",
+      body: "Binary neural activation model f_w(x) = +1 if w^T x &ge; 0, and &minus;1 otherwise."
+    },
+    "perceptron-crit": {
+      title: "Rosenblatt's Perceptron Criterion (1958&ndash;1962 &mdash; Slide 58)",
+      body: "E(w) = &minus;&Sigma;_{i &isin; M} y_i w^T x_i, where M is the set of misclassified training examples with labels y_i &isin; {&minus;1, +1}. Non-negative and equal to 0 when all points are correctly separated."
+    }
+  };
+
+  const SYMBOLS = [
+    { sym: "x, x_i", pron: "ecks / ecks sub eye", type: "Vector in R^d", desc: "Raw input data instance (e.g., 784 pixels or d features)." },
+    { sym: "\u03c6(x)", pron: "phi of ecks", type: "Function R^d -> R^m", desc: "Learned (or designed) feature representation mapping." },
+    { sym: "h", pron: "aitch", type: "Vector in R^m", desc: "Hidden / intermediate representation h = \u03c6(x)." },
+    { sym: "g(\u00b7)", pron: "gee of ...", type: "Function", desc: "Predictor/classifier applied on top of representation h." },
+    { sym: "\u0177", pron: "why-hat", type: "Scalar or prob. vector", desc: "Model's predicted output \u0177 = g(\u03c6(x))." },
+    { sym: "y_i", pron: "why sub eye", type: "Label ({-1,+1} or class)", desc: "Ground-truth target label for training instance i." },
+    { sym: "w", pron: "double-you", type: "Parameter vector", desc: "Trainable weights of a neuron or neural network." },
+    { sym: "w^T x", pron: "double-you transpose ecks", type: "Scalar (dot product)", desc: "Weighted sum \u03a3_j w_j x_j measuring alignment of input with weights." },
+    { sym: "f_w(x)", pron: "eff sub double-you of ecks", type: "Parameterized function", desc: "Model prediction function parameterized by weights w." },
+    { sym: "M", pron: "calligraphic em", type: "Index set", desc: "Set of training indices currently misclassified by the perceptron." },
+    { sym: "E(w)", pron: "ee of double-you", type: "Scalar objective >= 0", desc: "Perceptron criterion / total error function to minimize." },
+    { sym: "P(\"7\")", pron: "probability of seven", type: "Scalar in [0, 1]", desc: "Predicted probability assigned by the model to class \"7\"." },
+    { sym: "petaFLOP", pron: "peta-flop", type: "Scalar = 10^15 ops", desc: "Unit of total training computation (10^15 floating-point operations)." }
+  ];
+
+  // Theme
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem(THEME_KEY, t); } catch(e) {}
+  }
+  const savedTheme = (function() { try { return localStorage.getItem(THEME_KEY); } catch(e) { return null; } })();
+  applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.getElementById("themeToggle").addEventListener("click", function() {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  // Mastery Persistence
+  const cards = Array.from(document.querySelectorAll(".concept-card"));
+  const STATES = ["unseen", "mastered", "fuzzy", "redrill"];
+  const LABELS = { unseen: "Status: Unseen", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STATE_KEY) || "null") || { total: cards.length, mastery: {} }; }
+    catch(e) { return { total: cards.length, mastery: {} }; }
+  }
+  function saveState(st) {
+    st.total = cards.length;
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch(e) {}
+  }
+  const chapterState = loadState();
+
+  cards.forEach(function(card) {
+    const id = card.getAttribute("data-id");
+    const btn = card.querySelector(".mastery-btn");
+    const curr = chapterState.mastery[id] || "unseen";
+    btn.setAttribute("data-state", curr);
+    btn.textContent = LABELS[curr];
+    btn.addEventListener("click", function() {
+      const idx = STATES.indexOf(btn.getAttribute("data-state"));
+      const next = STATES[(idx + 1) % STATES.length];
+      btn.setAttribute("data-state", next);
+      btn.textContent = LABELS[next];
+      if (next === "unseen") delete chapterState.mastery[id];
+      else chapterState.mastery[id] = next;
+      saveState(chapterState);
+    });
+  });
+  saveState(chapterState);
+
+  // Quiz / Study Mode
+  const modeToggle = document.getElementById("modeToggle");
+  function setQuizMode(on) {
+    document.body.classList.toggle("quiz-mode", on);
+    modeToggle.classList.toggle("active", on);
+    modeToggle.textContent = on ? "Quiz Mode: ON" : "Study Mode: ON";
+  }
+  modeToggle.addEventListener("click", function() {
+    setQuizMode(!document.body.classList.contains("quiz-mode"));
+  });
+
+  // Proof Steppers
+  const allSteps = Array.from(document.querySelectorAll(".proof-step"));
+  let focusedStepIdx = 0;
+  function updateStepFocus(idx) {
+    if (!allSteps.length) return;
+    focusedStepIdx = Math.max(0, Math.min(allSteps.length - 1, idx));
+    allSteps.forEach(function(s, i) { s.classList.toggle("active-step", i === focusedStepIdx); });
+  }
+  allSteps.forEach(function(step, i) {
+    const btn = step.querySelector(".step-toggle");
+    const rev = step.querySelector(".step-reveal");
+    if (btn && rev) {
+      btn.addEventListener("click", function() {
+        rev.classList.toggle("hidden-in-quiz");
+        updateStepFocus(i);
+      });
+    }
+  });
+  document.querySelectorAll(".reveal-proof-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const box = btn.closest(".proof-box");
+      box.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.remove("hidden-in-quiz"); });
+    });
+  });
+  document.getElementById("revealAllBtn").addEventListener("click", function() {
+    document.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.remove("hidden-in-quiz"); });
+  });
+  document.getElementById("resetAllBtn").addEventListener("click", function() {
+    setQuizMode(true);
+    document.querySelectorAll(".step-reveal").forEach(function(r) { r.classList.add("hidden-in-quiz"); });
+    updateStepFocus(0);
+  });
+
+  // Notation Decoders
+  let allDecodersOpen = false;
+  function toggleAllDecoders() {
+    allDecodersOpen = !allDecodersOpen;
+    document.querySelectorAll(".decoder-panel").forEach(function(p) { p.classList.toggle("open", allDecodersOpen); });
+    document.getElementById("toggleDecodersBtn").textContent = allDecodersOpen ? "Collapse All Notation Decoders (N)" : "Expand All Notation Decoders (N)";
+  }
+  document.querySelectorAll(".decoder-toggle").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      btn.nextElementSibling.classList.toggle("open");
+    });
+  });
+  document.getElementById("toggleDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+  // Exam Priority Filter
+  document.querySelectorAll("#priorityFilters .filter-pill").forEach(function(pill) {
+    pill.addEventListener("click", function() {
+      document.querySelectorAll("#priorityFilters .filter-pill").forEach(function(p) { p.classList.remove("active"); });
+      pill.classList.add("active");
+      const target = pill.getAttribute("data-priority");
+      cards.forEach(function(c) {
+        const p = c.getAttribute("data-priority");
+        c.classList.toggle("dimmed", target !== "all" && p !== target);
+      });
+    });
+  });
+
+  // Sanity Checks
+  document.querySelectorAll(".sanity-choice").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const box = btn.closest(".sanity-box");
+      const fb = box.querySelector(".sanity-feedback");
+      const ok = btn.getAttribute("data-correct") === "true";
+      fb.className = "sanity-feedback " + (ok ? "ok" : "bad");
+      fb.textContent = btn.getAttribute("data-msg");
+    });
+  });
+
+  // Sandbox 1: MNIST Tensor Shape Tracker
+  const mnistInfo = [
+    "<strong>Input Layer [B, 1, 28, 28]:</strong> 784 raw grayscale pixel intensities per image. Raw pixel coordinates are highly sensitive to small shifts or tilts.",
+    "<strong>Layer 1 [B, 8, 28, 28]:</strong> 8 learned convolutional feature maps detecting simple low-level strokes and oriented edges (horizontal bars, diagonals).",
+    "<strong>Layer 2 [B, 16, 14, 14]:</strong> 16 higher-level maps combining earlier edges into stroke junctions (such as the upper-right corner of a '7').",
+    "<strong>Layer 3 [B, 16]:</strong> Compact 16-dimensional latent representation vector h = \u03c6(x) summarizing the digit's identity cleanly.",
+    "<strong>Output Layer [B, 10]:</strong> Softmax probability distribution over digits 0..9; here P(\"7\") > 99% after just 2 epochs on 60,000 MNIST images (96% test accuracy)."
+  ];
+  let currBatch = "1";
+  function refreshMnistShapes() {
+    document.querySelectorAll("#mnistTracker .tensor-shape").forEach(function(el) {
+      el.textContent = el.getAttribute("data-shape").replace("B", currBatch);
+    });
+  }
+  document.querySelectorAll(".batch-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".batch-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      currBatch = btn.getAttribute("data-b");
+      refreshMnistShapes();
+    });
+  });
+  document.querySelectorAll("#mnistTracker .tensor-node").forEach(function(node) {
+    node.addEventListener("click", function() {
+      document.querySelectorAll("#mnistTracker .tensor-node").forEach(function(n) { n.classList.remove("selected"); });
+      node.classList.add("selected");
+      document.getElementById("mnistExplain").innerHTML = mnistInfo[parseInt(node.getAttribute("data-idx"), 10)];
+    });
+  });
+
+  // Sandbox 2: Cartesian vs Polar SVG
+  const coordSvg = document.getElementById("coordSvg");
+  const coordCaption = document.getElementById("coordCaption");
+  const innerPts = [[0.1,0.1],[-0.2,0.15],[0.2,-0.15],[-0.12,-0.2],[0.02,0.28],[0.25,0.05],[-0.24,-0.02],[0.08,-0.24]];
+  const outerPts = [];
+  for (let k = 0; k < 18; k++) {
+    const ang = (k / 18) * Math.PI * 2;
+    const rad = 0.78 + (k % 3) * 0.06;
+    outerPts.push([rad * Math.cos(ang), rad * Math.sin(ang)]);
+  }
+  function drawCoords(mode) {
+    let out = '<rect x="10" y="10" width="400" height="200" rx="8" fill="none" stroke="#94a3b8" stroke-width="1.5"/>';
+    if (mode === "cartesian") {
+      out += '<line x1="210" y1="15" x2="210" y2="205" stroke="#cbd5e1" stroke-dasharray="4 4"/>';
+      out += '<line x1="20" y1="110" x2="400" y2="110" stroke="#cbd5e1" stroke-dasharray="4 4"/>';
+      out += '<text x="385" y="104" font-size="11" fill="#64748b">x1</text><text x="216" y="28" font-size="11" fill="#64748b">x2</text>';
+      innerPts.forEach(function(p) { out += '<circle cx="' + (210 + p[0]*90) + '" cy="' + (110 - p[1]*90) + '" r="6" fill="#16a34a" stroke="#14532d" stroke-width="1.2"/>'; });
+      outerPts.forEach(function(p) { out += '<circle cx="' + (210 + p[0]*90) + '" cy="' + (110 - p[1]*90) + '" r="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2"/>'; });
+      out += '<line x1="110" y1="25" x2="310" y2="195" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4"/>';
+      out += '<text x="315" y="195" font-size="11" font-weight="700" fill="#ef4444">Linear cut fails</text>';
+      coordCaption.innerHTML = "<strong>Cartesian view (x<sub>1</sub>, x<sub>2</sub>):</strong> Green inner points are surrounded by the blue outer ring. Any straight line misclassifies points.";
+    } else {
+      out += '<line x1="215" y1="15" x2="215" y2="205" stroke="#15803d" stroke-width="2.5" stroke-dasharray="6 4"/>';
+      out += '<text x="223" y="30" font-size="11" font-weight="700" fill="#15803d">Linear boundary r = 0.55</text>';
+      out += '<text x="370" y="202" font-size="11" fill="#64748b">radius r &rarr;</text><text x="18" y="28" font-size="11" fill="#64748b">angle &theta;</text>';
+      innerPts.forEach(function(p) {
+        const r = Math.hypot(p[0], p[1]);
+        const th = Math.atan2(p[1], p[0]);
+        out += '<circle cx="' + (45 + r*310) + '" cy="' + (110 - (th/Math.PI)*80) + '" r="6" fill="#16a34a" stroke="#14532d" stroke-width="1.2"/>';
+      });
+      outerPts.forEach(function(p) {
+        const r = Math.hypot(p[0], p[1]);
+        const th = Math.atan2(p[1], p[0]);
+        out += '<circle cx="' + (45 + r*310) + '" cy="' + (110 - (th/Math.PI)*80) + '" r="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2"/>';
+      });
+      coordCaption.innerHTML = "<strong>Polar representation &phi;(x) = (r, &theta;):</strong> Radius r separates inner green points (left) from outer blue points (right) with a single vertical line!";
+    }
+    coordSvg.innerHTML = out;
+  }
+  document.getElementById("btnCartesian").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("btnPolar").classList.remove("active");
+    drawCoords("cartesian");
+  });
+  document.getElementById("btnPolar").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("btnCartesian").classList.remove("active");
+    drawCoords("polar");
+  });
+  drawCoords("cartesian");
+
+  // Sandbox 3: Perceptron Criterion Evaluator
+  const percData = [
+    { i: 1, x: [1, 1, 2], y: 1 },
+    { i: 2, x: [1, 2, 0], y: 1 },
+    { i: 3, x: [1, -1, 1], y: -1 }
+  ];
+  function updatePerceptron() {
+    const w0 = parseFloat(document.getElementById("slW0").value);
+    const w1 = parseFloat(document.getElementById("slW1").value);
+    const w2 = parseFloat(document.getElementById("slW2").value);
+    document.getElementById("valW0").textContent = w0.toFixed(1);
+    document.getElementById("valW1").textContent = w1.toFixed(1);
+    document.getElementById("valW2").textContent = w2.toFixed(1);
+    let total = 0;
+    let rows = "";
+    percData.forEach(function(d) {
+      const score = w0*d.x[0] + w1*d.x[1] + w2*d.x[2];
+      const pred = score >= 0 ? 1 : -1;
+      const mis = pred !== d.y;
+      const contrib = mis ? (-d.y * score) : 0;
+      total += contrib;
+      rows += "<tr><td>" + d.i + "</td><td>(" + d.x.join(", ") + ")</td><td>" + (d.y > 0 ? "+1" : "-1") +
+        "</td><td>" + score.toFixed(2) + "</td><td>" + (pred > 0 ? "+1" : "-1") +
+        "</td><td>" + (mis ? "<strong style='color:var(--core)'>Yes</strong>" : "<strong style='color:var(--ok)'>No</strong>") +
+        "</td><td>" + contrib.toFixed(2) + "</td></tr>";
+    });
+    document.getElementById("percTableBody").innerHTML = rows;
+    document.getElementById("percTotal").textContent = total.toFixed(2);
+  }
+  ["slW0","slW1","slW2"].forEach(function(id) { document.getElementById(id).addEventListener("input", updatePerceptron); });
+  updatePerceptron();
+
+  // RLHF Stepper
+  const rlhfSteps = [
+    "<strong>Step 1 &mdash; Supervised Fine-Tuning (SFT):</strong> Humans write example answers to prompts; the pretrained language model is fine-tuned to imitate these demonstrations.",
+    "<strong>Step 2 &mdash; Reward Model (RM):</strong> The model generates several candidate answers to a prompt; humans rank them from best to worst; a second neural network learns to predict scalar human-preference rewards.",
+    "<strong>Step 3 &mdash; Reinforcement Learning (PPO):</strong> The language model is optimized via Proximal Policy Optimization (PPO) to maximize the Reward Model's predicted score. Result: 1.3B InstructGPT beat 175B GPT-3 in human preference!"
+  ];
+  document.querySelectorAll(".rlhf-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".rlhf-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("rlhfPanel").innerHTML = rlhfSteps[parseInt(btn.getAttribute("data-step"), 10)];
+    });
+  });
+
+  // In-place Citation Modal
+  const citeModal = document.getElementById("citeModal");
+  document.querySelectorAll(".cite-badge").forEach(function(badge) {
+    badge.addEventListener("click", function() {
+      const ref = REFS[badge.getAttribute("data-ref")];
+      if (!ref) return;
+      document.getElementById("citeTitle").innerHTML = ref.title;
+      document.getElementById("citeBody").innerHTML = "<p>" + ref.body + "</p>";
+      citeModal.classList.add("open");
+    });
+  });
+  document.getElementById("closeCiteModal").addEventListener("click", function() { citeModal.classList.remove("open"); });
+  citeModal.addEventListener("click", function(e) { if (e.target === citeModal) citeModal.classList.remove("open"); });
+
+  // Reference Handbook & Symbol Glossary Drawer
+  const refDrawer = document.getElementById("refDrawer");
+  const defsTab = document.getElementById("drawerDefsTab");
+  const symsTab = document.getElementById("drawerSymsTab");
+  const drawerSearch = document.getElementById("drawerSearch");
+
+  function renderDrawer(query) {
+    const q = (query || "").toLowerCase();
+    let dHtml = "";
+    Object.keys(REFS).forEach(function(k) {
+      const r = REFS[k];
+      if (!q || (r.title + " " + r.body).toLowerCase().indexOf(q) !== -1) {
+        dHtml += '<div class="ref-entry"><strong>' + r.title + '</strong><div style="margin-top:4px;">' + r.body + '</div></div>';
+      }
+    });
+    defsTab.innerHTML = dHtml || '<p class="muted">No matching definitions.</p>';
+
+    let sHtml = '<div class="table-scroll"><table><thead><tr><th>Symbol</th><th>Pronunciation</th><th>Type</th><th>Plain English</th></tr></thead><tbody>';
+    SYMBOLS.forEach(function(s) {
+      if (!q || (s.sym + " " + s.pron + " " + s.type + " " + s.desc).toLowerCase().indexOf(q) !== -1) {
+        sHtml += '<tr><td><code>' + s.sym + '</code></td><td>' + s.pron + '</td><td>' + s.type + '</td><td>' + s.desc + '</td></tr>';
+      }
+    });
+    sHtml += '</tbody></table></div>';
+    symsTab.innerHTML = sHtml;
+  }
+  renderDrawer("");
+  drawerSearch.addEventListener("input", function() { renderDrawer(drawerSearch.value); });
+
+  document.getElementById("tabDefsBtn").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("tabSymsBtn").classList.remove("active");
+    defsTab.style.display = "block"; symsTab.style.display = "none";
+  });
+  document.getElementById("tabSymsBtn").addEventListener("click", function() {
+    this.classList.add("active"); document.getElementById("tabDefsBtn").classList.remove("active");
+    defsTab.style.display = "none"; symsTab.style.display = "block";
+  });
+  function openDrawer() { refDrawer.classList.add("open"); drawerSearch.focus(); }
+  function closeDrawer() { refDrawer.classList.remove("open"); }
+  document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+  document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+  refDrawer.addEventListener("click", function(e) { if (e.target === refDrawer) closeDrawer(); });
+
+  // Keyboard Shortcuts
+  document.addEventListener("keydown", function(e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
+      if (e.key === "Escape") { closeDrawer(); citeModal.classList.remove("open"); }
+      return;
+    }
+    if (e.key === "r" || e.key === "R") { e.preventDefault(); refDrawer.classList.contains("open") ? closeDrawer() : openDrawer(); }
+    else if (e.key === "n" || e.key === "N") { e.preventDefault(); toggleAllDecoders(); }
+    else if (e.key === "ArrowRight") { updateStepFocus(focusedStepIdx + 1); }
+    else if (e.key === "ArrowLeft") { updateStepFocus(focusedStepIdx - 1); }
+    else if (e.key === "h" || e.key === "H") {
+      const s = allSteps[focusedStepIdx];
+      if (s) s.querySelector(".step-reveal").classList.toggle("hidden-in-quiz");
+    }
+    else if (e.key === "Escape") { closeDrawer(); citeModal.classList.remove("open"); }
+  });
+})();
+</script>
+</body>
+</html>
