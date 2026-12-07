@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ch. 7: Dimension and Rank — Lineare Algebra (5172 V/Ü)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --surface-code: #eef2fa;
+      --border: #d7dfec;
+      --text: #182030;
+      --muted: #51607a;
+      --accent: #2457d6;
+      --accent-soft: #e8efff;
+      --core: #b91c1c;
+      --core-bg: #fee2e2;
+      --proof: #7c3aed;
+      --proof-bg: #ede9fe;
+      --supp: #0f766e;
+      --supp-bg: #ccfbf1;
+      --bridge: #0369a1;
+      --bridge-bg: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --surface: #171f2e;
+      --surface-alt: #1f293d;
+      --surface-code: #121a28;
+      --border: #2c3954;
+      --text: #e8eef9;
+      --muted: #9aa8c3;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2d4f;
+      --core: #fca5a5;
+      --core-bg: #451a1a;
+      --proof: #d8b4fe;
+      --proof-bg: #2e1a47;
+      --supp: #5eead4;
+      --supp-bg: #133936;
+      --bridge: #7dd3fc;
+      --bridge-bg: #0c2e45;
+      --ok: #86efac;
+      --ok-bg: #143622;
+      --warn: #fcd34d;
+      --warn-bg: #3e2b0d;
+      --danger: #fca5a5;
+      --danger-bg: #451a1a;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 54px;
+    }
+
+    /* Strictly static (non-sticky) navigation and control bars */
+    .chapter-nav {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-header {
+      position: static;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3vw, 1.95rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .source-motto {
+      margin: 0 0 14px;
+      padding: 9px 13px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .toolbar {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-row {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    button, .nav-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 39px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover, .nav-btn:hover { border-color: var(--accent); }
+    button:active, .nav-btn:active { transform: scale(0.98); }
+
+    .btn-accent, .btn-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mastery-summary {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-core { background: var(--core-bg); color: var(--core); }
+    .pill-proof { background: var(--proof-bg); color: var(--proof); }
+    .pill-supp { background: var(--supp-bg); color: var(--supp); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); }
+    .pill-bridge { background: var(--bridge-bg); color: var(--bridge); }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+
+    .concept-card.dimmed { opacity: 0.28; }
+
+    .concept-card.active-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.14rem;
+      line-height: 1.3;
+    }
+
+    .mastery-btn {
+      min-width: 112px;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      min-height: 36px;
+    }
+
+    .mastery-btn[data-state="unrated"] { background: var(--surface-alt); color: var(--muted); }
+    .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .mastery-btn[data-state="redrill"] { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    .formal-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .formal-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .equiv-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 6px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .equiv-list li {
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+    }
+
+    .equiv-code {
+      display: inline-block;
+      min-width: 36px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0;
+    }
+
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.07em;
+    }
+
+    .math-display {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 4px;
+      white-space: nowrap;
+    }
+
+    .sum-op {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      margin: 0 4px;
+    }
+
+    .sum-op .sum-top, .sum-op .sum-bot {
+      font-size: 0.68em;
+    }
+
+    .sum-op .sum-sym {
+      font-size: 1.45em;
+      line-height: 0.95;
+    }
+
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      min-height: 26px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .bridge-box {
+      background: var(--bridge-bg);
+      border: 1px solid var(--bridge);
+      border-radius: 9px;
+      padding: 10px 13px;
+      margin: 10px 0 12px;
+      font-size: 0.89rem;
+    }
+
+    .bridge-label {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bridge);
+      margin-right: 6px;
+    }
+
+    /* Notation Decoder */
+    .decoder-toggle {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .decoder-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .decoder-panel.open { display: block; }
+
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .decoder-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .decoder-cell h4 {
+      margin: 0 0 5px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .decoder-cell.warn-cell h4 { color: var(--warn); }
+
+    /* Intuition, Example, What Breaks If */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .info-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .breaks-box { border-left: 4px solid var(--warn); }
+    .breaks-box h4 { color: var(--warn); }
+
+    /* Interactive Forward Proof */
+    .proof-section {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      background: var(--surface-alt);
+    }
+
+    .proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proof-top h4 { margin: 0; font-size: 0.98rem; }
+
+    .strategy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--proof);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .strategy-answer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.91rem;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+    }
+
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-prompt {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-hint {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--text);
+      font-size: 0.87rem;
+    }
+
+    .step-hint.open { display: block; }
+
+    .step-body {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    body.quiz-mode .quiz-hidden { display: none; }
+    body.quiz-mode .quiz-hidden.revealed { display: block; }
+
+    /* Sanity Check */
+    .sanity-box {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .sanity-q {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0 0 9px;
+    }
+
+    .sanity-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sanity-feedback {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--text); }
+    .sanity-feedback.bad { display: block; background: var(--danger-bg); color: var(--text); }
+
+    /* Pure-Math Sandboxes */
+    .sandbox-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sandbox-panel h2 { margin: 0 0 6px; font-size: 1.2rem; }
+
+    .drill-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .drill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .drill-result {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .lab-report {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin: 8px 0;
+    }
+
+    .slider-row label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0 4px;
+      text-align: center;
+    }
+
+    /* Overlay Modals & Dual Reference Drawer */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.58);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.55);
+      z-index: 1010;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      width: min(500px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-tabs { display: flex; gap: 8px; }
+
+    .drawer-search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .ref-entry {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      font-size: 0.89rem;
+    }
+
+    .ref-entry strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="quiz-mode">
+  <div class="page-wrap">
+    <!-- Top Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Top chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch06-bases.html">&larr; Ch. 6 Bases</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">Chapter 7 of 8 &middot; pp. 7&ndash;8</small>
+      <a class="nav-btn" href="ch08-mappings.html">Next: Ch. 8 Mappings &rarr;</a>
+    </nav>
+
+    <!-- Static Non-Sticky Header & Controls -->
+    <header class="top-header">
+      <div class="kicker">Lineare Algebra 5172 V/&Uuml; &middot; Chapter 7</div>
+      <h1>7. Dimension and Rank</h1>
+      <p class="lead">
+        Basis extension (Thm. 7.1), Steinitz Exchange Lemma (7.2), well-definedness of dimension (Thm. 7.3, Def. 7.4, Cor. 7.5&ndash;7.6), the Subspace Dimension Formula (Thm. 7.7), row/column spaces &amp; rank equality (Def. 7.8&ndash;7.12, Prop. 7.9, Thm. 7.11), and invertibility/regularity of square matrices (Thm. 7.13).
+      </p>
+
+      <!-- Visual Architecture SVG -->
+      <div class="svg-wrap" aria-label="Dimension and Rank Logical Chain">
+        <svg viewBox="0 0 760 112" width="760" height="112" style="max-width:100%; height:auto;">
+          <rect x="6" y="10" width="174" height="90" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="93" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Steinitz Exchange</text>
+          <text x="93" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">Lemma 7.2 &rArr; Thm. 7.3</text>
+          <text x="93" y="71" text-anchor="middle" font-size="10.5" fill="var(--muted)">All bases have size n</text>
+          <text x="93" y="88" text-anchor="middle" font-size="10.5" fill="var(--text)">dim V := n (Def. 7.4)</text>
+
+          <line x1="180" y1="55" x2="216" y2="55" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="216,55 207,50 207,60" fill="var(--accent)"/>
+
+          <rect x="220" y="10" width="174" height="90" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="307" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Subspaces &amp; Sums</text>
+          <text x="307" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">Cor. 7.5, Cor. 7.6</text>
+          <text x="307" y="71" text-anchor="middle" font-size="10.5" fill="var(--text)">dim(U+V) = dim U + dim V</text>
+          <text x="307" y="88" text-anchor="middle" font-size="10.5" fill="var(--muted)">&minus; dim(U &cap; V) (Thm. 7.7)</text>
+
+          <line x1="394" y1="55" x2="430" y2="55" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="430,55 421,50 421,60" fill="var(--accent)"/>
+
+          <rect x="434" y="10" width="166" height="90" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="517" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Row &amp; Column Rank</text>
+          <text x="517" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">Def. 7.8&ndash;7.10, Prop. 7.9</text>
+          <text x="517" y="71" text-anchor="middle" font-size="10.5" fill="var(--text)">dim R_A = dim C_A (Thm. 7.11)</text>
+          <text x="517" y="88" text-anchor="middle" font-size="10.5" fill="var(--muted)">dim S_H = n &minus; rank A</text>
+
+          <line x1="600" y1="55" x2="630" y2="55" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="630,55 621,50 621,60" fill="var(--accent)"/>
+
+          <rect x="634" y="10" width="120" height="90" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="694" y="33" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent)">Regularity</text>
+          <text x="694" y="52" text-anchor="middle" font-size="10.5" fill="var(--text)">Def. 7.12 &amp;</text>
+          <text x="694" y="70" text-anchor="middle" font-size="10.5" fill="var(--text)">Thm. 7.13</text>
+          <text x="694" y="88" text-anchor="middle" font-size="10" fill="var(--muted)">rank A = n (n&times;n)</text>
+        </svg>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" id="modeToggleBtn" class="btn-accent">Mode: Quiz (ON)</button>
+        <button type="button" id="revealAllBtn">Reveal All</button>
+        <button type="button" id="resetAllBtn">Reset All</button>
+        <button type="button" id="toggleAllDecodersBtn">Expand All Decoders (N)</button>
+        <button type="button" id="openDrawerBtn">Reference &amp; Glossary (R)</button>
+        <button type="button" id="themeToggleBtn">Dark Mode</button>
+      </div>
+
+      <div class="filter-row">
+        <strong style="font-size:0.84rem; color:var(--muted);">Exam Priority:</strong>
+        <button type="button" class="filter-btn btn-active" data-filter="all">All (13)</button>
+        <button type="button" class="filter-btn" data-filter="core">Core Exam</button>
+        <button type="button" class="filter-btn" data-filter="proof">Proof-Heavy</button>
+        <button type="button" class="filter-btn" data-filter="supporting">Supporting</button>
+        <div class="mastery-summary" id="masterySummary">
+          <b class="pill pill-ok" id="sumMastered">Mastered: 0/13</b>
+          <b class="pill pill-warn" id="sumFuzzy">Fuzzy: 0</b>
+          <b class="pill pill-danger" id="sumRedrill">Re-drill: 0</b>
+        </div>
+      </div>
+
+      <div class="shortcut-hint">
+        Shortcuts: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> step active proof &middot; <kbd>H</kbd> reveal next step &middot; <kbd>N</kbd> toggle all notation decoders &middot; <kbd>R</kbd> Reference &amp; Glossary &middot; <kbd>Esc</kbd> close overlays
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 1: Theorem 7.1 (Basis Extension Theorem)         -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-7-1" data-item-id="thm-7-1" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 7.1</b>
+          <h2 class="card-title">Basis Extension Theorem (Erg&auml;nzungssatz)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 7)</div>
+        <p style="margin:0;">
+          Let <var class="math">V</var> be a <button type="button" class="cite-badge" data-ref="def-5-8">finitely generated</button> <button type="button" class="cite-badge" data-ref="def-5-1">K-vector space</button>. Then each <button type="button" class="cite-badge" data-ref="def-6-1">linearly independent</button> set <var class="math">S &sube; V</var> can be extended to a <button type="button" class="cite-badge" data-ref="def-6-3">basis</button> <var class="math">S' &supe; S</var> of <var class="math">V</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: S &sube; V lin. indep. &rArr; &exist;S' &supe; S Basis of V</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "If V is a finitely generated K-vector space and S is a linearly independent subset of V, then there exists a basis S-prime of V containing S as a subset."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">S &sube; S' &sube; V</var> are <strong>subsets of <var class="math">V</var></strong>; <var class="math">S'</var> is formed by adjoining vectors from a finite generating set <var class="math">G</var> until <var class="math">S'</var> becomes maximal linearly independent (<button type="button" class="cite-badge" data-ref="thm-6-6">Thm. 6.6</button>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Any linearly independent collection of vectors you already have in <var class="math">V</var> never has to be thrown away — you can always keep all of <var class="math">S</var> and pad it with extra vectors until it spans all of <var class="math">V</var> as a full basis!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>How to execute Basis Extension in an exam calculation:</strong> To extend <var class="math">{v<sub>1</sub>, &hellip;, v<sub>r</sub>} &sube; K<sup>n</sup></var> to a basis of <var class="math">K<sup>n</sup></var>, form the <var class="math">n &times; (r + n)</var> matrix <var class="math">(v<sub>1</sub> &hellip; v<sub>r</sub> \mid e<sub>1</sub> &hellip; e<sub>n</sub>)</var> and bring it to REF — the <var class="math">n</var> pivot columns automatically pick <var class="math">v<sub>1</sub>, &hellip;, v<sub>r</sub></var> plus <var class="math">n &minus; r</var> standard basis vectors!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Compare <button type="button" class="cite-badge" data-ref="thm-6-7">Theorem 6.7</button> and Theorem 7.1: Theorem 6.7 shrinks a generating system <em>down</em> to a basis; Theorem 7.1 grows a linearly independent set <em>up</em> to a basis! Together they say a basis can be built from either side.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example in <var class="math">&Ropf;<sup>3</sup></var></h4>
+          Extend <var class="math">S = { (1, 1, 0)<sup>T</sup> }</var> to a basis of <var class="math">&Ropf;<sup>3</sup></var>.<br>
+          Adjoin <var class="math">e<sub>1</sub> = (1, 0, 0)<sup>T</sup> &notin; span(S)</var> and <var class="math">e<sub>3</sub> = (0, 0, 1)<sup>T</sup> &notin; span({(1,1,0)<sup>T</sup>, e<sub>1</sub>})</var> &rarr; <var class="math">S' = {(1,1,0)<sup>T</sup>, (1,0,0)<sup>T</sup>, (0,0,1)<sup>T</sup>}</var> is a basis!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Dropping linear independence of <var class="math">S</var>:</strong> If <var class="math">S = {(1, 0)<sup>T</sup>, (2, 0)<sup>T</sup>}</var> is linearly dependent, NO superset <var class="math">S' &supe; S</var> can ever be linearly independent, so <var class="math">S</var> cannot be extended to a basis!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-7-1">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Finite Adjoining from a Generating System + Theorem 6.6</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we extend <var class="math">S</var> using a finite generating system <var class="math">G = {w<sub>1</sub>, &hellip;, w<sub>n</sub>}</var> without yet knowing <var class="math">S</var> is finite?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Pick a finite generating system <var class="math">G = {w<sub>1</sub>, &hellip;, w<sub>n</sub>}</var> of <var class="math">V</var> (<button type="button" class="cite-badge" data-ref="def-5-8">Def. 5.8 ii)</button>). Build a chain <var class="math">S = S<sub>0</sub> &sube; S<sub>1</sub> &sube; &hellip; &sube; S<sub>n</sub></var> by testing <var class="math">w<sub>1</sub>, &hellip;, w<sub>n</sub></var> one by one: adjoin <var class="math">w<sub>k</sub></var> if <var class="math">w<sub>k</sub> &notin; span(S<sub>k&minus;1</sub>)</var>, otherwise keep <var class="math">S<sub>k</sub> := S<sub>k&minus;1</sub></var>. Then <var class="math">S' := S<sub>n</sub></var> is linearly independent (<button type="button" class="cite-badge" data-ref="thm-6-2">Thm. 6.2 b)</button>) and <var class="math">G &sube; span(S')</var>, so <var class="math">span(S') = V</var> (<button type="button" class="cite-badge" data-ref="prop-5-7">Prop. 5.7</button>)!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Iterative Construction <var class="math">S<sub>0</sub> &sube; &hellip; &sube; S<sub>n</sub></var>): Pick a finite generating set <var class="math">G = {w<sub>1</sub>, &hellip;, w<sub>n</sub>}</var> and test each <var class="math">w<sub>k</sub></var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Set <var class="math">S<sub>0</sub> := S</var>. For <var class="math">k = 1, &hellip;, n</var>, set <var class="math">S<sub>k</sub> := S<sub>k&minus;1</sub> &cup; {w<sub>k</sub>}</var> if <var class="math">w<sub>k</sub> &notin; span(S<sub>k&minus;1</sub>)</var>, and <var class="math">S<sub>k</sub> := S<sub>k&minus;1</sub></var> if <var class="math">w<sub>k</sub> &isin; span(S<sub>k&minus;1</sub>)</var>.</div>
+          <div class="step-body quiz-hidden">
+            Since <var class="math">V</var> is finitely generated (<button type="button" class="cite-badge" data-ref="def-5-8">Def. 5.8 ii)</button>), there exists a finite generating system <var class="math">G = {w<sub>1</sub>, &hellip;, w<sub>n</sub>} &sube; V</var> with <var class="math">span(G) = V</var>. Set <var class="math">S<sub>0</sub> := S</var>, and inductively for <var class="math">k = 1, &hellip;, n</var> define:
+            <div class="math-scroll">
+              <div class="math-display">
+                S<sub>k</sub> := S<sub>k&minus;1</sub> &cup; {w<sub>k</sub>} \text{ if } w<sub>k</sub> &notin; span(S<sub>k&minus;1</sub>), \quad \text{and} \quad S<sub>k</sub> := S<sub>k&minus;1</sub> \text{ if } w<sub>k</sub> &isin; span(S<sub>k&minus;1</sub>).
+              </div>
+            </div>
+            Set <var class="math">S' := S<sub>n</sub></var>. Clearly <var class="math">S = S<sub>0</sub> &sube; S<sub>1</sub> &sube; &hellip; &sube; S<sub>n</sub> = S'</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Verify Linear Independence &amp; Generating Property of <var class="math">S'</var>): Conclude <var class="math">S'</var> is a basis of <var class="math">V</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Show by induction on <var class="math">k</var> that each <var class="math">S<sub>k</sub></var> is linearly independent (using the contrapositive of <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 b)</button> whenever <var class="math">w<sub>k</sub> &notin; span(S<sub>k&minus;1</sub>)</var>). Next note <var class="math">w<sub>k</sub> &isin; span(S<sub>k</sub>) &sube; span(S')</var> for all <var class="math">k</var>, so <var class="math">G &sube; span(S')</var>, hence <var class="math">V = span(G) &sube; span(S')</var> by <button type="button" class="cite-badge" data-ref="prop-5-7">Prop. 5.7</button>.</div>
+          <div class="step-body quiz-hidden">
+            &bull; <strong>Linear independence:</strong> <var class="math">S<sub>0</sub> = S</var> is linearly independent by hypothesis. Suppose <var class="math">S<sub>k&minus;1</sub></var> is linearly independent. If <var class="math">S<sub>k</sub> = S<sub>k&minus;1</sub></var>, it remains linearly independent. If <var class="math">w<sub>k</sub> &notin; span(S<sub>k&minus;1</sub>)</var>, then any non-trivial linear relation among distinct elements of <var class="math">S<sub>k&minus;1</sub> &cup; {w<sub>k</sub>}</var> would have to involve <var class="math">w<sub>k</sub></var> with a nonzero scalar, putting <var class="math">w<sub>k</sub> &isin; span(S<sub>k&minus;1</sub>)</var> by <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 a)</button>, a contradiction. By induction, <var class="math">S' = S<sub>n</sub></var> is linearly independent.<br>
+            &bull; <strong>Generating property:</strong> For every <var class="math">1 &le; k &le; n</var>, by definition of <var class="math">S<sub>k</sub></var> we have <var class="math">w<sub>k</sub> &isin; span(S<sub>k</sub>) &sube; span(S')</var>. Hence <var class="math">G &sube; span(S')</var>. Because <var class="math">span(S')</var> is a subspace of <var class="math">V</var> (<button type="button" class="cite-badge" data-ref="prop-5-7">Proposition 5.7</button>), <var class="math">V = span(G) &sube; span(S') &sube; V</var>, so <var class="math">span(S') = V</var>. By <button type="button" class="cite-badge" data-ref="def-6-3">Definition 6.3</button>, <var class="math">S'</var> is a basis of <var class="math">V</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: In a 4-dimensional vector space V, if S = {v<sub>1</sub>, v<sub>2</sub>} is linearly independent, how many vectors must we adjoin to extend S to a basis S' of V?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Exactly 2 vectors (so |S'| = 2 + 2 = 4 = dim V)</button>
+          <button type="button" class="sanity-choice" data-choice="no">It depends on which vectors v<sub>1</sub>, v<sub>2</sub> were chosen</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Theorem 7.1 extends S to a basis S' ⊇ S, and Theorem 7.3 / Definition 7.4 guarantees EVERY basis of V has the exact same size n = 4 — so |S' \ S| = 4 − 2 = 2 regardless of which independent pair you started with!" data-bad="Every basis of V has the exact same size n = 4 (Theorem 7.3)! Since S ⊆ S' and |S| = 2, S' must contain 4 − 2 = 2 additional vectors."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 2: Lemma 7.2 (Steinitz Exchange Lemma)           -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-lem-7-2" data-item-id="lem-7-2" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Lemma 7.2</b>
+          <h2 class="card-title">Steinitz Exchange Lemma (Austauschsatz von Steinitz)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="bridge-box" style="margin-top:0;">
+        <b class="bridge-label">[Source Bridging Sentence, p. 7]</b>
+        <em>&ldquo;In order to define dimension, we want to show that all bases of a finitely generated vector space have the same number of elements.&rdquo;</em>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 7)</div>
+        <p style="margin:0;">
+          Let <var class="math">V</var> be a <var class="math">K</var>-vector space, <var class="math">{v<sub>1</sub>, &hellip;, v<sub>r</sub>} &sube; V</var> <button type="button" class="cite-badge" data-ref="def-6-1">linearly independent</button>, and <var class="math">{w<sub>1</sub>, &hellip;, w<sub>n</sub>} &sube; V</var> a <button type="button" class="cite-badge" data-ref="def-5-8">generating system</button>. Then <var class="math">r &le; n</var> and up to reordering <var class="math">{v<sub>1</sub>, &hellip;, v<sub>r</sub>, w<sub>r+1</sub>, &hellip;, w<sub>n</sub>}</var> is a generating system of <var class="math">V</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: r &le; n, {v<sub>1</sub>, &hellip;, v<sub>r</sub>, w<sub>r+1</sub>, &hellip;, w<sub>n</sub>} Generates V</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "If v sub 1 through v sub r is a linearly independent list of r distinct vectors in V and w sub 1 through w sub n generates V, then r is less than or equal to n, and after suitably renumbering w sub 1 through w sub n, replacing the first r generators by v sub 1 through v sub r still yields a generating system of V."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">r &ge; 0</var> = size of the linearly independent set (implied <var class="math">v<sub>1</sub>, &hellip;, v<sub>r</sub></var> are pairwise distinct).<br>
+            <var class="math">n &ge; 0</var> = size of the finite generating set <var class="math">{w<sub>1</sub>, &hellip;, w<sub>n</sub>}</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            No linearly independent list can EVER outnumber a generating list (<var class="math">r &le; n</var>): you can trade your <var class="math">r</var> independent vectors one-for-one in place of <var class="math">r</var> vectors from the generating set <var class="math">{w<sub>1</sub>, &hellip;, w<sub>n</sub>}</var> without losing the ability to span all of <var class="math">V</var>!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. What happens in the extreme case <var class="math">r = n</var>?</strong> When <var class="math">r = n</var>, the tail <var class="math">w<sub>r+1</sub>, &hellip;, w<sub>n</sub></var> is <em>empty</em>, so <var class="math">{v<sub>1</sub>, &hellip;, v<sub>n</sub>}</var> all by itself is a generating system of <var class="math">V</var> (hence a basis — directly proving <button type="button" class="cite-badge" data-ref="cor-7-5">Corollary 7.5 d)</button>!).<br>
+            <strong>2. Why "up to reordering"?</strong> Because <var class="math">v<sub>k</sub></var> might have zero coefficient on <var class="math">w<sub>k</sub></var>, so you swap the <var class="math">w</var> that actually has a nonzero coefficient in <var class="math">v<sub>k</sub></var>'s expansion into slot <var class="math">k</var>!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Steinitz's Exchange Lemma is the <strong>crown jewel of finite-dimensional linear algebra</strong>: it connects "linear independence" (<var class="math">r</var>) with "spanning" (<var class="math">n</var>) via the single inequality <var class="math">r &le; n</var>, unlocking Theorem 7.3 (dimension is well-defined) and all four parts of Corollary 7.5 in 3 lines!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example in <var class="math">&Ropf;<sup>2</sup></var></h4>
+          Generating system: <var class="math">{w<sub>1</sub> = (1, 0)<sup>T</sup>, w<sub>2</sub> = (0, 1)<sup>T</sup>}</var> (<var class="math">n = 2</var>).<br>
+          Linearly independent set: <var class="math">{v<sub>1</sub> = (3, 4)<sup>T</sup>}</var> (<var class="math">r = 1 &le; 2</var>).<br>
+          Since <var class="math">v<sub>1</sub> = 3w<sub>1</sub> + 4w<sub>2</sub></var> uses <var class="math">w<sub>1</sub></var> with coefficient <var class="math">3 &ne; 0</var>, we kick out <var class="math">w<sub>1</sub></var> and keep <var class="math">{v<sub>1</sub>, w<sub>2</sub>} = {(3, 4)<sup>T</sup>, (0, 1)<sup>T</sup>}</var>, which still generates <var class="math">&Ropf;<sup>2</sup></var>!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Drop linear independence of <var class="math">{v<sub>1</sub>, &hellip;, v<sub>r</sub>}</var>:</strong> Take <var class="math">{v<sub>1</sub>=(1,0)<sup>T</sup>, v<sub>2</sub>=(2,0)<sup>T</sup>}</var> (<var class="math">r = 2</var>) and <var class="math">{w<sub>1</sub>=(1,0)<sup>T</sup>, w<sub>2</sub>=(0,1)<sup>T</sup>}</var> (<var class="math">n = 2</var>). Replacing both <var class="math">w<sub>1</sub>, w<sub>2</sub></var> gives <var class="math">{v<sub>1</sub>, v<sub>2</sub>}</var>, which only spans the <var class="math">x</var>-axis (<var class="math">&ne; &Ropf;<sup>2</sup></var>)!<br>
+        <strong>2. Drop generating property of <var class="math">{w<sub>1</sub>, &hellip;, w<sub>n</sub>}</var>:</strong> <var class="math">r &le; n</var> fails completely (e.g., <var class="math">r = 2</var> independent vectors vs. <var class="math">n = 1</var> non-generating vector).
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-7-2">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Induction on <var class="math">k = 0, 1, &hellip;, r</var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we induct on <var class="math">k &isin; {0, 1, &hellip;, r}</var> to exchange one vector at a time?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Prove by induction on <var class="math">k &isin; {0, 1, &hellip;, r}</var> that <var class="math">k &le; n</var> and up to reordering <var class="math">w<sub>1</sub>, &hellip;, w<sub>n</sub></var>, <var class="math">{v<sub>1</sub>, &hellip;, v<sub>k</sub>, w<sub>k+1</sub>, &hellip;, w<sub>n</sub>}</var> generates <var class="math">V</var>. At step <var class="math">k &rarr; k + 1</var> (with <var class="math">k + 1 &le; r</var>), expand <var class="math">v<sub>k+1</sub></var> in the current generating set; linear independence of <var class="math">{v<sub>1</sub>, &hellip;, v<sub>k+1</sub>}</var> forces <var class="math">k &lt; n</var> and at least one nonzero coefficient in front of <var class="math">w<sub>k+1</sub>, &hellip;, w<sub>n</sub></var>, allowing us to swap that <var class="math">w<sub>j</sub></var> into slot <var class="math">k + 1</var> and solve for it!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Base Case <var class="math">k = 0</var>): Verify the claim when <var class="math">0</var> vectors have been exchanged.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">For <var class="math">k = 0</var>, <var class="math">0 &le; n</var> holds automatically and <var class="math">{w<sub>1</sub>, &hellip;, w<sub>n</sub>}</var> generates <var class="math">V</var> by hypothesis.</div>
+          <div class="step-body quiz-hidden">
+            We prove by induction on <var class="math">k &isin; {0, 1, &hellip;, r}</var> that <var class="math">k &le; n</var> and, after suitable reordering of <var class="math">w<sub>1</sub>, &hellip;, w<sub>n</sub></var>, the set <var class="math">{v<sub>1</sub>, &hellip;, v<sub>k</sub>, w<sub>k+1</sub>, &hellip;, w<sub>n</sub>}</var> is a generating system of <var class="math">V</var>.<br>
+            For <var class="math">k = 0</var>, <var class="math">0 &le; n</var> holds and <var class="math">{w<sub>1</sub>, &hellip;, w<sub>n</sub>}</var> generates <var class="math">V</var> by hypothesis.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Inductive Step <var class="math">k &rarr; k + 1</var>): Expand <var class="math">v<sub>k+1</sub></var> in the current generating set and prove <var class="math">k &lt; n</var> with some <var class="math">&mu;<sub>j</sub> &ne; 0</var> (<var class="math">j &ge; k + 1</var>).</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Write <var class="math">v<sub>k+1</sub> = &sum;<sub>i=1</sub><sup>k</sup> &lambda;<sub>i</sub> v<sub>i</sub> + &sum;<sub>j=k+1</sub><sup>n</sup> &mu;<sub>j</sub> w<sub>j</sub></var>. If <var class="math">k = n</var> or all <var class="math">&mu;<sub>j</sub> = 0</var>, then <var class="math">v<sub>k+1</sub> &isin; span({v<sub>1</sub>, &hellip;, v<sub>k</sub>})</var>, contradicting linear independence of <var class="math">{v<sub>1</sub>, &hellip;, v<sub>k+1</sub>}</var> via <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 b)</button>!</div>
+          <div class="step-body quiz-hidden">
+            Assume the claim holds for some <var class="math">k &lt; r</var>, so <var class="math">k &le; n</var> and <var class="math">G<sub>k</sub> := {v<sub>1</sub>, &hellip;, v<sub>k</sub>, w<sub>k+1</sub>, &hellip;, w<sub>n</sub>}</var> generates <var class="math">V</var> (after reordering). Since <var class="math">v<sub>k+1</sub> &isin; V = span(G<sub>k</sub>)</var>, there exist scalars <var class="math">&lambda;<sub>1</sub>, &hellip;, &lambda;<sub>k</sub>, &mu;<sub>k+1</sub>, &hellip;, &mu;<sub>n</sub> &isin; K</var> such that
+            <div class="math-scroll">
+              <div class="math-display">
+                v<sub>k+1</sub> = <var class="sum-op"><i class="sum-top">k</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> &lambda;<sub>i</sub> v<sub>i</sub> + <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">j=k+1</i></var> &mu;<sub>j</sub> w<sub>j</sub>.
+              </div>
+            </div>
+            If we had <var class="math">k = n</var>, or if <var class="math">&mu;<sub>j</sub> = 0</var> for all <var class="math">j &isin; {k + 1, &hellip;, n}</var>, then <var class="math">v<sub>k+1</sub> = &sum;<sub>i=1</sub><sup>k</sup> &lambda;<sub>i</sub> v<sub>i</sub> &isin; span({v<sub>1</sub>, &hellip;, v<sub>k</sub>})</var>. Since <var class="math">{v<sub>1</sub>, &hellip;, v<sub>r</sub>}</var> is linearly independent, <var class="math">v<sub>k+1</sub> &ne; v<sub>i</sub></var> for <var class="math">1 &le; i &le; k</var>, so <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 b)</button> would make <var class="math">{v<sub>1</sub>, &hellip;, v<sub>k+1</sub>}</var> linearly dependent, a contradiction! Therefore <var class="math">k &lt; n</var> (so <var class="math">k + 1 &le; n</var>) and there exists at least one <var class="math">j<sub>0</sub> &isin; {k + 1, &hellip;, n}</var> with <var class="math">&mu;<sub>j<sub>0</sub></sub> &ne; 0</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Swap <var class="math">w<sub>j<sub>0</sub></sub></var> to Position <var class="math">k + 1</var> &amp; Solve for It): Show <var class="math">{v<sub>1</sub>, &hellip;, v<sub>k+1</sub>, w<sub>k+2</sub>, &hellip;, w<sub>n</sub>}</var> still generates <var class="math">V</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Relabel <var class="math">w<sub>k+1</sub> &harr; w<sub>j<sub>0</sub></sub></var> so <var class="math">&mu;<sub>k+1</sub> &ne; 0</var>. Multiply by <var class="math">&mu;<sub>k+1</sub><sup>&minus;1</sup></var> to express <var class="math">w<sub>k+1</sub> &isin; span({v<sub>1</sub>, &hellip;, v<sub>k+1</sub>, w<sub>k+2</sub>, &hellip;, w<sub>n</sub>})</var>, and invoke <button type="button" class="cite-badge" data-ref="prop-5-7">Proposition 5.7</button>.</div>
+          <div class="step-body quiz-hidden">
+            Swap <var class="math">w<sub>k+1</sub></var> and <var class="math">w<sub>j<sub>0</sub></sub></var> in the numbering so that <var class="math">&mu;<sub>k+1</sub> &ne; 0</var>. Solving the equation from Step 2 for <var class="math">w<sub>k+1</sub></var> using <var class="math">&mu;<sub>k+1</sub><sup>&minus;1</sup> &isin; K</var> (<button type="button" class="cite-badge" data-ref="def-2-7">R9</button>) gives:
+            <div class="math-scroll">
+              <div class="math-display">
+                w<sub>k+1</sub> = &mu;<sub>k+1</sub><sup>&minus;1</sup> v<sub>k+1</sub> &minus; <var class="sum-op"><i class="sum-top">k</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> (&mu;<sub>k+1</sub><sup>&minus;1</sup>&lambda;<sub>i</sub>) v<sub>i</sub> &minus; <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">j=k+2</i></var> (&mu;<sub>k+1</sub><sup>&minus;1</sup>&mu;<sub>j</sub>) w<sub>j</sub>.
+              </div>
+            </div>
+            Set <var class="math">G<sub>k+1</sub> := {v<sub>1</sub>, &hellip;, v<sub>k+1</sub>, w<sub>k+2</sub>, &hellip;, w<sub>n</sub>}</var>. Then <var class="math">w<sub>k+1</sub> &isin; span(G<sub>k+1</sub>)</var>, and every other element of <var class="math">G<sub>k</sub></var> already lies in <var class="math">G<sub>k+1</sub> &sube; span(G<sub>k+1</sub>)</var>. Hence <var class="math">G<sub>k</sub> &sube; span(G<sub>k+1</sub>)</var>, so <button type="button" class="cite-badge" data-ref="prop-5-7">Proposition 5.7</button> gives <var class="math">V = span(G<sub>k</sub>) &sube; span(G<sub>k+1</sub>) &sube; V</var>. Completing the induction to <var class="math">k = r</var> yields <var class="math">r &le; n</var> and <var class="math">span({v<sub>1</sub>, &hellip;, v<sub>r</sub>, w<sub>r+1</sub>, &hellip;, w<sub>n</sub>}) = V</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Can &Ropf;<sup>3</sup> contain 4 linearly independent vectors?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; if you pick very complicated coordinates</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; {e<sub>1</sub>, e<sub>2</sub>, e<sub>3</sub>} generates &Ropf;<sup>3</sup> (n = 3), so Steinitz forces r &le; 3</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! Since {e₁, e₂, e₃} generates ℝ³ with n = 3 elements, Lemma 7.2 immediately forces ANY linearly independent set in ℝ³ to have r ≤ 3 elements!" data-bad="Never! Because {e₁, e₂, e₃} generates ℝ³ (n = 3), Steinitz's Exchange Lemma guarantees r ≤ 3 for every linearly independent subset of ℝ³."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 3: Theorem 7.3 & Definition 7.4 (Dimension)      -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-7-3-def-7-4" data-item-id="thm-7-3" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 7.3 &amp; Definition 7.4</b>
+          <h2 class="card-title">Invariance of Basis Cardinality &amp; Dimension <var class="math">\dim V</var></h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statements (Source p. 7)</div>
+        <p style="margin:0 0 8px;">
+          <strong>Theorem 7.3.</strong> Finite <button type="button" class="cite-badge" data-ref="def-6-3">bases</button> of a <var class="math">K</var>-vector space have the <strong>same number of elements</strong>.
+        </p>
+        <p style="margin:0;">
+          <strong>Definition 7.4.</strong> Let <var class="math">V</var> be a <button type="button" class="cite-badge" data-ref="def-5-8">finitely generated</button> <var class="math">K</var>-vector space. The number <var class="math">n</var> of elements of some (hence any) basis is called <strong>dimension</strong> of <var class="math">V</var>, in notation <var class="math">\dim V := n</var>. (The vector space <var class="math">V</var> is also called &ldquo;<strong>finite-dimensional</strong>&rdquo;.)
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: |B<sub>1</sub>| = |B<sub>2</sub>|, \dim V := n, \dim {0} = 0, \dim K<sup>n</sup> = n</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">\dim V := n</var>: "the dimension of V is defined to be n."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">\dim V</var> is a <strong>non-negative integer</strong> (<var class="math">n &isin; &Nopf;<sub>0</sub> = {0, 1, 2, &hellip;}</var>) attached to a finitely generated <var class="math">K</var>-vector space <var class="math">V</var> (well-defined because <button type="button" class="cite-badge" data-ref="thm-6-7">Thm. 6.7</button> gives existence and <strong>Thm. 7.3</strong> gives uniqueness!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            No matter how creatively you pick two different bases of <var class="math">V</var>, they are guaranteed to have the exact same count of vectors — so "dimension" is an intrinsic property of the space <var class="math">V</var> itself, independent of basis choice.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. What is <var class="math">\dim {0}</var>?</strong> Since the unique basis of the zero space <var class="math">{0}</var> is the empty set <var class="math">&empty;</var>, <strong><var class="math">\dim {0} = |\emptyset| = 0</var></strong>!<br>
+            <strong>2. Dimension depends on the field <var class="math">K</var>!</strong> <var class="math">\dim<sub>&Copf;</sub>(&Copf;) = 1</var> (basis <var class="math">{1}</var>), whereas <var class="math">\dim<sub>&Ropf;</sub>(&Copf;) = 2</var> (basis <var class="math">{1, i}</var>)!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of Theorem 7.3 as a two-way squeeze using Steinitz (<button type="button" class="cite-badge" data-ref="lem-7-2">Lemma 7.2</button>): if <var class="math">B<sub>1</sub></var> has <var class="math">r</var> elements and <var class="math">B<sub>2</sub></var> has <var class="math">n</var> elements, treating <var class="math">B<sub>1</sub></var> as independent and <var class="math">B<sub>2</sub></var> as generating gives <var class="math">r &le; n</var>; swapping their roles gives <var class="math">n &le; r</var>; hence <var class="math">r = n</var>!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Examples</h4>
+          &bull; <var class="math">\dim K<sup>n</sup> = n</var> (standard basis <var class="math">{e<sub>1</sub>, &hellip;, e<sub>n</sub>}</var>).<br>
+          &bull; <var class="math">\dim K<sup>m &times; n</sup> = m &middot; n</var> (matrix units <var class="math">E<sub>ij</sub></var>).<br>
+          &bull; <var class="math">\dim {p &isin; K[x] &mid; \deg p &le; d} = d + 1</var> (basis <var class="math">{1, x, &hellip;, x<sup>d</sup>}</var>).
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-7-3">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Two-Way Steinitz Squeeze (<var class="math">r &le; n</var> and <var class="math">n &le; r</var>)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How does Theorem 7.3 follow in two lines from Lemma 7.2?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Let <var class="math">B<sub>1</sub> = {v<sub>1</sub>, &hellip;, v<sub>r</sub>}</var> and <var class="math">B<sub>2</sub> = {w<sub>1</sub>, &hellip;, w<sub>n</sub>}</var> be two finite bases of <var class="math">V</var>. Apply <button type="button" class="cite-badge" data-ref="lem-7-2">Lemma 7.2</button> twice — once with <var class="math">(B<sub>1</sub>, B<sub>2</sub>)</var> to get <var class="math">r &le; n</var>, and once with <var class="math">(B<sub>2</sub>, B<sub>1</sub>)</var> to get <var class="math">n &le; r</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1: Apply Lemma 7.2 in both directions to two finite bases <var class="math">B<sub>1</sub>, B<sub>2</sub></var> of <var class="math">V</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">By <button type="button" class="cite-badge" data-ref="def-6-3">Def. 6.3</button>, both <var class="math">B<sub>1</sub></var> and <var class="math">B<sub>2</sub></var> are simultaneously linearly independent AND generating systems of <var class="math">V</var>.</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">B<sub>1</sub> = {v<sub>1</sub>, &hellip;, v<sub>r</sub>}</var> and <var class="math">B<sub>2</sub> = {w<sub>1</sub>, &hellip;, w<sub>n</sub>}</var> be finite bases of <var class="math">V</var> (where <var class="math">v<sub>i</sub></var> are pairwise distinct and <var class="math">w<sub>j</sub></var> are pairwise distinct).<br>
+            1. Since <var class="math">B<sub>1</sub></var> is linearly independent and <var class="math">B<sub>2</sub></var> is a generating system, <button type="button" class="cite-badge" data-ref="lem-7-2">Lemma 7.2</button> yields <var class="math">r &le; n</var>.<br>
+            2. Symmetrically, since <var class="math">B<sub>2</sub></var> is linearly independent and <var class="math">B<sub>1</sub></var> is a generating system, <button type="button" class="cite-badge" data-ref="lem-7-2">Lemma 7.2</button> yields <var class="math">n &le; r</var>.<br>
+            Combining <var class="math">r &le; n</var> and <var class="math">n &le; r</var> gives <var class="math">r = n</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: What is the dimension of the zero vector space V = {0}?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">0 (its unique basis is the empty set &empty;, which has 0 elements)</button>
+          <button type="button" class="sanity-choice" data-choice="no">1 (because {0} has 1 element)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Never confuse |V| (cardinality of V, which is 1) with dim V (cardinality of a BASIS of V, which is |∅| = 0)!" data-bad="Watch out: dim V counts the vectors in a BASIS of V, not the vectors in V! Since {0} is linearly dependent, the basis of {0} is ∅, so dim {0} = 0."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 4: Corollary 7.5 (Bounds & Half-Basis Shortcuts) -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-cor-7-5" data-item-id="cor-7-5" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Corollary 7.5</b>
+          <h2 class="card-title">Cardinality Bounds &amp; One-Sided Basis Shortcuts (a&ndash;d)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 7)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">V</var> be a <var class="math">K</var>-vector space of <button type="button" class="cite-badge" data-ref="thm-7-3">dimension <var class="math">n</var></button>.
+        </p>
+        <ul class="equiv-list">
+          <li><b class="equiv-code">a)</b> Each <button type="button" class="cite-badge" data-ref="def-5-8">generating system</button> of <var class="math">V</var> has <strong>at least <var class="math">n</var></strong> elements.</li>
+          <li><b class="equiv-code">b)</b> Each <button type="button" class="cite-badge" data-ref="def-6-1">linearly independent</button> set in <var class="math">V</var> has <strong>at most <var class="math">n</var></strong> elements.</li>
+          <li><b class="equiv-code">c)</b> A generating system of <var class="math">V</var> with <var class="math">n</var> elements is a <button type="button" class="cite-badge" data-ref="def-6-3">basis</button> of <var class="math">V</var>.</li>
+          <li><b class="equiv-code">d)</b> A linearly independent set in <var class="math">V</var> with <var class="math">n</var> elements is a basis of <var class="math">V</var>.</li>
+        </ul>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: |G| &ge; n, |L| &le; n, |S| = n &rArr; (Generating &hArr; Lin. Indep. &hArr; Basis)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "When dim V = n, you need at least n vectors to span V, at most n vectors to stay linearly independent, and if you already have the exact right count n, checking EITHER spanning OR linear independence gives you the other one for free!"
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            Four immediate corollaries of <button type="button" class="cite-badge" data-ref="lem-7-2">Lemma 7.2</button>, <button type="button" class="cite-badge" data-ref="thm-6-7">Theorem 6.7</button>, and <button type="button" class="cite-badge" data-ref="thm-7-1">Theorem 7.1</button> — the single biggest time-saving shortcut on exams!
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            To prove that 3 vectors in <var class="math">&Ropf;<sup>3</sup></var> form a basis, you do <strong>NOT</strong> have to verify both <var class="math">span(S) = &Ropf;<sup>3</sup></var> AND linear independence! Just verify whichever one is easier — Corollary 7.5 c) or d) automatically hands you the other half!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Only works when <var class="math">|S| = n = \dim V</var> is KNOWN in advance!</strong> If <var class="math">U &sube; &Ropf;<sup>4</sup></var> is an unknown subspace whose dimension you haven't computed yet, 3 linearly independent vectors in <var class="math">U</var> do NOT automatically span <var class="math">U</var> unless you first establish <var class="math">\dim U = 3</var>!
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-7-5">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Parts a), b), c), and d)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we deduce all four parts from a fixed basis <var class="math">B</var> of size <var class="math">n</var>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Fix a basis <var class="math">B</var> of <var class="math">V</var> with <var class="math">|B| = n</var>. Apply <button type="button" class="cite-badge" data-ref="lem-7-2">Lemma 7.2</button> to <var class="math">B</var> + any generating set <var class="math">G</var> for <strong>a)</strong>, and to any linearly independent set <var class="math">L</var> + <var class="math">B</var> for <strong>b)</strong>. Then for <strong>c)</strong> and <strong>d)</strong>, prune <var class="math">G</var> to a basis (<button type="button" class="cite-badge" data-ref="thm-6-7">Thm. 6.7</button>) or extend <var class="math">L</var> to a basis (<button type="button" class="cite-badge" data-ref="thm-7-1">Thm. 7.1</button>) and compare cardinalities via <button type="button" class="cite-badge" data-ref="thm-7-3">Thm. 7.3</button>!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Parts a &amp; b): Compare any generating system <var class="math">G</var> and any linearly independent set <var class="math">L</var> against a fixed basis <var class="math">B</var> of size <var class="math">n</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">If <var class="math">G</var> is infinite, <var class="math">|G| &ge; n</var> is trivial; if <var class="math">G = {w<sub>1</sub>, &hellip;, w<sub>m</sub>}</var> is finite, apply Lemma 7.2 with <var class="math">B</var> (lin. indep., size <var class="math">n</var>) and <var class="math">G</var> (generating, size <var class="math">m</var>) to get <var class="math">n &le; m</var>. For b), any finite subset of <var class="math">L</var> has size <var class="math">r &le; n</var> by Lemma 7.2 applied against <var class="math">B</var>, so <var class="math">|L| &le; n</var>.</div>
+          <div class="step-body quiz-hidden">
+            Fix a basis <var class="math">B</var> of <var class="math">V</var> with <var class="math">|B| = n</var>.<br>
+            &bull; <strong>a)</strong> Let <var class="math">G &sube; V</var> be a generating system. If <var class="math">G</var> is infinite, it trivially has at least <var class="math">n</var> elements. If <var class="math">G = {w<sub>1</sub>, &hellip;, w<sub>m</sub>}</var> is finite, since <var class="math">B</var> is linearly independent of size <var class="math">n</var>, <button type="button" class="cite-badge" data-ref="lem-7-2">Lemma 7.2</button> gives <var class="math">n &le; m = |G|</var>.<br>
+            &bull; <strong>b)</strong> Let <var class="math">L &sube; V</var> be linearly independent. Every finite subset <var class="math">L<sub>0</sub> &sube; L</var> is linearly independent, so applying <button type="button" class="cite-badge" data-ref="lem-7-2">Lemma 7.2</button> with <var class="math">L<sub>0</sub></var> and the generating set <var class="math">B</var> gives <var class="math">|L<sub>0</sub>| &le; n</var>. Hence <var class="math">L</var> itself must be finite with <var class="math">|L| &le; n</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Parts c &amp; d): Deduce that any generating set or linearly independent set of exact size <var class="math">n</var> is already a basis.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">For c), refine <var class="math">G</var> (<var class="math">|G| = n</var>) to a basis <var class="math">B' &sube; G</var> (as in <button type="button" class="cite-badge" data-ref="thm-6-7">Thm. 6.7</button>); by <button type="button" class="cite-badge" data-ref="thm-7-3">Thm. 7.3</button>, <var class="math">|B'| = n = |G|</var>, forcing <var class="math">B' = G</var>. For d), extend <var class="math">L</var> (<var class="math">|L| = n</var>) to a basis <var class="math">B'' &supe; L</var> (<button type="button" class="cite-badge" data-ref="thm-7-1">Thm. 7.1</button>); <var class="math">|B''| = n = |L|</var> forces <var class="math">B'' = L</var>.</div>
+          <div class="step-body quiz-hidden">
+            &bull; <strong>c)</strong> Let <var class="math">G</var> be a generating system of <var class="math">V</var> with <var class="math">|G| = n</var>. As shown in the proof of <button type="button" class="cite-badge" data-ref="thm-6-7">Theorem 6.7</button>, a minimal generating subset <var class="math">B' &sube; G</var> is a basis of <var class="math">V</var>. By <button type="button" class="cite-badge" data-ref="thm-7-3">Theorem 7.3</button>, <var class="math">|B'| = n = |G|</var>. Because <var class="math">B' &sube; G</var> are finite sets of equal cardinality, <var class="math">G = B'</var> is a basis.<br>
+            &bull; <strong>d)</strong> Let <var class="math">L &sube; V</var> be linearly independent with <var class="math">|L| = n</var>. By <button type="button" class="cite-badge" data-ref="thm-7-1">Theorem 7.1</button>, <var class="math">L</var> extends to a basis <var class="math">B'' &supe; L</var> of <var class="math">V</var>. By <button type="button" class="cite-badge" data-ref="thm-7-3">Theorem 7.3</button>, <var class="math">|B''| = n = |L|</var>, which forces <var class="math">L = B''</var> to be a basis of <var class="math">V</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: You have 4 vectors in &Ropf;<sup>4</sup> and you verify they are linearly independent. Do you still need to check that their span is &Ropf;<sup>4</sup> before calling them a basis?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">No &mdash; Corollary 7.5 d) guarantees they are automatically a basis!</button>
+          <button type="button" class="sanity-choice" data-choice="no">Yes &mdash; linear independence alone never implies spanning</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Since dim ℝ⁴ = 4 and you have 4 linearly independent vectors, Corollary 7.5 d) automatically promotes them to a basis of ℝ⁴!" data-bad="Use Corollary 7.5 d)! Because dim ℝ⁴ = 4 and you already have 4 linearly independent vectors, they are automatically a basis of ℝ⁴."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 5: Corollary 7.6 (Subspace Dimension)            -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-cor-7-6" data-item-id="cor-7-6" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Corollary 7.6</b>
+          <h2 class="card-title">Dimension of a Subspace (<var class="math">\dim U \le \dim V</var> and Equality Criterion)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 7)</div>
+        <p style="margin:0;">
+          Let <var class="math">V</var> be a <var class="math">K</var>-vector space of <button type="button" class="cite-badge" data-ref="thm-7-3">dimension <var class="math">n</var></button> and let <var class="math">U &sube; V</var> be a <button type="button" class="cite-badge" data-ref="def-5-3">subvector space</button>. Then <var class="math">\dim U &le; \dim V</var>, whereas <var class="math">\dim U = \dim V</var> precisely if <var class="math">U = V</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: U &sube; V &rArr; \dim U &le; \dim V, and (\dim U = \dim V &hArr; U = V)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "If U is a subspace of a finite-dimensional space V, then U is also finite-dimensional with dim U less than or equal to dim V, and dim U equals dim V if and only if U equals V."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            A <strong>monotonicity &amp; equality theorem</strong> for subspaces <var class="math">U &sube; V</var> (note: part of the claim is that every subspace of a finite-dimensional space is automatically finitely generated!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            A subspace <var class="math">U</var> can never have larger dimension than the ambient space <var class="math">V</var>, and if <var class="math">U</var> manages to match <var class="math">V</var>'s full dimension, <var class="math">U</var> must fill all of <var class="math">V</var> (<var class="math">U = V</var>)!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Fails in infinite dimension!</strong> In <var class="math">V = &Ropf;[x]</var>, the subspace <var class="math">U = x&Ropf;[x]</var> (polynomials with zero constant term) is isomorphic to <var class="math">V</var> (same infinite "dimension"), yet <var class="math">U &ne; V</var>! Corollary 7.6 requires <var class="math">\dim V = n &lt; &infin;</var>.
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-7-6">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Building a Basis of <var class="math">U</var> via Corollary 7.5 b) &amp; d)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we know <var class="math">U</var> even has a finite basis before calling <var class="math">\dim U</var>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            By <button type="button" class="cite-badge" data-ref="cor-7-5">Corollary 7.5 b)</button>, every linearly independent subset of <var class="math">U &sube; V</var> has cardinality <var class="math">&le; n</var>. Pick a linearly independent subset <var class="math">B<sub>U</sub> &sube; U</var> of <strong>maximum cardinality <var class="math">r &le; n</var></strong>; then <var class="math">B<sub>U</sub></var> is maximal in <var class="math">U</var>, hence a basis of <var class="math">U</var> (<button type="button" class="cite-badge" data-ref="thm-6-6">Thm. 6.6</button>), giving <var class="math">\dim U = r &le; n = \dim V</var>. If <var class="math">r = n</var>, <button type="button" class="cite-badge" data-ref="cor-7-5">Corollary 7.5 d)</button> makes <var class="math">B<sub>U</sub></var> a basis of <var class="math">V</var>, so <var class="math">U = span(B<sub>U</sub>) = V</var>!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Construct a Finite Basis of <var class="math">U</var> &amp; Prove <var class="math">\dim U &le; \dim V</var>): Maximize cardinality among linearly independent subsets of <var class="math">U</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">The collection of linearly independent subsets of <var class="math">U</var> contains <var class="math">&empty;</var> and every member has size <var class="math">&le; n</var> by <button type="button" class="cite-badge" data-ref="cor-7-5">Cor. 7.5 b)</button>. Pick <var class="math">B<sub>U</sub> &sube; U</var> of maximum size <var class="math">r</var> and invoke <button type="button" class="cite-badge" data-ref="thm-6-6">Thm. 6.6 ii) &rArr; i)</button>.</div>
+          <div class="step-body quiz-hidden">
+            Every linearly independent subset <var class="math">L &sube; U</var> is also linearly independent in <var class="math">V</var>, so <var class="math">|L| &le; n</var> by <button type="button" class="cite-badge" data-ref="cor-7-5">Corollary 7.5 b)</button>. Since <var class="math">&empty; &sube; U</var> is linearly independent, the set of cardinalities <var class="math">{|L| &mid; L &sube; U \text{ linearly independent}} &sube; {0, 1, &hellip;, n}</var> is non-empty and bounded above by <var class="math">n</var>. Choose a linearly independent subset <var class="math">B<sub>U</sub> &sube; U</var> of maximum cardinality <var class="math">r := |B<sub>U</sub>| &le; n</var>.<br>
+            For every <var class="math">u &isin; U &setminus; B<sub>U</sub></var>, <var class="math">B<sub>U</sub> &cup; {u} &sube; U</var> has size <var class="math">r + 1 &gt; r</var> and therefore must be linearly dependent. Thus <var class="math">B<sub>U</sub></var> is maximal linearly independent in <var class="math">U</var>, hence a basis of <var class="math">U</var> by <button type="button" class="cite-badge" data-ref="thm-6-6">Theorem 6.6 ii) &rArr; i)</button>. Therefore <var class="math">U</var> is finite-dimensional with <var class="math">\dim U = r &le; n = \dim V</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Equality Criterion <var class="math">\dim U = \dim V &hArr; U = V</var>): Prove both directions.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">If <var class="math">U = V</var>, clearly <var class="math">\dim U = \dim V</var>. Conversely, if <var class="math">\dim U = r = n</var>, then <var class="math">B<sub>U</sub></var> is a linearly independent subset of <var class="math">V</var> of size <var class="math">n</var>, so <button type="button" class="cite-badge" data-ref="cor-7-5">Corollary 7.5 d)</button> makes <var class="math">B<sub>U</sub></var> a basis of <var class="math">V</var>, giving <var class="math">U = span(B<sub>U</sub>) = V</var>.</div>
+          <div class="step-body quiz-hidden">
+            If <var class="math">U = V</var>, then trivially <var class="math">\dim U = \dim V</var>. Conversely, suppose <var class="math">\dim U = \dim V = n</var>. Then the basis <var class="math">B<sub>U</sub></var> of <var class="math">U</var> from Step 1 is a linearly independent subset of <var class="math">V</var> with <var class="math">n</var> elements. By <button type="button" class="cite-badge" data-ref="cor-7-5">Corollary 7.5 d)</button>, <var class="math">B<sub>U</sub></var> is also a basis of <var class="math">V</var>, so <var class="math">V = span(B<sub>U</sub>) = U</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Suppose U &sube; &Ropf;<sup>3</sup> is a subspace and you find 3 linearly independent vectors inside U. What must U be?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">U = &Ropf;<sup>3</sup> (since 3 &le; dim U &le; 3 forces dim U = 3 = dim &Ropf;<sup>3</sup>)</button>
+          <button type="button" class="sanity-choice" data-choice="no">U could still be a proper subspace of &Ropf;<sup>3</sup></button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Having 3 independent vectors in U forces dim U ≥ 3, while Corollary 7.6 gives dim U ≤ dim ℝ³ = 3 — so dim U = 3 and Corollary 7.6 forces U = ℝ³!" data-bad="Apply Corollary 7.6! 3 independent vectors in U ⇒ dim U ≥ 3; U ⊆ ℝ³ ⇒ dim U ≤ 3; hence dim U = 3 = dim ℝ³ ⇒ U = ℝ³!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 6: Theorem 7.7 (Dimension Formula for Subspaces) -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-7-7" data-item-id="thm-7-7" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 7.7</b>
+          <h2 class="card-title">Dimension Formula for Subspaces (Dimensionssatz)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 7)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">W</var> be a <var class="math">K</var>-vector space and let <var class="math">U, V &sube; W</var> be <button type="button" class="cite-badge" data-ref="def-5-8">finitely generated</button> <button type="button" class="cite-badge" data-ref="def-5-3">subspaces</button>. The &ldquo;sum&rdquo; <var class="math">U + V := { u + v &mid; u &isin; U, v &isin; V }</var> is also a subspace and there holds:
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            \dim(U + V) = \dim U + \dim V &minus; \dim(U \cap V).
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: U + V := {u + v &mid; u &isin; U, v &isin; V}, U &cap; V, Inclusion-Exclusion</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "The dimension of the sum U plus V equals the dimension of U plus the dimension of V minus the dimension of U intersect V."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">U + V = {u + v &mid; u &isin; U, v &isin; V}</var> is the <strong>sum subspace</strong> (notice <var class="math">U + V = span(U &cup; V)</var>, whereas <var class="math">U &cup; V</var> itself is usually NOT a subspace!).<br>
+            <var class="math">U &cap; V</var> is the <strong>intersection subspace</strong> (also finite-dimensional by <button type="button" class="cite-badge" data-ref="cor-7-6">Cor. 7.6</button> since <var class="math">U &cap; V &sube; U</var>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Just like counting elements in two overlapping sets (<var class="math">|A &cup; B| = |A| + |B| &minus; |A &cap; B|</var>), adding the dimensions of <var class="math">U</var> and <var class="math">V</var> double-counts the shared overlap <var class="math">U &cap; V</var> — so you subtract <var class="math">\dim(U &cap; V)</var> once!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong><var class="math">U + V</var> vs. <var class="math">U &cup; V</var>:</strong> In <var class="math">&Ropf;<sup>2</sup></var>, let <var class="math">U</var> be the <var class="math">x</var>-axis and <var class="math">V</var> be the <var class="math">y</var>-axis. Then <var class="math">U &cup; V</var> is just the cross of two lines (NOT a subspace!), whereas <var class="math">U + V = &Ropf;<sup>2</sup></var> (dimension <var class="math">1 + 1 &minus; 0 = 2</var>)!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          How is Theorem 7.7 proved? Start with a basis of the overlap <var class="math">U &cap; V</var> (<var class="math">k</var> vectors), extend it independently to a basis of <var class="math">U</var> (<var class="math">+ r</var> vectors) and to a basis of <var class="math">V</var> (<var class="math">+ s</var> vectors) using <button type="button" class="cite-badge" data-ref="thm-7-1">Theorem 7.1</button> — then glue all <var class="math">k + r + s</var> vectors together into a basis of <var class="math">U + V</var>!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Two Planes in <var class="math">&Ropf;<sup>3</sup></var>)</h4>
+          Let <var class="math">U, V &sube; &Ropf;<sup>3</sup></var> be two distinct 2D planes through the origin (<var class="math">\dim U = \dim V = 2</var>). Since <var class="math">U &ne; V</var>, <var class="math">U + V = &Ropf;<sup>3</sup></var> has <var class="math">\dim(U + V) = 3</var>. Theorem 7.7 forces <var class="math">\dim(U &cap; V) = 2 + 2 &minus; 3 = 1</var> — two distinct planes through <var class="math">0</var> in <var class="math">&Ropf;<sup>3</sup></var> MUST intersect in a 1D line!
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-7-7">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Extending a Basis of <var class="math">U &cap; V</var> to <var class="math">U</var> and <var class="math">V</var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: What basis of <var class="math">U + V</var> gives <var class="math">k + r + s = (k + r) + (k + s) &minus; k</var> directly?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            First check <var class="math">U + V</var> is a subspace (<button type="button" class="cite-badge" data-ref="def-5-3">U1&ndash;U3</button>). Next pick a basis <var class="math">{w<sub>1</sub>, &hellip;, w<sub>k</sub>}</var> of <var class="math">U &cap; V</var> (<button type="button" class="cite-badge" data-ref="cor-7-6">Cor. 7.6</button>), extend it via <button type="button" class="cite-badge" data-ref="thm-7-1">Theorem 7.1</button> to a basis <var class="math">{w<sub>1</sub>, &hellip;, w<sub>k</sub>, u<sub>1</sub>, &hellip;, u<sub>r</sub>}</var> of <var class="math">U</var> AND to a basis <var class="math">{w<sub>1</sub>, &hellip;, w<sub>k</sub>, v<sub>1</sub>, &hellip;, v<sub>s</sub>}</var> of <var class="math">V</var>, and prove <var class="math">B := {w<sub>1</sub>, &hellip;, w<sub>k</sub>, u<sub>1</sub>, &hellip;, u<sub>r</sub>, v<sub>1</sub>, &hellip;, v<sub>s</sub>}</var> is a basis of <var class="math">U + V</var>!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Verify <var class="math">U + V</var> Is a Subspace &amp; Build Extended Bases of <var class="math">U</var> and <var class="math">V</var>): Set up <var class="math">w<sub>i</sub>, u<sub>j</sub>, v<sub>&ell;</sub></var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Check (U1)&ndash;(U3) for <var class="math">U + V</var>. Since <var class="math">U &cap; V &sube; U</var> is a subspace of a finite-dimensional space, <button type="button" class="cite-badge" data-ref="cor-7-6">Cor. 7.6</button> gives a finite basis <var class="math">{w<sub>1</sub>, &hellip;, w<sub>k</sub>}</var> of <var class="math">U &cap; V</var>; extend it to <var class="math">U</var> and <var class="math">V</var> by <button type="button" class="cite-badge" data-ref="thm-7-1">Thm. 7.1</button>.</div>
+          <div class="step-body quiz-hidden">
+            First, <var class="math">U + V &sube; W</var> is a subspace: (U1) <var class="math">0 = 0 + 0 &isin; U + V</var>; (U2) <var class="math">(u<sub>1</sub> + v<sub>1</sub>) + (u<sub>2</sub> + v<sub>2</sub>) = (u<sub>1</sub> + u<sub>2</sub>) + (v<sub>1</sub> + v<sub>2</sub>) &isin; U + V</var>; (U3) <var class="math">&lambda;(u + v) = \lambda;u + \lambda;v &isin; U + V</var>.<br>
+            Since <var class="math">U &cap; V &sube; U</var> is a subspace of the finite-dimensional space <var class="math">U</var>, <button type="button" class="cite-badge" data-ref="cor-7-6">Corollary 7.6</button> gives a basis <var class="math">{w<sub>1</sub>, &hellip;, w<sub>k</sub>}</var> of <var class="math">U &cap; V</var> (<var class="math">k = \dim(U &cap; V)</var>). By <button type="button" class="cite-badge" data-ref="thm-7-1">Theorem 7.1</button>, extend <var class="math">{w<sub>1</sub>, &hellip;, w<sub>k</sub>}</var> to a basis <var class="math">B<sub>U</sub> = {w<sub>1</sub>, &hellip;, w<sub>k</sub>, u<sub>1</sub>, &hellip;, u<sub>r</sub>}</var> of <var class="math">U</var> and to a basis <var class="math">B<sub>V</sub> = {w<sub>1</sub>, &hellip;, w<sub>k</sub>, v<sub>1</sub>, &hellip;, v<sub>s</sub>}</var> of <var class="math">V</var>. Thus <var class="math">\dim U = k + r</var> and <var class="math">\dim V = k + s</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Prove <var class="math">B := B<sub>U</sub> &cup; B<sub>V</sub></var> Spans <var class="math">U + V</var> and Is Linearly Independent): Complete the dimension count.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Spanning: any <var class="math">u + v &isin; U + V</var> is a sum of a combo in <var class="math">B<sub>U</sub></var> and a combo in <var class="math">B<sub>V</sub></var>. Linear independence: suppose <var class="math">&sum; &alpha;<sub>i</sub> w<sub>i</sub> + &sum; &beta;<sub>j</sub> u<sub>j</sub> + &sum; &gamma;<sub>&ell;</sub> v<sub>&ell;</sub> = 0</var>; move <var class="math">&sum; &gamma;<sub>&ell;</sub> v<sub>&ell;</sub></var> to the RHS to see it lies in BOTH <var class="math">U</var> and <var class="math">V</var>, hence in <var class="math">U &cap; V = span({w<sub>1</sub>, &hellip;, w<sub>k</sub>})</var>, forcing all <var class="math">&gamma;<sub>&ell;</sub> = 0</var> (by linear independence of <var class="math">B<sub>V</sub></var>) and then all <var class="math">&alpha;<sub>i</sub> = &beta;<sub>j</sub> = 0</var> (by linear independence of <var class="math">B<sub>U</sub></var>)!</div>
+          <div class="step-body quiz-hidden">
+            Consider <var class="math">B := {w<sub>1</sub>, &hellip;, w<sub>k</sub>, u<sub>1</sub>, &hellip;, u<sub>r</sub>, v<sub>1</sub>, &hellip;, v<sub>s</sub>} &sube; U + V</var>.<br>
+            &bull; <strong>Spanning:</strong> Every <var class="math">u + v &isin; U + V</var> has <var class="math">u &isin; span(B<sub>U</sub>) &sube; span(B)</var> and <var class="math">v &isin; span(B<sub>V</sub>) &sube; span(B)</var>, so <var class="math">u + v &isin; span(B)</var>; hence <var class="math">span(B) = U + V</var>.<br>
+            &bull; <strong>Linear independence:</strong> Suppose <var class="math">&sum;<sub>i=1</sub><sup>k</sup> &alpha;<sub>i</sub> w<sub>i</sub> + &sum;<sub>j=1</sub><sup>r</sup> &beta;<sub>j</sub> u<sub>j</sub> + &sum;<sub>&ell;=1</sub><sup>s</sup> &gamma;<sub>&ell;</sub> v<sub>&ell;</sub> = 0</var>. Rearranging gives:
+            <div class="math-scroll">
+              <div class="math-display">
+                x := <var class="sum-op"><i class="sum-top">s</i><i class="sum-sym">&sum;</i><i class="sum-bot">&ell;=1</i></var> &gamma;<sub>&ell;</sub> v<sub>&ell;</sub> = &minus;<var class="sum-op"><i class="sum-top">k</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> &alpha;<sub>i</sub> w<sub>i</sub> &minus; <var class="sum-op"><i class="sum-top">r</i><i class="sum-sym">&sum;</i><i class="sum-bot">j=1</i></var> &beta;<sub>j</sub> u<sub>j</sub>.
+              </div>
+            </div>
+            The LHS shows <var class="math">x &isin; V</var>, while the RHS shows <var class="math">x &isin; U</var>; thus <var class="math">x &isin; U &cap; V = span({w<sub>1</sub>, &hellip;, w<sub>k</sub>})</var>, so <var class="math">x = &sum;<sub>i=1</sub><sup>k</sup> &delta;<sub>i</sub> w<sub>i</sub></var> for some <var class="math">&delta;<sub>i</sub> &isin; K</var>. Substituting into the LHS gives <var class="math">&sum;<sub>i=1</sub><sup>k</sup> (&minus;&delta;<sub>i</sub>) w<sub>i</sub> + &sum;<sub>&ell;=1</sub><sup>s</sup> &gamma;<sub>&ell;</sub> v<sub>&ell;</sub> = 0</var>. Since <var class="math">B<sub>V</sub></var> is linearly independent, <var class="math">&gamma;<sub>1</sub> = &hellip; = &gamma;<sub>s</sub> = 0</var>. Plugging <var class="math">&gamma;<sub>&ell;</sub> = 0</var> back into the original relation leaves <var class="math">&sum;<sub>i=1</sub><sup>k</sup> &alpha;<sub>i</sub> w<sub>i</sub> + &sum;<sub>j=1</sub><sup>r</sup> &beta;<sub>j</sub> u<sub>j</sub> = 0</var>, and linear independence of <var class="math">B<sub>U</sub></var> forces <var class="math">&alpha;<sub>i</sub> = 0</var> and <var class="math">&beta;<sub>j</sub> = 0</var> for all <var class="math">i, j</var>. (Note also that all <var class="math">k + r + s</var> vectors in <var class="math">B</var> are pairwise distinct because any overlap between <var class="math">{u<sub>j</sub>}</var> and <var class="math">{v<sub>&ell;</sub>}</var> would create a non-trivial relation.)<br>
+            Hence <var class="math">B</var> is a basis of <var class="math">U + V</var> with <var class="math">k + r + s</var> elements, so:
+            <div class="math-scroll"><div class="math-display">\dim(U + V) = k + r + s = (k + r) + (k + s) &minus; k = \dim U + \dim V &minus; \dim(U \cap V). &nbsp;&square;</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Can two 3-dimensional subspaces U, V &sube; &Ropf;<sup>5</sup> intersect ONLY in the zero vector (U &cap; V = {0})?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">No &mdash; Theorem 7.7 forces \dim(U &cap; V) = 3 + 3 &minus; \dim(U + V) &ge; 6 &minus; 5 = 1!</button>
+          <button type="button" class="sanity-choice" data-choice="no">Yes &mdash; 3 + 3 = 6 fits with room to spare in &Ropf;<sup>5</sup></button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Since U + V ⊆ ℝ⁵, Corollary 7.6 gives dim(U + V) ≤ 5. Plugging into Theorem 7.7 gives dim(U ∩ V) = 3 + 3 − dim(U + V) ≥ 6 − 5 = 1 — so they must share at least a 1D line!" data-bad="Apply Theorem 7.7! Because U + V ⊆ ℝ⁵, dim(U + V) ≤ 5, so dim(U ∩ V) = 3 + 3 − dim(U + V) ≥ 1 ≠ 0!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 7: Definition 7.8 (Row Space & Column Space)     -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-7-8" data-item-id="def-7-8" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 7.8</b>
+          <h2 class="card-title">Row Space <var class="math">R<sub>A</sub></var> and Column Space <var class="math">C<sub>A</sub></var> of a Matrix</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="bridge-box" style="margin-top:0;">
+        <b class="bridge-label">[Source Bridging Sentence, p. 8]</b>
+        <em>&ldquo;Now we draw a connection of the notion of dimension with systems of linear equations and matrices.&rdquo;</em>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 8)</div>
+        <p style="margin:0;">
+          Let <var class="math">A = (a<sub>ij</sub>)</var> be an <button type="button" class="cite-badge" data-ref="def-4-1"><var class="math">m &times; n</var> matrix</button> over <var class="math">K</var> having rows <var class="math">&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>m</sub> &isin; K<sup>n</sup></var> and columns <var class="math">&beta;<sub>1</sub>, &hellip;, &beta;<sub>n</sub> &isin; K<sup>m</sup></var>.
+          The <button type="button" class="cite-badge" data-ref="def-5-3">subspace</button>
+          <var class="math">R<sub>A</sub> := <button type="button" class="cite-badge" data-ref="def-5-6">span</button>({&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>m</sub>}) &sube; K<sup>n</sup></var>
+          is called <strong>row space</strong>, and the subspace
+          <var class="math">C<sub>A</sub> := span({&beta;<sub>1</sub>, &hellip;, &beta;<sub>n</sub>}) &sube; K<sup>m</sup></var>
+          is called <strong>column space</strong> of <var class="math">A</var>.
+        </p>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context &mdash; OCR Typo Corrected]</b>
+        In <code>contents.pdf</code> p. 8, the first sentence swapped the two superscripts and printed <code>rows &alpha;<sub>1</sub>,&hellip;,&alpha;<sub>m</sub> &isin; K<sup>m</sup> and columns &beta;<sub>1</sub>,&hellip;,&beta;<sub>n</sub> &isin; K<sup>n</sup></code>, immediately followed on the next line by the correct spaces <code>R<sub>A</sub> &sube; K<sup>n</sup></code> and <code>C<sub>A</sub> &sube; K<sup>m</sup></code>. Each of the <var class="math">m</var> rows has length <var class="math">n</var> (<var class="math">&alpha;<sub>i</sub> &isin; K<sup>n</sup></var>) and each of the <var class="math">n</var> columns has length <var class="math">m</var> (<var class="math">&beta;<sub>j</sub> &isin; K<sup>m</sup></var>).
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: &alpha;<sub>i</sub> &isin; K<sup>n</sup>, &beta;<sub>j</sub> &isin; K<sup>m</sup>, R<sub>A</sub> &sube; K<sup>n</sup>, C<sub>A</sub> &sube; K<sup>m</sup></strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">R<sub>A</sub> := span({&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>m</sub>}) &sube; K<sup>n</sup></var>: "R sub A is defined to be the span of the rows alpha 1 through alpha m, a subspace of K to the n."<br>
+            <var class="math">C<sub>A</sub> := span({&beta;<sub>1</sub>, &hellip;, &beta;<sub>n</sub>}) &sube; K<sup>m</sup></var>: "C sub A is defined to be the span of the columns beta 1 through beta n, a subspace of K to the m."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            For <var class="math">A &isin; K<sup>m &times; n</sup></var>: <var class="math">R<sub>A</sub></var> is a <strong>subspace of <var class="math">K<sup>n</sup></var></strong> (living in the variable/input space!); <var class="math">C<sub>A</sub></var> is a <strong>subspace of <var class="math">K<sup>m</sup></var></strong> (living in the equation/output space!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Notice the fundamental identity <var class="math">A &middot; x = x<sub>1</sub>&beta;<sub>1</sub> + &hellip; + x<sub>n</sub>&beta;<sub>n</sub></var>! That means <strong><var class="math">C<sub>A</sub></var> is literally the set of all right-hand sides <var class="math">b &isin; K<sup>m</sup></var> for which <var class="math">A &middot; x = b</var> is solvable!</strong>
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Ambient space swap (<var class="math">K<sup>n</sup></var> vs. <var class="math">K<sup>m</sup></var>):</strong> Even though <var class="math">R<sub>A</sub></var> and <var class="math">C<sub>A</sub></var> have the <em>same dimension</em> (Theorem 7.11), when <var class="math">m &ne; n</var> they live in <strong>completely different ambient spaces</strong> (<var class="math">R<sub>A</sub> &sube; K<sup>n</sup></var> vs. <var class="math">C<sub>A</sub> &sube; K<sup>m</sup></var>), so <var class="math">R<sub>A</sub> = C<sub>A</sub></var> is impossible for <var class="math">m &ne; n</var>!
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: For an m &times; n matrix A, the system A &middot; x = b has a solution x &isin; K<sup>n</sup> if and only if b belongs to which space?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">The column space C<sub>A</sub> &sube; K<sup>m</sup> (since A &middot; x = x<sub>1</sub>&beta;<sub>1</sub> + &hellip; + x<sub>n</sub>&beta;<sub>n</sub>)</button>
+          <button type="button" class="sanity-choice" data-choice="no">The row space R<sub>A</sub> &sube; K<sup>n</sup></button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Multiplying A by x = (x₁, …, x_n)^T forms the linear combination x₁β₁ + … + x_nβ_n of the columns of A — so A·x = b is consistent ⇔ b ∈ C_A!" data-bad="Watch the ambient dimensions! b lies in K^m, and A·x = x₁β₁ + … + x_nβ_n is a linear combination of the COLUMNS β_j — so consistency means b ∈ C_A!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 8: Proposition 7.9 (Row Space Invariance & Basis)-->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-prop-7-9" data-item-id="prop-7-9" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Proposition 7.9</b>
+          <h2 class="card-title">Invariance of Row Space &amp; Basis from Row Echelon Form</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 8)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">A</var> be an <var class="math">m &times; n</var> matrix over <var class="math">K</var> and <var class="math">&Atilde;</var> a <button type="button" class="cite-badge" data-ref="def-4-3">row echelon form</button> of <var class="math">A</var> (after <button type="button" class="cite-badge" data-ref="def-4-2">elementary row operations</button>).
+        </p>
+        <p style="margin:0 0 4px;">
+          <strong>a)</strong> Then <var class="math">A</var> and <var class="math">&Atilde;</var> have the same <button type="button" class="cite-badge" data-ref="def-7-8">row space</button> <var class="math">R<sub>A</sub> = R<sub>&Atilde;</sub></var>.
+        </p>
+        <p style="margin:0;">
+          <strong>b)</strong> The rows <var class="math">&ne; 0</var> of <var class="math">&Atilde;</var> form a <button type="button" class="cite-badge" data-ref="def-6-3">basis</button> of the row space.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: R<sub>A</sub> = R<sub>&Atilde;</sub>, Nonzero Rows &atilde;<sub>1</sub>, &hellip;, &atilde;<sub>r</sub> Form a Basis of R<sub>A</sub></strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "Transforming A into row echelon form A-tilde leaves the row space completely unchanged, and the r nonzero rows of A-tilde form a basis of that row space."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            A <strong>computational &amp; structural theorem</strong>: tells you how to find an explicit basis of any subspace <var class="math">span({v<sub>1</sub>, &hellip;, v<sub>m</sub>}) &sube; K<sup>n</sup></var> in one Gaussian elimination!
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Every elementary row operation replaces rows by linear combinations of existing rows — and since every row operation is reversible, the span of the rows never changes! Once in REF, the staircase pattern of zeros makes the <var class="math">r</var> nonzero rows automatically linearly independent.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Row operations preserve <var class="math">R<sub>A</sub></var>, NOT <var class="math">C<sub>A</sub></var>!</strong> While row operations preserve <var class="math">R<sub>A</sub> = R<sub>&Atilde;</sub></var> (and preserve linear relations among columns, hence <var class="math">\dim C<sub>A</sub> = \dim C<sub>&Atilde;</sub></var>), they <em>change</em> the column space itself (<var class="math">C<sub>A</sub> &ne; C<sub>&Atilde;</sub></var> in general — e.g., row-reducing <var class="math">[[0,0],[1,0]]</var> gives <var class="math">[[1,0],[0,0]]</var>, rotating the column space from the <var class="math">y</var>-axis to the <var class="math">x</var>-axis)!
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-7-9">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Reversibility of (E1)&ndash;(E3) + Staircase Linear Independence</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we prove Parts a) and b) cleanly?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            <strong>a)</strong> Show a single elementary row operation (E1), (E2), or (E3) on <var class="math">A &rarr; A'</var> satisfies <var class="math">R<sub>A'</sub> &sube; R<sub>A</sub></var> (<button type="button" class="cite-badge" data-ref="prop-5-7">Prop. 5.7</button>); by reversibility of row operations, <var class="math">R<sub>A</sub> &sube; R<sub>A'</sub></var>, and induct over the finite chain <var class="math">A &rarr; &hellip; &rarr; &Atilde;</var>.<br>
+            <strong>b)</strong> Dropping zero rows from <var class="math">&Atilde;</var> leaves <var class="math">R<sub>&Atilde;</sub> = span({&atilde;<sub>1</sub>, &hellip;, &atilde;<sub>r</sub>})</var>. To prove linear independence of <var class="math">{&atilde;<sub>1</sub>, &hellip;, &atilde;<sub>r</sub>}</var>, inspect coordinates <var class="math">j<sub>1</sub>, j<sub>2</sub>, &hellip;, j<sub>r</sub></var> from left to right!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Part a &mdash; <var class="math">R<sub>A</sub> = R<sub>&Atilde;</sub></var>): Show each elementary row operation preserves the row space.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">In (E1), (E2), and (E3), every row of <var class="math">A'</var> is a linear combination of rows of <var class="math">A</var>, so <var class="math">R<sub>A'</sub> &sube; R<sub>A</sub></var> by <button type="button" class="cite-badge" data-ref="prop-5-7">Prop. 5.7</button>. Since each row operation is invertible by another row operation, <var class="math">R<sub>A</sub> &sube; R<sub>A'</sub></var> too.</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">A'</var> arise from <var class="math">A</var> by one elementary row operation (<button type="button" class="cite-badge" data-ref="def-4-2">Def. 4.2</button>). In (E1) the row set is identical; in (E2) row <var class="math">i</var> becomes <var class="math">&lambda;&alpha;<sub>i</sub> &isin; R<sub>A</sub></var>; in (E3) row <var class="math">i</var> becomes <var class="math">&alpha;<sub>i</sub> + &lambda;&alpha;<sub>j</sub> &isin; R<sub>A</sub></var>. Hence every row of <var class="math">A'</var> lies in the subspace <var class="math">R<sub>A</sub></var>, so <button type="button" class="cite-badge" data-ref="prop-5-7">Proposition 5.7</button> gives <var class="math">R<sub>A'</sub> &sube; R<sub>A</sub></var>. Because each elementary row operation is reversed by another elementary row operation, <var class="math">R<sub>A</sub> &sube; R<sub>A'</sub></var> also holds, so <var class="math">R<sub>A</sub> = R<sub>A'</sub></var>. By induction on the number of row operations taking <var class="math">A</var> to <var class="math">&Atilde;</var>, <var class="math">R<sub>A</sub> = R<sub>&Atilde;</sub></var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Part b &mdash; Nonzero Rows of <var class="math">&Atilde;</var> Form a Basis of <var class="math">R<sub>&Atilde;</sub> = R<sub>A</sub></var>): Prove spanning and linear independence of <var class="math">&atilde;<sub>1</sub>, &hellip;, &atilde;<sub>r</sub></var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Let <var class="math">&atilde;<sub>1</sub>, &hellip;, &atilde;<sub>r</sub></var> be the nonzero rows of <var class="math">&Atilde;</var> with pivot columns <var class="math">j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub></var> (<button type="button" class="cite-badge" data-ref="def-4-3">Def. 4.3</button>). Suppose <var class="math">&sum;<sub>i=1</sub><sup>r</sup> &lambda;<sub>i</sub> &atilde;<sub>i</sub> = 0</var>; evaluate entry <var class="math">j<sub>1</sub></var> first (where rows <var class="math">2, &hellip;, r</var> all have <var class="math">0</var>!), forcing <var class="math">&lambda;<sub>1</sub> = 0</var>, and continue inductively to <var class="math">&lambda;<sub>r</sub> = 0</var>!</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">&atilde;<sub>1</sub>, &hellip;, &atilde;<sub>r</sub></var> be the nonzero rows of <var class="math">&Atilde;</var> with pivot columns <var class="math">j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub></var> (<button type="button" class="cite-badge" data-ref="def-4-3">Def. 4.3</button>). Rows <var class="math">i &gt; r</var> are <var class="math">0</var>, so <var class="math">R<sub>A</sub> = R<sub>&Atilde;</sub> = span({&atilde;<sub>1</sub>, &hellip;, &atilde;<sub>r</sub>})</var>.<br>
+            To prove linear independence, assume <var class="math">&lambda;<sub>1</sub> &atilde;<sub>1</sub> + &hellip; + &lambda;<sub>r</sub> &atilde;<sub>r</sub> = 0</var> in <var class="math">K<sup>n</sup></var>. Look at coordinate <var class="math">j<sub>1</sub></var>: for every <var class="math">i &ge; 2</var>, since <var class="math">j<sub>1</sub> &lt; j<sub>i</sub></var>, the <var class="math">j<sub>1</sub></var>-th entry of <var class="math">&atilde;<sub>i</sub></var> is <var class="math">0</var> by REF! Thus the <var class="math">j<sub>1</sub></var>-th coordinate equation reads <var class="math">&lambda;<sub>1</sub> &atilde;<sub>1, j<sub>1</sub></sub> = 0</var>; since <var class="math">&atilde;<sub>1, j<sub>1</sub></sub> &ne; 0</var>, <button type="button" class="cite-badge" data-ref="prop-2-8">Proposition 2.8 a)</button> forces <var class="math">&lambda;<sub>1</sub> = 0</var>. Inductively, once <var class="math">&lambda;<sub>1</sub> = &hellip; = &lambda;<sub>k&minus;1</sub> = 0</var>, inspecting coordinate <var class="math">j<sub>k</sub></var> yields <var class="math">&lambda;<sub>k</sub> &atilde;<sub>k, j<sub>k</sub></sub> = 0 &rArr; &lambda;<sub>k</sub> = 0</var>. Hence <var class="math">{&atilde;<sub>1</sub>, &hellip;, &atilde;<sub>r</sub>}</var> is linearly independent and therefore a basis of <var class="math">R<sub>A</sub></var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: If &Atilde; is an REF of A, are the nonzero COLUMNS of &Atilde; guaranteed to form a basis of the column space C<sub>A</sub> of the original matrix A?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; row operations preserve C<sub>A</sub> too</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; row operations change C<sub>A</sub>; instead take the PIVOT COLUMNS j<sub>1</sub>, &hellip;, j<sub>r</sub> of the ORIGINAL matrix A!</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Row operations preserve R_A (Prop. 7.9), NOT C_A! To get a basis of C_A, find the pivot column indices j₁, …, j_r in Ã and pick columns j₁, …, j_r from the ORIGINAL matrix A (that's the exact engine of Theorem 7.11!)." data-bad="Watch out! Row operations alter C_A (for example, swapping two rows changes which entries are nonzero in a column). You must take the pivot columns j₁, …, j_r from the ORIGINAL matrix A!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 9: Definition 7.10 & Theorem 7.11 (Rank Equality)-->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-7-10-thm-7-11" data-item-id="thm-7-11" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 7.10 &amp; Theorem 7.11</b>
+          <h2 class="card-title">Row Rank, Column Rank, Solution-Space Dimension &amp; Row Rank = Column Rank</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statements (Source p. 8)</div>
+        <p style="margin:0 0 6px;">
+          <strong>Definition 7.10.</strong> Let <var class="math">A</var> be an <var class="math">m &times; n</var> matrix.
+          <br>
+          <strong>i)</strong> The dimension <var class="math">\dim R<sub>A</sub></var> of the <button type="button" class="cite-badge" data-ref="def-7-8">row space</button> is called <strong>row rank</strong>,
+          <br>
+          <strong>ii)</strong> the dimension <var class="math">\dim C<sub>A</sub></var> of the <button type="button" class="cite-badge" data-ref="def-7-8">column space</button> <strong>column rank</strong>.
+        </p>
+        <p style="margin:0 0 8px; padding:7px 10px; background:var(--surface); border-radius:7px; border:1px solid var(--border); font-size:0.92rem;">
+          <strong>Source Remark (p. 8):</strong> If a matrix <var class="math">A</var> has row rank <var class="math">r</var>, the solution space <var class="math">S<sub>H</sub></var> of the homogeneous system <var class="math">(H) : A &middot; x = 0</var> has dimension <var class="math">n &minus; r</var> (cf. proof of <button type="button" class="cite-badge" data-ref="thm-4-7">Thm. 4.7</button>).
+        </p>
+        <p style="margin:0;">
+          <strong>Theorem 7.11.</strong> The <strong>row rank</strong> of a matrix <var class="math">A</var> always equals its <strong>column rank</strong> (<var class="math">\dim R<sub>A</sub> = \dim C<sub>A</sub></var>).
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: \dim R<sub>A</sub> = \dim C<sub>A</sub> = r, \dim S<sub>H</sub> = n &minus; r (Rank-Nullity)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "The dimension of the row space R sub A equals the dimension of the column space C sub A, and the solution space S sub H of A x equals 0 has dimension n minus r."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            Three integers tied together for any <var class="math">m &times; n</var> matrix <var class="math">A</var>: <var class="math">\dim R<sub>A</sub> = \dim C<sub>A</sub> = r</var> and <var class="math">\dim S<sub>H</sub> = n &minus; r</var> (so <strong><var class="math">\dim C<sub>A</sub> + \dim S<sub>H</sub> = n</var></strong>!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Even for a wildly rectangular matrix (say <var class="math">3 &times; 100</var>), the maximum number of linearly independent rows is ALWAYS identical to the maximum number of linearly independent columns — and both equal the number of pivots <var class="math">r</var> in REF!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Invariance of REF pivot count <var class="math">r</var>:</strong> Because <var class="math">r = \dim R<sub>A</sub></var> (<button type="button" class="cite-badge" data-ref="prop-7-9">Prop. 7.9 b)</button>) and <var class="math">\dim R<sub>A</sub></var> depends ONLY on <var class="math">A</var> (<button type="button" class="cite-badge" data-ref="thm-7-3">Thm. 7.3</button>), <em>every</em> row echelon form <var class="math">&Atilde;</var> of <var class="math">A</var> has the exact same number of nonzero rows <var class="math">r</var>!
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-7-11">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Pivot Columns of <var class="math">A</var> Form a Basis of <var class="math">C<sub>A</sub></var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we show <var class="math">\dim C<sub>A</sub> = r = \dim R<sub>A</sub></var> using the RREF <var class="math">&Atilde;</var> of <var class="math">A</var>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Let <var class="math">&Atilde;</var> be the RREF of <var class="math">A</var> (<button type="button" class="cite-badge" data-ref="cor-4-6">Cor. 4.6</button>) with <var class="math">r = \dim R<sub>A</sub></var> nonzero rows (<button type="button" class="cite-badge" data-ref="prop-7-9">Prop. 7.9</button>) and pivot columns <var class="math">j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub></var>. Use <button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button> (<var class="math">Ax = 0 &hArr; &Atilde;x = 0</var>) to see that linear relations among the columns of <var class="math">A</var> are <strong>identical</strong> to linear relations among the columns of <var class="math">&Atilde;</var>! Deduce that the <var class="math">r</var> pivot columns <var class="math">&beta;<sub>j<sub>1</sub></sub>, &hellip;, &beta;<sub>j<sub>r</sub></sub></var> of <var class="math">A</var> form a basis of <var class="math">C<sub>A</sub></var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Same Column Relations in <var class="math">A</var> and RREF <var class="math">&Atilde;</var>): Connect <var class="math">A &middot; x = 0</var> to <var class="math">&Atilde; &middot; x = 0</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Note that <var class="math">A &middot; x = &sum;<sub>j=1</sub><sup>n</sup> x<sub>j</sub> &beta;<sub>j</sub></var> and <var class="math">&Atilde; &middot; x = &sum;<sub>j=1</sub><sup>n</sup> x<sub>j</sub> &btilde;<sub>j</sub></var>, where <var class="math">&btilde;<sub>j</sub></var> are the columns of <var class="math">&Atilde;</var>. By <button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button>, <var class="math">Ax = 0 &hArr; &Atilde;x = 0</var>!</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">&Atilde;</var> be the RREF of <var class="math">A</var> (<button type="button" class="cite-badge" data-ref="cor-4-6">Corollary 4.6</button>), having <var class="math">r</var> nonzero rows and pivot column indices <var class="math">j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub></var>. By <button type="button" class="cite-badge" data-ref="prop-7-9">Proposition 7.9</button>, <var class="math">\dim R<sub>A</sub> = r</var>.<br>
+            Let <var class="math">&beta;<sub>1</sub>, &hellip;, &beta;<sub>n</sub> &isin; K<sup>m</sup></var> be the columns of <var class="math">A</var> and <var class="math">&btilde;<sub>1</sub>, &hellip;, &btilde;<sub>n</sub> &isin; K<sup>m</sup></var> be the columns of <var class="math">&Atilde;</var>. Since <var class="math">A &middot; x = &sum;<sub>j=1</sub><sup>n</sup> x<sub>j</sub> &beta;<sub>j</sub></var> and <var class="math">&Atilde; &middot; x = &sum;<sub>j=1</sub><sup>n</sup> x<sub>j</sub> &btilde;<sub>j</sub></var>, <button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button> implies that for ALL scalars <var class="math">x<sub>1</sub>, &hellip;, x<sub>n</sub> &isin; K</var>:
+            <div class="math-scroll"><div class="math-display"><var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">j=1</i></var> x<sub>j</sub> &beta;<sub>j</sub> = 0 &nbsp;&hArr;&nbsp; <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">j=1</i></var> x<sub>j</sub> &btilde;<sub>j</sub> = 0.</div></div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Show <var class="math">B<sub>C</sub> := {&beta;<sub>j<sub>1</sub></sub>, &hellip;, &beta;<sub>j<sub>r</sub></sub>}</var> Is a Basis of <var class="math">C<sub>A</sub></var>): Deduce <var class="math">\dim C<sub>A</sub> = r = \dim R<sub>A</sub></var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">In RREF <var class="math">&Atilde;</var>, <var class="math">&btilde;<sub>j<sub>1</sub></sub> = e<sub>1</sub>, &hellip;, &btilde;<sub>j<sub>r</sub></sub> = e<sub>r</sub></var> are linearly independent, and every column <var class="math">&btilde;<sub>k</sub></var> has entries <var class="math">0</var> in rows <var class="math">&gt; r</var>, so <var class="math">&btilde;<sub>k</sub> = &sum;<sub>i=1</sub><sup>r</sup> &atilde;<sub>ik</sub> &btilde;<sub>j<sub>i</sub></sub></var>. Transfer both facts back to <var class="math">&beta;<sub>1</sub>, &hellip;, &beta;<sub>n</sub></var> via Step 1!</div>
+          <div class="step-body quiz-hidden">
+            In RREF <var class="math">&Atilde;</var> (<button type="button" class="cite-badge" data-ref="def-4-5">Def. 4.5</button>), the <var class="math">r</var> pivot columns <var class="math">&btilde;<sub>j<sub>1</sub></sub> = e<sub>1</sub>, &hellip;, &btilde;<sub>j<sub>r</sub></sub> = e<sub>r</sub></var> are distinct and linearly independent. By the equivalence in Step 1 (setting <var class="math">x<sub>j</sub> = 0</var> for <var class="math">j &notin; {j<sub>1</sub>, &hellip;, j<sub>r</sub>}</var>), the <var class="math">r</var> columns <var class="math">&beta;<sub>j<sub>1</sub></sub>, &hellip;, &beta;<sub>j<sub>r</sub></sub></var> of <var class="math">A</var> are also distinct and linearly independent.<br>
+            Moreover, every column <var class="math">&btilde;<sub>k</sub></var> (<var class="math">1 &le; k &le; n</var>) of <var class="math">&Atilde;</var> has zeros in rows <var class="math">i &gt; r</var>, so <var class="math">&btilde;<sub>k</sub> = &sum;<sub>i=1</sub><sup>r</sup> &atilde;<sub>ik</sub> &btilde;<sub>j<sub>i</sub></sub></var>, i.e., <var class="math">&sum;<sub>i=1</sub><sup>r</sup> &atilde;<sub>ik</sub> &btilde;<sub>j<sub>i</sub></sub> + (&minus;1)&btilde;<sub>k</sub> = 0</var>. By Step 1, <var class="math">&sum;<sub>i=1</sub><sup>r</sup> &atilde;<sub>ik</sub> &beta;<sub>j<sub>i</sub></sub> + (&minus;1)&beta;<sub>k</sub> = 0</var>, so <var class="math">&beta;<sub>k</sub> = &sum;<sub>i=1</sub><sup>r</sup> &atilde;<sub>ik</sub> &beta;<sub>j<sub>i</sub></sub> &isin; span({&beta;<sub>j<sub>1</sub></sub>, &hellip;, &beta;<sub>j<sub>r</sub></sub>})</var>. By <button type="button" class="cite-badge" data-ref="prop-5-7">Proposition 5.7</button>, <var class="math">C<sub>A</sub> = span({&beta;<sub>j<sub>1</sub></sub>, &hellip;, &beta;<sub>j<sub>r</sub></sub>})</var>. Thus <var class="math">{&beta;<sub>j<sub>1</sub></sub>, &hellip;, &beta;<sub>j<sub>r</sub></sub>}</var> is a basis of <var class="math">C<sub>A</sub></var> of size <var class="math">r</var>, giving <var class="math">\dim C<sub>A</sub> = r = \dim R<sub>A</sub></var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: A 5 &times; 8 matrix A over &Ropf; has rank r = 3. What is the dimension of the solution space S<sub>H</sub> of A &middot; x = 0?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">5 (since n &minus; r = 8 &minus; 3 = 5)</button>
+          <button type="button" class="sanity-choice" data-choice="no">2 (since m &minus; r = 5 &minus; 3 = 2)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! S_H lives in K^n (n = 8 columns/variables), and the remark after Def. 7.10 gives dim S_H = n − r = 8 − 3 = 5!" data-bad="Watch m vs. n! The solution space S_H is a subspace of K^n (number of COLUMNS n = 8), so dim S_H = n − r = 8 − 3 = 5!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 10: Definition 7.12 & Theorem 7.13 (Regularity)  -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-7-12-thm-7-13" data-item-id="thm-7-13" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 7.12 &amp; Theorem 7.13</b>
+          <h2 class="card-title">Rank of a Matrix, Regular vs. Singular Matrices &amp; 4-Way Equivalence</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statements (Source p. 8)</div>
+        <p style="margin:0 0 6px;">
+          <strong>Definition 7.12.</strong>
+          <br>
+          <strong>i)</strong> Let <var class="math">A</var> be an <var class="math">m &times; n</var> matrix; then <var class="math">\operatorname{rank} A := <button type="button" class="cite-badge" data-ref="thm-7-11">\dim R<sub>A</sub> = \dim C<sub>A</sub></button></var> is called the <strong>rank</strong> of <var class="math">A</var>.
+          <br>
+          <strong>ii)</strong> An <var class="math">n &times; n</var> (&ldquo;quadratic&rdquo;) matrix is called <strong>regular</strong> if <var class="math">\operatorname{rank} A = n</var>, otherwise <strong>singular</strong>.
+        </p>
+        <p style="margin:8px 0 4px;">
+          <strong>Theorem 7.13.</strong> For an <var class="math">n &times; n</var> matrix <var class="math">A</var> the following are equivalent:
+        </p>
+        <ul class="equiv-list">
+          <li><b class="equiv-code">i)</b> <var class="math">A</var> is <strong>regular</strong> (<var class="math">\operatorname{rank} A = n</var>),</li>
+          <li><b class="equiv-code">ii)</b> the <strong>rows</strong> of <var class="math">A</var> are <button type="button" class="cite-badge" data-ref="def-6-1">linearly independent</button>,</li>
+          <li><b class="equiv-code">iii)</b> the <strong>columns</strong> of <var class="math">A</var> are linearly independent,</li>
+          <li><b class="equiv-code">iv)</b> the homogeneous linear system <var class="math">A &middot; x = 0</var> has <strong>only the trivial solution</strong> (<var class="math">S<sub>H</sub> = {0}</var>).</li>
+        </ul>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: \operatorname{rank} A = n &hArr; Rows Indep. &hArr; Cols Indep. &hArr; S<sub>H</sub> = {0}</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">\operatorname{rank} A := \dim R<sub>A</sub> = \dim C<sub>A</sub></var>: "the rank of A is defined to be the common dimension of the row space and column space of A."<br>
+            "An n by n matrix A is regular if and only if its rows are linearly independent, if and only if its columns are linearly independent, if and only if Ax = 0 has only the trivial solution."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">\operatorname{rank} A</var> is an integer satisfying <var class="math">0 &le; \operatorname{rank} A &le; \min(m, n)</var>.<br>
+            "Regular" (invertible / non-singular) vs. "singular" is a property defined <strong>only for square (<var class="math">n &times; n</var>) matrices</strong>!
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            For a square <var class="math">n &times; n</var> matrix <var class="math">A</var>, "full rank" (<var class="math">\operatorname{rank} A = n</var>) means simultaneously: its <var class="math">n</var> rows form a basis of <var class="math">K<sup>n</sup></var>, its <var class="math">n</var> columns form a basis of <var class="math">K<sup>n</sup></var>, and <var class="math">Ax = b</var> has a <strong>unique solution</strong> for every <var class="math">b &isin; K<sup>n</sup></var> (<button type="button" class="cite-badge" data-ref="cor-3-6">Cor. 3.6 a)</button>)!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>"Quadratic matrix" (German: <em>quadratische Matrix</em>):</strong> In German universities (Uni Passau), "quadratic matrix" is the standard literal translation of <em>quadratische Matrix</em> and simply means a <strong>square (<var class="math">n &times; n</var>) matrix</strong> — NOT a quadratic form!
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-7-13">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Equivalences <var class="math">i) &hArr; ii)</var>, <var class="math">i) &hArr; iii)</var>, and <var class="math">i) &hArr; iv)</var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do Corollary 7.5 d) and the dimension formula <var class="math">\dim S<sub>H</sub> = n &minus; r</var> prove all equivalences at once?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Since <var class="math">A</var> has <var class="math">n</var> rows in <var class="math">K<sup>n</sup></var> and <var class="math">n</var> columns in <var class="math">K<sup>n</sup></var> (with <var class="math">\dim K<sup>n</sup> = n</var>), use <button type="button" class="cite-badge" data-ref="cor-7-5">Corollary 7.5 d)</button> to connect <var class="math">\dim R<sub>A</sub> = n</var> with row independence (<var class="math">i &hArr; ii</var>) and <var class="math">\dim C<sub>A</sub> = n</var> with column independence (<var class="math">i &hArr; iii</var>). For (<var class="math">i &hArr; iv</var>), use <var class="math">\dim S<sub>H</sub> = n &minus; r</var> (<button type="button" class="cite-badge" data-ref="thm-7-11">Def. 7.10 Remark</button>) and <button type="button" class="cite-badge" data-ref="cor-7-6">Corollary 7.6</button>!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (<var class="math">i) &hArr; ii)</var> and <var class="math">i) &hArr; iii)</var>): Prove full rank is equivalent to row independence and to column independence.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Note that if the <var class="math">n</var> rows <var class="math">&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>n</sub> &isin; K<sup>n</sup></var> are linearly independent, they are pairwise distinct (<button type="button" class="cite-badge" data-ref="thm-6-2">Thm. 6.2 a)</button>), so <var class="math">|{&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>n</sub>}| = n = \dim K<sup>n</sup></var>; apply <button type="button" class="cite-badge" data-ref="cor-7-5">Cor. 7.5 d)</button> and <button type="button" class="cite-badge" data-ref="cor-7-6">Cor. 7.6</button>. Repeat identically for columns <var class="math">&beta;<sub>1</sub>, &hellip;, &beta;<sub>n</sub> &isin; K<sup>n</sup></var>.</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">r := \operatorname{rank} A = \dim R<sub>A</sub> = \dim C<sub>A</sub></var> (<button type="button" class="cite-badge" data-ref="thm-7-11">Def. 7.12 i)</button>).<br>
+            &bull; <strong>i) &hArr; ii):</strong> If the <var class="math">n</var> rows <var class="math">&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>n</sub> &isin; K<sup>n</sup></var> are linearly independent, they are pairwise distinct, so <var class="math">{&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>n</sub>}</var> is a linearly independent set of <var class="math">n = \dim K<sup>n</sup></var> vectors; by <button type="button" class="cite-badge" data-ref="cor-7-5">Corollary 7.5 d)</button> it is a basis of <var class="math">K<sup>n</sup></var>, hence <var class="math">R<sub>A</sub> = K<sup>n</sup></var> and <var class="math">\operatorname{rank} A = \dim R<sub>A</sub> = n</var>. Conversely, if <var class="math">\dim R<sub>A</sub> = n = \dim K<sup>n</sup></var>, then <button type="button" class="cite-badge" data-ref="cor-7-6">Corollary 7.6</button> gives <var class="math">R<sub>A</sub> = span({&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>n</sub>}) = K<sup>n</sup></var>, so the <var class="math">n</var>-element generating system <var class="math">{&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>n</sub>}</var> has <var class="math">n</var> distinct vectors and is a basis of <var class="math">K<sup>n</sup></var> by <button type="button" class="cite-badge" data-ref="cor-7-5">Corollary 7.5 c)</button>, hence linearly independent.<br>
+            &bull; <strong>i) &hArr; iii):</strong> Replacing <var class="math">R<sub>A</sub></var> and rows <var class="math">&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>n</sub></var> by <var class="math">C<sub>A</sub></var> and columns <var class="math">&beta;<sub>1</sub>, &hellip;, &beta;<sub>n</sub> &isin; K<sup>n</sup></var> in the exact same argument proves <var class="math">\operatorname{rank} A = \dim C<sub>A</sub> = n</var> &hArr; the columns of <var class="math">A</var> are linearly independent.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (<var class="math">i) &hArr; iv)</var>): Prove <var class="math">\operatorname{rank} A = n &hArr; S<sub>H</sub> = {0}</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Recall <var class="math">\dim S<sub>H</sub> = n &minus; r</var> (p. 8 Remark) and <var class="math">{0} &sube; S<sub>H</sub></var> (<button type="button" class="cite-badge" data-ref="thm-5-5">Thm. 5.5</button>). Apply <button type="button" class="cite-badge" data-ref="cor-7-6">Corollary 7.6</button> to <var class="math">{0} &sube; S<sub>H</sub></var> (since <var class="math">\dim {0} = 0</var>)!</div>
+          <div class="step-body quiz-hidden">
+            By the remark after <button type="button" class="cite-badge" data-ref="thm-7-11">Definition 7.10</button> (and <button type="button" class="cite-badge" data-ref="thm-4-7">Theorem 4.7</button>), the solution space <var class="math">S<sub>H</sub></var> of <var class="math">A &middot; x = 0</var> has dimension <var class="math">\dim S<sub>H</sub> = n &minus; r</var>. Since <var class="math">{0} &sube; S<sub>H</sub></var> is a subspace with <var class="math">\dim {0} = 0</var>, <button type="button" class="cite-badge" data-ref="cor-7-6">Corollary 7.6</button> yields:
+            <div class="math-scroll">
+              <div class="math-display">
+                S<sub>H</sub> = {0} &nbsp;&hArr;&nbsp; \dim S<sub>H</sub> = \dim {0} = 0 &nbsp;&hArr;&nbsp; n &minus; r = 0 &nbsp;&hArr;&nbsp; r = n. &nbsp;&square;
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Suppose A is a 4 &times; 4 matrix whose homogeneous system A &middot; x = 0 has a non-trivial solution &xi; &ne; 0. Can A be regular?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; if b &ne; 0 has a unique solution</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; Theorem 7.13 i) &hArr; iv) forces A to be singular (\operatorname{rank} A &lt; 4)!</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! By Theorem 7.13 iv), regularity of an n × n matrix is 100% equivalent to S_H = {0}. A single non-trivial solution to Ax = 0 proves A is singular!" data-bad="Apply Theorem 7.13! For a 4 × 4 matrix, A is regular ⇔ Ax = 0 has ONLY the trivial solution 0. Having ξ ≠ 0 in S_H means A is singular!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PURE MATH INTERACTIVE SANDBOXES (CH. 7)               -->
+    <!-- ===================================================== -->
+    <section class="sandbox-panel" aria-label="Interactive Dimension & Rank Lab">
+      <h2>Chapter 7 Active-Learning Lab (Dimension Formula &amp; Rank-Nullity Calculator)</h2>
+      <p style="margin:0 0 10px; font-size:0.9rem; color:var(--muted);">
+        Explore valid dimension combinations under <button type="button" class="cite-badge" data-ref="thm-7-7">Theorem 7.7</button> and <button type="button" class="cite-badge" data-ref="thm-7-11">Theorem 7.11</button> / <button type="button" class="cite-badge" data-ref="thm-7-13">Theorem 7.13</button>, then drill exam traps.
+      </p>
+
+      <!-- Sandbox 1: Interactive Subspace Dimension Formula Explorer -->
+      <div class="drill-item">
+        <strong>Lab 1 &middot; Interactive Subspace Dimension Formula Explorer (<var class="math">U, V &sube; W</var> with <var class="math">\dim W = 6</var>):</strong>
+        Adjust <var class="math">\dim U</var>, <var class="math">\dim V</var>, and <var class="math">\dim(U &cap; V)</var> to check feasibility inside <var class="math">W = &Ropf;<sup>6</sup></var>:
+        <div class="slider-row">
+          <label for="dimUSlider">\dim U: <b id="dimUVal">3</b></label>
+          <input type="range" id="dimUSlider" min="0" max="6" value="3">
+          <label for="dimVSlider">\dim V: <b id="dimVVal">4</b></label>
+          <input type="range" id="dimVSlider" min="0" max="6" value="4">
+          <label for="dimISlider">\dim(U &cap; V): <b id="dimIVal">2</b></label>
+          <input type="range" id="dimISlider" min="0" max="6" value="2">
+        </div>
+        <div class="lab-report" id="dimFormulaOutput"></div>
+      </div>
+
+      <!-- Sandbox 2: Rank & Regularity Trap -->
+      <div class="drill-item">
+        <strong>Lab 2 &middot; Rank &amp; Solvability Diagnostic (Theorems 7.11 &amp; 7.13):</strong>
+        Let <var class="math">A</var> be a <var class="math">4 &times; 6</var> matrix over <var class="math">&Qopf;</var> with <var class="math">\operatorname{rank} A = 4</var>. Which statement is <strong>FALSE</strong>?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Nailed it! 'Regular' is ONLY defined for square (n × n) matrices (Def. 7.12 ii)! Here A is 4 × 6 (non-square), and Ax = 0 has dim S_H = 6 − 4 = 2 > 0 (infinitely many non-trivial solutions)!">A is a regular matrix</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="This IS TRUE! Since C_A ⊆ ℚ⁴ and dim C_A = rank A = 4 = dim ℚ⁴, Corollary 7.6 forces C_A = ℚ⁴, so Ax = b is solvable for every b ∈ ℚ⁴!">A &middot; x = b has a solution for every b &isin; &Qopf;<sup>4</sup></button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="This IS TRUE! By the remark after Def. 7.10, dim S_H = n − r = 6 − 4 = 2.">\dim S<sub>H</sub> = 2 for the homogeneous system A &middot; x = 0</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Bottom chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch06-bases.html">&larr; Ch. 6 Bases</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">End of Chapter 7 &middot; Progress auto-saved</small>
+      <a class="nav-btn" href="ch08-mappings.html">Next: Ch. 8 Mappings &rarr;</a>
+    </nav>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- IN-PLACE CITATION MODAL (Zero Bare Citations)         -->
+  <!-- ===================================================== -->
+  <div class="overlay-backdrop" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 id="citeModalTitle" style="margin:0; font-size:1.08rem;">Reference</h3>
+        <button type="button" id="closeCiteModalBtn">Close (Esc)</button>
+      </div>
+      <div id="citeModalBody" style="font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- DUAL REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER (R)  -->
+  <!-- ===================================================== -->
+  <div class="drawer-backdrop" id="refDrawer" role="dialog" aria-modal="true" aria-label="Reference Handbook and Symbol Glossary">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0; font-size:1.12rem;">Reference &amp; Symbol Drawer</h2>
+        <button type="button" id="closeDrawerBtn">Close (Esc)</button>
+      </div>
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab-btn btn-active" data-tab="defs" style="flex:1;">Definitions &amp; Theorems</button>
+        <button type="button" class="drawer-tab-btn" data-tab="syms" style="flex:1;">Global Symbol Glossary</button>
+      </div>
+      <input type="search" id="drawerSearch" class="drawer-search" placeholder="Filter definitions, theorems, or symbols...">
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "compendium_linalg5172_ch07_state";
+      const THEME_KEY = "compendium_linalg5172_theme";
+      const TOTAL_ITEMS = 13;
+
+      const REFERENCES = {
+        "def-2-7": { title: "Definition 2.7 &mdash; Field (Ch. 2, p. 2)", body: "A commutative ring (K, +, &middot;) with 1 &ne; 0 where every 0 &ne; a &isin; K has a multiplicative inverse a<sup>&minus;1</sup> &isin; K (R9)." },
+        "def-2-8": { title: "Proposition 2.8 &mdash; Field Zero-Product Rule (Ch. 2, p. 2)", body: "In a field K, if ab = 0 then a = 0 or b = 0." },
+        "prop-2-8": { title: "Proposition 2.8 &mdash; Field Zero-Product Rule (Ch. 2, p. 2)", body: "In a field K, if ab = 0 then a = 0 or b = 0." },
+        "cor-3-6": { title: "Corollary 3.6 &mdash; Solution Count Dichotomy (Ch. 3, p. 3)", body: "If (H<sub>B</sub>) has only 0, (B) has at most one solution; if (H<sub>B</sub>) has a non-trivial solution, (B) has 0 or &gt;1 solutions." },
+        "lem-3-7": { title: "Lemma 3.7 &mdash; Elementary Operations Preserve S<sub>B</sub> (Ch. 3, pp. 3&ndash;4)", body: "Elementary operations (E1)&ndash;(E3) preserve the solution set of a linear system." },
+        "def-4-1": { title: "Definition 4.1 &mdash; m &times; n Matrix &amp; A &middot; x = b (Ch. 4, p. 4)", body: "An m &times; n matrix A = (a<sub>ij</sub>) has m rows, n columns, and entries a<sub>ij</sub> &isin; K; A &middot; x &isin; K<sup>m</sup> for x &isin; K<sup>n</sup>." },
+        "def-4-2": { title: "Definition 4.2 &mdash; Elementary Row Operations (Ch. 4, p. 4)", body: "(E1) swap rows; (E2) multiply row by 0 &ne; &lambda; &isin; K; (E3) add &lambda;-times row j to row i (i &ne; j)." },
+        "def-4-3": { title: "Definition 4.3 &mdash; Row Echelon Form (Ch. 4, p. 4)", body: "0 &le; r &le; m nonzero rows with pivot columns j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub>, a<sub>ij<sub>i</sub></sub> &ne; 0, zeros below, and zero rows i &gt; r at the bottom." },
+        "def-4-5": { title: "Definition 4.5 &mdash; Reduced Row Echelon Form (Ch. 4, p. 5)", body: "REF with pivots a<sub>ij<sub>i</sub></sub> = 1 and zeros above every pivot." },
+        "cor-4-6": { title: "Corollary 4.6 &mdash; Transformation to RREF (Ch. 4, p. 5)", body: "Every matrix over K can be transformed via elementary row operations into RREF." },
+        "thm-4-7": { title: "Theorem 4.7 &mdash; Free-Variable Solution Structure (Ch. 4, p. 5)", body: "Consistent systems with r pivots in n columns have s = n &minus; r free variables giving a bijection K<sup>s</sup> &rarr; S<sub>B</sub>." },
+        "def-5-1": { title: "Definition 5.1 &mdash; K-Vector Space (Ch. 5, p. 5)", body: "A set V with + and &middot; obeying axioms (V1)&ndash;(V7)." },
+        "def-5-3": { title: "Definition 5.3 &mdash; Subspace (Ch. 5, pp. 5&ndash;6)", body: "U &sube; V with (U1) 0 &isin; U, (U2) closed under +, (U3) closed under &lambda;&middot;." },
+        "thm-5-5": { title: "Theorem 5.5 &mdash; Solution Space S<sub>H</sub> Is a Subspace (Ch. 5, p. 6)", body: "For a homogeneous linear system (H) in n unknowns over K, S<sub>H</sub> &sube; K<sup>n</sup> is a subspace." },
+        "def-5-6": { title: "Definition 5.6 &mdash; Linear Combination &amp; span(S) (Ch. 5, p. 6)", body: "span(S) is the set of all finite linear combinations &sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub> with v<sub>i</sub> &isin; S." },
+        "prop-5-7": { title: "Proposition 5.7 &mdash; Minimal Subspace Property of span(S) (Ch. 5, p. 6)", body: "span(S) is the smallest subspace of V containing S." },
+        "def-5-8": { title: "Definition 5.8 &mdash; Generating System &amp; Finitely Generated (Ch. 5, p. 6)", body: "S generates V if span(S) = V; V is finitely generated if a finite generating set exists." },
+        "def-6-1": { title: "Definition 6.1 &mdash; Linearly Dependent &amp; Independent (Ch. 6, p. 6)", body: "S is linearly independent if &sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub> = 0 (v<sub>i</sub> &isin; S distinct) &rArr; &lambda;<sub>i</sub> = 0 for all i." },
+        "thm-6-2": { title: "Theorem 6.2 &mdash; Dependence &amp; Span Extension (Ch. 6, p. 6)", body: "a) Dependent set has one element in span of others; b) v &isin; span({u<sub>1</sub>,&hellip;,u<sub>r</sub>}) (v &ne; u<sub>i</sub>) &rArr; {u<sub>1</sub>,&hellip;,u<sub>r</sub>,v} dependent; c) independent &hArr; unique representation on span(S)." },
+        "def-6-3": { title: "Definition 6.3 &mdash; Basis of V (Ch. 6, p. 7)", body: "S &sube; V is a basis if span(S) = V and S is linearly independent." },
+        "thm-6-6": { title: "Theorem 6.6 &mdash; Triple Basis Characterization (Ch. 6, p. 7)", body: "Basis &hArr; maximal linearly independent &hArr; minimal generating system." },
+        "thm-6-7": { title: "Theorem 6.7 &mdash; Existence of Basis (Ch. 6, p. 7)", body: "Every finitely generated K-vector space has a basis." },
+        "thm-7-1": { title: "Theorem 7.1 &mdash; Basis Extension Theorem (Ch. 7, p. 7)", body: "In a finitely generated K-vector space V, each linearly independent set S &sube; V can be extended to a basis S' &supe; S." },
+        "lem-7-2": { title: "Lemma 7.2 &mdash; Steinitz Exchange Lemma (Ch. 7, p. 7)", body: "If {v<sub>1</sub>, &hellip;, v<sub>r</sub>} &sube; V is linearly independent and {w<sub>1</sub>, &hellip;, w<sub>n</sub>} &sube; V generates V, then r &le; n and up to reordering {v<sub>1</sub>, &hellip;, v<sub>r</sub>, w<sub>r+1</sub>, &hellip;, w<sub>n</sub>} generates V." },
+        "thm-7-3": { title: "Theorem 7.3 &amp; Definition 7.4 &mdash; Dimension dim V (Ch. 7, p. 7)", body: "Finite bases of V have the same number of elements n, called the dimension dim V := n." },
+        "cor-7-5": { title: "Corollary 7.5 &mdash; Dimension Bounds &amp; Half-Basis Shortcuts (Ch. 7, p. 7)", body: "For dim V = n: a) generating sets have &ge; n elements; b) linearly independent sets have &le; n elements; c) generating + size n &rArr; basis; d) linearly independent + size n &rArr; basis." },
+        "cor-7-6": { title: "Corollary 7.6 &mdash; Subspace Dimension (Ch. 7, p. 7)", body: "For subspace U &sube; V with dim V = n, dim U &le; dim V, with equality dim U = dim V iff U = V." },
+        "thm-7-7": { title: "Theorem 7.7 &mdash; Dimension Formula for Subspaces (Ch. 7, p. 7)", body: "For finitely generated subspaces U, V &sube; W, U + V is a subspace and dim(U + V) = dim U + dim V &minus; dim(U &cap; V)." },
+        "def-7-8": { title: "Definition 7.8 &mdash; Row Space &amp; Column Space (Ch. 7, p. 8)", body: "For m &times; n matrix A with rows &alpha;<sub>1</sub>,&hellip;,&alpha;<sub>m</sub> &isin; K<sup>n</sup> and columns &beta;<sub>1</sub>,&hellip;,&beta;<sub>n</sub> &isin; K<sup>m</sup>, R<sub>A</sub> := span({&alpha;<sub>1</sub>,&hellip;,&alpha;<sub>m</sub>}) &sube; K<sup>n</sup> and C<sub>A</sub> := span({&beta;<sub>1</sub>,&hellip;,&beta;<sub>n</sub>}) &sube; K<sup>m</sup>." },
+        "prop-7-9": { title: "Proposition 7.9 &mdash; Row Space from REF (Ch. 7, p. 8)", body: "For REF &Atilde; of A: a) R<sub>A</sub> = R<sub>&Atilde;</sub>; b) the rows &ne; 0 of &Atilde; form a basis of R<sub>A</sub>." },
+        "thm-7-11": { title: "Def. 7.10, Thm. 7.11 &amp; Def. 7.12 &mdash; Rank &amp; Regularity (Ch. 7, p. 8)", body: "Row rank dim R<sub>A</sub> equals column rank dim C<sub>A</sub>, called rank A. Also dim S<sub>H</sub> = n &minus; rank A. An n &times; n matrix is regular if rank A = n, else singular." },
+        "thm-7-13": { title: "Theorem 7.13 &mdash; Regularity Equivalences (Ch. 7, p. 8)", body: "For n &times; n matrix A: i) A regular &hArr; ii) rows linearly independent &hArr; iii) columns linearly independent &hArr; iv) Ax = 0 has only the trivial solution." }
+      };
+
+      const SYMBOLS = [
+        { sym: "\dim V", name: "Dimension of V", type: "Non-negative integer n &isin; &Nopf;<sub>0</sub>", desc: "Common cardinality of every basis of a finitely generated K-vector space V (dim {0} = 0)." },
+        { sym: "U + V", name: "Sum of two subspaces", type: "Subspace of W", desc: "{u + v | u ∈ U, v ∈ V} = span(U ∪ V)." },
+        { sym: "U &cap; V", name: "Intersection of two subspaces", type: "Subspace of W", desc: "{w ∈ W | w ∈ U and w ∈ V}." },
+        { sym: "R_A &sube; K^n", name: "Row space of m &times; n matrix A", type: "Subspace of K^n", desc: "span({α_1, …, α_m}), generated by the m rows of A." },
+        { sym: "C_A &sube; K^m", name: "Column space of m &times; n matrix A", type: "Subspace of K^m", desc: "span({β_1, …, β_n}), generated by the n columns of A." },
+        { sym: "\operatorname{rank} A", name: "Rank of matrix A", type: "Integer 0 &le; r &le; \min(m, n)", desc: "Common value dim R_A = dim C_A, equal to the number of nonzero rows in REF." }
+      ];
+
+      // ---- Persistence (Mastery + Theme) ----
+      let chapterState = { mastery: {}, totalItems: TOTAL_ITEMS };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.mastery) chapterState = parsed;
+        }
+      } catch (e) {}
+
+      function saveState() {
+        chapterState.totalItems = TOTAL_ITEMS;
+        chapterState.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chapterState)); } catch (e) {}
+        updateMasterySummary();
+      }
+
+      function updateMasterySummary() {
+        let mastered = 0, fuzzy = 0, redrill = 0;
+        Object.values(chapterState.mastery).forEach(v => {
+          if (v === "mastered") mastered++;
+          else if (v === "fuzzy") fuzzy++;
+          else if (v === "redrill") redrill++;
+        });
+        document.getElementById("sumMastered").textContent = "Mastered: " + mastered + "/" + TOTAL_ITEMS;
+        document.getElementById("sumFuzzy").textContent = "Fuzzy: " + fuzzy;
+        document.getElementById("sumRedrill").textContent = "Re-drill: " + redrill;
+      }
+
+      const MASTERY_CYCLE = ["unrated", "mastered", "fuzzy", "redrill"];
+      const MASTERY_LABELS = { unrated: "Unrated", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+      document.querySelectorAll(".concept-card").forEach(card => {
+        const itemId = card.getAttribute("data-item-id");
+        const btn = card.querySelector(".mastery-btn");
+        const saved = chapterState.mastery[itemId] || "unrated";
+        btn.setAttribute("data-state", saved);
+        btn.textContent = MASTERY_LABELS[saved];
+
+        btn.addEventListener("click", () => {
+          const cur = btn.getAttribute("data-state");
+          const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
+          btn.setAttribute("data-state", next);
+          btn.textContent = MASTERY_LABELS[next];
+          if (next === "unrated") delete chapterState.mastery[itemId];
+          else chapterState.mastery[itemId] = next;
+          saveState();
+        });
+
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".concept-card").forEach(c => c.classList.remove("active-card"));
+          card.classList.add("active-card");
+        });
+      });
+      updateMasterySummary();
+
+      // ---- Theme ----
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("themeToggleBtn").textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+      let initTheme = "light";
+      try { initTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+      applyTheme(initTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // ---- Exam-Priority Filter ----
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          const f = btn.getAttribute("data-filter");
+          document.querySelectorAll(".concept-card").forEach(card => {
+            const tags = (card.getAttribute("data-tags") || "").split(/\s+/);
+            card.classList.toggle("dimmed", f !== "all" && !tags.includes(f));
+          });
+        });
+      });
+
+      // ---- Quiz Mode / Study Mode ----
+      const modeBtn = document.getElementById("modeToggleBtn");
+      function setQuizMode(isQuiz) {
+        document.body.classList.toggle("quiz-mode", isQuiz);
+        modeBtn.textContent = isQuiz ? "Mode: Quiz (ON)" : "Mode: Study (All Shown)";
+        modeBtn.classList.toggle("btn-accent", isQuiz);
+      }
+      setQuizMode(true);
+      modeBtn.addEventListener("click", () => setQuizMode(!document.body.classList.contains("quiz-mode")));
+
+      // ---- Proof Strategy & Step Controls ----
+      document.querySelectorAll(".reveal-strategy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ans = btn.closest(".strategy-box").querySelector(".strategy-answer");
+          const isOpen = ans.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Strategy" : "Reveal Strategy";
+        });
+      });
+
+      document.querySelectorAll(".hint-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          btn.closest(".step-item").querySelector(".step-hint").classList.toggle("open");
+        });
+      });
+
+      document.querySelectorAll(".reveal-step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const body = btn.closest(".step-item").querySelector(".step-body");
+          const isOpen = body.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Step" : "Reveal Step";
+        });
+      });
+
+      document.getElementById("revealAllBtn").addEventListener("click", () => {
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.add("revealed"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Hide Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Hide Step"; });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        setQuizMode(true);
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.remove("revealed"));
+        document.querySelectorAll(".step-hint").forEach(el => el.classList.remove("open"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Reveal Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Reveal Step"; });
+        document.querySelectorAll(".sanity-feedback").forEach(fb => { fb.className = "sanity-feedback"; fb.textContent = ""; });
+        document.querySelectorAll(".drill-result").forEach(r => { r.textContent = ""; });
+      });
+
+      // ---- Notation Decoders ----
+      let allDecodersOpen = false;
+      function setDecoder(btn, open) {
+        btn.nextElementSibling.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", String(open));
+        const sm = btn.querySelector("small");
+        if (sm) sm.textContent = open ? "Click to collapse" : "Click to expand";
+      }
+
+      document.querySelectorAll(".decoder-toggle").forEach(btn => {
+        btn.addEventListener("click", () => setDecoder(btn, !btn.nextElementSibling.classList.contains("open")));
+      });
+
+      function toggleAllDecoders() {
+        allDecodersOpen = !allDecodersOpen;
+        document.querySelectorAll(".decoder-toggle").forEach(btn => setDecoder(btn, allDecodersOpen));
+        document.getElementById("toggleAllDecodersBtn").textContent =
+          allDecodersOpen ? "Collapse All Decoders (N)" : "Expand All Decoders (N)";
+      }
+      document.getElementById("toggleAllDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+      // ---- 1-Minute Sanity Checks ----
+      document.querySelectorAll(".sanity-choice").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const box = btn.closest(".sanity-box");
+          const fb = box.querySelector(".sanity-feedback");
+          const isOk = btn.getAttribute("data-choice") === box.getAttribute("data-correct");
+          fb.className = "sanity-feedback " + (isOk ? "ok" : "bad");
+          fb.textContent = isOk ? fb.getAttribute("data-ok") : fb.getAttribute("data-bad");
+        });
+      });
+
+      // ---- Lab Drills ----
+      document.querySelectorAll(".drill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const res = btn.closest(".drill-item").querySelector(".drill-result");
+          res.style.color = btn.getAttribute("data-ok") === "true" ? "var(--ok)" : "var(--danger)";
+          res.textContent = btn.getAttribute("data-msg");
+        });
+      });
+
+      // ---- Interactive Subspace Dimension Formula Slider ----
+      function updateDimFormulaLab() {
+        const dU = parseInt(document.getElementById("dimUSlider").value, 10);
+        const dV = parseInt(document.getElementById("dimVSlider").value, 10);
+        const dI = parseInt(document.getElementById("dimISlider").value, 10);
+        document.getElementById("dimUVal").textContent = dU;
+        document.getElementById("dimVVal").textContent = dV;
+        document.getElementById("dimIVal").textContent = dI;
+
+        const out = document.getElementById("dimFormulaOutput");
+        const sumDim = dU + dV - dI;
+        if (dI > Math.min(dU, dV)) {
+          out.innerHTML =
+            "<strong style='color:var(--danger);'>Impossible by Corollary 7.6!</strong> Since <var class='math'>U &cap; V &sube; U</var> and <var class='math'>U &cap; V &sube; V</var>, we must have <var class='math'>\dim(U &cap; V) &le; \min(\dim U, \dim V) = " + Math.min(dU, dV) + "</var>.";
+        } else if (sumDim > 6) {
+          out.innerHTML =
+            "<strong style='color:var(--danger);'>Impossible inside W = &Ropf;<sup>6</sup>!</strong> Theorem 7.7 gives <var class='math'>\dim(U + V) = " + dU + " + " + dV + " &minus; " + dI + " = " + sumDim + " &gt; 6 = \dim W</var>, violating Corollary 7.6 (<var class='math'>U + V &sube; W</var>)!";
+        } else {
+          out.innerHTML =
+            "<strong style='color:var(--ok);'>Valid Configuration in &Ropf;<sup>6</sup>!</strong> " +
+            "<var class='math'>\dim(U + V) = " + dU + " + " + dV + " &minus; " + dI + " = <strong>" + sumDim + "</strong> &le; 6</var>." +
+            (dI === 0 ? " (Since <var class='math'>U &cap; V = {0}</var>, <var class='math'>U + V</var> is a <em>direct sum</em> <var class='math'>U &oplus; V</var>!)" : "");
+        }
+      }
+
+      ["dimUSlider", "dimVSlider", "dimISlider"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateDimFormulaLab);
+      });
+      updateDimFormulaLab();
+
+      // ---- Citation Modal ----
+      const citeModal = document.getElementById("citeModal");
+      function openCiteModal(refId) {
+        const ref = REFERENCES[refId];
+        if (!ref) return;
+        document.getElementById("citeModalTitle").innerHTML = ref.title;
+        document.getElementById("citeModalBody").innerHTML = ref.body;
+        citeModal.classList.add("open");
+      }
+      function closeCiteModal() { citeModal.classList.remove("open"); }
+
+      document.addEventListener("click", e => {
+        const badge = e.target.closest(".cite-badge");
+        if (badge) {
+          e.stopPropagation();
+          openCiteModal(badge.getAttribute("data-ref"));
+        }
+      });
+      document.getElementById("closeCiteModalBtn").addEventListener("click", closeCiteModal);
+      citeModal.addEventListener("click", e => { if (e.target === citeModal) closeCiteModal(); });
+
+      // ---- Dual Reference Drawer (R) ----
+      const refDrawer = document.getElementById("refDrawer");
+      const drawerSearch = document.getElementById("drawerSearch");
+      const drawerContent = document.getElementById("drawerContent");
+      let activeDrawerTab = "defs";
+
+      function renderDrawer() {
+        const q = (drawerSearch.value || "").trim().toLowerCase();
+        drawerContent.innerHTML = "";
+        if (activeDrawerTab === "defs") {
+          Object.values(REFERENCES).forEach(r => {
+            const plain = (r.title + " " + r.body).replace(/<[^>]+>/g, "").toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML = "<strong>" + r.title + "</strong><div>" + r.body + "</div>";
+            drawerContent.appendChild(div);
+          });
+        } else {
+          SYMBOLS.forEach(s => {
+            const plain = (s.sym + " " + s.name + " " + s.type + " " + s.desc).toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML =
+              "<strong><var class='math' style='font-size:1.15em;margin-right:6px;'>" + s.sym + "</var> " + s.name + "</strong>" +
+              "<small style='color:var(--muted);display:block;margin-bottom:3px;'>Type: " + s.type + "</small>" +
+              "<div>" + s.desc + "</div>";
+            drawerContent.appendChild(div);
+          });
+        }
+        if (!drawerContent.children.length) {
+          drawerContent.innerHTML = "<p style='color:var(--muted);font-size:0.9rem;'>No matching entries found.</p>";
+        }
+      }
+
+      function toggleDrawer(forceOpen) {
+        const willOpen = typeof forceOpen === "boolean" ? forceOpen : !refDrawer.classList.contains("open");
+        refDrawer.classList.toggle("open", willOpen);
+        if (willOpen) {
+          renderDrawer();
+          drawerSearch.focus();
+        }
+      }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", () => toggleDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+      refDrawer.addEventListener("click", e => { if (e.target === refDrawer) toggleDrawer(false); });
+      drawerSearch.addEventListener("input", renderDrawer);
+
+      document.querySelectorAll(".drawer-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".drawer-tab-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          activeDrawerTab = btn.getAttribute("data-tab");
+          renderDrawer();
+        });
+      });
+
+      // ---- Keyboard Shortcuts (Left/Right, H, R, N, Esc) ----
+      function getActiveProofSection() {
+        const activeCard = document.querySelector(".concept-card.active-card .proof-section");
+        if (activeCard) return activeCard;
+        return document.querySelector(".proof-section");
+      }
+
+      function stepActiveProof(direction) {
+        const proof = getActiveProofSection();
+        if (!proof) return;
+        const targets = Array.from(proof.querySelectorAll(".quiz-hidden"));
+        if (direction > 0) {
+          const next = targets.find(el => !el.classList.contains("revealed"));
+          if (next) {
+            next.classList.add("revealed");
+            const btn = next.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Hide Strategy" : "Hide Step";
+            next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        } else {
+          const revealed = targets.filter(el => el.classList.contains("revealed"));
+          const last = revealed[revealed.length - 1];
+          if (last) {
+            last.classList.remove("revealed");
+            const btn = last.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Reveal Strategy" : "Reveal Step";
+          }
+        }
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) {
+          if (e.key === "Escape") {
+            closeCiteModal();
+            toggleDrawer(false);
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          closeCiteModal();
+          toggleDrawer(false);
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          toggleDrawer();
+        } else if (e.key === "n" || e.key === "N") {
+          e.preventDefault();
+          toggleAllDecoders();
+        } else if (e.key === "h" || e.key === "H" || e.key === "ArrowRight") {
+          stepActiveProof(1);
+        } else if (e.key === "ArrowLeft") {
+          stepActiveProof(-1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
