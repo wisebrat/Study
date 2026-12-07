@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ch. 3: Systems of Linear Equations — Lineare Algebra (5172 V/Ü)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --surface-code: #eef2fa;
+      --border: #d7dfec;
+      --text: #182030;
+      --muted: #51607a;
+      --accent: #2457d6;
+      --accent-soft: #e8efff;
+      --core: #b91c1c;
+      --core-bg: #fee2e2;
+      --proof: #7c3aed;
+      --proof-bg: #ede9fe;
+      --supp: #0f766e;
+      --supp-bg: #ccfbf1;
+      --bridge: #0369a1;
+      --bridge-bg: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --surface: #171f2e;
+      --surface-alt: #1f293d;
+      --surface-code: #121a28;
+      --border: #2c3954;
+      --text: #e8eef9;
+      --muted: #9aa8c3;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2d4f;
+      --core: #fca5a5;
+      --core-bg: #451a1a;
+      --proof: #d8b4fe;
+      --proof-bg: #2e1a47;
+      --supp: #5eead4;
+      --supp-bg: #133936;
+      --bridge: #7dd3fc;
+      --bridge-bg: #0c2e45;
+      --ok: #86efac;
+      --ok-bg: #143622;
+      --warn: #fcd34d;
+      --warn-bg: #3e2b0d;
+      --danger: #fca5a5;
+      --danger-bg: #451a1a;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 54px;
+    }
+
+    /* Strictly static (non-sticky) navigation and control bars */
+    .chapter-nav {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-header {
+      position: static;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3vw, 1.95rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .source-motto {
+      margin: 0 0 14px;
+      padding: 9px 13px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .toolbar {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-row {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    button, .nav-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 39px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover, .nav-btn:hover { border-color: var(--accent); }
+    button:active, .nav-btn:active { transform: scale(0.98); }
+
+    .btn-accent, .btn-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mastery-summary {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-core { background: var(--core-bg); color: var(--core); }
+    .pill-proof { background: var(--proof-bg); color: var(--proof); }
+    .pill-supp { background: var(--supp-bg); color: var(--supp); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); }
+    .pill-bridge { background: var(--bridge-bg); color: var(--bridge); }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+
+    .concept-card.dimmed { opacity: 0.28; }
+
+    .concept-card.active-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.14rem;
+      line-height: 1.3;
+    }
+
+    .mastery-btn {
+      min-width: 112px;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      min-height: 36px;
+    }
+
+    .mastery-btn[data-state="unrated"] { background: var(--surface-alt); color: var(--muted); }
+    .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .mastery-btn[data-state="redrill"] { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    .formal-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .formal-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0;
+    }
+
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.07em;
+    }
+
+    .math-display {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 4px;
+      white-space: nowrap;
+    }
+
+    /* Pure HTML/CSS Column Vectors & System Braces (Zero CDNs) */
+    .cvec {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      font-family: var(--font-serif);
+      margin: 0 2px;
+    }
+
+    .cvec-l, .cvec-r {
+      font-size: 2.35em;
+      font-weight: 300;
+      line-height: 1;
+      transform: scaleY(1.25);
+      user-select: none;
+    }
+
+    .cvec-body {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 4px;
+      line-height: 1.15;
+      font-size: 0.94em;
+    }
+
+    .sys-brace {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-serif);
+    }
+
+    .sys-brace-sym {
+      font-size: 3.1em;
+      font-weight: 300;
+      line-height: 1;
+      margin-right: 4px;
+      user-select: none;
+    }
+
+    .sys-rows {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    .op-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .op-list li {
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+    }
+
+    .op-code {
+      display: inline-block;
+      min-width: 42px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      min-height: 26px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .bridge-box {
+      background: var(--bridge-bg);
+      border: 1px solid var(--bridge);
+      border-radius: 9px;
+      padding: 10px 13px;
+      margin: 10px 0 12px;
+      font-size: 0.89rem;
+    }
+
+    .bridge-label {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bridge);
+      margin-right: 6px;
+    }
+
+    /* Notation Decoder */
+    .decoder-toggle {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .decoder-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .decoder-panel.open { display: block; }
+
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .decoder-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .decoder-cell h4 {
+      margin: 0 0 5px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .decoder-cell.warn-cell h4 { color: var(--warn); }
+
+    /* Intuition, Example, What Breaks If */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .info-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .breaks-box { border-left: 4px solid var(--warn); }
+    .breaks-box h4 { color: var(--warn); }
+
+    /* Interactive Forward Proof */
+    .proof-section {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      background: var(--surface-alt);
+    }
+
+    .proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proof-top h4 { margin: 0; font-size: 0.98rem; }
+
+    .strategy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--proof);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .strategy-answer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.91rem;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+    }
+
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-prompt {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-hint {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--text);
+      font-size: 0.87rem;
+    }
+
+    .step-hint.open { display: block; }
+
+    .step-body {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    body.quiz-mode .quiz-hidden { display: none; }
+    body.quiz-mode .quiz-hidden.revealed { display: block; }
+
+    /* Sanity Check */
+    .sanity-box {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .sanity-q {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0 0 9px;
+    }
+
+    .sanity-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sanity-feedback {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--text); }
+    .sanity-feedback.bad { display: block; background: var(--danger-bg); color: var(--text); }
+
+    /* Pure-Math Sandboxes */
+    .sandbox-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sandbox-panel h2 { margin: 0 0 6px; font-size: 1.2rem; }
+
+    .drill-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .drill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .drill-result {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .lab-controls select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .affine-readout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 0.91rem;
+      margin-top: 8px;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0 4px;
+      text-align: center;
+    }
+
+    /* Overlay Modals & Dual Reference Drawer */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.58);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.55);
+      z-index: 1010;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      width: min(500px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-tabs { display: flex; gap: 8px; }
+
+    .drawer-search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .ref-entry {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      font-size: 0.89rem;
+    }
+
+    .ref-entry strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="quiz-mode">
+  <div class="page-wrap">
+    <!-- Top Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Top chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch02-rings-and-fields.html">&larr; Ch. 2 Rings &amp; Fields</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">Chapter 3 of 8 &middot; pp. 3&ndash;4</small>
+      <a class="nav-btn" href="ch04-gaussian-elimination.html">Next: Ch. 4 Gaussian Elimination &rarr;</a>
+    </nav>
+
+    <!-- Static Non-Sticky Header & Controls -->
+    <header class="top-header">
+      <div class="kicker">Lineare Algebra 5172 V/&Uuml; &middot; Chapter 3</div>
+      <h1>3. Systems of Linear Equations</h1>
+      <p class="lead">
+        Linear systems <var class="math">(B)</var> and homogeneous systems <var class="math">(H)</var> over an arbitrary field <var class="math">K</var>, tuple arithmetic in <var class="math">K<sup>n</sup></var>, affine solution structure <var class="math">S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub></var>, elementary equation operations (E1)&ndash;(E3), and underdetermined systems.
+      </p>
+      <p class="source-motto">
+        <strong>Standing Assumption (Source p. 3):</strong> <em>&ldquo;In the following let <var class="math">K</var> be a <button type="button" class="cite-badge" data-ref="def-2-7">field</button>.&rdquo;</em>
+      </p>
+
+      <!-- Visual Diagram of Theorem 3.5 & Corollary 3.6 -->
+      <div class="svg-wrap" aria-label="Affine solution set shift S_B = beta + S_H_B">
+        <svg viewBox="0 0 760 112" width="760" height="112" style="max-width:100%; height:auto;">
+          <rect x="6" y="10" width="222" height="90" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="117" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">Homogeneous (H_B)</text>
+          <text x="117" y="54" text-anchor="middle" font-size="11.5" fill="var(--muted)">Always contains 0 &isin; S_{H_B}</text>
+          <text x="117" y="73" text-anchor="middle" font-size="11.5" fill="var(--accent)">Closed under + and &lambda;&middot; (Thm. 3.3)</text>
+          <text x="117" y="90" text-anchor="middle" font-size="10.5" fill="var(--muted)">Line/plane through origin</text>
+
+          <line x1="228" y1="55" x2="274" y2="55" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="274,55 265,50 265,60" fill="var(--accent)"/>
+          <text x="251" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">+ &beta;</text>
+
+          <rect x="278" y="10" width="234" height="90" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="395" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">Inhomogeneous (B) &middot; Thm. 3.5</text>
+          <text x="395" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">S_B = &beta; + S_{H_B}</text>
+          <text x="395" y="73" text-anchor="middle" font-size="11" fill="var(--text)">If &beta; &isin; S_B exists, shift S_{H_B} by &beta;</text>
+          <text x="395" y="90" text-anchor="middle" font-size="10.5" fill="var(--muted)">Parallel shifted line/plane</text>
+
+          <line x1="512" y1="55" x2="554" y2="55" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="554,55 545,50 545,60" fill="var(--accent)"/>
+
+          <rect x="558" y="10" width="196" height="90" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="656" y="32" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Cor. 3.6 Trichotomy</text>
+          <text x="656" y="51" text-anchor="middle" font-size="11" fill="var(--muted)">S_{H_B} = {0} &rArr; 0 or 1 sol.</text>
+          <text x="656" y="69" text-anchor="middle" font-size="11" fill="var(--muted)">S_{H_B} &ne; {0} &rArr; 0 or &gt;1 sol.</text>
+          <text x="656" y="87" text-anchor="middle" font-size="10.5" fill="var(--accent)">(If |K| = &infin;, then &infin; many)</text>
+        </svg>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" id="modeToggleBtn" class="btn-accent">Mode: Quiz (ON)</button>
+        <button type="button" id="revealAllBtn">Reveal All</button>
+        <button type="button" id="resetAllBtn">Reset All</button>
+        <button type="button" id="toggleAllDecodersBtn">Expand All Decoders (N)</button>
+        <button type="button" id="openDrawerBtn">Reference &amp; Glossary (R)</button>
+        <button type="button" id="themeToggleBtn">Dark Mode</button>
+      </div>
+
+      <div class="filter-row">
+        <strong style="font-size:0.84rem; color:var(--muted);">Exam Priority:</strong>
+        <button type="button" class="filter-btn btn-active" data-filter="all">All (8)</button>
+        <button type="button" class="filter-btn" data-filter="core">Core Exam</button>
+        <button type="button" class="filter-btn" data-filter="proof">Proof-Heavy</button>
+        <button type="button" class="filter-btn" data-filter="supporting">Supporting</button>
+        <div class="mastery-summary" id="masterySummary">
+          <b class="pill pill-ok" id="sumMastered">Mastered: 0/8</b>
+          <b class="pill pill-warn" id="sumFuzzy">Fuzzy: 0</b>
+          <b class="pill pill-danger" id="sumRedrill">Re-drill: 0</b>
+        </div>
+      </div>
+
+      <div class="shortcut-hint">
+        Shortcuts: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> step active proof &middot; <kbd>H</kbd> reveal next step &middot; <kbd>N</kbd> toggle all notation decoders &middot; <kbd>R</kbd> Reference &amp; Glossary &middot; <kbd>Esc</kbd> close overlays
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 1: Definition 3.1 (Systems of Linear Equations)  -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-3-1" data-item-id="def-3-1" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 3.1</b>
+          <h2 class="card-title">System of Linear Equations, Homogeneous System &amp; Solution</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 3)</div>
+        <p style="margin:0 0 8px;">
+          <strong>i)</strong> A <strong>system of linear equations</strong> over <button type="button" class="cite-badge" data-ref="def-2-7">K</button> with <var class="math">m</var> equations and <var class="math">n</var> indeterminates <var class="math">x<sub>1</sub>, &hellip;, x<sub>n</sub></var> is of the form
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            (B) &nbsp;
+            <span class="sys-brace">
+              <span class="sys-brace-sym">{</span>
+              <span class="sys-rows">
+                <span>a<sub>11</sub>x<sub>1</sub> + &hellip; + a<sub>1n</sub>x<sub>n</sub> = b<sub>1</sub></span>
+                <span style="letter-spacing:0.25em;padding-left:28px;">&vellip; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &vellip;</span>
+                <span>a<sub>m1</sub>x<sub>1</sub> + &hellip; + a<sub>mn</sub>x<sub>n</sub> = b<sub>m</sub></span>
+              </span>
+            </span>
+          </div>
+        </div>
+        <p style="margin:6px 0 8px;">
+          where <var class="math">a<sub>ij</sub> &isin; K</var> and <var class="math">b<sub>i</sub> &isin; K</var> for <var class="math">1 &le; i &le; m</var>, <var class="math">1 &le; j &le; n</var>.
+        </p>
+        <p style="margin:0 0 8px;">
+          <strong>ii)</strong> The system of equations is called <strong>homogeneous</strong> if all <var class="math">b<sub>i</sub> = 0</var>.
+        </p>
+        <p style="margin:0;">
+          <strong>iii)</strong> The <var class="math">n</var>-tuple
+          <span class="cvec"><span class="cvec-l">(</span><span class="cvec-body"><span>&xi;<sub>1</sub></span><span>&vellip;</span><span>&xi;<sub>n</sub></span></span><span class="cvec-r">)</span></span>
+          of elements from <var class="math">K</var> is a <strong>solution</strong> of <var class="math">(B)</var> if all equations after inserting <var class="math">&xi;<sub>i</sub></var> in <var class="math">x<sub>i</sub></var> are satisfied.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: a<sub>ij</sub>, m &times; n indices, x<sub>j</sub> vs. &xi;<sub>j</sub>, (B) vs. (H)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">a<sub>ij</sub></var>: "a sub i j" (double subscript: row <var class="math">i</var>, column <var class="math">j</var>).<br>
+            <var class="math">x<sub>1</sub>, &hellip;, x<sub>n</sub></var>: "x one through x n" (formal unknowns).<br>
+            <var class="math">&xi;<sub>1</sub>, &hellip;, &xi;<sub>n</sub></var>: "xi one through xi n" (concrete solution entries in <var class="math">K</var>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">m, n</var> are <strong>counts</strong> (positive integers: <var class="math">m</var> equations, <var class="math">n</var> variables).<br>
+            <var class="math">a<sub>ij</sub>, b<sub>i</sub>, &xi;<sub>j</sub></var> are <strong>scalars in the field <var class="math">K</var></strong>.<br>
+            The column <var class="math">(&xi;<sub>1</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup></var> is an <strong><var class="math">n</var>-tuple</strong> in <var class="math">K<sup>n</sup></var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            We have <var class="math">m</var> linear equations stacked vertically and <var class="math">n</var> unknowns lined up horizontally. Coefficient <var class="math">a<sub>ij</sub></var> sits in <strong>equation <var class="math">i</var></strong> multiplying <strong>variable <var class="math">x<sub>j</sub></var></strong>. If every right-hand side <var class="math">b<sub>i</sub></var> is zero, the system is homogeneous. A tuple <var class="math">&xi;</var> is a solution when plugging <var class="math">x<sub>1</sub> = &xi;<sub>1</sub>, &hellip;, x<sub>n</sub> = &xi;<sub>n</sub></var> makes all <var class="math">m</var> equations true simultaneously.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. Row-first index convention (<var class="math">i</var> = equation, <var class="math">j</var> = variable):</strong> Never swap <var class="math">i</var> and <var class="math">j</var>! In <var class="math">a<sub>23</sub></var>, <var class="math">2</var> is the equation number (<var class="math">1 &le; i &le; m</var>) and <var class="math">3</var> is the variable number (<var class="math">1 &le; j &le; n</var>).<br>
+            <strong>2. Indeterminates <var class="math">x<sub>j</sub></var> vs. Solution values <var class="math">&xi;<sub>j</sub></var>:</strong> Zumbr&auml;gel strictly separates formal variable symbols (<var class="math">x<sub>j</sub></var>) from concrete elements of <var class="math">K</var> (<var class="math">&xi;<sub>j</sub></var>) that satisfy the equations.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Notice we work over <em>any field <var class="math">K</var></em> — not just <var class="math">&Ropf;</var>! Whether <var class="math">K = &Ropf;</var>, <var class="math">&Qopf;</var>, <var class="math">&Copf;</var>, or the binary field <var class="math">&Fopf;<sub>2</sub> = {0, 1}</var>, every definition and theorem in Chapter 3 holds identically because we only ever add, multiply, and invert nonzero coefficients.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (<var class="math">m = 2</var> equations, <var class="math">n = 3</var> unknowns over <var class="math">&Ropf;</var>)</h4>
+          System <var class="math">(B)</var>: <var class="math">2x<sub>1</sub> + x<sub>2</sub> &minus; x<sub>3</sub> = 5</var> and <var class="math">x<sub>1</sub> + 3x<sub>3</sub> = 4</var>.<br>
+          Here <var class="math">a<sub>11</sub>=2, a<sub>12</sub>=1, a<sub>13</sub>=&minus;1, b<sub>1</sub>=5</var> and <var class="math">a<sub>21</sub>=1, a<sub>22</sub>=0, a<sub>23</sub>=3, b<sub>2</sub>=4</var>.<br>
+          The tuple <var class="math">&xi; = (1, 4, 1)<sup>T</sup></var> is a <strong>solution</strong> because <var class="math">2(1)+4&minus;1 = 5</var> and <var class="math">1+3(1) = 4</var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Non-linear terms (like <var class="math">x<sub>1</sub><sup>2</sup></var> or <var class="math">x<sub>1</sub>x<sub>2</sub></var>):</strong> Every variable <var class="math">x<sub>j</sub></var> must appear to the first power only, multiplied by a constant <var class="math">a<sub>ij</sub> &isin; K</var>. Adding <var class="math">x<sub>1</sub>x<sub>2</sub></var> destroys linearity and breaks Theorems 3.3&ndash;3.5.<br>
+        <strong>2. Does a homogeneous system ALWAYS have at least one solution?</strong> <strong>YES!</strong> Setting <var class="math">&xi;<sub>1</sub> = &hellip; = &xi;<sub>n</sub> = 0</var> gives <var class="math">a<sub>i1</sub>&middot;0 + &hellip; + a<sub>in</sub>&middot;0 = 0</var> (by <button type="button" class="cite-badge" data-ref="prop-2-6">Prop. 2.6 b)</button>). This <var class="math">0 = (0, &hellip;, 0)<sup>T</sup></var> is called the <strong>trivial solution</strong>. Inhomogeneous systems <var class="math">(B)</var> can be inconsistent (<var class="math">S<sub>B</sub> = &empty;</var>), whereas homogeneous systems are <em>never</em> empty!
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Can a homogeneous system of linear equations ever have ZERO solutions (empty solution set)?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; if m &gt; n</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; the zero tuple (0, &hellip;, 0)<sup>T</sup> is always a solution</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! Because every right-hand side b_i = 0, plugging in ξ = (0, …, 0)^T yields 0 + … + 0 = 0 in every equation. So every homogeneous system has AT LEAST the trivial solution 0." data-bad="Careful! In a homogeneous system all b_i = 0, so ξ_1 = … = ξ_n = 0 ALWAYS satisfies every equation (a_{i1}·0 + … + a_{in}·0 = 0). Thus S_H is never empty!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 2: Definition 3.2 (K^n Addition & Scalar Mult.)  -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-3-2" data-item-id="def-3-2" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 3.2</b>
+          <h2 class="card-title">Coordinate Space <var class="math">K<sup>n</sup></var>: Addition and Scalar Multiplication</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 3)</div>
+        <p style="margin:0 0 8px;">
+          For
+          <var class="math">K<sup>n</sup> := {</var>
+          <span class="cvec"><span class="cvec-l">(</span><span class="cvec-body"><span>&xi;<sub>1</sub></span><span>&vellip;</span><span>&xi;<sub>n</sub></span></span><span class="cvec-r">)</span></span>
+          <var class="math">&mid; &xi;<sub>i</sub> &isin; K \text{ for } 1 &le; i &le; n }</var>
+          we declare an <strong>addition</strong> <var class="math">+ : K<sup>n</sup> &times; K<sup>n</sup> &rarr; K<sup>n</sup></var> and a <strong>scalar multiplication</strong> <var class="math">&middot; : K &times; K<sup>n</sup> &rarr; K<sup>n</sup></var> by
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            <span class="cvec"><span class="cvec-l">(</span><span class="cvec-body"><span>&xi;<sub>1</sub></span><span>&vellip;</span><span>&xi;<sub>n</sub></span></span><span class="cvec-r">)</span></span>
+            +
+            <span class="cvec"><span class="cvec-l">(</span><span class="cvec-body"><span>&eta;<sub>1</sub></span><span>&vellip;</span><span>&eta;<sub>n</sub></span></span><span class="cvec-r">)</span></span>
+            :=
+            <span class="cvec"><span class="cvec-l">(</span><span class="cvec-body"><span>&xi;<sub>1</sub> + &eta;<sub>1</sub></span><span>&vellip;</span><span>&xi;<sub>n</sub> + &eta;<sub>n</sub></span></span><span class="cvec-r">)</span></span>
+            &nbsp;&nbsp;and&nbsp;&nbsp;
+            &lambda;
+            <span class="cvec"><span class="cvec-l">(</span><span class="cvec-body"><span>&xi;<sub>1</sub></span><span>&vellip;</span><span>&xi;<sub>n</sub></span></span><span class="cvec-r">)</span></span>
+            :=
+            <span class="cvec"><span class="cvec-l">(</span><span class="cvec-body"><span>&lambda;&xi;<sub>1</sub></span><span>&vellip;</span><span>&lambda;&xi;<sub>n</sub></span></span><span class="cvec-r">)</span></span>
+          </div>
+        </div>
+        <p style="margin:4px 0 0;">
+          where <var class="math">&xi;<sub>i</sub>, &eta;<sub>i</sub> &isin; K</var> and <var class="math">&lambda; &isin; K</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: K<sup>n</sup>, &xi;, &eta;, &lambda;, Internal (+) vs. External (&middot;) Operations</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">K<sup>n</sup></var>: "K to the n" (set of all column <var class="math">n</var>-tuples over <var class="math">K</var>).<br>
+            <var class="math">&xi;, &eta;</var>: "xi" and "eta" (two column tuples in <var class="math">K<sup>n</sup></var>).<br>
+            <var class="math">&lambda;</var>: "lambda" (a scalar in <var class="math">K</var>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">+ : K<sup>n</sup> &times; K<sup>n</sup> &rarr; K<sup>n</sup></var> is an <strong>internal binary operation</strong> (combines two tuples into a tuple).<br>
+            <var class="math">&middot; : K &times; K<sup>n</sup> &rarr; K<sup>n</sup></var> is an <strong>external operation</strong> (combines a <em>scalar</em> from <var class="math">K</var> with a <em>tuple</em> from <var class="math">K<sup>n</sup></var> to produce a tuple in <var class="math">K<sup>n</sup></var>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            To add two column vectors of length <var class="math">n</var>, add them entry-by-entry using <var class="math">K</var>'s addition. To multiply a column vector by a scalar <var class="math">&lambda; &isin; K</var>, multiply every single entry by <var class="math">&lambda;</var> using <var class="math">K</var>'s multiplication.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Overloaded symbols <var class="math">+</var> and <var class="math">0</var>:</strong> In <var class="math">&xi; + &eta;</var>, the <var class="math">+</var> is <em>tuple addition</em> in <var class="math">K<sup>n</sup></var>; in <var class="math">&xi;<sub>1</sub> + &eta;<sub>1</sub></var>, the <var class="math">+</var> is <em>field addition</em> in <var class="math">K</var>! Similarly, <var class="math">0 &isin; K<sup>n</sup></var> denotes the zero tuple <var class="math">(0, &hellip;, 0)<sup>T</sup></var>, whereas <var class="math">0 &isin; K</var> is the scalar zero.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Definition 3.2 is the exact prototype of a <strong>vector space</strong> (Chapter 5, Def. 5.1!). By giving solution tuples <var class="math">&xi; &isin; K<sup>n</sup></var> entrywise addition and scaling, we can suddenly express the entire solution set of a linear system algebraically!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example in <var class="math">&Fopf;<sub>3</sub><sup>3</sup></var> (<var class="math">K = &Zopf;/3&Zopf;</var>)</h4>
+          Let <var class="math">&xi; = (1, 2, 0)<sup>T</sup></var>, <var class="math">&eta; = (2, 2, 1)<sup>T</sup></var>, and <var class="math">&lambda; = 2</var>.<br>
+          <var class="math">&xi; + &eta; = (1+2, 2+2, 0+1)<sup>T</sup> = (0, 1, 1)<sup>T</sup></var> (mod 3).<br>
+          <var class="math">2&xi; = (2&middot;1, 2&middot;2, 2&middot;0)<sup>T</sup> = (2, 1, 0)<sup>T</sup></var> (mod 3).
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Adding tuples of different lengths:</strong> Addition is only defined on <var class="math">K<sup>n</sup> &times; K<sup>n</sup></var> for the <em>same</em> <var class="math">n</var>. Attempting to add a vector in <var class="math">K<sup>2</sup></var> to a vector in <var class="math">K<sup>3</sup></var> is undefined.
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: In Definition 3.2, is scalar multiplication &middot; : K &times; K<sup>n</sup> &rarr; K<sup>n</sup> an "operation on K<sup>n</sup>" in the strict sense of Definition 2.2 (* : M &times; M &rarr; M)?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="no">Yes &mdash; both inputs come from K<sup>n</sup></button>
+          <button type="button" class="sanity-choice" data-choice="yes">No &mdash; its domain is K &times; K<sup>n</sup> (external scaling), not K<sup>n</sup> &times; K<sup>n</sup></button>
+        </div>
+        <div class="sanity-feedback" data-ok="Sharp distinction! Addition + : K^n × K^n → K^n IS an internal operation on K^n (Def. 2.2), whereas scalar multiplication K × K^n → K^n takes one scalar from K and one vector from K^n (an external action)." data-bad="Look closely at the domain in Def. 3.2: scalar multiplication maps K × K^n → K^n (scalar × vector → vector), whereas Def. 2.2 requires M × M → M."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 3: Theorem 3.3 (Homogeneous Solution Linearity)  -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-3-3" data-item-id="thm-3-3" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 3.3</b>
+          <h2 class="card-title">Superposition Principle for Homogeneous Systems</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 3)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">&xi;, &eta; &isin; <button type="button" class="cite-badge" data-ref="def-3-2">K<sup>n</sup></button></var> be <button type="button" class="cite-badge" data-ref="def-3-1">solutions</button> of a <button type="button" class="cite-badge" data-ref="def-3-1">homogeneous system of equations</button> <var class="math">(H)</var>. Then:
+        </p>
+        <p style="margin:0 0 4px;">
+          <strong>a)</strong> The sum <var class="math">&xi; + &eta;</var> is also a solution of <var class="math">(H)</var>.
+        </p>
+        <p style="margin:0;">
+          <strong>b)</strong> For all <var class="math">&lambda; &isin; K</var> the scalar multiple <var class="math">&lambda;&xi;</var> is also a solution of <var class="math">(H)</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: &xi;, &eta; &isin; S<sub>H</sub> &rArr; &xi; + &eta; &isin; S<sub>H</sub> and &lambda;&xi; &isin; S<sub>H</sub></strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "Let xi and eta in K to the n be solutions of a homogeneous system H. Then xi plus eta is also a solution of H, and for every lambda in K, lambda times xi is also a solution of H."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">&xi;, &eta;</var> are <strong>solution <var class="math">n</var>-tuples in <var class="math">K<sup>n</sup></var></strong>; <var class="math">&lambda;</var> is any <strong>scalar in <var class="math">K</var></strong>; <var class="math">(H)</var> is a linear system with all right-hand sides <var class="math">b<sub>i</sub> = 0</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            If two vectors solve a homogeneous system, their sum automatically solves it too, and scaling any solution by any number <var class="math">&lambda;</var> produces another valid solution.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Fails completely for inhomogeneous systems (<var class="math">b &ne; 0</var>)!</strong> If <var class="math">&xi;</var> and <var class="math">&eta;</var> solve <var class="math">(B)</var> with right-hand side <var class="math">b</var>, then <var class="math">&xi; + &eta;</var> gives right-hand side <var class="math">b + b = 2b</var>, and <var class="math">&lambda;&xi;</var> gives <var class="math">&lambda;b</var> — NEITHER equals <var class="math">b</var> in general! (Forward bridge: Thm. 3.3 + <var class="math">0 &isin; S<sub>H</sub></var> is literally why <var class="math">S<sub>H</sub></var> is a subspace in Ch. 5 Thm. 5.5!)
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Homogeneous equations have <var class="math">0</var> on the right-hand side, and <var class="math">0 + 0 = 0</var> and <var class="math">&lambda; &middot; 0 = 0</var>! That's why zero right-hand sides are magic: linear combinations of solutions preserve the <var class="math">0</var> on the right.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          Consider <var class="math">(H): x<sub>1</sub> + 2x<sub>2</sub> &minus; x<sub>3</sub> = 0</var> over <var class="math">&Ropf;</var>.<br>
+          Both <var class="math">&xi; = (1, 0, 1)<sup>T</sup></var> and <var class="math">&eta; = (&minus;2, 1, 0)<sup>T</sup></var> solve <var class="math">(H)</var>.<br>
+          Then <var class="math">&xi; + &eta; = (&minus;1, 1, 1)<sup>T</sup></var> gives <var class="math">&minus;1 + 2(1) &minus; 1 = 0</var>, and <var class="math">5&xi; = (5, 0, 5)<sup>T</sup></var> gives <var class="math">5 + 0 &minus; 5 = 0</var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Drop "homogeneous" (take <var class="math">x<sub>1</sub> + x<sub>2</sub> = 3</var>):</strong> Both <var class="math">&xi; = (3, 0)<sup>T</sup></var> and <var class="math">&eta; = (0, 3)<sup>T</sup></var> are solutions, yet <var class="math">&xi; + &eta; = (3, 3)<sup>T</sup></var> gives <var class="math">3 + 3 = 6 &ne; 3</var>, and <var class="math">2&xi; = (6, 0)<sup>T</sup></var> gives <var class="math">6 &ne; 3</var>.
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-3-3">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Direct Verification in Every Equation <var class="math">i</var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we prove a tuple belongs to the solution set of <var class="math">(H)</var>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Fix an arbitrary equation index <var class="math">i &isin; {1, &hellip;, m}</var>, plug the entries of <var class="math">&xi; + &eta;</var> (respectively <var class="math">&lambda;&xi;</var>) into the left-hand side <var class="math">a<sub>i1</sub>x<sub>1</sub> + &hellip; + a<sub>in</sub>x<sub>n</sub></var>, and apply the <button type="button" class="cite-badge" data-ref="def-2-5">ring/field axioms</button> (R7, R1, R4, R5, R8) to reduce it to <var class="math">0 + 0 = 0</var> (respectively <var class="math">&lambda; &middot; 0 = 0</var>).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Unpack Hypotheses): Write down what it means that <var class="math">&xi;</var> and <var class="math">&eta;</var> solve <var class="math">(H)</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Apply <button type="button" class="cite-badge" data-ref="def-3-1">Def. 3.1 ii) &amp; iii)</button> for each equation <var class="math">1 &le; i &le; m</var>.</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">(H)</var> have <var class="math">m</var> equations with coefficients <var class="math">a<sub>ij</sub> &isin; K</var> and all <var class="math">b<sub>i</sub> = 0</var>. Since <var class="math">&xi; = (&xi;<sub>1</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup></var> and <var class="math">&eta; = (&eta;<sub>1</sub>, &hellip;, &eta;<sub>n</sub>)<sup>T</sup></var> solve <var class="math">(H)</var>, for every <var class="math">1 &le; i &le; m</var>:
+            <div class="math-scroll"><div class="math-display">a<sub>i1</sub>&xi;<sub>1</sub> + &hellip; + a<sub>in</sub>&xi;<sub>n</sub> = 0 &nbsp;&nbsp;and&nbsp;&nbsp; a<sub>i1</sub>&eta;<sub>1</sub> + &hellip; + a<sub>in</sub>&eta;<sub>n</sub> = 0.</div></div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Part a &mdash; Verify <var class="math">&xi; + &eta;</var>): Plug the <var class="math">j</var>-th entry <var class="math">&xi;<sub>j</sub> + &eta;<sub>j</sub></var> into equation <var class="math">i</var> and simplify forward to <var class="math">0</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Expand <var class="math">a<sub>ij</sub>(&xi;<sub>j</sub> + &eta;<sub>j</sub>) = a<sub>ij</sub>&xi;<sub>j</sub> + a<sub>ij</sub>&eta;<sub>j</sub></var> via (R7), group the <var class="math">&xi;</var>-terms and <var class="math">&eta;</var>-terms via (R1) and (R4), and substitute Step 1.</div>
+          <div class="step-body quiz-hidden">
+            By <button type="button" class="cite-badge" data-ref="def-3-2">Def. 3.2</button>, the <var class="math">j</var>-th component of <var class="math">&xi; + &eta;</var> is <var class="math">&xi;<sub>j</sub> + &eta;<sub>j</sub></var>. Inserting into the <var class="math">i</var>-th equation (<var class="math">1 &le; i &le; m</var>):
+            <div class="math-scroll">
+              <div class="math-display">
+                a<sub>i1</sub>(&xi;<sub>1</sub> + &eta;<sub>1</sub>) + &hellip; + a<sub>in</sub>(&xi;<sub>n</sub> + &eta;<sub>n</sub>)
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R7, R1, R4</sup>=&nbsp;
+                (a<sub>i1</sub>&xi;<sub>1</sub> + &hellip; + a<sub>in</sub>&xi;<sub>n</sub>) + (a<sub>i1</sub>&eta;<sub>1</sub> + &hellip; + a<sub>in</sub>&eta;<sub>n</sub>)
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">Step 1</sup>=&nbsp;
+                0 + 0 = 0.
+              </div>
+            </div>
+            Since this holds for all <var class="math">1 &le; i &le; m</var>, <var class="math">&xi; + &eta;</var> is a solution of <var class="math">(H)</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Part b &mdash; Verify <var class="math">&lambda;&xi;</var>): Plug the <var class="math">j</var>-th entry <var class="math">&lambda;&xi;<sub>j</sub></var> into equation <var class="math">i</var> and simplify forward to <var class="math">0</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Use associativity (R5) and commutativity (R8) in <var class="math">K</var> to rewrite <var class="math">a<sub>ij</sub>(&lambda;&xi;<sub>j</sub>) = &lambda;(a<sub>ij</sub>&xi;<sub>j</sub>)</var>, factor out <var class="math">&lambda;</var> via (R7), and apply <button type="button" class="cite-badge" data-ref="prop-2-6">Prop. 2.6 b)</button>.</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">&lambda; &isin; K</var>. By <button type="button" class="cite-badge" data-ref="def-3-2">Def. 3.2</button>, the <var class="math">j</var>-th entry of <var class="math">&lambda;&xi;</var> is <var class="math">&lambda;&xi;<sub>j</sub></var>. For each <var class="math">1 &le; i &le; m</var>:
+            <div class="math-scroll">
+              <div class="math-display">
+                a<sub>i1</sub>(&lambda;&xi;<sub>1</sub>) + &hellip; + a<sub>in</sub>(&lambda;&xi;<sub>n</sub>)
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R5, R8</sup>=&nbsp;
+                &lambda;(a<sub>i1</sub>&xi;<sub>1</sub>) + &hellip; + &lambda;(a<sub>in</sub>&xi;<sub>n</sub>)
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R7</sup>=&nbsp;
+                &lambda;(a<sub>i1</sub>&xi;<sub>1</sub> + &hellip; + a<sub>in</sub>&xi;<sub>n</sub>)
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">Step 1</sup>=&nbsp;
+                &lambda; &middot; 0 = 0.
+              </div>
+            </div>
+            Hence <var class="math">&lambda;&xi;</var> is also a solution of <var class="math">(H)</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If &xi; and &eta; solve a homogeneous system (H), does &xi; &minus; &eta; also solve (H)?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; write &xi; &minus; &eta; = &xi; + (&minus;1)&eta;</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; Theorem 3.3 only mentions + and &lambda;&middot;</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! By Part b) with λ = −1 ∈ K, (−1)η = −η is a solution; then by Part a), ξ + (−η) = ξ − η is also a solution!" data-bad="Actually yes! Combine Parts b) and a): take λ = −1 ∈ K in Part b) to get (−1)η = −η ∈ S_H, then add ξ + (−η) via Part a)!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 4: Theorem 3.4 (Particular + Homogeneous Sol.)   -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-3-4" data-item-id="thm-3-4" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 3.4</b>
+          <h2 class="card-title">Particular Solution Plus Homogeneous Solution Solves <var class="math">(B)</var></h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 3)</div>
+        <p style="margin:0;">
+          Let <var class="math">(B)</var> be a <button type="button" class="cite-badge" data-ref="def-3-1">system of linear equations</button> and <var class="math">(H<sub>B</sub>)</var> the corresponding <button type="button" class="cite-badge" data-ref="def-3-1">homogeneous system</button>. If <var class="math">&beta;</var> is a solution of <var class="math">(B)</var> and <var class="math">&xi;</var> a solution of <var class="math">(H<sub>B</sub>)</var>, then <var class="math">&beta; + &xi;</var> is a solution of <var class="math">(B)</var>.
+        </p>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context]</b>
+        <strong>1. OCR Restoration (p. 3):</strong> In <code>contents.pdf</code> p. 3, the Greek letters <var class="math">&beta;</var> and <var class="math">&xi;</var> were dropped in the sentence <code>If [ ] is a solution of (B) and [ ] a solution of (H_B) then &beta; + &xi; is a solution of (B)</code>. Restored verbatim from the conclusion <var class="math">&beta; + &xi;</var>.<br>
+        <strong>2. What is <var class="math">(H<sub>B</sub>)</var>?</strong> Keep the exact same coefficients <var class="math">a<sub>ij</sub></var> as <var class="math">(B)</var>, and replace every right-hand side <var class="math">b<sub>i</sub></var> by <var class="math">0</var>.
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: (B), (H<sub>B</sub>), &beta; &isin; S<sub>B</sub>, &xi; &isin; S<sub>H<sub>B</sub></sub> &rArr; &beta; + &xi; &isin; S<sub>B</sub></strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">(H<sub>B</sub>)</var>: "H sub B" (the homogeneous system associated with B).<br>
+            <var class="math">&beta;</var>: "beta" (a particular solution of the inhomogeneous system B).<br>
+            <var class="math">&beta; + &xi;</var>: "beta plus xi".
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">&beta;, &xi; &isin; K<sup>n</sup></var> are <strong>column <var class="math">n</var>-tuples</strong>; <var class="math">(B)</var> and <var class="math">(H<sub>B</sub>)</var> are <var class="math">m &times; n</var> linear systems sharing the exact same left-hand-side coefficients <var class="math">a<sub>ij</sub></var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Once you find <em>one</em> solution <var class="math">&beta;</var> that hits the target values <var class="math">b<sub>1</sub>, &hellip;, b<sub>m</sub></var>, you can add <em>any</em> solution <var class="math">&xi;</var> of the zero-RHS version <var class="math">(H<sub>B</sub>)</var> without disturbing the target values — because <var class="math">b<sub>i</sub> + 0 = b<sub>i</sub></var>!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong><var class="math">&beta; + &xi;</var> vs. <var class="math">&beta;<sub>1</sub> + &beta;<sub>2</sub></var>:</strong> You add ONE solution of <var class="math">(B)</var> to ONE solution of <var class="math">(H<sub>B</sub>)</var> — NOT two solutions of <var class="math">(B)</var>! Adding two solutions of <var class="math">(B)</var> gives right-hand side <var class="math">2b<sub>i</sub></var>, which misses <var class="math">(B)</var>.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of <var class="math">&beta;</var> as hitting the target <var class="math">b</var>, and <var class="math">&xi;</var> as a "stealth perturbation" that contributes <var class="math">0</var> to every equation. Adding stealth perturbations to a valid solution keeps it valid!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          Let <var class="math">(B): x<sub>1</sub> + x<sub>2</sub> = 5</var>, so <var class="math">(H<sub>B</sub>): x<sub>1</sub> + x<sub>2</sub> = 0</var>.<br>
+          Take <var class="math">&beta; = (5, 0)<sup>T</sup></var> (solves <var class="math">(B)</var>) and <var class="math">&xi; = (&minus;2, 2)<sup>T</sup></var> (solves <var class="math">(H<sub>B</sub>)</var>).<br>
+          Then <var class="math">&beta; + &xi; = (3, 2)<sup>T</sup></var> gives <var class="math">3 + 2 = 5</var> — it solves <var class="math">(B)</var>!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Mismatching coefficients between <var class="math">(B)</var> and <var class="math">(H)</var>:</strong> <var class="math">(H<sub>B</sub>)</var> MUST have the <em>exact same left-hand-side coefficients</em> <var class="math">a<sub>ij</sub></var> as <var class="math">(B)</var>. Adding a solution of an unrelated homogeneous system changes the LHS values away from <var class="math">b<sub>i</sub></var>.
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-3-4">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Direct Substitution</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we show <var class="math">&beta; + &xi;</var> satisfies every equation of <var class="math">(B)</var>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Plug <var class="math">&beta; + &xi;</var> into the <var class="math">i</var>-th equation of <var class="math">(B)</var>, split the sum into the <var class="math">&beta;</var>-sum (<var class="math">= b<sub>i</sub></var>) plus the <var class="math">&xi;</var>-sum (<var class="math">= 0</var>), and simplify <var class="math">b<sub>i</sub> + 0 = b<sub>i</sub></var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1: Write the equation conditions satisfied by <var class="math">&beta;</var> (for <var class="math">(B)</var>) and <var class="math">&xi;</var> (for <var class="math">(H<sub>B</sub>)</var>).</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Apply <button type="button" class="cite-badge" data-ref="def-3-1">Def. 3.1</button> to <var class="math">&beta; = (&beta;<sub>1</sub>, &hellip;, &beta;<sub>n</sub>)<sup>T</sup></var> and <var class="math">&xi; = (&xi;<sub>1</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup></var> for each <var class="math">1 &le; i &le; m</var>.</div>
+          <div class="step-body quiz-hidden">
+            For every <var class="math">1 &le; i &le; m</var>, since <var class="math">&beta;</var> solves <var class="math">(B)</var> and <var class="math">&xi;</var> solves <var class="math">(H<sub>B</sub>)</var>:
+            <div class="math-scroll"><div class="math-display">a<sub>i1</sub>&beta;<sub>1</sub> + &hellip; + a<sub>in</sub>&beta;<sub>n</sub> = b<sub>i</sub> &nbsp;&nbsp;and&nbsp;&nbsp; a<sub>i1</sub>&xi;<sub>1</sub> + &hellip; + a<sub>in</sub>&xi;<sub>n</sub> = 0.</div></div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2: Insert <var class="math">&beta; + &xi;</var> into the <var class="math">i</var>-th equation of <var class="math">(B)</var> and reduce forward to <var class="math">b<sub>i</sub></var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Use <button type="button" class="cite-badge" data-ref="def-3-2">Def. 3.2</button>, distributivity (R7), associativity/commutativity (R1, R4), Step 1, and (R2) (<var class="math">b<sub>i</sub> + 0 = b<sub>i</sub></var>).</div>
+          <div class="step-body quiz-hidden">
+            The <var class="math">j</var>-th entry of <var class="math">&beta; + &xi;</var> is <var class="math">&beta;<sub>j</sub> + &xi;<sub>j</sub></var>. Evaluating the <var class="math">i</var>-th LHS (<var class="math">1 &le; i &le; m</var>):
+            <div class="math-scroll">
+              <div class="math-display">
+                a<sub>i1</sub>(&beta;<sub>1</sub> + &xi;<sub>1</sub>) + &hellip; + a<sub>in</sub>(&beta;<sub>n</sub> + &xi;<sub>n</sub>)
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R7, R1, R4</sup>=&nbsp;
+                (a<sub>i1</sub>&beta;<sub>1</sub> + &hellip; + a<sub>in</sub>&beta;<sub>n</sub>) + (a<sub>i1</sub>&xi;<sub>1</sub> + &hellip; + a<sub>in</sub>&xi;<sub>n</sub>)
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">Step 1</sup>=&nbsp;
+                b<sub>i</sub> + 0
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R2</sup>=&nbsp;
+                b<sub>i</sub>.
+              </div>
+            </div>
+            Therefore <var class="math">&beta; + &xi;</var> satisfies all <var class="math">m</var> equations of <var class="math">(B)</var>, so <var class="math">&beta; + &xi;</var> is a solution of <var class="math">(B)</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Does Theorem 3.4 guarantee that EVERY system (B) has a solution &beta;?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="no">Yes &mdash; we can always set &beta; = 0</button>
+          <button type="button" class="sanity-choice" data-choice="yes">No &mdash; Theorem 3.4 starts with "IF &beta; is a solution of (B)..."</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Right! Theorem 3.4 is conditional: IF (B) has at least one particular solution β, then β + ξ is also a solution for every ξ ∈ S_{H_B}. If (B) is inconsistent, no such β exists." data-bad="Watch the 'If'! Setting β = 0 only works when all b_i = 0. Theorem 3.4 assumes a particular solution β has already been found."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 5: Theorem 3.5 (Complete Affine Structure S_B)   -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-3-5" data-item-id="thm-3-5" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 3.5</b>
+          <h2 class="card-title">Complete Description of the Solution Set: <var class="math">S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub></var></h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 3)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">(B)</var> and <var class="math">(H<sub>B</sub>)</var> be as above and let <var class="math">&beta;</var> be a fixed <button type="button" class="cite-badge" data-ref="def-3-1">solution</button> of <var class="math">(B)</var>. Then the solutions <var class="math">&eta;</var> of <var class="math">(B)</var> are precisely of the form <var class="math">&eta; = &beta; + &xi;</var> where <var class="math">&xi;</var> is a solution of <var class="math">(H<sub>B</sub>)</var>. So for the solution sets <var class="math">S<sub>B</sub></var> and <var class="math">S<sub>H<sub>B</sub></sub></var> there holds:
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub> := { &beta; + &xi; &mid; &xi; &isin; S<sub>H<sub>B</sub></sub> }.
+          </div>
+        </div>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context]</b>
+        <strong>OCR Restoration (p. 3):</strong> In <code>contents.pdf</code> p. 3, the symbols <var class="math">&beta;</var> and <var class="math">&xi;</var> were omitted in the prose sentence <code>let [ ] be a fixed solution of (B). Then the solutions &eta; of (B) are precisely of the form &eta; = &beta; + &xi; where [ ] is a solution of (H_B)</code>. Restored verbatim to match the formula <var class="math">S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub> := { &beta; + &xi; &mid; &xi; &isin; S<sub>H<sub>B</sub></sub> }</var>.
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub> := { &beta; + &xi; &mid; &xi; &isin; S<sub>H<sub>B</sub></sub> }</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "S sub B equals beta plus S sub H sub B, defined to be the set of all beta plus xi such that xi belongs to S sub H sub B."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">S<sub>B</sub> &sube; K<sup>n</sup></var> and <var class="math">S<sub>H<sub>B</sub></sub> &sube; K<sup>n</sup></var> are <strong>subsets of <var class="math">K<sup>n</sup></var></strong> (sets of <var class="math">n</var>-tuples).<br>
+            <var class="math">&beta; + S<sub>H<sub>B</sub></sub></var> is a <strong>coset / affine subspace</strong> (a set obtained by adding the single fixed vector <var class="math">&beta;</var> to every vector in <var class="math">S<sub>H<sub>B</sub></sub></var>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Theorem 3.4 showed <var class="math">&beta; + &xi;</var> is <em>always</em> a solution. Theorem 3.5 adds the converse: there are <strong>NO OTHER</strong> solutions! Every solution <var class="math">&eta;</var> of <var class="math">(B)</var> can be decomposed as your chosen anchor solution <var class="math">&beta;</var> plus some homogeneous solution <var class="math">&xi;</var> (namely <var class="math">&xi; := &eta; &minus; &beta;</var>).
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Does <var class="math">S<sub>B</sub></var> depend on WHICH particular solution <var class="math">&beta;</var> you pick?</strong> <strong>NO!</strong> If you pick a different particular solution <var class="math">&beta;' &isin; S<sub>B</sub></var>, the set <var class="math">&beta;' + S<sub>H<sub>B</sub></sub></var> is the <em>exact same set</em> <var class="math">S<sub>B</sub></var> (only the parameterization shifts!).
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          When you solve a linear system in parametric form — say <var class="math">x = (2, 1, 0)<sup>T</sup> + t(&minus;1, 3, 1)<sup>T</sup></var> — the constant vector <var class="math">(2, 1, 0)<sup>T</sup></var> is <var class="math">&beta;</var>, and the span <var class="math">{t(&minus;1, 3, 1)<sup>T</sup>}</var> is <var class="math">S<sub>H<sub>B</sub></sub></var>! Theorem 3.5 is the exact theorem that justifies writing general solutions in "particular + homogeneous" form across all of Linear Algebra and Differential Equations.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          Solve <var class="math">(B): x<sub>1</sub> &minus; 2x<sub>2</sub> = 4</var> over <var class="math">&Ropf;</var>.<br>
+          Fix <var class="math">&beta; = (4, 0)<sup>T</sup> &isin; S<sub>B</sub></var>. The homogeneous system <var class="math">x<sub>1</sub> &minus; 2x<sub>2</sub> = 0</var> has <var class="math">S<sub>H<sub>B</sub></sub> = { (2t, t)<sup>T</sup> &mid; t &isin; &Ropf; }</var>.<br>
+          By Thm. 3.5, <var class="math">S<sub>B</sub> = (4, 0)<sup>T</sup> + S<sub>H<sub>B</sub></sub> = { (4 + 2t, t)<sup>T</sup> &mid; t &isin; &Ropf; }</var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Choosing <var class="math">&beta; &notin; S<sub>B</sub></var>:</strong> If <var class="math">&beta;</var> is NOT itself a solution of <var class="math">(B)</var> (say <var class="math">&beta; = (0, 0)<sup>T</sup></var> when <var class="math">b &ne; 0</var>), then <var class="math">&beta; + S<sub>H<sub>B</sub></sub></var> is completely disjoint from <var class="math">S<sub>B</sub></var>! Every element in <var class="math">&beta; + S<sub>H<sub>B</sub></sub></var> will evaluate to <var class="math">A&beta; &ne; b</var>.
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-3-5">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Two-Inclusion Set Equality (<var class="math">&supe;</var> and <var class="math">&sube;</var>)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do you prove two sets <var class="math">S<sub>B</sub></var> and <var class="math">&beta; + S<sub>H<sub>B</sub></sub></var> are equal?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Prove both inclusions: (1) <var class="math">&beta; + S<sub>H<sub>B</sub></sub> &sube; S<sub>B</sub></var> (immediate from <button type="button" class="cite-badge" data-ref="thm-3-4">Theorem 3.4</button>), and (2) <var class="math">S<sub>B</sub> &sube; &beta; + S<sub>H<sub>B</sub></sub></var>: take any <var class="math">&eta; &isin; S<sub>B</sub></var>, define <var class="math">&xi; := &eta; &minus; &beta;</var>, show <var class="math">&xi; &isin; S<sub>H<sub>B</sub></sub></var>, and note <var class="math">&eta; = &beta; + &xi;</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Inclusion 1: <var class="math">&beta; + S<sub>H<sub>B</sub></sub> &sube; S<sub>B</sub></var>): Show every element of <var class="math">&beta; + S<sub>H<sub>B</sub></sub></var> solves <var class="math">(B)</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Take any <var class="math">&xi; &isin; S<sub>H<sub>B</sub></sub></var>; since <var class="math">&beta; &isin; S<sub>B</sub></var> by hypothesis, invoke <button type="button" class="cite-badge" data-ref="thm-3-4">Theorem 3.4</button> directly.</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">&xi; &isin; S<sub>H<sub>B</sub></sub></var>. Because <var class="math">&beta;</var> is a solution of <var class="math">(B)</var> and <var class="math">&xi;</var> is a solution of <var class="math">(H<sub>B</sub>)</var>, <button type="button" class="cite-badge" data-ref="thm-3-4">Theorem 3.4</button> immediately implies <var class="math">&beta; + &xi; &isin; S<sub>B</sub></var>. Hence <var class="math">&beta; + S<sub>H<sub>B</sub></sub> &sube; S<sub>B</sub></var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Inclusion 2: <var class="math">S<sub>B</sub> &sube; &beta; + S<sub>H<sub>B</sub></sub></var>): Take any <var class="math">&eta; &isin; S<sub>B</sub></var>, define <var class="math">&xi; := &eta; + (&minus;1)&beta;</var>, and verify <var class="math">&xi; &isin; S<sub>H<sub>B</sub></sub></var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Plug <var class="math">&xi;<sub>j</sub> = &eta;<sub>j</sub> &minus; &beta;<sub>j</sub></var> into the <var class="math">i</var>-th LHS of <var class="math">(H<sub>B</sub>)</var>: you get <var class="math">(&sum; a<sub>ij</sub>&eta;<sub>j</sub>) &minus; (&sum; a<sub>ij</sub>&beta;<sub>j</sub>) = b<sub>i</sub> &minus; b<sub>i</sub> = 0</var>!</div>
+          <div class="step-body quiz-hidden">
+            Conversely, let <var class="math">&eta; &isin; S<sub>B</sub></var> be any solution of <var class="math">(B)</var>. Define <var class="math">&xi; := &eta; + (&minus;1)&beta; &isin; K<sup>n</sup></var>, so <var class="math">&xi;<sub>j</sub> = &eta;<sub>j</sub> &minus; &beta;<sub>j</sub></var> for <var class="math">1 &le; j &le; n</var>. For every equation index <var class="math">1 &le; i &le; m</var>:
+            <div class="math-scroll">
+              <div class="math-display">
+                a<sub>i1</sub>&xi;<sub>1</sub> + &hellip; + a<sub>in</sub>&xi;<sub>n</sub>
+                &nbsp;=&nbsp;
+                (a<sub>i1</sub>&eta;<sub>1</sub> + &hellip; + a<sub>in</sub>&eta;<sub>n</sub>) &minus; (a<sub>i1</sub>&beta;<sub>1</sub> + &hellip; + a<sub>in</sub>&beta;<sub>n</sub>)
+                &nbsp;=&nbsp;
+                b<sub>i</sub> &minus; b<sub>i</sub> = 0.
+              </div>
+            </div>
+            Thus <var class="math">&xi; &isin; S<sub>H<sub>B</sub></sub></var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Reconstruct <var class="math">&eta; = &beta; + &xi;</var> &amp; Conclude): Show <var class="math">&eta; = &beta; + &xi;</var> to finish <var class="math">S<sub>B</sub> &sube; &beta; + S<sub>H<sub>B</sub></sub></var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Compute <var class="math">&beta; + &xi; = &beta; + (&eta; &minus; &beta;)</var> entrywise using (R4), (R1), (R3), and (R2).</div>
+          <div class="step-body quiz-hidden">
+            Moreover, in each coordinate <var class="math">j</var>, <var class="math">&beta;<sub>j</sub> + &xi;<sub>j</sub> = &beta;<sub>j</sub> + (&eta;<sub>j</sub> &minus; &beta;<sub>j</sub>) = &eta;<sub>j</sub></var>, so <var class="math">&eta; = &beta; + &xi; &isin; &beta; + S<sub>H<sub>B</sub></sub></var>. This proves <var class="math">S<sub>B</sub> &sube; &beta; + S<sub>H<sub>B</sub></sub></var>, and together with Step 1 we conclude <var class="math">S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub></var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If &eta;<sub>1</sub> and &eta;<sub>2</sub> are BOTH solutions of the inhomogeneous system (B), which system does their difference &eta;<sub>1</sub> &minus; &eta;<sub>2</sub> solve?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">The homogeneous system (H<sub>B</sub>)</button>
+          <button type="button" class="sanity-choice" data-choice="no">The original system (B)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! That is literally Step 2 of Theorem 3.5: subtracting two solutions of (B) cancels the right-hand sides (b_i − b_i = 0), yielding a solution of (H_B)!" data-bad="Look at Step 2: plugging η₁ − η₂ into the LHS gives b_i − b_i = 0, so η₁ − η₂ solves the HOMOGENEOUS system (H_B)!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 6: Corollary 3.6 (Solution Count Trichotomy)     -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-cor-3-6" data-item-id="cor-3-6" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Corollary 3.6</b>
+          <h2 class="card-title">Uniqueness vs. Multiplicity of Solutions (0, 1, or &gt;1 Solutions)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 3)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">(B)</var> be a <button type="button" class="cite-badge" data-ref="def-3-1">system of linear equations</button> over <var class="math">K</var> and let <var class="math">(H<sub>B</sub>)</var> be the corresponding <button type="button" class="cite-badge" data-ref="def-3-1">homogeneous system</button>.
+        </p>
+        <p style="margin:0 0 5px;">
+          <strong>a)</strong> In case <var class="math">(H<sub>B</sub>)</var> has only the trivial solution <var class="math">0</var>, then <var class="math">(B)</var> has <strong>at most one</strong> solution.
+        </p>
+        <p style="margin:0;">
+          <strong>b)</strong> If <var class="math">(H<sub>B</sub>)</var> has a non-trivial solution, then <var class="math">(B)</var> has <strong>no or more than one</strong> solutions (if <var class="math">K</var> is infinite even infinitely many).
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: S<sub>H<sub>B</sub></sub> = {0} vs. &exist;&xi; &ne; 0 in S<sub>H<sub>B</sub></sub>, |S<sub>B</sub>| &isin; {0, 1, &gt;1}</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <strong>a)</strong> "If S sub H sub B equals singleton zero, then S sub B has cardinality at most one (either empty or a single solution)."<br>
+            <strong>b)</strong> "If there exists a nonzero xi in S sub H sub B, then S sub B is either empty or has strictly more than one element (and infinitely many if K is infinite)."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            Cardinality statements about the solution sets <var class="math">S<sub>H<sub>B</sub></sub></var> and <var class="math">S<sub>B</sub></var> as subsets of <var class="math">K<sup>n</sup></var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            A linear system over <var class="math">K</var> can NEVER have "exactly 2 solutions" over <var class="math">&Ropf;</var>! Either <var class="math">(B)</var> is inconsistent (0 solutions), or its homogeneous partner <var class="math">(H<sub>B</sub>)</var> only has <var class="math">0</var> (giving 1 unique solution), or <var class="math">(H<sub>B</sub>)</var> has a nonzero vector <var class="math">&xi;</var> (giving infinitely many solutions <var class="math">&beta; + &lambda;&xi;</var> whenever <var class="math">K</var> is infinite).
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Why does the script say "more than one solutions (if <var class="math">K</var> is infinite even infinitely many)"?</strong> Because over a <em>finite</em> field like <var class="math">&Fopf;<sub>2</sub> = {0, 1}</var>, a system with a non-trivial solution <var class="math">&xi; &ne; 0</var> only produces <var class="math">2</var> solutions (<var class="math">&beta; + 0&middot;&xi;</var> and <var class="math">&beta; + 1&middot;&xi;</var>), NOT infinitely many! Over <var class="math">&Qopf;, &Ropf;, &Copf;</var>, <var class="math">|K| = &infin;</var> gives infinitely many!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          By <button type="button" class="cite-badge" data-ref="thm-3-5">Theorem 3.5</button>, whenever <var class="math">S<sub>B</sub> &ne; &empty;</var>, the map <var class="math">&xi; &mapsto; &beta; + &xi;</var> is a <strong>bijection</strong> between <var class="math">S<sub>H<sub>B</sub></sub></var> and <var class="math">S<sub>B</sub></var>! So if <var class="math">(B)</var> is solvable at all, <var class="math">S<sub>B</sub></var> has the <em>exact same size</em> as <var class="math">S<sub>H<sub>B</sub></sub></var>.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Finite vs. Infinite Field)</h4>
+          Consider <var class="math">x<sub>1</sub> + x<sub>2</sub> = 1</var>.<br>
+          &bull; Over <var class="math">K = &Ropf;</var> (infinite): <var class="math">S<sub>B</sub> = {(1, 0)<sup>T</sup> + &lambda;(&minus;1, 1)<sup>T</sup> &mid; &lambda; &isin; &Ropf;}</var> &rarr; <strong>infinitely many</strong> solutions.<br>
+          &bull; Over <var class="math">K = &Fopf;<sub>2</sub> = {0, 1}</var> (finite): <var class="math">S<sub>B</sub> = {(1, 0)<sup>T</sup>, (0, 1)<sup>T</sup>}</var> &rarr; <strong>2 solutions</strong> ("more than one", not infinite!).
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Forgetting the "no solutions" branch in BOTH a) and b):</strong> Even when <var class="math">(H<sub>B</sub>)</var> has only the trivial solution <var class="math">0</var> (e.g., <var class="math">x<sub>1</sub> = 1</var> and <var class="math">x<sub>1</sub> = 2</var>, where <var class="math">(H<sub>B</sub>)</var> is <var class="math">x<sub>1</sub> = 0</var>), <var class="math">(B)</var> can still have <strong>0 solutions</strong>! That's why Part a) says "<em>at most</em> one" (0 or 1), and Part b) says "<em>no or</em> more than one".
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-3-6">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Deduction from Theorems 3.3 &amp; 3.5</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do both parts follow immediately once we split on whether <var class="math">S<sub>B</sub> = &empty;</var> or <var class="math">S<sub>B</sub> &ne; &empty;</var>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            If <var class="math">S<sub>B</sub> = &empty;</var>, both "at most one" and "no or more than one" hold immediately. If <var class="math">S<sub>B</sub> &ne; &empty;</var>, pick a fixed <var class="math">&beta; &isin; S<sub>B</sub></var> and apply <button type="button" class="cite-badge" data-ref="thm-3-5">Theorem 3.5</button> (<var class="math">S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub></var>) plus <button type="button" class="cite-badge" data-ref="thm-3-3">Theorem 3.3 b)</button> (<var class="math">&lambda;&xi; &isin; S<sub>H<sub>B</sub></sub></var>).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Part a): Assume <var class="math">S<sub>H<sub>B</sub></sub> = {0}</var> and show <var class="math">(B)</var> has at most one solution.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">If <var class="math">S<sub>B</sub> = &empty;</var>, there are 0 solutions (&le; 1). If <var class="math">S<sub>B</sub> &ne; &empty;</var>, pick <var class="math">&beta; &isin; S<sub>B</sub></var> and evaluate <var class="math">&beta; + S<sub>H<sub>B</sub></sub></var> via <button type="button" class="cite-badge" data-ref="thm-3-5">Thm. 3.5</button>.</div>
+          <div class="step-body quiz-hidden">
+            Suppose <var class="math">S<sub>H<sub>B</sub></sub> = {0}</var>. If <var class="math">(B)</var> has no solution, it has 0 &le; 1 solutions. Otherwise, fix a solution <var class="math">&beta; &isin; S<sub>B</sub></var>. By <button type="button" class="cite-badge" data-ref="thm-3-5">Theorem 3.5</button>:
+            <div class="math-scroll"><div class="math-display">S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub> = &beta; + {0} = {&beta;}.</div></div>
+            Thus <var class="math">&beta;</var> is the unique solution, so <var class="math">(B)</var> has at most one solution.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Part b): Assume there exists <var class="math">0 &ne; &xi; &isin; S<sub>H<sub>B</sub></sub></var>, and analyze <var class="math">S<sub>B</sub></var> when <var class="math">S<sub>B</sub> &ne; &empty;</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">When <var class="math">&beta; &isin; S<sub>B</sub></var> exists, consider <var class="math">&beta; + &lambda;&xi;</var> for all <var class="math">&lambda; &isin; K</var> using <button type="button" class="cite-badge" data-ref="thm-3-3">Thm. 3.3 b)</button> and <button type="button" class="cite-badge" data-ref="thm-3-5">Thm. 3.5</button>, and prove <var class="math">&lambda; &mapsto; &beta; + &lambda;&xi;</var> is injective using <var class="math">&xi; &ne; 0</var> and <button type="button" class="cite-badge" data-ref="prop-2-8">Prop. 2.8 a)</button>!</div>
+          <div class="step-body quiz-hidden">
+            Suppose <var class="math">&xi; &isin; S<sub>H<sub>B</sub></sub></var> with <var class="math">&xi; &ne; 0</var>. If <var class="math">S<sub>B</sub> = &empty;</var>, then <var class="math">(B)</var> has no solution. Otherwise, fix <var class="math">&beta; &isin; S<sub>B</sub></var>. For every <var class="math">&lambda; &isin; K</var>, <button type="button" class="cite-badge" data-ref="thm-3-3">Theorem 3.3 b)</button> gives <var class="math">&lambda;&xi; &isin; S<sub>H<sub>B</sub></sub></var>, so <button type="button" class="cite-badge" data-ref="thm-3-5">Theorem 3.5</button> gives <var class="math">&beta; + &lambda;&xi; &isin; S<sub>B</sub></var>.<br>
+            Moreover, distinct scalars <var class="math">&lambda;<sub>1</sub> &ne; &lambda;<sub>2</sub></var> in <var class="math">K</var> produce <strong>distinct</strong> solutions: since <var class="math">&xi; &ne; 0</var>, pick a coordinate <var class="math">j</var> with <var class="math">&xi;<sub>j</sub> &ne; 0</var>; if <var class="math">&beta; + &lambda;<sub>1</sub>&xi; = &beta; + &lambda;<sub>2</sub>&xi;</var>, then <var class="math">(&lambda;<sub>1</sub> &minus; &lambda;<sub>2</sub>)&xi;<sub>j</sub> = 0</var>, which by <button type="button" class="cite-badge" data-ref="prop-2-8">Proposition 2.8 a)</button> forces <var class="math">&lambda;<sub>1</sub> = &lambda;<sub>2</sub></var>. Since every field <var class="math">K</var> has at least two elements (<var class="math">0 &ne; 1</var> in <button type="button" class="cite-badge" data-ref="def-2-7">Def. 2.7</button>), <var class="math">(B)</var> has at least <var class="math">|K| &ge; 2</var> solutions (and infinitely many when <var class="math">K</var> is infinite). <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Can a system of linear equations over &Ropf; ever have exactly 2 solutions?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; e.g., a quadratic intersection</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; over an infinite field like &Ropf;, the count is strictly 0, 1, or &infin;</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! Because ℝ is infinite, Corollary 3.6 forces every linear system over ℝ to have 0, 1, or infinitely many solutions — never 2, 3, or any finite number ≥ 2!" data-bad="Not for LINEAR systems over ℝ! By Corollary 3.6 b), since ℝ is infinite, having even one non-trivial homogeneous solution creates infinitely many solutions β + λξ (λ ∈ ℝ)."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 7: Lemma 3.7 (Elementary Equation Operations)    -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-lem-3-7" data-item-id="lem-3-7" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Lemma 3.7</b>
+          <h2 class="card-title">Invariance of Solution Set under Elementary Operations (E1)&ndash;(E3)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="bridge-box" style="margin-top:0;">
+        <b class="bridge-label">[Source Bridging Sentence, p. 3]</b>
+        <em>&ldquo;For explicitly computing the solution set it will be useful to simplify systems of linear equations step-by-step.&rdquo;</em>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source pp. 3&ndash;4)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">(B)</var> be a linear system of equations and let <var class="math">(B')</var> be the system of equations arising from <var class="math">(B)</var> by one of the <strong>elementary operations</strong>:
+        </p>
+        <ul class="op-list">
+          <li><b class="op-code">(E1)</b> swapping of two equations,</li>
+          <li><b class="op-code">(E2)</b> multiplication of an equation by <var class="math">0 &ne; &lambda; &isin; K</var>,</li>
+          <li><b class="op-code">(E3)</b> addition of <var class="math">&lambda;</var>-times of the <var class="math">j</var>-th equation to the <var class="math">i</var>-th, <var class="math">i &ne; j</var> (where <var class="math">&lambda; &isin; K</var>).</li>
+        </ul>
+        <p style="margin:6px 0 0;">
+          Then <var class="math">(B)</var> and <var class="math">(B')</var> have the <strong>same solution set</strong> (<var class="math">S<sub>B</sub> = S<sub>B'</sub></var>).
+        </p>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context]</b>
+        <strong>OCR Restoration (p. 4):</strong> In <code>contents.pdf</code> p. 4, operation (E3) rendered as <code>addition of A-times of j-th equation to i-th, i &ne; j</code> (OCR misread <var class="math">&lambda;</var> as capital <code>A</code>). Restored to <var class="math">&lambda;</var>-times (<var class="math">&lambda; &isin; K</var>).
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: (E1), (E2) with 0 &ne; &lambda; &isin; K, (E3) with i &ne; j, S<sub>B</sub> = S<sub>B'</sub></strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <strong>(E2):</strong> "multiplication of an equation by lambda in K with lambda not equal to zero."<br>
+            <strong>(E3):</strong> "addition of lambda times the j-th equation to the i-th equation, for i not equal to j."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">(E1), (E2), (E3)</var> are <strong>reversible transformations</strong> taking an <var class="math">m</var>-equation system <var class="math">(B)</var> to an <var class="math">m</var>-equation system <var class="math">(B')</var>. Note that in (E2) <var class="math">&lambda;</var> MUST be nonzero, whereas in (E3) <var class="math">&lambda; = 0</var> IS harmlessly allowed!
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            None of the three Gaussian elimination moves can ever create fake solutions or lose true solutions — every single move is 100% reversible by another move of the exact same type!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Two lethal exam restrictions:</strong><br>
+            <strong>1. In (E2), <var class="math">&lambda; &ne; 0</var> is mandatory!</strong> Multiplying an equation by <var class="math">0</var> turns it into <var class="math">0 = 0</var>, erasing information and creating fake solutions.<br>
+            <strong>2. In (E3), <var class="math">i &ne; j</var> is mandatory!</strong> If you allowed <var class="math">i = j</var> with <var class="math">&lambda; = &minus;1</var>, adding <var class="math">(&minus;1)</var>-times the <var class="math">i</var>-th equation to itself would wipe out equation <var class="math">i</var> to <var class="math">0 = 0</var>!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Why does <var class="math">S<sub>B</sub> = S<sub>B'</sub></var> hold? Because <strong>every elementary operation has an inverse elementary operation</strong>! Swapping rows <var class="math">i, j</var> is undone by swapping <var class="math">i, j</var> again; multiplying row <var class="math">i</var> by <var class="math">&lambda; &ne; 0</var> is undone by multiplying by <var class="math">&lambda;<sup>&minus;1</sup></var>; adding <var class="math">&lambda;</var>&times;(row <var class="math">j</var>) to row <var class="math">i</var> (<var class="math">i &ne; j</var>) is undone by adding <var class="math">(&minus;&lambda;)</var>&times;(row <var class="math">j</var>) to row <var class="math">i</var>!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          Start with <var class="math">(B)</var>: (1) <var class="math">x<sub>1</sub> + x<sub>2</sub> = 3</var>, (2) <var class="math">2x<sub>1</sub> + 3x<sub>2</sub> = 8</var>.<br>
+          Apply <strong>(E3)</strong> with <var class="math">&lambda; = &minus;2, j = 1, i = 2</var>: add <var class="math">(&minus;2)</var>&times;(eq. 1) to eq. 2 to get <var class="math">(B')</var>: (1) <var class="math">x<sub>1</sub> + x<sub>2</sub> = 3</var>, (2) <var class="math">x<sub>2</sub> = 2</var>.<br>
+          Both <var class="math">(B)</var> and <var class="math">(B')</var> have the exact same unique solution <var class="math">(1, 2)<sup>T</sup></var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Violate <var class="math">&lambda; &ne; 0</var> in (E2):</strong> Start with <var class="math">x<sub>1</sub> = 2</var> (<var class="math">S<sub>B</sub> = {2}</var>). Multiply by <var class="math">&lambda; = 0</var> &rarr; <var class="math">0 = 0</var>, whose solution set is ALL of <var class="math">K</var> (<var class="math">S<sub>B</sub> &ne; S<sub>B'</sub></var>)!<br>
+        <strong>2. Violate <var class="math">i &ne; j</var> in (E3):</strong> Start with <var class="math">x<sub>1</sub> = 2</var>. Add <var class="math">(&minus;1)</var>-times equation 1 to equation 1 itself &rarr; <var class="math">0 = 0</var>, again destroying the equation!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-3-7">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Reversibility Argument (<var class="math">S<sub>B</sub> &sube; S<sub>B'</sub></var> + Inverse Operation)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How can we prove <var class="math">S<sub>B</sub> = S<sub>B'</sub></var> for (E1), (E2), and (E3) without doing every double-inclusion twice?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            First show <var class="math">S<sub>B</sub> &sube; S<sub>B'</sub></var> for each operation (E1), (E2), (E3) by direct substitution. Then observe that <var class="math">(B)</var> is recovered from <var class="math">(B')</var> by another elementary operation of the <em>same type</em> — so applying the exact same forward inclusion to <var class="math">(B') &rarr; (B)</var> immediately yields <var class="math">S<sub>B'</sub> &sube; S<sub>B</sub></var>!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Forward Inclusion <var class="math">S<sub>B</sub> &sube; S<sub>B'</sub></var> for E1, E2, E3): Let <var class="math">&xi; &isin; S<sub>B</sub></var> and verify <var class="math">&xi; &isin; S<sub>B'</sub></var> in each case.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Write <var class="math">L<sub>k</sub>(&xi;) := a<sub>k1</sub>&xi;<sub>1</sub> + &hellip; + a<sub>kn</sub>&xi;<sub>n</sub> = b<sub>k</sub></var> for all <var class="math">1 &le; k &le; m</var>. Check the modified equation(s) in (E1), (E2), and (E3) using <button type="button" class="cite-badge" data-ref="prop-2-6">Prop. 2.6</button> and (R7).</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">&xi; &isin; S<sub>B</sub></var>, so <var class="math">L<sub>k</sub>(&xi;) := a<sub>k1</sub>&xi;<sub>1</sub> + &hellip; + a<sub>kn</sub>&xi;<sub>n</sub> = b<sub>k</sub></var> holds for all <var class="math">1 &le; k &le; m</var>.<br>
+            &bull; <strong>(E1):</strong> Reordering equations changes none of the <var class="math">m</var> equalities, so <var class="math">&xi; &isin; S<sub>B'</sub></var>.<br>
+            &bull; <strong>(E2):</strong> Multiplying equation <var class="math">i</var> by <var class="math">0 &ne; &lambda; &isin; K</var> replaces <var class="math">L<sub>i</sub>(&xi;) = b<sub>i</sub></var> by <var class="math">&lambda;L<sub>i</sub>(&xi;) = &lambda;b<sub>i</sub></var>, which holds because <var class="math">L<sub>i</sub>(&xi;) = b<sub>i</sub></var>. Thus <var class="math">&xi; &isin; S<sub>B'</sub></var>.<br>
+            &bull; <strong>(E3):</strong> Adding <var class="math">&lambda;</var>&times;(eq. <var class="math">j</var>) to eq. <var class="math">i</var> (<var class="math">i &ne; j</var>) replaces eq. <var class="math">i</var> by <var class="math">L<sub>i</sub>(&xi;) + &lambda;L<sub>j</sub>(&xi;) = b<sub>i</sub> + &lambda;b<sub>j</sub></var>. Since <var class="math">L<sub>i</sub>(&xi;) = b<sub>i</sub></var> and <var class="math">L<sub>j</sub>(&xi;) = b<sub>j</sub></var>, both sides equal <var class="math">b<sub>i</sub> + &lambda;b<sub>j</sub></var>, while equation <var class="math">j</var> remains unchanged (since <var class="math">i &ne; j</var>). Thus <var class="math">&xi; &isin; S<sub>B'</sub></var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Reverse Inclusion <var class="math">S<sub>B'</sub> &sube; S<sub>B</sub></var> via Inverse Elementary Operations): Exhibit the inverse operation taking <var class="math">(B')</var> back to <var class="math">(B)</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Show how (E1) is undone by (E1), (E2) with <var class="math">&lambda; &ne; 0</var> is undone by (E2) with <var class="math">&lambda;<sup>&minus;1</sup> &ne; 0</var> (<button type="button" class="cite-badge" data-ref="def-2-7">R9</button>), and (E3) with <var class="math">&lambda;</var> is undone by (E3) with <var class="math">&minus;&lambda;</var> (<button type="button" class="cite-badge" data-ref="def-2-5">R3</button>, using <var class="math">i &ne; j</var>).</div>
+          <div class="step-body quiz-hidden">
+            Conversely, <var class="math">(B)</var> arises from <var class="math">(B')</var> by a single elementary operation of the exact same type:<br>
+            &bull; <strong>(E1):</strong> Swap the same two equations back.<br>
+            &bull; <strong>(E2):</strong> Since <var class="math">&lambda; &ne; 0</var>, <var class="math">&lambda;<sup>&minus;1</sup> &isin; K</var> exists by (R9) (and <var class="math">&lambda;<sup>&minus;1</sup> &ne; 0</var>); multiplying the modified equation by <var class="math">&lambda;<sup>&minus;1</sup></var> restores the original equation.<br>
+            &bull; <strong>(E3):</strong> Because <var class="math">i &ne; j</var>, equation <var class="math">j</var> in <var class="math">(B')</var> is identical to equation <var class="math">j</var> in <var class="math">(B)</var>; adding <var class="math">(&minus;&lambda;)</var>&times;(eq. <var class="math">j</var>) to eq. <var class="math">i</var> in <var class="math">(B')</var> cancels <var class="math">+&lambda;</var>&times;(eq. <var class="math">j</var>) and restores <var class="math">(B)</var>.<br>
+            Applying Step 1 to <var class="math">(B') &rarr; (B)</var> gives <var class="math">S<sub>B'</sub> &sube; S<sub>B</sub></var>. Hence <var class="math">S<sub>B</sub> = S<sub>B'</sub></var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: In operation (E3) ("add &lambda;-times of j-th equation to i-th, i &ne; j"), is &lambda; = 0 legally allowed?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; adding 0&middot;(eq. j) to eq. i leaves the system unchanged</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; &lambda; must be nonzero in (E3) too</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! Look at the formal statement: (E2) writes '0 ≠ λ ∈ K', while (E3) writes 'λ-times of j-th equation to i-th, i ≠ j' without λ ≠ 0! Adding 0·(eq. j) to eq. i is simply a no-op, which is completely reversible." data-bad="Check Lemma 3.7 carefully! Only (E2) requires 0 ≠ λ ∈ K. In (E3), λ = 0 simply adds 0 to equation i, leaving equation i completely intact!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 8: Theorem 3.8 (Underdetermined Homogeneous Sys.)-->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-3-8" data-item-id="thm-3-8" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 3.8</b>
+          <h2 class="card-title">Underdetermined Homogeneous Systems Have a Non-Trivial Solution</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 4)</div>
+        <p style="margin:0;">
+          A <button type="button" class="cite-badge" data-ref="def-3-1">homogeneous system of linear equations</button> with <strong>less equations than indeterminates</strong> (<var class="math">m &lt; n</var>) always has a <strong>non-trivial solution</strong> <var class="math">&xi; &ne; 0</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: m &lt; n, &exist;&xi; &isin; S<sub>H</sub> with &xi; &ne; 0</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "If a homogeneous system has m equations and n unknowns with m strictly less than n, then there exists a solution xi in K to the n such that xi is not the zero tuple."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">m, n</var> are positive integers with <var class="math">m &lt; n</var> (e.g., 2 equations in 3 unknowns).<br>
+            <var class="math">&xi; = (&xi;<sub>1</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup> &isin; K<sup>n</sup></var> satisfies <var class="math">&xi; &ne; (0, &hellip;, 0)<sup>T</sup></var>, meaning <strong>at least one</strong> coordinate <var class="math">&xi;<sub>j</sub> &ne; 0</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Whenever you have more variables than homogeneous equations, there aren't enough constraints to pin every variable down to zero — at least one variable is forced to be free, guaranteeing a nonzero solution!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. "<var class="math">&xi; &ne; 0</var>" means NOT ALL entries are zero</strong> (at least one <var class="math">&xi;<sub>j</sub> &ne; 0</var>), NOT that every entry is nonzero!<br>
+            <strong>2. Only holds for HOMOGENEOUS systems (<var class="math">b = 0</var>)!</strong> An inhomogeneous system with <var class="math">m &lt; n</var> can easily have <em>zero</em> solutions (e.g., <var class="math">x<sub>1</sub> + x<sub>2</sub> = 1</var> and <var class="math">x<sub>1</sub> + x<sub>2</sub> = 2</var> has <var class="math">m = 2 &lt; 3 = n</var> variables <var class="math">x<sub>1</sub>, x<sub>2</sub>, x<sub>3</sub></var>, yet <var class="math">S<sub>B</sub> = &empty;</var>)!<br>
+            <strong>3. Major downstream role:</strong> Theorem 3.8 is the exact engine used in Chapter 7 to prove that any <var class="math">&gt; n</var> vectors in <var class="math">K<sup>n</sup></var> are linearly dependent (Steinitz Exchange Lemma 7.2 / Thm. 7.3)!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of <var class="math">n</var> knobs and <var class="math">m</var> dials that must read <var class="math">0</var>. Each equation can at best lock 1 knob in terms of the others. If <var class="math">m &lt; n</var>, at least <var class="math">n &minus; m &ge; 1</var> knob remains free — set that free knob to <var class="math">1 &ne; 0</var>, solve for the locked knobs, and you've constructed a non-trivial solution!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (<var class="math">m = 1 &lt; 2 = n</var>)</h4>
+          Consider <var class="math">3x<sub>1</sub> + 5x<sub>2</sub> = 0</var> over <var class="math">&Qopf;</var>.<br>
+          Set the free variable <var class="math">x<sub>2</sub> = 1 &ne; 0</var> and solve <var class="math">3x<sub>1</sub> + 5(1) = 0 &rArr; x<sub>1</sub> = &minus;5/3</var>.<br>
+          Then <var class="math">&xi; = (&minus;5/3, 1)<sup>T</sup> &ne; (0, 0)<sup>T</sup></var> is a non-trivial solution!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Drop <var class="math">m &lt; n</var> (take <var class="math">m = n = 2</var>):</strong> <var class="math">x<sub>1</sub> = 0</var> and <var class="math">x<sub>2</sub> = 0</var> has <var class="math">m = n</var> and ONLY the trivial solution <var class="math">0</var>.<br>
+        <strong>2. Drop "homogeneous" (<var class="math">b &ne; 0</var>):</strong> <var class="math">x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 0</var> and <var class="math">x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 1</var> has <var class="math">m = 2 &lt; 3 = n</var>, yet has <strong>zero</strong> solutions!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-3-8">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Induction on the Number of Equations <var class="math">m</var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof via Lemma 3.7]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we prove Theorem 3.8 using ONLY tools from Chapters 1&ndash;3 (induction + Lemma 3.7)?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Use <strong>induction on <var class="math">m &ge; 1</var></strong> (the number of equations). In the base case <var class="math">m = 1, n &ge; 2</var>, construct <var class="math">&xi; &ne; 0</var> explicitly. In the inductive step <var class="math">m &rarr; m + 1</var> (with <var class="math">m + 1 &lt; n</var>), use <button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button> (E1 &amp; E3) to eliminate <var class="math">x<sub>1</sub></var> from rows <var class="math">2, &hellip;, m+1</var>, apply the Inductive Hypothesis to the smaller <var class="math">m &times; (n&minus;1)</var> system, and back-substitute for <var class="math">&xi;<sub>1</sub></var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Base Case <var class="math">m = 1, n &ge; 2</var>): Construct a non-trivial solution for 1 homogeneous equation in <var class="math">n &ge; 2</var> unknowns.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">The single equation is <var class="math">a<sub>11</sub>x<sub>1</sub> + a<sub>12</sub>x<sub>2</sub> + &hellip; + a<sub>1n</sub>x<sub>n</sub> = 0</var>. Split on whether <var class="math">a<sub>11</sub> = 0</var> or <var class="math">a<sub>11</sub> &ne; 0</var> (using <var class="math">a<sub>11</sub><sup>&minus;1</sup></var> from <button type="button" class="cite-badge" data-ref="def-2-7">R9</button>).</div>
+          <div class="step-body quiz-hidden">
+            For <var class="math">m = 1</var> and <var class="math">n &ge; 2</var>, the system consists of one equation <var class="math">a<sub>11</sub>x<sub>1</sub> + a<sub>12</sub>x<sub>2</sub> + &hellip; + a<sub>1n</sub>x<sub>n</sub> = 0</var>.<br>
+            &bull; If <var class="math">a<sub>11</sub> = 0</var>, set <var class="math">&xi; := (1, 0, &hellip;, 0)<sup>T</sup> &isin; K<sup>n</sup></var>. Since <var class="math">1 &ne; 0</var> in <var class="math">K</var>, <var class="math">&xi; &ne; 0</var> and <var class="math">0 &middot; 1 + 0 = 0</var>.<br>
+            &bull; If <var class="math">a<sub>11</sub> &ne; 0</var>, set <var class="math">&xi; := (&minus;a<sub>11</sub><sup>&minus;1</sup>a<sub>12</sub>, 1, 0, &hellip;, 0)<sup>T</sup> &isin; K<sup>n</sup></var>. Its second entry is <var class="math">1 &ne; 0</var>, so <var class="math">&xi; &ne; 0</var>, and plugging in gives <var class="math">a<sub>11</sub>(&minus;a<sub>11</sub><sup>&minus;1</sup>a<sub>12</sub>) + a<sub>12</sub> &middot; 1 + 0 = &minus;a<sub>12</sub> + a<sub>12</sub> = 0</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Inductive Step Setup &amp; Column-1 Elimination): Assume the claim for <var class="math">m</var> equations, and consider <var class="math">m + 1</var> equations in <var class="math">n &gt; m + 1</var> unknowns.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">If all <var class="math">a<sub>i1</sub> = 0</var>, <var class="math">(1, 0, &hellip;, 0)<sup>T</sup></var> works immediately. Otherwise swap a nonzero <var class="math">a<sub>i1</sub></var> to row 1 via (E1) and clear <var class="math">x<sub>1</sub></var> from rows <var class="math">2, &hellip;, m+1</var> via (E3) (<button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button>).</div>
+          <div class="step-body quiz-hidden">
+            <strong>Inductive Hypothesis (IH):</strong> Assume every homogeneous system with <var class="math">m</var> equations and <var class="math">&gt; m</var> unknowns has a non-trivial solution.<br>
+            Now let <var class="math">(H)</var> have <var class="math">m + 1</var> equations and <var class="math">n</var> unknowns with <var class="math">m + 1 &lt; n</var> (so <var class="math">n &ge; 3</var>).<br>
+            &bull; If <var class="math">a<sub>11</sub> = &hellip; = a<sub>m+1,1</sub> = 0</var>, then <var class="math">&xi; := (1, 0, &hellip;, 0)<sup>T</sup> &ne; 0</var> solves <var class="math">(H)</var>.<br>
+            &bull; Otherwise, some <var class="math">a<sub>i1</sub> &ne; 0</var>. By <button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button> (E1), swap equation <var class="math">i</var> with equation <var class="math">1</var> so that <var class="math">a<sub>11</sub> &ne; 0</var>. Next, for each <var class="math">k &isin; {2, &hellip;, m + 1}</var>, apply (E3): add <var class="math">(&minus;a<sub>k1</sub>a<sub>11</sub><sup>&minus;1</sup>)</var>&times;(eq. <var class="math">1</var>) to eq. <var class="math">k</var>. By Lemma 3.7, this transformed system <var class="math">(H')</var> has the <strong>exact same solution set</strong> as <var class="math">(H)</var>, and its equations <var class="math">2, &hellip;, m + 1</var> have zero coefficients in front of <var class="math">x<sub>1</sub></var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Apply IH to Reduced Subsystem &amp; Back-Substitute for <var class="math">&xi;<sub>1</sub></var>): Finish the proof.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Rows <var class="math">2, &hellip;, m+1</var> of <var class="math">(H')</var> form a homogeneous system in <var class="math">x<sub>2</sub>, &hellip;, x<sub>n</sub></var> with <var class="math">m</var> equations and <var class="math">n &minus; 1</var> unknowns. Check <var class="math">m &lt; n &minus; 1</var>, invoke IH for <var class="math">(&xi;<sub>2</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup> &ne; 0</var>, and solve row 1 for <var class="math">&xi;<sub>1</sub></var>.</div>
+          <div class="step-body quiz-hidden">
+            Equations <var class="math">2, &hellip;, m + 1</var> of <var class="math">(H')</var> form a homogeneous system in the <var class="math">n &minus; 1</var> unknowns <var class="math">x<sub>2</sub>, &hellip;, x<sub>n</sub></var>. Since <var class="math">m + 1 &lt; n</var>, we have <var class="math">m &lt; n &minus; 1</var>, so by the IH there exists a non-trivial solution <var class="math">(&xi;<sub>2</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup> &ne; 0</var> in <var class="math">K<sup>n&minus;1</sup></var>.<br>
+            Finally, define
+            <div class="math-scroll"><div class="math-display">&xi;<sub>1</sub> := &minus;a<sub>11</sub><sup>&minus;1</sup>(a<sub>12</sub>&xi;<sub>2</sub> + &hellip; + a<sub>1n</sub>&xi;<sub>n</sub>) &isin; K.</div></div>
+            Then <var class="math">&xi; := (&xi;<sub>1</sub>, &xi;<sub>2</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup> &isin; K<sup>n</sup></var> satisfies equation 1 of <var class="math">(H')</var> by construction and equations <var class="math">2, &hellip;, m + 1</var> by choice of <var class="math">(&xi;<sub>2</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup></var>. Hence <var class="math">&xi; &isin; S<sub>H'</sub> = S<sub>H</sub></var>, and <var class="math">&xi; &ne; 0</var> because <var class="math">(&xi;<sub>2</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup> &ne; 0</var>. By induction, the theorem holds for all <var class="math">m</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Suppose you have a homogeneous system of 4 equations in 5 unknowns over the binary field &Fopf;<sub>2</sub> = {0, 1}. Does Theorem 3.8 still guarantee a non-trivial solution?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; Theorem 3.8 holds over ANY field K</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; it only works over infinite fields like &Ropf;</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! Look at our proof: we only used 1 ≠ 0, additive inverses, and multiplicative inverses a_{11}⁻¹ — all of which exist in EVERY field K, including 𝔽₂!" data-bad="Remember the chapter's opening assumption: 'In the following let K be a field.' Theorem 3.8 holds over every field K (even 𝔽₂ = {0, 1}) because 4 < 5!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PURE MATH INTERACTIVE SANDBOXES (CH. 3)               -->
+    <!-- ===================================================== -->
+    <section class="sandbox-panel" aria-label="Interactive Linear Systems & Affine Solution Lab">
+      <h2>Chapter 3 Active-Learning Lab (Affine Solution &amp; Elementary Operation Drills)</h2>
+      <p style="margin:0 0 10px; font-size:0.9rem; color:var(--muted);">
+        Test <button type="button" class="cite-badge" data-ref="thm-3-5">Theorem 3.5</button> (<var class="math">S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub></var>) and <button type="button" class="cite-badge" data-ref="cor-3-6">Corollary 3.6</button> live over both <var class="math">&Ropf;</var> and <var class="math">&Fopf;<sub>3</sub></var>, then catch illegal elementary operations from <button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button>.
+      </p>
+
+      <!-- Sandbox 1: Interactive Affine Solution Explorer -->
+      <div class="drill-item">
+        <strong>Lab 1 &middot; Affine Solution Explorer (<var class="math">S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub></var>):</strong>
+        System <var class="math">(B): x<sub>1</sub> + 2x<sub>2</sub> + x<sub>3</sub> = 1</var> and <var class="math">x<sub>2</sub> + x<sub>3</sub> = 2</var>.
+        Here <var class="math">&beta; = (&minus;3, 2, 0)<sup>T</sup> &isin; S<sub>B</sub></var> and <var class="math">&xi; = (1, &minus;1, 1)<sup>T</sup> &isin; S<sub>H<sub>B</sub></sub></var> spans <var class="math">S<sub>H<sub>B</sub></sub></var>.
+        <div class="lab-controls">
+          <label for="fieldModeSelect"><strong>Field <var class="math">K</var>:</strong></label>
+          <select id="fieldModeSelect">
+            <option value="R">K = ℝ (Infinite Field)</option>
+            <option value="F3">K = 𝔽₃ = ℤ/3ℤ (Finite Field, 3 elements)</option>
+          </select>
+          <label for="lambdaSelect"><strong>Scalar <var class="math">&lambda; &isin; K</var>:</strong></label>
+          <select id="lambdaSelect">
+            <option value="0">&lambda; = 0</option>
+            <option value="1" selected>&lambda; = 1</option>
+            <option value="2">&lambda; = 2</option>
+            <option value="-1">&lambda; = &minus;1 (in 𝔽₃: 2)</option>
+          </select>
+        </div>
+        <div class="affine-readout" id="affineReadout"></div>
+      </div>
+
+      <!-- Sandbox 2: Lemma 3.7 Illegal Operation Trap Detector -->
+      <div class="drill-item">
+        <strong>Lab 2 &middot; Elementary Operation Trap Detector (Lemma 3.7):</strong>
+        A student is solving a linear system over <var class="math">&Ropf;</var> and performs:
+        <em>"Replace equation 2 by <var class="math">0 &middot; (\text{eq. } 2) + 3 &middot; (\text{eq. } 1)</var>."</em>
+        Which rule of Lemma 3.7 was violated, and what happens to <var class="math">S<sub>B'</sub></var>?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Nailed it! Multiplying eq. 2 by 0 (violating λ ≠ 0 in E2) erases eq. 2 completely and replaces it with a copy of eq. 1 — dropping a constraint so S_B ⊆ S_{B'} (fake solutions can sneak in)!">Violates (E2) (&lambda; &ne; 0): drops eq. 2 and can enlarge S<sub>B'</sub></button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Close, but i = 2 and j = 1 ARE distinct (i ≠ j)! The bug is that the student multiplied eq. 2 itself by 0 before adding 3·(eq. 1).">Violates (E3) because i = j</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Try this on (1) x₁ = 1, (2) x₂ = 5: replacing eq. 2 by 3x₁ = 3 turns S_B = {(1, 5)^T} into {(1, t)^T | t ∈ ℝ} — infinitely many fake solutions!">Nothing is wrong &mdash; S<sub>B'</sub> = S<sub>B</sub> still holds</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+
+      <!-- Sandbox 3: Corollary 3.6 & Theorem 3.8 Synthesis Drill -->
+      <div class="drill-item">
+        <strong>Lab 3 &middot; Synthesis Drill (Theorems 3.5, 3.8 &amp; Corollary 3.6):</strong>
+        Suppose <var class="math">(B)</var> is a <strong>consistent</strong> (<var class="math">S<sub>B</sub> &ne; &empty;</var>) system of <var class="math">3</var> linear equations in <var class="math">5</var> unknowns over <var class="math">&Qopf;</var>. How many solutions must <var class="math">(B)</var> have?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Because 3 < 5, Theorem 3.8 guarantees (H_B) has a NON-TRIVIAL solution ξ ≠ 0, ruling out a unique solution by Corollary 3.6 a)!">Exactly 1 unique solution</button>
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Exact chain! (1) 3 < 5 ⇒ (H_B) has a non-trivial solution by Thm. 3.8; (2) (B) is consistent so S_B ≠ ∅; (3) ℚ is infinite, so Corollary 3.6 b) forces INFINITELY MANY solutions!">Infinitely many solutions</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Zero solutions is ruled out because the problem explicitly gave S_B ≠ ∅ (consistent)!">Either 0 or 1 solution</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Bottom chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch02-rings-and-fields.html">&larr; Ch. 2 Rings &amp; Fields</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">End of Chapter 3 &middot; Progress auto-saved</small>
+      <a class="nav-btn" href="ch04-gaussian-elimination.html">Next: Ch. 4 Gaussian Elimination &rarr;</a>
+    </nav>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- IN-PLACE CITATION MODAL (Zero Bare Citations)         -->
+  <!-- ===================================================== -->
+  <div class="overlay-backdrop" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 id="citeModalTitle" style="margin:0; font-size:1.08rem;">Reference</h3>
+        <button type="button" id="closeCiteModalBtn">Close (Esc)</button>
+      </div>
+      <div id="citeModalBody" style="font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- DUAL REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER (R)  -->
+  <!-- ===================================================== -->
+  <div class="drawer-backdrop" id="refDrawer" role="dialog" aria-modal="true" aria-label="Reference Handbook and Symbol Glossary">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0; font-size:1.12rem;">Reference &amp; Symbol Drawer</h2>
+        <button type="button" id="closeDrawerBtn">Close (Esc)</button>
+      </div>
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab-btn btn-active" data-tab="defs" style="flex:1;">Definitions &amp; Theorems</button>
+        <button type="button" class="drawer-tab-btn" data-tab="syms" style="flex:1;">Global Symbol Glossary</button>
+      </div>
+      <input type="search" id="drawerSearch" class="drawer-search" placeholder="Filter definitions, theorems, or symbols...">
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "compendium_linalg5172_ch03_state";
+      const THEME_KEY = "compendium_linalg5172_theme";
+      const TOTAL_ITEMS = 8;
+
+      const REFERENCES = {
+        "def-2-5": {
+          title: "Definition 2.5 &mdash; Ring &amp; Commutative Ring (Ch. 2, p. 2)",
+          body: "A <strong>ring</strong> is a set R with operations + and &middot; satisfying (R1) + assoc., (R2) 0+a = a = a+0, (R3) additive inverses &minus;a, (R4) + comm., (R5) &middot; assoc., (R6) 1a = a = a1, (R7) distributive (a+b)c = ac+bc and a(b+c) = ab+ac. Commutative if (R8) ab = ba."
+        },
+        "prop-2-6": {
+          title: "Proposition 2.6 &mdash; Rules in Any Ring (Ch. 2, p. 2)",
+          body: "In any ring R: <strong>a)</strong> a + b = a + c &rArr; b = c. <strong>b)</strong> 0a = 0 = a0, &minus;(&minus;a) = a, (&minus;1)a = &minus;a = a(&minus;1), (&minus;a)(&minus;b) = ab."
+        },
+        "def-2-7": {
+          title: "Definition 2.7 &mdash; Field (Ch. 2, p. 2)",
+          body: "A <strong>field</strong> is a commutative ring <strong>(K, +, &middot;)</strong> with <strong>1 &ne; 0</strong> such that <strong>(R9)</strong> for every 0 &ne; a &isin; K there exists a' &isin; K with aa' = 1 = a'a, denoted <strong>a<sup>&minus;1</sup> := a'</strong>."
+        },
+        "prop-2-8": {
+          title: "Proposition 2.8 &mdash; Rules in a Field (Ch. 2, p. 2)",
+          body: "In a field K: <strong>a)</strong> If ab = 0, then a = 0 or b = 0. <strong>b)</strong> If a &ne; 0, then ax = b has <strong>exactly one</strong> solution <strong>&xi; := a<sup>&minus;1</sup>b</strong>."
+        },
+        "def-3-1": {
+          title: "Definition 3.1 &mdash; System of Linear Equations &amp; Solution (Ch. 3, p. 3)",
+          body: "<strong>i)</strong> A system of linear equations over K with m equations and n indeterminates x<sub>1</sub>, &hellip;, x<sub>n</sub> has equations a<sub>i1</sub>x<sub>1</sub> + &hellip; + a<sub>in</sub>x<sub>n</sub> = b<sub>i</sub> (1 &le; i &le; m) with a<sub>ij</sub>, b<sub>i</sub> &isin; K.<br><strong>ii)</strong> Called <strong>homogeneous</strong> if all b<sub>i</sub> = 0.<br><strong>iii)</strong> The n-tuple (&xi;<sub>1</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup> &isin; K<sup>n</sup> is a <strong>solution</strong> of (B) if all equations hold upon inserting &xi;<sub>i</sub> into x<sub>i</sub>."
+        },
+        "def-3-2": {
+          title: "Definition 3.2 &mdash; K<sup>n</sup> Addition &amp; Scalar Multiplication (Ch. 3, p. 3)",
+          body: "For K<sup>n</sup> := {(&xi;<sub>1</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup> &mid; &xi;<sub>i</sub> &isin; K}, addition + : K<sup>n</sup> &times; K<sup>n</sup> &rarr; K<sup>n</sup> and scalar multiplication &middot; : K &times; K<sup>n</sup> &rarr; K<sup>n</sup> are defined entrywise: (&xi;<sub>i</sub>) + (&eta;<sub>i</sub>) := (&xi;<sub>i</sub> + &eta;<sub>i</sub>) and &lambda;(&xi;<sub>i</sub>) := (&lambda;&xi;<sub>i</sub>)."
+        },
+        "thm-3-3": {
+          title: "Theorem 3.3 &mdash; Linearity of Homogeneous Solutions (Ch. 3, p. 3)",
+          body: "Let &xi;, &eta; &isin; K<sup>n</sup> be solutions of a homogeneous system (H). Then: <strong>a)</strong> &xi; + &eta; is also a solution of (H). <strong>b)</strong> For all &lambda; &isin; K, &lambda;&xi; is also a solution of (H)."
+        },
+        "thm-3-4": {
+          title: "Theorem 3.4 &mdash; Particular + Homogeneous Solution (Ch. 3, p. 3)",
+          body: "Let (B) be a system of linear equations and (H<sub>B</sub>) the corresponding homogeneous system. If &beta; is a solution of (B) and &xi; is a solution of (H<sub>B</sub>), then &beta; + &xi; is a solution of (B)."
+        },
+        "thm-3-5": {
+          title: "Theorem 3.5 &mdash; Complete Solution Set Structure (Ch. 3, p. 3)",
+          body: "Let (B) and (H<sub>B</sub>) be as above and let &beta; be a fixed solution of (B). Then the solutions &eta; of (B) are precisely of the form &eta; = &beta; + &xi; where &xi; is a solution of (H<sub>B</sub>): <strong>S<sub>B</sub> = &beta; + S<sub>H<sub>B</sub></sub> := {&beta; + &xi; &mid; &xi; &isin; S<sub>H<sub>B</sub></sub>}</strong>."
+        },
+        "cor-3-6": {
+          title: "Corollary 3.6 &mdash; Solution Count Dichotomy (Ch. 3, p. 3)",
+          body: "<strong>a)</strong> If (H<sub>B</sub>) has only the trivial solution 0, then (B) has at most one solution.<br><strong>b)</strong> If (H<sub>B</sub>) has a non-trivial solution, then (B) has no or more than one solutions (if K is infinite even infinitely many)."
+        },
+        "lem-3-7": {
+          title: "Lemma 3.7 &mdash; Elementary Equation Operations (Ch. 3, pp. 3&ndash;4)",
+          body: "If (B') arises from (B) by: <strong>(E1)</strong> swapping two equations, <strong>(E2)</strong> multiplying an equation by 0 &ne; &lambda; &isin; K, or <strong>(E3)</strong> adding &lambda;-times the j-th equation to the i-th (i &ne; j), then (B) and (B') have the same solution set."
+        },
+        "thm-3-8": {
+          title: "Theorem 3.8 &mdash; Underdetermined Homogeneous Systems (Ch. 3, p. 4)",
+          body: "A homogeneous system of linear equations with less equations than indeterminates (m &lt; n) always has a non-trivial solution &xi; &ne; 0."
+        }
+      };
+
+      const SYMBOLS = [
+        { sym: "(B)", name: "System of linear equations", type: "m linear equations in n unknowns", desc: "General linear system a_{i1}x_1 + ... + a_{in}x_n = b_i (1 ≤ i ≤ m)." },
+        { sym: "(H) / (H_B)", name: "Homogeneous system (associated with B)", type: "Linear system with all b_i = 0", desc: "Obtained from (B) by setting every right-hand side b_i to 0." },
+        { sym: "m, n", name: "Equation count & indeterminate count", type: "Positive integers", desc: "m = number of equations (rows); n = number of variables (columns)." },
+        { sym: "a_{ij}", name: "Coefficient ('a sub i j')", type: "Scalar in field K", desc: "Coefficient of unknown x_j in the i-th equation (1 ≤ i ≤ m, 1 ≤ j ≤ n)." },
+        { sym: "x_1, ..., x_n", name: "Indeterminates / unknowns", type: "Formal variable symbols", desc: "Placeholders into which candidate tuples (ξ_1, ..., ξ_n)^T are substituted." },
+        { sym: "K^n", name: "Coordinate n-tuple space ('K to the n')", type: "Set of column n-tuples", desc: "All column vectors (ξ_1, ..., ξ_n)^T with entries ξ_i ∈ K." },
+        { sym: "&xi;, &eta;, &beta;", name: "Lowercase Greek xi, eta, beta", type: "Column tuples in K^n", desc: "Concrete tuples representing solutions of (H_B) or particular solutions of (B)." },
+        { sym: "&lambda;", name: "Lowercase Greek lambda", type: "Scalar in field K", desc: "Scaling factor used in scalar multiplication λξ and operations (E2), (E3)." },
+        { sym: "S_B, S_{H_B}", name: "Solution sets of (B) and (H_B)", type: "Subsets of K^n", desc: "Set of all n-tuples in K^n satisfying every equation of (B) or (H_B)." },
+        { sym: "&beta; + S_{H_B}", name: "Shifted solution set (affine space)", type: "Subset of K^n", desc: "{β + ξ | ξ ∈ S_{H_B}}, shifting every homogeneous solution by β." },
+        { sym: "(E1)&ndash;(E3)", name: "Elementary equation operations", type: "Solution-preserving transformations", desc: "(E1) swap equations, (E2) scale by λ ≠ 0, (E3) add λ·(eq. j) to eq. i (i ≠ j)." }
+      ];
+
+      // ---- Persistence (Mastery + Theme) ----
+      let chapterState = { mastery: {}, totalItems: TOTAL_ITEMS };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.mastery) chapterState = parsed;
+        }
+      } catch (e) {}
+
+      function saveState() {
+        chapterState.totalItems = TOTAL_ITEMS;
+        chapterState.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chapterState)); } catch (e) {}
+        updateMasterySummary();
+      }
+
+      function updateMasterySummary() {
+        let mastered = 0, fuzzy = 0, redrill = 0;
+        Object.values(chapterState.mastery).forEach(v => {
+          if (v === "mastered") mastered++;
+          else if (v === "fuzzy") fuzzy++;
+          else if (v === "redrill") redrill++;
+        });
+        document.getElementById("sumMastered").textContent = "Mastered: " + mastered + "/" + TOTAL_ITEMS;
+        document.getElementById("sumFuzzy").textContent = "Fuzzy: " + fuzzy;
+        document.getElementById("sumRedrill").textContent = "Re-drill: " + redrill;
+      }
+
+      const MASTERY_CYCLE = ["unrated", "mastered", "fuzzy", "redrill"];
+      const MASTERY_LABELS = { unrated: "Unrated", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+      document.querySelectorAll(".concept-card").forEach(card => {
+        const itemId = card.getAttribute("data-item-id");
+        const btn = card.querySelector(".mastery-btn");
+        const saved = chapterState.mastery[itemId] || "unrated";
+        btn.setAttribute("data-state", saved);
+        btn.textContent = MASTERY_LABELS[saved];
+
+        btn.addEventListener("click", () => {
+          const cur = btn.getAttribute("data-state");
+          const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
+          btn.setAttribute("data-state", next);
+          btn.textContent = MASTERY_LABELS[next];
+          if (next === "unrated") delete chapterState.mastery[itemId];
+          else chapterState.mastery[itemId] = next;
+          saveState();
+        });
+
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".concept-card").forEach(c => c.classList.remove("active-card"));
+          card.classList.add("active-card");
+        });
+      });
+      updateMasterySummary();
+
+      // ---- Theme ----
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("themeToggleBtn").textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+      let initTheme = "light";
+      try { initTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+      applyTheme(initTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // ---- Exam-Priority Filter ----
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          const f = btn.getAttribute("data-filter");
+          document.querySelectorAll(".concept-card").forEach(card => {
+            const tags = (card.getAttribute("data-tags") || "").split(/\s+/);
+            card.classList.toggle("dimmed", f !== "all" && !tags.includes(f));
+          });
+        });
+      });
+
+      // ---- Quiz Mode / Study Mode ----
+      const modeBtn = document.getElementById("modeToggleBtn");
+      function setQuizMode(isQuiz) {
+        document.body.classList.toggle("quiz-mode", isQuiz);
+        modeBtn.textContent = isQuiz ? "Mode: Quiz (ON)" : "Mode: Study (All Shown)";
+        modeBtn.classList.toggle("btn-accent", isQuiz);
+      }
+      setQuizMode(true);
+      modeBtn.addEventListener("click", () => setQuizMode(!document.body.classList.contains("quiz-mode")));
+
+      // ---- Proof Strategy & Step Controls ----
+      document.querySelectorAll(".reveal-strategy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ans = btn.closest(".strategy-box").querySelector(".strategy-answer");
+          const isOpen = ans.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Strategy" : "Reveal Strategy";
+        });
+      });
+
+      document.querySelectorAll(".hint-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          btn.closest(".step-item").querySelector(".step-hint").classList.toggle("open");
+        });
+      });
+
+      document.querySelectorAll(".reveal-step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const body = btn.closest(".step-item").querySelector(".step-body");
+          const isOpen = body.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Step" : "Reveal Step";
+        });
+      });
+
+      document.getElementById("revealAllBtn").addEventListener("click", () => {
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.add("revealed"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Hide Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Hide Step"; });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        setQuizMode(true);
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.remove("revealed"));
+        document.querySelectorAll(".step-hint").forEach(el => el.classList.remove("open"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Reveal Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Reveal Step"; });
+        document.querySelectorAll(".sanity-feedback").forEach(fb => { fb.className = "sanity-feedback"; fb.textContent = ""; });
+        document.querySelectorAll(".drill-result").forEach(r => { r.textContent = ""; });
+      });
+
+      // ---- Notation Decoders ----
+      let allDecodersOpen = false;
+      function setDecoder(btn, open) {
+        btn.nextElementSibling.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", String(open));
+        const sm = btn.querySelector("small");
+        if (sm) sm.textContent = open ? "Click to collapse" : "Click to expand";
+      }
+
+      document.querySelectorAll(".decoder-toggle").forEach(btn => {
+        btn.addEventListener("click", () => setDecoder(btn, !btn.nextElementSibling.classList.contains("open")));
+      });
+
+      function toggleAllDecoders() {
+        allDecodersOpen = !allDecodersOpen;
+        document.querySelectorAll(".decoder-toggle").forEach(btn => setDecoder(btn, allDecodersOpen));
+        document.getElementById("toggleAllDecodersBtn").textContent =
+          allDecodersOpen ? "Collapse All Decoders (N)" : "Expand All Decoders (N)";
+      }
+      document.getElementById("toggleAllDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+      // ---- 1-Minute Sanity Checks ----
+      document.querySelectorAll(".sanity-choice").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const box = btn.closest(".sanity-box");
+          const fb = box.querySelector(".sanity-feedback");
+          const isOk = btn.getAttribute("data-choice") === box.getAttribute("data-correct");
+          fb.className = "sanity-feedback " + (isOk ? "ok" : "bad");
+          fb.textContent = isOk ? fb.getAttribute("data-ok") : fb.getAttribute("data-bad");
+        });
+      });
+
+      // ---- Lab Drills ----
+      document.querySelectorAll(".drill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const res = btn.closest(".drill-item").querySelector(".drill-result");
+          res.style.color = btn.getAttribute("data-ok") === "true" ? "var(--ok)" : "var(--danger)";
+          res.textContent = btn.getAttribute("data-msg");
+        });
+      });
+
+      // ---- Interactive Affine Solution Lab ----
+      function mod3(x) { return ((x % 3) + 3) % 3; }
+
+      function updateAffineLab() {
+        const field = document.getElementById("fieldModeSelect").value;
+        const rawLam = parseInt(document.getElementById("lambdaSelect").value, 10);
+        const out = document.getElementById("affineReadout");
+
+        if (field === "R") {
+          const b = [-3, 2, 0];
+          const x = [1, -1, 1];
+          const eta = [b[0] + rawLam * x[0], b[1] + rawLam * x[1], b[2] + rawLam * x[2]];
+          const eq1 = eta[0] + 2 * eta[1] + eta[2];
+          const eq2 = eta[1] + eta[2];
+          out.innerHTML =
+            "<strong>Over &Ropf; (Infinite Field):</strong> &beta; = (&minus;3, 2, 0)<sup>T</sup>, &lambda;&xi; = (" +
+            (rawLam * x[0]) + ", " + (rawLam * x[1]) + ", " + (rawLam * x[2]) + ")<sup>T</sup>.<br>" +
+            "<strong>Combined solution &eta; = &beta; + &lambda;&xi;:</strong> (" + eta.join(", ") + ")<sup>T</sup>.<br>" +
+            "<strong>Live Verification:</strong> Eq. 1: " + eta[0] + " + 2(" + eta[1] + ") + " + eta[2] + " = <strong>" + eq1 + "</strong> (target 1) &middot; " +
+            "Eq. 2: " + eta[1] + " + " + eta[2] + " = <strong>" + eq2 + "</strong> (target 2).<br>" +
+            "<small style='color:var(--ok);'>Because |&Ropf;| = &infin;, Corollary 3.6 b) produces <strong>infinitely many</strong> solutions as &lambda; varies over &Ropf;.</small>";
+        } else {
+          const lam = mod3(rawLam);
+          const b = [0, 2, 0]; // -3 ≡ 0 (mod 3)
+          const x = [1, 2, 1]; // -1 ≡ 2 (mod 3)
+          const eta = [mod3(b[0] + lam * x[0]), mod3(b[1] + lam * x[1]), mod3(b[2] + lam * x[2])];
+          const eq1 = mod3(eta[0] + 2 * eta[1] + eta[2]);
+          const eq2 = mod3(eta[1] + eta[2]);
+          out.innerHTML =
+            "<strong>Over &Fopf;<sub>3</sub> = {0, 1, 2} (Finite Field):</strong> &beta; = (0, 2, 0)<sup>T</sup>, &lambda; = " + lam + ", &lambda;&xi; = (" +
+            mod3(lam * x[0]) + ", " + mod3(lam * x[1]) + ", " + mod3(lam * x[2]) + ")<sup>T</sup>.<br>" +
+            "<strong>Combined solution &eta; = &beta; + &lambda;&xi;:</strong> (" + eta.join(", ") + ")<sup>T</sup>.<br>" +
+            "<strong>Live Verification (mod 3):</strong> Eq. 1 &equiv; <strong>" + eq1 + "</strong> (target 1) &middot; Eq. 2 &equiv; <strong>" + eq2 + "</strong> (target 2).<br>" +
+            "<small style='color:var(--accent);'>Notice Corollary 3.6 b) in action: because |&Fopf;<sub>3</sub>| = 3, there are <strong>more than one</strong> solutions — specifically <strong>3</strong> solutions: (0, 2, 0)<sup>T</sup>, (1, 1, 1)<sup>T</sup>, and (2, 0, 2)<sup>T</sup>!</small>";
+        }
+      }
+
+      document.getElementById("fieldModeSelect").addEventListener("change", updateAffineLab);
+      document.getElementById("lambdaSelect").addEventListener("change", updateAffineLab);
+      updateAffineLab();
+
+      // ---- Citation Modal ----
+      const citeModal = document.getElementById("citeModal");
+      function openCiteModal(refId) {
+        const ref = REFERENCES[refId];
+        if (!ref) return;
+        document.getElementById("citeModalTitle").innerHTML = ref.title;
+        document.getElementById("citeModalBody").innerHTML = ref.body;
+        citeModal.classList.add("open");
+      }
+      function closeCiteModal() { citeModal.classList.remove("open"); }
+
+      document.addEventListener("click", e => {
+        const badge = e.target.closest(".cite-badge");
+        if (badge) {
+          e.stopPropagation();
+          openCiteModal(badge.getAttribute("data-ref"));
+        }
+      });
+      document.getElementById("closeCiteModalBtn").addEventListener("click", closeCiteModal);
+      citeModal.addEventListener("click", e => { if (e.target === citeModal) closeCiteModal(); });
+
+      // ---- Dual Reference Drawer (R) ----
+      const refDrawer = document.getElementById("refDrawer");
+      const drawerSearch = document.getElementById("drawerSearch");
+      const drawerContent = document.getElementById("drawerContent");
+      let activeDrawerTab = "defs";
+
+      function renderDrawer() {
+        const q = (drawerSearch.value || "").trim().toLowerCase();
+        drawerContent.innerHTML = "";
+        if (activeDrawerTab === "defs") {
+          Object.values(REFERENCES).forEach(r => {
+            const plain = (r.title + " " + r.body).replace(/<[^>]+>/g, "").toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML = "<strong>" + r.title + "</strong><div>" + r.body + "</div>";
+            drawerContent.appendChild(div);
+          });
+        } else {
+          SYMBOLS.forEach(s => {
+            const plain = (s.sym + " " + s.name + " " + s.type + " " + s.desc).toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML =
+              "<strong><var class='math' style='font-size:1.15em;margin-right:6px;'>" + s.sym + "</var> " + s.name + "</strong>" +
+              "<small style='color:var(--muted);display:block;margin-bottom:3px;'>Type: " + s.type + "</small>" +
+              "<div>" + s.desc + "</div>";
+            drawerContent.appendChild(div);
+          });
+        }
+        if (!drawerContent.children.length) {
+          drawerContent.innerHTML = "<p style='color:var(--muted);font-size:0.9rem;'>No matching entries found.</p>";
+        }
+      }
+
+      function toggleDrawer(forceOpen) {
+        const willOpen = typeof forceOpen === "boolean" ? forceOpen : !refDrawer.classList.contains("open");
+        refDrawer.classList.toggle("open", willOpen);
+        if (willOpen) {
+          renderDrawer();
+          drawerSearch.focus();
+        }
+      }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", () => toggleDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+      refDrawer.addEventListener("click", e => { if (e.target === refDrawer) toggleDrawer(false); });
+      drawerSearch.addEventListener("input", renderDrawer);
+
+      document.querySelectorAll(".drawer-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".drawer-tab-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          activeDrawerTab = btn.getAttribute("data-tab");
+          renderDrawer();
+        });
+      });
+
+      // ---- Keyboard Shortcuts (Left/Right, H, R, N, Esc) ----
+      function getActiveProofSection() {
+        const activeCard = document.querySelector(".concept-card.active-card .proof-section");
+        if (activeCard) return activeCard;
+        return document.querySelector(".proof-section");
+      }
+
+      function stepActiveProof(direction) {
+        const proof = getActiveProofSection();
+        if (!proof) return;
+        const targets = Array.from(proof.querySelectorAll(".quiz-hidden"));
+        if (direction > 0) {
+          const next = targets.find(el => !el.classList.contains("revealed"));
+          if (next) {
+            next.classList.add("revealed");
+            const btn = next.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Hide Strategy" : "Hide Step";
+            next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        } else {
+          const revealed = targets.filter(el => el.classList.contains("revealed"));
+          const last = revealed[revealed.length - 1];
+          if (last) {
+            last.classList.remove("revealed");
+            const btn = last.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Reveal Strategy" : "Reveal Step";
+          }
+        }
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) {
+          if (e.key === "Escape") {
+            closeCiteModal();
+            toggleDrawer(false);
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          closeCiteModal();
+          toggleDrawer(false);
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          toggleDrawer();
+        } else if (e.key === "n" || e.key === "N") {
+          e.preventDefault();
+          toggleAllDecoders();
+        } else if (e.key === "h" || e.key === "H" || e.key === "ArrowRight") {
+          stepActiveProof(1);
+        } else if (e.key === "ArrowLeft") {
+          stepActiveProof(-1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
