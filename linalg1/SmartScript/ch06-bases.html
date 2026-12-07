@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ch. 6: Bases in Vector Space — Lineare Algebra (5172 V/Ü)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --surface-code: #eef2fa;
+      --border: #d7dfec;
+      --text: #182030;
+      --muted: #51607a;
+      --accent: #2457d6;
+      --accent-soft: #e8efff;
+      --core: #b91c1c;
+      --core-bg: #fee2e2;
+      --proof: #7c3aed;
+      --proof-bg: #ede9fe;
+      --supp: #0f766e;
+      --supp-bg: #ccfbf1;
+      --bridge: #0369a1;
+      --bridge-bg: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --surface: #171f2e;
+      --surface-alt: #1f293d;
+      --surface-code: #121a28;
+      --border: #2c3954;
+      --text: #e8eef9;
+      --muted: #9aa8c3;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2d4f;
+      --core: #fca5a5;
+      --core-bg: #451a1a;
+      --proof: #d8b4fe;
+      --proof-bg: #2e1a47;
+      --supp: #5eead4;
+      --supp-bg: #133936;
+      --bridge: #7dd3fc;
+      --bridge-bg: #0c2e45;
+      --ok: #86efac;
+      --ok-bg: #143622;
+      --warn: #fcd34d;
+      --warn-bg: #3e2b0d;
+      --danger: #fca5a5;
+      --danger-bg: #451a1a;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 54px;
+    }
+
+    /* Strictly static (non-sticky) navigation and control bars */
+    .chapter-nav {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-header {
+      position: static;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3vw, 1.95rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .source-motto {
+      margin: 0 0 14px;
+      padding: 9px 13px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .toolbar {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-row {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    button, .nav-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 39px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover, .nav-btn:hover { border-color: var(--accent); }
+    button:active, .nav-btn:active { transform: scale(0.98); }
+
+    .btn-accent, .btn-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mastery-summary {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-core { background: var(--core-bg); color: var(--core); }
+    .pill-proof { background: var(--proof-bg); color: var(--proof); }
+    .pill-supp { background: var(--supp-bg); color: var(--supp); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); }
+    .pill-bridge { background: var(--bridge-bg); color: var(--bridge); }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+
+    .concept-card.dimmed { opacity: 0.28; }
+
+    .concept-card.active-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.14rem;
+      line-height: 1.3;
+    }
+
+    .mastery-btn {
+      min-width: 112px;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      min-height: 36px;
+    }
+
+    .mastery-btn[data-state="unrated"] { background: var(--surface-alt); color: var(--muted); }
+    .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .mastery-btn[data-state="redrill"] { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    .formal-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .formal-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .equiv-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 6px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .equiv-list li {
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+    }
+
+    .equiv-code {
+      display: inline-block;
+      min-width: 36px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0;
+    }
+
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.07em;
+    }
+
+    .math-display {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 4px;
+      white-space: nowrap;
+    }
+
+    .sum-op {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      margin: 0 4px;
+    }
+
+    .sum-op .sum-top, .sum-op .sum-bot {
+      font-size: 0.68em;
+    }
+
+    .sum-op .sum-sym {
+      font-size: 1.45em;
+      line-height: 0.95;
+    }
+
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      min-height: 26px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .bridge-box {
+      background: var(--bridge-bg);
+      border: 1px solid var(--bridge);
+      border-radius: 9px;
+      padding: 10px 13px;
+      margin: 10px 0 12px;
+      font-size: 0.89rem;
+    }
+
+    .bridge-label {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bridge);
+      margin-right: 6px;
+    }
+
+    /* Notation Decoder */
+    .decoder-toggle {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .decoder-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .decoder-panel.open { display: block; }
+
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .decoder-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .decoder-cell h4 {
+      margin: 0 0 5px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .decoder-cell.warn-cell h4 { color: var(--warn); }
+
+    /* Intuition, Example, What Breaks If */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .info-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .breaks-box { border-left: 4px solid var(--warn); }
+    .breaks-box h4 { color: var(--warn); }
+
+    /* Interactive Forward Proof */
+    .proof-section {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      background: var(--surface-alt);
+    }
+
+    .proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proof-top h4 { margin: 0; font-size: 0.98rem; }
+
+    .strategy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--proof);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .strategy-answer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.91rem;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+    }
+
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-prompt {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-hint {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--text);
+      font-size: 0.87rem;
+    }
+
+    .step-hint.open { display: block; }
+
+    .step-body {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    body.quiz-mode .quiz-hidden { display: none; }
+    body.quiz-mode .quiz-hidden.revealed { display: block; }
+
+    /* Sanity Check */
+    .sanity-box {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .sanity-q {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0 0 9px;
+    }
+
+    .sanity-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sanity-feedback {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--text); }
+    .sanity-feedback.bad { display: block; background: var(--danger-bg); color: var(--text); }
+
+    /* Pure-Math Sandboxes */
+    .sandbox-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sandbox-panel h2 { margin: 0 0 6px; font-size: 1.2rem; }
+
+    .drill-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .drill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .drill-result {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .sift-report {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0 4px;
+      text-align: center;
+    }
+
+    /* Overlay Modals & Dual Reference Drawer */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.58);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.55);
+      z-index: 1010;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      width: min(500px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-tabs { display: flex; gap: 8px; }
+
+    .drawer-search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .ref-entry {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      font-size: 0.89rem;
+    }
+
+    .ref-entry strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="quiz-mode">
+  <div class="page-wrap">
+    <!-- Top Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Top chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch05-vector-spaces.html">&larr; Ch. 5 Vector Spaces</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">Chapter 6 of 8 &middot; pp. 6&ndash;7</small>
+      <a class="nav-btn" href="ch07-dimension-and-rank.html">Next: Ch. 7 Dimension &amp; Rank &rarr;</a>
+    </nav>
+
+    <!-- Static Non-Sticky Header & Controls -->
+    <header class="top-header">
+      <div class="kicker">Lineare Algebra 5172 V/&Uuml; &middot; Chapter 6</div>
+      <h1>6. Bases in Vector Space</h1>
+      <p class="lead">
+        Linear dependence and independence (Def. 6.1, Thm. 6.2), bases and unique linear-combination representations (Def. 6.3, Prop. 6.4), the triple equivalence of bases with maximal linearly independent and minimal generating sets (Def. 6.5, Thm. 6.6), and basis existence for finitely generated spaces (Thm. 6.7).
+      </p>
+      <p class="source-motto">
+        <strong>Standing Assumption (Source p. 6):</strong> <em>&ldquo;Let <var class="math">V</var> denote a <button type="button" class="cite-badge" data-ref="def-5-1">vector space</button> over the <button type="button" class="cite-badge" data-ref="def-2-7">field</button> <var class="math">K</var>.&rdquo;</em>
+      </p>
+
+      <!-- Visual Architecture SVG -->
+      <div class="svg-wrap" aria-label="Triple Characterization of a Basis in Theorem 6.6">
+        <svg viewBox="0 0 760 116" width="760" height="116" style="max-width:100%; height:auto;">
+          <rect x="6" y="10" width="222" height="94" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="117" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">i) S is a Basis of V</text>
+          <text x="117" y="54" text-anchor="middle" font-size="11.5" fill="var(--text)">span(S) = V AND lin. indep.</text>
+          <text x="117" y="74" text-anchor="middle" font-size="11" fill="var(--muted)">Unique representation (Prop. 6.4)</text>
+          <text x="117" y="92" text-anchor="middle" font-size="10.5" fill="var(--accent)">Def. 6.3</text>
+
+          <line x1="228" y1="57" x2="270" y2="57" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="270,57 261,52 261,62" fill="var(--accent)"/>
+          <polygon points="228,57 237,52 237,62" fill="var(--accent)"/>
+
+          <rect x="274" y="10" width="212" height="94" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="380" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">ii) Maximal Lin. Indep.</text>
+          <text x="380" y="54" text-anchor="middle" font-size="11" fill="var(--muted)">S lin. indep., and &forall;v &isin; V \ S:</text>
+          <text x="380" y="73" text-anchor="middle" font-size="11" fill="var(--accent)">S &cup; {v} is lin. dependent</text>
+          <text x="380" y="92" text-anchor="middle" font-size="10.5" fill="var(--muted)">Def. 6.5 a) &amp; Thm. 6.6</text>
+
+          <line x1="486" y1="57" x2="528" y2="57" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="528,57 519,52 519,62" fill="var(--accent)"/>
+          <polygon points="486,57 495,52 495,62" fill="var(--accent)"/>
+
+          <rect x="532" y="10" width="222" height="94" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="643" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">iii) Minimal Gen. System</text>
+          <text x="643" y="54" text-anchor="middle" font-size="11" fill="var(--muted)">span(S) = V, and &forall;s &isin; S:</text>
+          <text x="643" y="73" text-anchor="middle" font-size="11" fill="var(--accent)">span(S \ {s}) &ne; V</text>
+          <text x="643" y="92" text-anchor="middle" font-size="10.5" fill="var(--muted)">Def. 6.5 b) &amp; Thm. 6.6</text>
+        </svg>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" id="modeToggleBtn" class="btn-accent">Mode: Quiz (ON)</button>
+        <button type="button" id="revealAllBtn">Reveal All</button>
+        <button type="button" id="resetAllBtn">Reset All</button>
+        <button type="button" id="toggleAllDecodersBtn">Expand All Decoders (N)</button>
+        <button type="button" id="openDrawerBtn">Reference &amp; Glossary (R)</button>
+        <button type="button" id="themeToggleBtn">Dark Mode</button>
+      </div>
+
+      <div class="filter-row">
+        <strong style="font-size:0.84rem; color:var(--muted);">Exam Priority:</strong>
+        <button type="button" class="filter-btn btn-active" data-filter="all">All (7)</button>
+        <button type="button" class="filter-btn" data-filter="core">Core Exam</button>
+        <button type="button" class="filter-btn" data-filter="proof">Proof-Heavy</button>
+        <button type="button" class="filter-btn" data-filter="supporting">Supporting</button>
+        <div class="mastery-summary" id="masterySummary">
+          <b class="pill pill-ok" id="sumMastered">Mastered: 0/7</b>
+          <b class="pill pill-warn" id="sumFuzzy">Fuzzy: 0</b>
+          <b class="pill pill-danger" id="sumRedrill">Re-drill: 0</b>
+        </div>
+      </div>
+
+      <div class="shortcut-hint">
+        Shortcuts: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> step active proof &middot; <kbd>H</kbd> reveal next step &middot; <kbd>N</kbd> toggle all notation decoders &middot; <kbd>R</kbd> Reference &amp; Glossary &middot; <kbd>Esc</kbd> close overlays
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 1: Definition 6.1 (Linear Dep. & Independence)   -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-6-1" data-item-id="def-6-1" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 6.1</b>
+          <h2 class="card-title">Linearly Dependent and Linearly Independent Sets</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 6)</div>
+        <p style="margin:0 0 8px;">
+          A subset <var class="math">S &sube; V</var> of vectors is called <strong>linearly dependent</strong> if a <strong>non-trivial linear combination</strong> in <var class="math">S</var> equals the zero vector, that is, there exist <var class="math">&lambda;<sub>1</sub>, &hellip;, &lambda;<sub>n</sub> &isin; K</var> <strong>not all <var class="math">0</var></strong>, and <strong>distinct</strong> <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; S</var> (with <var class="math">n &ge; 1</var>) such that
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var>
+            &lambda;<sub>i</sub> v<sub>i</sub> = 0.
+          </div>
+        </div>
+        <p style="margin:6px 0 8px;">
+          The set <var class="math">S</var> is called <strong>linearly independent</strong> if it is not linearly dependent, that is,
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var>
+            &lambda;<sub>i</sub> v<sub>i</sub> = 0
+            &nbsp;(where <var class="math">&lambda;<sub>i</sub> &isin; K</var> and <var class="math">v<sub>i</sub> &isin; S</var> distinct)
+            &nbsp;&rArr;&nbsp;
+            &lambda;<sub>i</sub> = 0 \text{ for all } i.
+          </div>
+        </div>
+        <p style="margin:6px 0 6px;">
+          In particular, a finite set <var class="math">S = {v<sub>1</sub>, &hellip;, v<sub>n</sub>}</var> with distinct <var class="math">v<sub>i</sub> &isin; V</var> is linearly independent if <var class="math">&sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub> = 0</var> where <var class="math">&lambda;<sub>i</sub> &isin; K</var> implies <var class="math">&lambda;<sub>i</sub> = 0</var> for all <var class="math">i</var>.
+        </p>
+        <p style="margin:0; padding-top:6px; border-top:1px dashed var(--border); font-size:0.93rem;">
+          <strong>Source Edge-Case Remarks (p. 6):</strong> The empty set <var class="math">&empty;</var> and the singleton sets <var class="math">S = {v}</var> for <var class="math">0 &ne; v &isin; V</var> are <strong>linearly independent</strong>. On the other hand, a set containing the zero vector is always <strong>linearly dependent</strong>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: &sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub> = 0 &rArr; &forall;i: &lambda;<sub>i</sub> = 0, Distinct v<sub>i</sub> &isin; S</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "Whenever a finite sum from i equals 1 to n of lambda sub i times v sub i (with distinct vectors v sub i in S) equals the zero vector, every single scalar coefficient lambda sub i must be zero."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">S &sube; V</var> is a <strong>set of vectors</strong> (finite or infinite!).<br>
+            <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; S</var> are <strong>pairwise distinct vectors</strong> (<var class="math">v<sub>i</sub> &ne; v<sub>j</sub></var> for <var class="math">i &ne; j</var>).<br>
+            <var class="math">&lambda;<sub>1</sub>, &hellip;, &lambda;<sub>n</sub> &isin; K</var> are <strong>scalars</strong>; the <var class="math">0</var> on the right-hand side is the <strong>zero vector <var class="math">0 &isin; V</var></strong>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            There is <strong>no hidden cancellation</strong> among distinct vectors in <var class="math">S</var>: the <em>only</em> way to combine finitely many distinct vectors from <var class="math">S</var> to get the zero vector is the boring way — multiplying every single one by <var class="math">0</var>.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. Why does Def. 6.1 insist on DISTINCT <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; S</var>?</strong> Because if you allowed duplicates (<var class="math">v<sub>1</sub> = v<sub>2</sub></var>), then <var class="math">1 &middot; v<sub>1</sub> + (&minus;1) &middot; v<sub>2</sub> = 0</var> would make <em>every</em> non-empty set look "linearly dependent"!<br>
+            <strong>2. Why is <var class="math">0 &isin; S</var> always linearly dependent?</strong> Take <var class="math">n = 1</var>, <var class="math">v<sub>1</sub> = 0 &isin; S</var>, and <var class="math">&lambda;<sub>1</sub> = 1 &ne; 0</var>: by <button type="button" class="cite-badge" data-ref="thm-5-2">Thm. 5.2 ii)</button>, <var class="math">1 &middot; 0 = 0</var> is a non-trivial combination!<br>
+            <strong>3. Why is <var class="math">&empty;</var> linearly independent?</strong> There are NO non-trivial linear combinations of elements of <var class="math">&empty;</var> (vacuously true)!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of linear independence as <strong>zero redundancy</strong>: every vector in <var class="math">S</var> points in a genuinely fresh direction that cannot be synthesized out of the other vectors in <var class="math">S</var>. Testing linear independence of <var class="math">{v<sub>1</sub>, &hellip;, v<sub>n</sub>}</var> in <var class="math">K<sup>m</sup></var> reduces directly to solving the homogeneous system <var class="math">A&lambda; = 0</var> (<button type="button" class="cite-badge" data-ref="def-3-1">Def. 3.1</button>) and checking whether only the trivial solution <var class="math">&lambda; = 0</var> exists!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Examples</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Linearly independent in <var class="math">&Ropf;<sup>3</sup></var>:</strong> <var class="math">S = {(1, 0, 0)<sup>T</sup>, (1, 1, 0)<sup>T</sup>, (1, 1, 1)<sup>T</sup>}</var>. Setting <var class="math">&lambda;<sub>1</sub>(1,0,0)<sup>T</sup> + &lambda;<sub>2</sub>(1,1,0)<sup>T</sup> + &lambda;<sub>3</sub>(1,1,1)<sup>T</sup> = (0,0,0)<sup>T</sup></var> gives <var class="math">&lambda;<sub>3</sub> = 0 &rArr; &lambda;<sub>2</sub> = 0 &rArr; &lambda;<sub>1</sub> = 0</var>.</li>
+            <li><strong>Linearly dependent in <var class="math">&Ropf;<sup>2</sup></var>:</strong> <var class="math">{(1, 2)<sup>T</sup>, (3, 6)<sup>T</sup>}</var> because <var class="math">3(1, 2)<sup>T</sup> + (&minus;1)(3, 6)<sup>T</sup> = (0, 0)<sup>T</sup></var>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Forgetting the field <var class="math">K</var> matters!</strong> Take <var class="math">V = &Copf;</var> and <var class="math">S = {1, i}</var>. Over <var class="math">K = &Ropf;</var>, <var class="math">a &middot; 1 + b &middot; i = 0 &rArr; a = b = 0</var> (linearly <strong>independent</strong>!). Over <var class="math">K = &Copf;</var>, <var class="math">i &middot; 1 + (&minus;1) &middot; i = 0</var> with <var class="math">i &ne; 0</var> (linearly <strong>dependent</strong>!). Always check which field <var class="math">K</var> scalars come from!<br>
+        <strong>2. Subset inheritance:</strong> Every subset <var class="math">T &sube; S</var> of a linearly independent set <var class="math">S</var> is automatically linearly independent; every superset of a linearly dependent set is linearly dependent.
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: For a single vector v &isin; V, is the singleton set S = {v} ALWAYS linearly independent?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="no">Yes &mdash; one vector can't depend on anything else</button>
+          <button type="button" class="sanity-choice" data-choice="yes">No &mdash; it fails when v = 0 (since 1 &middot; 0 = 0 with 1 &ne; 0!)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Look at the source remark on p. 6: S = {v} is linearly independent ONLY when 0 ≠ v ∈ V (by Thm. 5.2 iii: λv = 0 and v ≠ 0 ⇒ λ = 0). If v = 0, then S = {0} contains the zero vector and is linearly dependent!" data-bad="Watch out for v = 0! If S = {0}, then 1 · 0 = 0 has scalar λ₁ = 1 ≠ 0, so {0} is linearly DEPENDENT. Only {v} with v ≠ 0 is linearly independent!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 2: Theorem 6.2 (Characterizations of Lin. Indep.)-->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-6-2" data-item-id="thm-6-2" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 6.2</b>
+          <h2 class="card-title">Redundancy, Span-Extension, and Unique Linear Combinations (a&ndash;c)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 6)</div>
+        <p style="margin:0 0 6px;">
+          <strong>a)</strong> If <var class="math">{v<sub>1</sub>, &hellip;, v<sub>n</sub>} &sube; V</var> is <button type="button" class="cite-badge" data-ref="def-6-1">linearly dependent</button>, then some <var class="math">v<sub>i</sub></var> is a <button type="button" class="cite-badge" data-ref="def-5-6">linear combination</button> of the other <var class="math">v<sub>j</sub></var> where <var class="math">j &ne; i</var>.
+        </p>
+        <p style="margin:0 0 6px;">
+          <strong>b)</strong> If <var class="math">u<sub>1</sub>, &hellip;, u<sub>r</sub> &isin; V</var> and <var class="math">v &isin; <button type="button" class="cite-badge" data-ref="def-5-6">span</button>({u<sub>1</sub>, &hellip;, u<sub>r</sub>})</var> where <var class="math">v &ne; u<sub>i</sub></var> for all <var class="math">i</var>, then <var class="math">{u<sub>1</sub>, &hellip;, u<sub>r</sub>, v}</var> is <button type="button" class="cite-badge" data-ref="def-6-1">linearly dependent</button>.
+        </p>
+        <p style="margin:0;">
+          <strong>c)</strong> A subset <var class="math">S &sube; V</var> is <button type="button" class="cite-badge" data-ref="def-6-1">linearly independent</button> precisely if every <var class="math">u &isin; span(S)</var> can be <strong>uniquely written</strong> as a linear combination in <var class="math">S</var> (apart from zero coefficients).
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: v<sub>i</sub> = &sum;<sub>j &ne; i</sub> (&minus;&lambda;<sub>i</sub><sup>&minus;1</sup>&lambda;<sub>j</sub>)v<sub>j</sub>, "Apart from Zero Coefficients"</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <strong>a)</strong> "If a finite set is linearly dependent, at least one member v sub i lies in the span of the remaining vectors v sub j (j not equal to i)."<br>
+            <strong>b)</strong> "Appending a new vector v that already lies in span({u<sub>1</sub>, &hellip;, u<sub>r</sub>}) creates a linearly dependent set."<br>
+            <strong>c)</strong> "S is linearly independent if and only if every vector u in span(S) has a unique representation as a linear combination of distinct vectors in S with nonzero coefficients."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            Three fundamental structural equivalences linking <strong>linear independence</strong> (<button type="button" class="cite-badge" data-ref="def-6-1">Def. 6.1</button>) with <strong>linear span</strong> (<button type="button" class="cite-badge" data-ref="def-5-6">Def. 5.6</button>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            <strong>a) &amp; b):</strong> Linear dependence literally means "at least one vector in the set is redundant (already built out of the others)."<br>
+            <strong>c):</strong> Linear independence means every vector in <var class="math">span(S)</var> has a <em>unique coordinate recipe</em> in <var class="math">S</var> (up to padding with <var class="math">0 &middot; w</var> terms).
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. Why does Part a) say "SOME <var class="math">v<sub>i</sub></var>" instead of "EVERY <var class="math">v<sub>i</sub></var>"?</strong> Because in <var class="math">{(1,0)<sup>T</sup>, (2,0)<sup>T</sup>, (0,1)<sup>T</sup>}</var>, the first two vectors are combinations of each other, whereas <var class="math">(0,1)<sup>T</sup></var> is NOT a combination of the first two! Only the vectors with <var class="math">&lambda;<sub>i</sub> &ne; 0</var> can be isolated.<br>
+            <strong>2. Why does Part b) require "<var class="math">v &ne; u<sub>i</sub></var> for all <var class="math">i</var>"?</strong> Because sets collapse duplicates! If <var class="math">v = u<sub>1</sub></var>, then <var class="math">{u<sub>1</sub>, &hellip;, u<sub>r</sub>, v} = {u<sub>1</sub>, &hellip;, u<sub>r</sub>}</var>, which could still be linearly independent!<br>
+            <strong>3. Why does Part c) say "(apart from zero coefficients)"?</strong> Because for any <var class="math">w &isin; S</var>, writing <var class="math">u = 2v<sub>1</sub></var> vs. <var class="math">u = 2v<sub>1</sub> + 0 &middot; w</var> trivially adds a zero term; ignoring <var class="math">0</var>-coefficients makes the list of nonzero terms 100% unique!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Theorem 6.2 is the workhorse engine behind every theorem in Chapters 6 and 7:
+          &bull; Part <strong>a)</strong> lets you <em>delete</em> redundant vectors without shrinking the span (used in Thm. 6.6 &amp; Thm. 6.7!).<br>
+          &bull; Part <strong>b)</strong> tells you the <em>exact contrapositive</em>: if <var class="math">S</var> is linearly independent and <var class="math">v &notin; span(S)</var>, then <var class="math">S &cup; {v}</var> stays linearly independent (used in Thm. 6.6 &amp; Thm. 7.1!).<br>
+          &bull; Part <strong>c)</strong> gives unique coordinates immediately for <button type="button" class="cite-badge" data-ref="prop-6-4">Prop. 6.4</button>.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Part a Isolation)</h4>
+          In <var class="math">&Ropf;<sup>2</sup></var>, <var class="math">{v<sub>1</sub>=(1,1)<sup>T</sup>, v<sub>2</sub>=(2,2)<sup>T</sup>, v<sub>3</sub>=(0,1)<sup>T</sup>}</var> satisfies <var class="math">2v<sub>1</sub> &minus; 1v<sub>2</sub> + 0v<sub>3</sub> = 0</var>.<br>
+          Since <var class="math">&lambda;<sub>1</sub> = 2 &ne; 0</var>, we can divide by <var class="math">2</var> to get <var class="math">v<sub>1</sub> = &frac12;v<sub>2</sub> + 0v<sub>3</sub></var> — whereas <var class="math">&lambda;<sub>3</sub> = 0</var> cannot be divided by, so <var class="math">v<sub>3</sub></var> is NOT a combination of <var class="math">v<sub>1</sub>, v<sub>2</sub></var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Dropping "<var class="math">v &ne; u<sub>i</sub></var>" in Part b):</strong> Let <var class="math">u<sub>1</sub> = (1, 0)<sup>T</sup></var> and take <var class="math">v = (1, 0)<sup>T</sup> &isin; span({u<sub>1</sub>})</var>. As a set, <var class="math">{u<sub>1</sub>, v} = {(1, 0)<sup>T</sup>}</var>, which is linearly <em>independent</em>, contradicting Part b)!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-6-2">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Parts a), b), and c) (&rArr; and &lArr;)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we prove Parts a), b), and c) cleanly using field inverses (<button type="button" class="cite-badge" data-ref="def-2-7">R9</button>) and <button type="button" class="cite-badge" data-ref="thm-5-2">Thm. 5.2</button>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            <strong>a)</strong> Pick an index <var class="math">i</var> with <var class="math">&lambda;<sub>i</sub> &ne; 0</var>, move <var class="math">&lambda;<sub>i</sub> v<sub>i</sub></var> to one side, and multiply by <var class="math">&lambda;<sub>i</sub><sup>&minus;1</sup></var>.<br>
+            <strong>b)</strong> Expand <var class="math">v = &sum;<sub>i=1</sub><sup>r</sup> &lambda;<sub>i</sub> u<sub>i</sub></var> and rearrange to <var class="math">&sum;<sub>i=1</sub><sup>r</sup> &lambda;<sub>i</sub> u<sub>i</sub> + (&minus;1)v = 0</var>, where <var class="math">&minus;1 &ne; 0</var>.<br>
+            <strong>c)</strong> For (&rArr;), subtract two representations of <var class="math">u</var> to get a linear combination equal to <var class="math">0</var> and apply linear independence; for (&lArr;), apply uniqueness to the two representations of <var class="math">0 &isin; span(S)</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Part a): From a non-trivial combination <var class="math">&sum;<sub>k=1</sub><sup>n</sup> &lambda;<sub>k</sub> v<sub>k</sub> = 0</var>, isolate <var class="math">v<sub>i</sub></var> for an index with <var class="math">&lambda;<sub>i</sub> &ne; 0</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Note that if <var class="math">{v<sub>1</sub>, &hellip;, v<sub>n</sub>}</var> has repeated elements (say <var class="math">v<sub>i</sub> = v<sub>j</sub></var> for <var class="math">i &ne; j</var>), then <var class="math">v<sub>i</sub> = 1 &middot; v<sub>j</sub></var> immediately! Otherwise the <var class="math">v<sub>k</sub></var> are distinct, so by <button type="button" class="cite-badge" data-ref="def-6-1">Def. 6.1</button> there exist <var class="math">&lambda;<sub>1</sub>, &hellip;, &lambda;<sub>n</sub> &isin; K</var> not all zero with <var class="math">&sum;<sub>k=1</sub><sup>n</sup> &lambda;<sub>k</sub> v<sub>k</sub> = 0</var>. Pick <var class="math">i</var> with <var class="math">&lambda;<sub>i</sub> &ne; 0</var> and multiply by <var class="math">&minus;&lambda;<sub>i</sub><sup>&minus;1</sup></var>.</div>
+          <div class="step-body quiz-hidden">
+            If <var class="math">v<sub>i</sub> = v<sub>j</sub></var> for some <var class="math">i &ne; j</var>, then <var class="math">v<sub>i</sub> = 1 &middot; v<sub>j</sub></var> is already a linear combination of the others. Otherwise <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub></var> are distinct, so by <button type="button" class="cite-badge" data-ref="def-6-1">Def. 6.1</button> there exist <var class="math">&lambda;<sub>1</sub>, &hellip;, &lambda;<sub>n</sub> &isin; K</var>, not all zero, such that <var class="math">&sum;<sub>k=1</sub><sup>n</sup> &lambda;<sub>k</sub> v<sub>k</sub> = 0</var>. Choose an index <var class="math">i &isin; {1, &hellip;, n}</var> with <var class="math">&lambda;<sub>i</sub> &ne; 0</var>. Adding <var class="math">&minus;(&lambda;<sub>i</sub> v<sub>i</sub>)</var> to both sides and multiplying by <var class="math">&minus;&lambda;<sub>i</sub><sup>&minus;1</sup> &isin; K</var> (<button type="button" class="cite-badge" data-ref="def-2-7">R9</button>, <button type="button" class="cite-badge" data-ref="thm-5-2">Thm. 5.2 iv)</button>) gives:
+            <div class="math-scroll">
+              <div class="math-display">
+                v<sub>i</sub> = <var class="sum-op"><i class="sum-top"></i><i class="sum-sym">&sum;</i><i class="sum-bot">j &ne; i</i></var> (&minus;&lambda;<sub>i</sub><sup>&minus;1</sup>&lambda;<sub>j</sub>) v<sub>j</sub>.
+              </div>
+            </div>
+            Thus <var class="math">v<sub>i</sub></var> is a linear combination of the remaining <var class="math">v<sub>j</sub></var> (<var class="math">j &ne; i</var>).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Part b): Express <var class="math">v &isin; span({u<sub>1</sub>, &hellip;, u<sub>r</sub>})</var> as a linear combination and build a non-trivial combination equal to <var class="math">0</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">If <var class="math">{u<sub>1</sub>, &hellip;, u<sub>r</sub>}</var> is already linearly dependent, any superset is linearly dependent. Otherwise <var class="math">u<sub>1</sub>, &hellip;, u<sub>r</sub></var> are distinct (and distinct from <var class="math">v</var> by hypothesis); write <var class="math">v = &sum;<sub>i=1</sub><sup>r</sup> &lambda;<sub>i</sub> u<sub>i</sub></var> and add <var class="math">&minus;v = (&minus;1)v</var> to both sides!</div>
+          <div class="step-body quiz-hidden">
+            If <var class="math">{u<sub>1</sub>, &hellip;, u<sub>r</sub>}</var> is already linearly dependent, its superset <var class="math">{u<sub>1</sub>, &hellip;, u<sub>r</sub>, v}</var> is linearly dependent. Otherwise <var class="math">u<sub>1</sub>, &hellip;, u<sub>r</sub></var> are distinct, and since <var class="math">v &ne; u<sub>i</sub></var> for all <var class="math">i</var>, the <var class="math">r + 1</var> vectors <var class="math">u<sub>1</sub>, &hellip;, u<sub>r</sub>, v</var> are all distinct. Because <var class="math">v &isin; span({u<sub>1</sub>, &hellip;, u<sub>r</sub>})</var>, there exist <var class="math">&lambda;<sub>1</sub>, &hellip;, &lambda;<sub>r</sub> &isin; K</var> with <var class="math">v = &sum;<sub>i=1</sub><sup>r</sup> &lambda;<sub>i</sub> u<sub>i</sub></var>. Adding <var class="math">&minus;v = (&minus;1)v</var> (<button type="button" class="cite-badge" data-ref="thm-5-2">Thm. 5.2 iv)</button>) yields:
+            <div class="math-scroll">
+              <div class="math-display">
+                &lambda;<sub>1</sub> u<sub>1</sub> + &hellip; + &lambda;<sub>r</sub> u<sub>r</sub> + (&minus;1)v = 0.
+              </div>
+            </div>
+            Since <var class="math">&minus;1 &ne; 0</var> in <var class="math">K</var> (<button type="button" class="cite-badge" data-ref="def-2-7">Def. 2.7</button>), <var class="math">{u<sub>1</sub>, &hellip;, u<sub>r</sub>, v}</var> is linearly dependent.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Part c): Prove both directions of the unique-representation characterization.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">(&rArr;) Pad two representations of <var class="math">u &isin; span(S)</var> with <var class="math">0</var>-coefficients over a common finite distinct list <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; S</var>, subtract them to get <var class="math">&sum;<sub>i=1</sub><sup>n</sup> (&lambda;<sub>i</sub> &minus; &mu;<sub>i</sub>)v<sub>i</sub> = 0</var>, and invoke linear independence.<br>(&lArr;) Apply uniqueness to <var class="math">u = 0 &isin; span(S)</var> compared against the trivial representation <var class="math">&sum;<sub>i=1</sub><sup>n</sup> 0 &middot; v<sub>i</sub> = 0</var>.</div>
+          <div class="step-body quiz-hidden">
+            <strong>(&rArr;)</strong> Suppose <var class="math">S</var> is linearly independent and <var class="math">u &isin; span(S)</var> has two representations in <var class="math">S</var>. Taking the union of the finitely many distinct vectors appearing in either sum gives distinct <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; S</var> and scalars <var class="math">&lambda;<sub>i</sub>, &mu;<sub>i</sub> &isin; K</var> (padding missing terms with <var class="math">0</var>) such that
+            <div class="math-scroll"><div class="math-display">u = <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> &lambda;<sub>i</sub> v<sub>i</sub> = <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> &mu;<sub>i</sub> v<sub>i</sub>.</div></div>
+            Subtracting and applying <button type="button" class="cite-badge" data-ref="thm-5-2">Theorem 5.2 v)</button> gives <var class="math">&sum;<sub>i=1</sub><sup>n</sup> (&lambda;<sub>i</sub> &minus; &mu;<sub>i</sub>)v<sub>i</sub> = 0</var>. Since <var class="math">S</var> is linearly independent and <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; S</var> are distinct, <var class="math">&lambda;<sub>i</sub> &minus; &mu;<sub>i</sub> = 0</var>, i.e., <var class="math">&lambda;<sub>i</sub> = &mu;<sub>i</sub></var> for all <var class="math">i</var>.<br>
+            <strong>(&lArr;)</strong> Conversely, assume every <var class="math">u &isin; span(S)</var> has a unique representation apart from zero coefficients. Let <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; S</var> be distinct and suppose <var class="math">&sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub> = 0</var>. Since <var class="math">0 = &sum;<sub>i=1</sub><sup>n</sup> 0 &middot; v<sub>i</sub></var> is also a representation of <var class="math">0 &isin; span(S)</var>, uniqueness forces <var class="math">&lambda;<sub>i</sub> = 0</var> for all <var class="math">i</var>. Thus <var class="math">S</var> is linearly independent. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Suppose S &sube; V is linearly independent and v &isin; V satisfies v &notin; span(S). By the contrapositive of Theorem 6.2 b), what can you conclude about S &cup; {v}?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">S &cup; {v} is still linearly independent!</button>
+          <button type="button" class="sanity-choice" data-choice="no">S &cup; {v} becomes linearly dependent</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! If S ∪ {v} were linearly dependent, any non-trivial combination ∑ λ_i u_i + μ v = 0 would have to have μ ≠ 0 (since S is linearly independent!), which would let us solve for v = ∑ (−μ⁻¹λ_i)u_i ∈ span(S), contradicting v ∉ span(S)!" data-bad="Flip the logic! Because v ∉ span(S), adding v to a linearly independent set S NEVER creates a dependence relation — S ∪ {v} remains linearly independent!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 3: Definition 6.3 (Basis of a Vector Space)      -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-6-3" data-item-id="def-6-3" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 6.3</b>
+          <h2 class="card-title">Basis of a Vector Space <var class="math">V</var></h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 7)</div>
+        <p style="margin:0;">
+          A subset <var class="math">S &sube; V</var> is called <strong>basis</strong> of <var class="math">V</var> if <var class="math">S</var> is a <button type="button" class="cite-badge" data-ref="def-5-8">generating system</button> of <var class="math">V</var>, i.e., <var class="math"><button type="button" class="cite-badge" data-ref="def-5-6">span</button>(S) = V</var>, and moreover <var class="math">S</var> is <button type="button" class="cite-badge" data-ref="def-6-1">linearly independent</button>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: Basis S &sube; V &hArr; (span(S) = V) &and; (S Linearly Independent)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "S is a basis of V if and only if span of S equals V and S is linearly independent."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">S</var> is a <strong>subset of <var class="math">V</var></strong> (note: in Def. 6.3 a basis is an <em>unordered set</em>; later, when writing coordinates relative to a basis, one fixes an ordering <var class="math">(v<sub>1</sub>, &hellip;, v<sub>n</sub>)</var>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            A basis hits the exact <strong>Goldilocks sweet spot</strong>: it has <em>enough</em> vectors to reach every point in <var class="math">V</var> (<var class="math">span(S) = V</var>), and <em>no extra</em> redundant vectors (linearly independent).
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. Is a basis unique?</strong> <strong>NO!</strong> Every vector space <var class="math">V &ne; {0}</var> has <em>many</em> different bases (e.g., <var class="math">{(1,0)<sup>T</sup>, (0,1)<sup>T</sup>}</var> and <var class="math">{(1,1)<sup>T</sup>, (1,&minus;1)<sup>T</sup>}</var> are both bases of <var class="math">&Ropf;<sup>2</sup></var>), though every basis of <var class="math">V</var> has the <strong>same size</strong> (Ch. 7 Thm. 7.3!).<br>
+            <strong>2. Zero-space basis:</strong> The unique basis of the zero vector space <var class="math">V = {0}</var> is the <strong>empty set <var class="math">S = &empty;</var></strong> (<var class="math">span(&empty;) = {0}</var> and <var class="math">&empty;</var> is linearly independent)!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          A basis is an internal coordinate system for <var class="math">V</var>. Once you choose a basis <var class="math">S</var>, any abstract vector <var class="math">v &isin; V</var> (whether a polynomial, matrix, or solution tuple) can be replaced losslessly by its list of scalar coordinates along <var class="math">S</var>!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Examples</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Standard basis of <var class="math">K<sup>n</sup></var>:</strong> <var class="math">E = {e<sub>1</sub>, &hellip;, e<sub>n</sub>}</var>, where <var class="math">e<sub>i</sub></var> has <var class="math">1</var> in row <var class="math">i</var> and <var class="math">0</var> elsewhere.</li>
+            <li><strong>Standard monomial basis of <var class="math">K[x]</var>:</strong> <var class="math">{1, x, x<sup>2</sup>, x<sup>3</sup>, &hellip;}</var> (an infinite basis!).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Drop linear independence (keep <var class="math">span(S) = V</var>):</strong> <var class="math">{(1,0)<sup>T</sup>, (0,1)<sup>T</sup>, (1,1)<sup>T</sup>}</var> spans <var class="math">&Ropf;<sup>2</sup></var>, but <var class="math">(1,1)<sup>T</sup></var> can be written both as <var class="math">1&middot;e<sub>1</sub> + 1&middot;e<sub>2</sub></var> and <var class="math">1&middot;(1,1)<sup>T</sup></var> — destroying unique coordinates!<br>
+        <strong>2. Drop generating (keep linear independence):</strong> <var class="math">{(1,0)<sup>T</sup>}</var> is linearly independent in <var class="math">&Ropf;<sup>2</sup></var>, but <var class="math">(0,1)<sup>T</sup> &notin; span({(1,0)<sup>T</sup>})</var> — missing vectors!
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: What is the unique basis of the zero vector space V = {0}?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">The empty set &empty; (span(&empty;) = {0} and &empty; is linearly independent)</button>
+          <button type="button" class="sanity-choice" data-choice="no">The singleton set {0}</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! {0} is linearly DEPENDENT (1 · 0 = 0), so it can NEVER be a basis! Meanwhile, S = ∅ satisfies span(∅) = {0} and is linearly independent, making ∅ the unique basis of {0} (and confirming dim {0} = |∅| = 0 in Ch. 7!)." data-bad="Watch Def. 6.1! A set containing the zero vector 0 is ALWAYS linearly dependent, so {0} is NOT a basis. The empty set ∅ is linearly independent and has span(∅) = {0}!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 4: Proposition 6.4 (Unique Representation)       -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-prop-6-4" data-item-id="prop-6-4" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Proposition 6.4</b>
+          <h2 class="card-title">Basis &hArr; Unique Linear-Combination Representation in <var class="math">V</var></h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 7)</div>
+        <p style="margin:0;">
+          The subset <var class="math">S &sube; V</var> is a <button type="button" class="cite-badge" data-ref="def-6-3">basis</button> of <var class="math">V</var> precisely if every vector in <var class="math">V</var> has a <strong>unique representation</strong> as a <button type="button" class="cite-badge" data-ref="def-5-6">linear combination</button> in <var class="math">S</var> (apart from zero coefficients).
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: "Unique Representation" = Existence (span(S) = V) + Uniqueness (Thm. 6.2 c)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "S is a basis of V if and only if for every vector v in V, there exists a unique linear combination of distinct vectors in S (ignoring zero coefficients) that equals v."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            An <strong>iff (&hArr;) characterization</strong> combining <button type="button" class="cite-badge" data-ref="def-5-8">Def. 5.8 i)</button> and <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 c)</button>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Notice how "unique representation for every <var class="math">v &isin; V</var>" splits cleanly into two halves: <strong>Existence</strong> for every <var class="math">v &isin; V</var> means <var class="math">span(S) = V</var>, and <strong>Uniqueness</strong> means <var class="math">S</var> is linearly independent (<button type="button" class="cite-badge" data-ref="thm-6-2">Thm. 6.2 c)</button>)!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Compare Theorem 6.2 c) vs. Proposition 6.4!</strong><br>
+            &bull; <strong>Thm. 6.2 c):</strong> Unique representation for every <var class="math">u &isin; <strong>span(S)</strong></var> &hArr; <var class="math">S</var> is <em>linearly independent</em>.<br>
+            &bull; <strong>Prop. 6.4:</strong> Unique representation for every <var class="math">v &isin; <strong>V</strong></var> &hArr; <var class="math">S</var> is a <em>basis</em> of <var class="math">V</var>!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Proposition 6.4 is why coordinates work: in <var class="math">&Ropf;<sup>3</sup></var>, writing <var class="math">(3, &minus;1, 4)<sup>T</sup></var> only makes sense because <var class="math">(3, &minus;1, 4)</var> is the <em>unique</em> triple of scalars assembling that vector from <var class="math">{e<sub>1</sub>, e<sub>2</sub>, e<sub>3</sub>}</var>.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Quick Basis Proof via Prop. 6.4)</h4>
+          To prove <var class="math">S = {(1, 1)<sup>T</sup>, (1, &minus;1)<sup>T</sup>}</var> is a basis of <var class="math">&Ropf;<sup>2</sup></var>, take any <var class="math">(x, y)<sup>T</sup> &isin; &Ropf;<sup>2</sup></var> and solve <var class="math">&lambda;<sub>1</sub>(1,1)<sup>T</sup> + &lambda;<sub>2</sub>(1,&minus;1)<sup>T</sup> = (x,y)<sup>T</sup></var>: you get the unique solution <var class="math">&lambda;<sub>1</sub> = (x+y)/2, &lambda;<sub>2</sub> = (x&minus;y)/2</var>, proving both existence and uniqueness in one shot!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Checking unique representation only for <var class="math">v = 0</var>:</strong> Showing that <var class="math">0</var> has a unique representation only proves <var class="math">S</var> is linearly independent (<button type="button" class="cite-badge" data-ref="thm-6-2">Thm. 6.2 c)</button>), NOT that <var class="math">span(S) = V</var>! You must verify existence for <em>all</em> <var class="math">v &isin; V</var>.
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-6-4">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Two-Line Equivalence via Definition 6.3 &amp; Theorem 6.2 c)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How does Proposition 6.4 follow immediately from Definition 6.3 and Theorem 6.2 c)?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Split "every <var class="math">v &isin; V</var> has a unique representation in <var class="math">S</var>" into (1) every <var class="math">v &isin; V</var> has <em>at least one</em> representation in <var class="math">S</var> (which is literally <var class="math">span(S) = V</var>) AND (2) every <var class="math">v &isin; span(S)</var> has <em>at most one</em> representation in <var class="math">S</var> (which is equivalent to linear independence by <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 c)</button>).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (&rArr;): Assume <var class="math">S</var> is a basis of <var class="math">V</var> and deduce unique representation for all <var class="math">v &isin; V</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Apply <button type="button" class="cite-badge" data-ref="def-6-3">Def. 6.3</button> to get <var class="math">span(S) = V</var> and linear independence, then apply <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 c)</button>.</div>
+          <div class="step-body quiz-hidden">
+            <strong>(&rArr;)</strong> Suppose <var class="math">S &sube; V</var> is a basis of <var class="math">V</var>. By <button type="button" class="cite-badge" data-ref="def-6-3">Definition 6.3</button>, <var class="math">span(S) = V</var> and <var class="math">S</var> is linearly independent. Hence every <var class="math">v &isin; V</var> belongs to <var class="math">span(S)</var>, and by <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 c)</button> every <var class="math">v &isin; span(S) = V</var> has a unique representation as a linear combination in <var class="math">S</var> (apart from zero coefficients).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (&lArr;): Assume every <var class="math">v &isin; V</var> has a unique representation in <var class="math">S</var> and deduce <var class="math">S</var> is a basis.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Existence of a representation for every <var class="math">v &isin; V</var> gives <var class="math">V &sube; span(S)</var> (hence <var class="math">span(S) = V</var>); uniqueness on <var class="math">V = span(S)</var> gives linear independence by <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 c)</button>.</div>
+          <div class="step-body quiz-hidden">
+            <strong>(&lArr;)</strong> Conversely, suppose every <var class="math">v &isin; V</var> has a unique representation as a linear combination in <var class="math">S</var> (apart from zero coefficients). In particular, every <var class="math">v &isin; V</var> is a linear combination of vectors in <var class="math">S</var>, so <var class="math">V &sube; span(S) &sube; V</var>, i.e., <var class="math">span(S) = V</var>. Then every <var class="math">u &isin; span(S)</var> has a unique representation in <var class="math">S</var>, so <var class="math">S</var> is linearly independent by <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 c)</button>. By <button type="button" class="cite-badge" data-ref="def-6-3">Definition 6.3</button>, <var class="math">S</var> is a basis of <var class="math">V</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: In a finite-dimensional vector space V over the finite field &Fopf;<sub>2</sub> = {0, 1} with a basis S of 3 vectors, how many vectors are in V?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">8 vectors (2 choices in &Fopf;<sub>2</sub> for each of the 3 basis coefficients: 2<sup>3</sup> = 8)</button>
+          <button type="button" class="sanity-choice" data-choice="no">3 vectors (the same size as the basis S)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! By Proposition 6.4, every vector v ∈ V corresponds bijectively to a unique triple (λ₁, λ₂, λ₃) ∈ 𝔽₂³, giving |V| = 2³ = 8 vectors!" data-bad="Use Proposition 6.4! Every vector v ∈ V has a UNIQUE representation λ₁v₁ + λ₂v₂ + λ₃v₃ with λ_i ∈ 𝔽₂ = {0, 1}, giving 2 × 2 × 2 = 8 vectors in V!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 5: Definition 6.5 (Maximal Indep. & Minimal Gen.)-->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-6-5" data-item-id="def-6-5" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 6.5</b>
+          <h2 class="card-title">Maximal Linearly Independent Set &amp; Minimal Generating System</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 7)</div>
+        <p style="margin:0 0 6px;">
+          <strong>a)</strong> A <button type="button" class="cite-badge" data-ref="def-6-1">linearly independent</button> subset <var class="math">S &sube; V</var> is called <strong>maximal</strong> if for all <var class="math">v &isin; V &setminus; S</var> the set <var class="math">S &cup; {v}</var> is <button type="button" class="cite-badge" data-ref="def-6-1">linearly dependent</button>.
+        </p>
+        <p style="margin:0;">
+          <strong>b)</strong> A <button type="button" class="cite-badge" data-ref="def-5-8">generating system</button> <var class="math">S</var> of <var class="math">V</var> is called <strong>minimal</strong> if for all <var class="math">s &isin; S</var> the set <var class="math">S &setminus; {s}</var> is <strong>not</strong> a generating system (i.e., <var class="math">span(S &setminus; {s}) &ne; V</var>).
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: &forall;v &isin; V &setminus; S: S &cup; {v} lin. dep., &forall;s &isin; S: span(S &setminus; {s}) &ne; V</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <strong>a)</strong> "S is linearly independent, and for every vector v in V minus S (outside S), S union singleton v is linearly dependent."<br>
+            <strong>b)</strong> "S generates V, and for every element s in S, S minus singleton s is no longer a generating system of V."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">V &setminus; S = {v &isin; V &mid; v &notin; S}</var> is the <strong>set difference</strong> (all vectors in <var class="math">V</var> not already in <var class="math">S</var>).<br>
+            <var class="math">S &setminus; {s}</var> is <var class="math">S</var> with the single element <var class="math">s</var> removed.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            <strong>Maximal linearly independent:</strong> You cannot squeeze even <em>one more</em> vector from <var class="math">V</var> into <var class="math">S</var> without breaking linear independence.<br>
+            <strong>Minimal generating system:</strong> Every single vector in <var class="math">S</var> is indispensable — deleting <em>any</em> element from <var class="math">S</var> breaks its ability to span all of <var class="math">V</var>.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>"Maximal / Minimal" means inclusion-wise (no larger lin. indep. superset / no smaller generating subset), NOT largest/smallest possible cardinality!</strong> That's why we still need Chapter 7 (<button type="button" class="cite-badge" data-ref="thm-6-6">Thm. 6.6</button> + Steinitz Exchange Lemma 7.2) to prove all bases have the same number of elements!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of building a basis from two opposite directions:<br>
+          &bull; <strong>Bottom-up (a):</strong> Start with a small linearly independent set and keep throwing in outside vectors until it is <em>maximal</em> (can't grow anymore).<br>
+          &bull; <strong>Top-down (b):</strong> Start with a bloated generating system and keep pruning redundant vectors until it is <em>minimal</em> (can't shrink anymore).
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example in <var class="math">&Ropf;<sup>2</sup></var></h4>
+          &bull; <var class="math">S<sub>1</sub> = {(1, 0)<sup>T</sup>}</var> is linearly independent, but NOT maximal because <var class="math">(0, 1)<sup>T</sup> &isin; &Ropf;<sup>2</sup> &setminus; S<sub>1</sub></var> keeps <var class="math">S<sub>1</sub> &cup; {(0, 1)<sup>T</sup>}</var> linearly independent.<br>
+          &bull; <var class="math">S<sub>2</sub> = {(1,0)<sup>T</sup>, (0,1)<sup>T</sup>, (2,3)<sup>T</sup>}</var> generates <var class="math">&Ropf;<sup>2</sup></var>, but is NOT minimal because removing <var class="math">(2,3)<sup>T</sup></var> leaves <var class="math">span(S<sub>2</sub> &setminus; {(2,3)<sup>T</sup>}) = &Ropf;<sup>2</sup></var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Reversing the adjectives ("minimal linearly independent" or "maximal generating"):</strong> Every set has the empty set <var class="math">&empty;</var> as a trivial "minimal linearly independent subset" and <var class="math">V</var> itself as a trivial "maximal generating system" — completely useless! A basis is <strong>maximal</strong> among linearly independent sets and <strong>minimal</strong> among generating systems.
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If S is a minimal generating system of V, can the zero vector 0 belong to S?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">No &mdash; removing 0 never shrinks span(S), contradicting minimality!</button>
+          <button type="button" class="sanity-choice" data-choice="no">Yes &mdash; every generating system must contain 0</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Because 0 = 0 · v (or the empty sum) is already in span(S \ {0}), we always have span(S \ {0}) = span(S) = V, so 0 can NEVER belong to a minimal generating system!" data-bad="Watch out! A generating system S does NOT need to contain 0 (since 0 ∈ span(S) automatically). Worse, if 0 ∈ S, then span(S \ {0}) = span(S) = V, so S wouldn't be minimal!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 6: Theorem 6.6 (Triple Basis Equivalence)        -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-6-6" data-item-id="thm-6-6" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 6.6</b>
+          <h2 class="card-title">Equivalence of Basis, Maximal Linearly Independent, and Minimal Generating Set</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 7)</div>
+        <p style="margin:0 0 6px;">
+          Let <var class="math">V</var> be a <var class="math">K</var>-vector space and <var class="math">S &sube; V</var>. Then the following are equivalent:
+        </p>
+        <ul class="equiv-list">
+          <li><b class="equiv-code">i)</b> <var class="math">S</var> is a <button type="button" class="cite-badge" data-ref="def-6-3">basis</button> of <var class="math">V</var>,</li>
+          <li><b class="equiv-code">ii)</b> <var class="math">S</var> is <button type="button" class="cite-badge" data-ref="def-6-1">linearly independent</button> and <button type="button" class="cite-badge" data-ref="def-6-5">maximal</button>,</li>
+          <li><b class="equiv-code">iii)</b> <var class="math">S</var> is a <button type="button" class="cite-badge" data-ref="def-5-8">generating system</button> and <button type="button" class="cite-badge" data-ref="def-6-5">minimal</button>.</li>
+        </ul>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: i) &hArr; ii) &hArr; iii) (Dual Equivalence Structure)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "For any subset S of V, S is a basis of V if and only if S is maximal linearly independent, if and only if S is a minimal generating system."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            A <strong>three-way logical equivalence</strong> (<var class="math">i) &hArr; ii)</var> and <var class="math">i) &hArr; iii)</var>) valid for <em>every</em> vector space <var class="math">V</var> (finite- or infinite-dimensional!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Once you already know <var class="math">S</var> is linearly independent, "spanning <var class="math">V</var>" and "being maximal" are 100% the same condition. Once you already know <var class="math">S</var> spans <var class="math">V</var>, "being linearly independent" and "being minimal" are 100% the same condition.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Don't forget the base property in ii) and iii)!</strong><br>
+            &bull; "Maximal" alone makes no sense unless <var class="math">S</var> is <em>linearly independent</em>.<br>
+            &bull; "Minimal" alone makes no sense unless <var class="math">S</var> is a <em>generating system</em>.<br>
+            Notice how cleanly proving <var class="math">i) &hArr; ii)</var> and <var class="math">i) &hArr; iii)</var> reduces to proving: (a) given <var class="math">S</var> lin. indep., <var class="math">span(S) = V &hArr; S</var> maximal; and (b) given <var class="math">span(S) = V</var>, <var class="math">S</var> lin. indep. <var class="math">&hArr; S</var> minimal!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Theorem 6.6 is the bridge that makes <button type="button" class="cite-badge" data-ref="thm-6-7">Theorem 6.7</button> (and Theorem 7.1 in Ch. 7) trivial to prove: to construct a basis from a finite generating system, you just delete elements until it becomes minimal — and Theorem 6.6 iii) &rArr; i) guarantees the result is automatically a basis!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Pruning to Minimal)</h4>
+          Start with generating system <var class="math">S = {(1,0)<sup>T</sup>, (0,1)<sup>T</sup>, (1,1)<sup>T</sup>}</var> of <var class="math">&Ropf;<sup>2</sup></var>. Drop <var class="math">(1,1)<sup>T</sup></var>: <var class="math">S' = {(1,0)<sup>T</sup>, (0,1)<sup>T</sup>}</var> still spans <var class="math">&Ropf;<sup>2</sup></var>, and dropping either remaining vector shrinks the span to a 1D axis (<var class="math">&ne; &Ropf;<sup>2</sup></var>). Thus <var class="math">S'</var> is minimal generating, hence a basis by Thm. 6.6!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Careless handling of infinite <var class="math">S</var> in the proof:</strong> Notice Theorem 6.6 does NOT assume <var class="math">S</var> is finite! When showing "<var class="math">S</var> lin. indep. &amp; maximal &rArr; <var class="math">span(S) = V</var>", we take <var class="math">v &isin; V &setminus; S</var>, get a <em>finite</em> non-trivial relation in <var class="math">S &cup; {v}</var> (<button type="button" class="cite-badge" data-ref="def-6-1">Def. 6.1</button>), and solve for <var class="math">v</var> — which works identically whether <var class="math">S</var> is finite or infinite!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-6-6">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; <var class="math">i) &hArr; ii)</var> and <var class="math">i) &hArr; iii)</var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we organize the proof of <var class="math">i) &hArr; ii) &hArr; iii)</var> with minimal repetition?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Prove two equivalences separately:<br>
+            <strong>Part A (<var class="math">i) &hArr; ii)</var>):</strong> Assuming <var class="math">S</var> is linearly independent, prove <var class="math">span(S) = V &hArr; S</var> is maximal using <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 b)</button> for (&rArr;) and <button type="button" class="cite-badge" data-ref="def-6-1">Definition 6.1</button> for (&lArr;).<br>
+            <strong>Part B (<var class="math">i) &hArr; iii)</var>):</strong> Assuming <var class="math">span(S) = V</var>, prove <var class="math">S</var> is linearly independent <var class="math">&hArr; S</var> is minimal using contraposition + <button type="button" class="cite-badge" data-ref="prop-5-7">Proposition 5.7</button> and <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 a) &amp; b)</button>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (<var class="math">i) &rArr; ii)</var>): Assume <var class="math">S</var> is a basis of <var class="math">V</var> and show <var class="math">S</var> is maximal linearly independent.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Take any <var class="math">v &isin; V &setminus; S</var>. Since <var class="math">span(S) = V</var>, <var class="math">v</var> is a finite linear combination of distinct <var class="math">u<sub>1</sub>, &hellip;, u<sub>r</sub> &isin; S</var>; apply <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 b)</button> to see <var class="math">{u<sub>1</sub>, &hellip;, u<sub>r</sub>, v} &sube; S &cup; {v}</var> is linearly dependent.</div>
+          <div class="step-body quiz-hidden">
+            <strong>i) &rArr; ii):</strong> Suppose <var class="math">S</var> is a basis of <var class="math">V</var>. By <button type="button" class="cite-badge" data-ref="def-6-3">Def. 6.3</button>, <var class="math">S</var> is linearly independent and <var class="math">span(S) = V</var>. Let <var class="math">v &isin; V &setminus; S</var>. Because <var class="math">v &isin; V = span(S)</var>, there exist distinct <var class="math">u<sub>1</sub>, &hellip;, u<sub>r</sub> &isin; S</var> such that <var class="math">v &isin; span({u<sub>1</sub>, &hellip;, u<sub>r</sub>})</var>. Since <var class="math">v &notin; S</var>, we have <var class="math">v &ne; u<sub>i</sub></var> for all <var class="math">i</var>. By <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 b)</button>, <var class="math">{u<sub>1</sub>, &hellip;, u<sub>r</sub>, v}</var> is linearly dependent; since this is a subset of <var class="math">S &cup; {v}</var>, <var class="math">S &cup; {v}</var> is linearly dependent. Thus <var class="math">S</var> is maximal.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (<var class="math">ii) &rArr; i)</var>): Assume <var class="math">S</var> is linearly independent and maximal, and prove <var class="math">span(S) = V</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Take any <var class="math">v &isin; V</var>. If <var class="math">v &isin; S</var>, then <var class="math">v &isin; span(S)</var>. If <var class="math">v &isin; V &setminus; S</var>, maximality makes <var class="math">S &cup; {v}</var> linearly dependent: write <var class="math">&sum;<sub>i=1</sub><sup>r</sup> &lambda;<sub>i</sub> u<sub>i</sub> + &mu;v = 0</var> with distinct <var class="math">u<sub>i</sub> &isin; S</var>, show <var class="math">&mu; &ne; 0</var> (using linear independence of <var class="math">S</var>), and solve for <var class="math">v</var>.</div>
+          <div class="step-body quiz-hidden">
+            <strong>ii) &rArr; i):</strong> Suppose <var class="math">S</var> is linearly independent and maximal. We only need <var class="math">V &sube; span(S)</var>. Let <var class="math">v &isin; V</var>. If <var class="math">v &isin; S</var>, then <var class="math">v = 1 &middot; v &isin; span(S)</var>. Otherwise <var class="math">v &isin; V &setminus; S</var>, so by maximality <var class="math">S &cup; {v}</var> is linearly dependent. Hence there exist distinct <var class="math">u<sub>1</sub>, &hellip;, u<sub>r</sub> &isin; S</var> and scalars <var class="math">&lambda;<sub>1</sub>, &hellip;, &lambda;<sub>r</sub>, &mu; &isin; K</var>, not all zero, such that
+            <div class="math-scroll"><div class="math-display"><var class="sum-op"><i class="sum-top">r</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> &lambda;<sub>i</sub> u<sub>i</sub> + &mu;v = 0.</div></div>
+            If <var class="math">&mu; = 0</var>, then <var class="math">&sum;<sub>i=1</sub><sup>r</sup> &lambda;<sub>i</sub> u<sub>i</sub> = 0</var> with at least one <var class="math">&lambda;<sub>i</sub> &ne; 0</var>, contradicting linear independence of <var class="math">S</var>. Therefore <var class="math">&mu; &ne; 0</var>, and multiplying by <var class="math">&minus;&mu;<sup>&minus;1</sup></var> yields <var class="math">v = &sum;<sub>i=1</sub><sup>r</sup> (&minus;&mu;<sup>&minus;1</sup>&lambda;<sub>i</sub>)u<sub>i</sub> &isin; span(S)</var>. Thus <var class="math">span(S) = V</var>, so <var class="math">S</var> is a basis.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (<var class="math">i) &rArr; iii)</var>): Assume <var class="math">S</var> is a basis of <var class="math">V</var> and prove <var class="math">S</var> is a minimal generating system.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Suppose for contradiction that for some <var class="math">s &isin; S</var>, <var class="math">span(S &setminus; {s}) = V</var>. Then <var class="math">s &isin; V = span(S &setminus; {s})</var>, so <var class="math">s = &sum;<sub>i=1</sub><sup>r</sup> &lambda;<sub>i</sub> u<sub>i</sub></var> for distinct <var class="math">u<sub>i</sub> &isin; S &setminus; {s}</var> — contradicting linear independence of <var class="math">S</var>!</div>
+          <div class="step-body quiz-hidden">
+            <strong>i) &rArr; iii):</strong> Suppose <var class="math">S</var> is a basis of <var class="math">V</var>. Then <var class="math">S</var> is a generating system (<var class="math">span(S) = V</var>). Suppose for contradiction that <var class="math">S</var> is not minimal; then there exists <var class="math">s &isin; S</var> such that <var class="math">span(S &setminus; {s}) = V</var>. In particular, <var class="math">s &isin; V = span(S &setminus; {s})</var>, so there exist distinct <var class="math">u<sub>1</sub>, &hellip;, u<sub>r</sub> &isin; S &setminus; {s}</var> and <var class="math">&lambda;<sub>1</sub>, &hellip;, &lambda;<sub>r</sub> &isin; K</var> with <var class="math">s = &sum;<sub>i=1</sub><sup>r</sup> &lambda;<sub>i</sub> u<sub>i</sub></var>. Since <var class="math">s &notin; {u<sub>1</sub>, &hellip;, u<sub>r</sub>}</var>, <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 b)</button> implies <var class="math">{u<sub>1</sub>, &hellip;, u<sub>r</sub>, s} &sube; S</var> is linearly dependent, contradicting linear independence of <var class="math">S</var>. Thus <var class="math">S</var> is minimal.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="4">
+          <div class="step-head">
+            <div class="step-prompt">Step 4 (<var class="math">iii) &rArr; i)</var>): Assume <var class="math">S</var> is a minimal generating system and prove <var class="math">S</var> is linearly independent (hence a basis).</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Prove the contrapositive: if <var class="math">S</var> were linearly dependent, <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 a)</button> expresses some <var class="math">s := v<sub>i</sub></var> as a linear combination of distinct <var class="math">v<sub>j</sub> &isin; S &setminus; {s}</var>; then <button type="button" class="cite-badge" data-ref="prop-5-7">Proposition 5.7</button> forces <var class="math">span(S) &sube; span(S &setminus; {s})</var>, so <var class="math">span(S &setminus; {s}) = V</var>, violating minimality!</div>
+          <div class="step-body quiz-hidden">
+            <strong>iii) &rArr; i):</strong> Suppose <var class="math">S</var> is a minimal generating system of <var class="math">V</var>. Suppose for contradiction that <var class="math">S</var> is linearly dependent. Then there exist distinct <var class="math">v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; S</var> such that <var class="math">{v<sub>1</sub>, &hellip;, v<sub>n</sub>}</var> is linearly dependent. By <button type="button" class="cite-badge" data-ref="thm-6-2">Theorem 6.2 a)</button>, some <var class="math">s := v<sub>i</sub> &isin; S</var> is a linear combination of the remaining <var class="math">v<sub>j</sub> &isin; S &setminus; {s}</var> (<var class="math">j &ne; i</var>), so <var class="math">s &isin; span(S &setminus; {s})</var>. Since <var class="math">S &setminus; {s} &sube; span(S &setminus; {s})</var> as well, we have <var class="math">S &sube; span(S &setminus; {s})</var>. Because <var class="math">span(S &setminus; {s})</var> is a subspace of <var class="math">V</var> (<button type="button" class="cite-badge" data-ref="prop-5-7">Proposition 5.7</button>), minimality of <var class="math">span(S)</var> gives <var class="math">V = span(S) &sube; span(S &setminus; {s}) &sube; V</var>, i.e., <var class="math">span(S &setminus; {s}) = V</var>, contradicting minimality of <var class="math">S</var>. Hence <var class="math">S</var> is linearly independent and therefore a basis of <var class="math">V</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Suppose S &sube; V is linearly independent, and for every v &isin; V &setminus; S the set S &cup; {v} is linearly dependent. Must span(S) equal V?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; that is literally Theorem 6.6 ii) &rArr; i)</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; we still need to verify span(S) = V separately</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! By Theorem 6.6 ii) ⇒ i), any maximal linearly independent subset S ⊆ V automatically spans V and is a basis!" data-bad="No extra check needed! Theorem 6.6 ii) ⇒ i) guarantees that maximality + linear independence automatically forces span(S) = V."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 7: Theorem 6.7 (Existence of Basis)              -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-6-7" data-item-id="thm-6-7" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 6.7</b>
+          <h2 class="card-title">Existence of a Basis in Every Finitely Generated Vector Space</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 7)</div>
+        <p style="margin:0 0 8px;">
+          Every <button type="button" class="cite-badge" data-ref="def-5-8">finitely generated</button> <button type="button" class="cite-badge" data-ref="def-5-1">K-vector space</button> has a <button type="button" class="cite-badge" data-ref="def-6-3">basis</button>.
+        </p>
+        <p style="margin:0; padding-top:6px; border-top:1px dashed var(--border); font-size:0.92rem; color:var(--muted);">
+          <strong>Source Remark (p. 7):</strong> <em>&ldquo;This result also holds for general <var class="math">K</var>-vector spaces, cf. Linear Algebra II.&rdquo;</em>
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: |S<sub>0</sub>| &lt; &infin;, span(S<sub>0</sub>) = V &rArr; &exist;B &sube; S<sub>0</sub> Basis of V (and Zorn's Lemma Note)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "If V is a K-vector space admitting a finite generating system S<sub>0</sub>, then there exists a subset B of S<sub>0</sub> which is a basis of V."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            An <strong>existence theorem</strong> for bases, proved constructively for finitely generated spaces by <strong>finite downward pruning</strong> (and in Linear Algebra II for arbitrary spaces using Zorn's Lemma / Axiom of Choice).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Start with any finite generating set <var class="math">S<sub>0</sub></var> of <var class="math">V</var>. Because <var class="math">|S<sub>0</sub>|</var> is a finite non-negative integer, you can only delete elements from <var class="math">S<sub>0</sub></var> finitely many times before hitting a <em>minimal</em> generating subset <var class="math">B &sube; S<sub>0</sub></var> — which by <button type="button" class="cite-badge" data-ref="thm-6-6">Theorem 6.6</button> is a basis!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Stronger takeaway worth remembering:</strong> Notice our proof actually shows something even sharper than Theorem 6.7: <em>every finite generating system <var class="math">S<sub>0</sub></var> of <var class="math">V</var> contains a basis <var class="math">B &sube; S<sub>0</sub></var> as a subset!</em> (Dual to Ch. 7 Thm. 7.1, which extends every linearly independent set to a basis!)
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Why do we need "finitely generated" in Linear Algebra I? Because if a generating set <var class="math">S<sub>0</sub></var> is finite (say 10 vectors), a loop that removes one redundant vector at a time is <strong>guaranteed to terminate</strong> in at most 10 steps! For infinite-dimensional spaces (like all functions <var class="math">&Ropf; &rarr; &Ropf;</var>), a basis still exists (as noted in the remark for Linear Algebra II), but you can't reach it by a finite loop — you need Zorn's Lemma.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Pruning a 4-Vector Generating System of <var class="math">&Ropf;<sup>2</sup></var>)</h4>
+          Let <var class="math">S<sub>0</sub> = { (0,0)<sup>T</sup>, (1,2)<sup>T</sup>, (2,4)<sup>T</sup>, (1,0)<sup>T</sup> }</var>, which spans <var class="math">&Ropf;<sup>2</sup></var>.<br>
+          &bull; Remove <var class="math">(0,0)<sup>T</sup></var> (still spans <var class="math">&Ropf;<sup>2</sup></var>).<br>
+          &bull; Remove <var class="math">(2,4)<sup>T</sup> = 2(1,2)<sup>T</sup></var> (still spans <var class="math">&Ropf;<sup>2</sup></var>).<br>
+          &bull; Remaining <var class="math">B = {(1,2)<sup>T</sup>, (1,0)<sup>T</sup>}</var> has no redundant elements &rarr; minimal generating system &rarr; basis!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Trying to prune an INFINITE generating set without Zorn's Lemma:</strong> Consider <var class="math">S<sub>0</sub> = {1, x, x<sup>2</sup>, &hellip;} &cup; {1 + x, x + x<sup>2</sup>, &hellip;}</var> in <var class="math">&Ropf;[x]</var>. Removing one redundant vector at a time takes infinitely many steps — which is why Theorem 6.7 restricts to <em>finitely generated</em> spaces here and defers the general case to Linear Algebra II!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-6-7">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Finite Pruning &amp; Theorem 6.6 iii) &rArr; i)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we turn a finite generating system <var class="math">S<sub>0</sub></var> into a basis in finitely many steps?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Pick a finite generating system <var class="math">S<sub>0</sub> &sube; V</var> (<button type="button" class="cite-badge" data-ref="def-5-8">Def. 5.8 ii)</button>). Among all subsets of <var class="math">S<sub>0</sub></var> that still generate <var class="math">V</var> (a non-empty finite collection of subsets!), choose a subset <var class="math">B &sube; S<sub>0</sub></var> of <strong>minimum cardinality <var class="math">|B|</var></strong>. Verify <var class="math">B</var> is a minimal generating system (<button type="button" class="cite-badge" data-ref="def-6-5">Def. 6.5 b)</button>) and invoke <button type="button" class="cite-badge" data-ref="thm-6-6">Theorem 6.6 iii) &rArr; i)</button>!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Pick a Finite Generating System &amp; Minimum-Size Generating Subset): Set up the finite minimization.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Since <var class="math">V</var> is finitely generated (<button type="button" class="cite-badge" data-ref="def-5-8">Def. 5.8 ii)</button>), there exists a finite set <var class="math">S<sub>0</sub> &sube; V</var> with <var class="math">span(S<sub>0</sub>) = V</var>. Consider <var class="math">&Fscr; := { T &sube; S<sub>0</sub> &mid; span(T) = V }</var>; since <var class="math">S<sub>0</sub> &isin; &Fscr;</var> and every <var class="math">T &isin; &Fscr;</var> satisfies <var class="math">0 &le; |T| &le; |S<sub>0</sub>| &lt; &infin;</var>, pick <var class="math">B &isin; &Fscr;</var> with <var class="math">|B|</var> minimal.</div>
+          <div class="step-body quiz-hidden">
+            Since <var class="math">V</var> is finitely generated (<button type="button" class="cite-badge" data-ref="def-5-8">Def. 5.8 ii)</button>), there exists a finite subset <var class="math">S<sub>0</sub> &sube; V</var> such that <var class="math">span(S<sub>0</sub>) = V</var>.<br>
+            Consider the collection of all generating subsets contained in <var class="math">S<sub>0</sub></var>:
+            <div class="math-scroll"><div class="math-display">&Fscr; := { T &sube; S<sub>0</sub> &mid; span(T) = V }.</div></div>
+            Since <var class="math">S<sub>0</sub> &isin; &Fscr;</var>, <var class="math">&Fscr;</var> is non-empty, and for every <var class="math">T &isin; &Fscr;</var> the cardinality <var class="math">|T|</var> is a non-negative integer bounded above by <var class="math">|S<sub>0</sub>| &lt; &infin;</var>. Choose <var class="math">B &isin; &Fscr;</var> having the <strong>smallest possible number of elements <var class="math">|B|</var></strong>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Verify Minimal Generating System &amp; Conclude Basis): Apply Definition 6.5 b) and Theorem 6.6.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">For any <var class="math">s &isin; B</var>, <var class="math">B &setminus; {s} &sube; S<sub>0</sub></var> has cardinality <var class="math">|B| &minus; 1 &lt; |B|</var>, so by minimum-cardinality choice of <var class="math">B</var>, <var class="math">B &setminus; {s} &notin; &Fscr;</var>, i.e., <var class="math">span(B &setminus; {s}) &ne; V</var>. Now cite <button type="button" class="cite-badge" data-ref="thm-6-6">Theorem 6.6 iii) &rArr; i)</button>.</div>
+          <div class="step-body quiz-hidden">
+            By construction, <var class="math">B</var> is a generating system of <var class="math">V</var> (<var class="math">span(B) = V</var>). For any element <var class="math">s &isin; B</var>, the subset <var class="math">B &setminus; {s} &sube; S<sub>0</sub></var> has strictly fewer elements (<var class="math">|B &setminus; {s}| = |B| &minus; 1 &lt; |B|</var>). By the minimum-cardinality choice of <var class="math">B</var>, we cannot have <var class="math">span(B &setminus; {s}) = V</var>. Hence <var class="math">B</var> is a <strong>minimal generating system</strong> of <var class="math">V</var> (<button type="button" class="cite-badge" data-ref="def-6-5">Def. 6.5 b)</button>). By <button type="button" class="cite-badge" data-ref="thm-6-6">Theorem 6.6 iii) &rArr; i)</button>, <var class="math">B</var> is a basis of <var class="math">V</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If V is a finitely generated K-vector space, must EVERY basis of V be finite?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; Theorem 6.7 produces a finite basis B &sube; S<sub>0</sub>, and Ch. 7 Thm. 7.3 shows all bases have the same size!</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; a finitely generated space can simultaneously have a finite basis and an infinite basis</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Theorem 6.7 constructs a finite basis B ⊆ S₀, and in Chapter 7 (Lemma 7.2 / Theorem 7.3) we prove that NO linearly independent set in V can exceed |B| elements — so every basis of V is finite and has the exact same cardinality!" data-bad="Actually YES! Theorem 6.7 gives a finite basis B ⊆ S₀ of size n, and Steinitz's Exchange Lemma (Ch. 7 Lemma 7.2) guarantees no linearly independent set can have more than n elements — so every basis has size n!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PURE MATH INTERACTIVE SANDBOXES (CH. 6)               -->
+    <!-- ===================================================== -->
+    <section class="sandbox-panel" aria-label="Interactive Basis & Linear Independence Lab">
+      <h2>Chapter 6 Active-Learning Lab (Basis Sifter &amp; Counterexample Builder)</h2>
+      <p style="margin:0 0 10px; font-size:0.9rem; color:var(--muted);">
+        Walk through <button type="button" class="cite-badge" data-ref="thm-6-7">Theorem 6.7</button>'s live basis-pruning algorithm in <var class="math">&Ropf;<sup>3</sup></var>, then drill subtle edge cases from <button type="button" class="cite-badge" data-ref="def-6-1">Def. 6.1</button>, <button type="button" class="cite-badge" data-ref="thm-6-2">Thm. 6.2</button>, and <button type="button" class="cite-badge" data-ref="thm-6-6">Thm. 6.6</button>.
+      </p>
+
+      <!-- Sandbox 1: Step-by-Step Basis Sifter (Thm. 6.7) -->
+      <div class="drill-item">
+        <strong>Lab 1 &middot; Interactive Basis Sifter (Pruning a 5-Vector Generating System of <var class="math">&Ropf;<sup>3</sup></var>):</strong>
+        Start with <var class="math">S<sub>0</sub> = { v<sub>1</sub>=(1,0,0)<sup>T</sup>, v<sub>2</sub>=(2,0,0)<sup>T</sup>, v<sub>3</sub>=(0,1,1)<sup>T</sup>, v<sub>4</sub>=(1,2,2)<sup>T</sup>, v<sub>5</sub>=(0,0,1)<sup>T</sup> }</var> (<var class="math">span(S<sub>0</sub>) = &Ropf;<sup>3</sup></var>). Step through the pruning loop:
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="sift-btn btn-active" data-sift="0">Step 0: Initial S<sub>0</sub> (5 vectors)</button>
+          <button type="button" class="sift-btn" data-sift="1">Step 1: Test &amp; Drop v<sub>2</sub></button>
+          <button type="button" class="sift-btn" data-sift="2">Step 2: Test &amp; Drop v<sub>4</sub></button>
+          <button type="button" class="sift-btn" data-sift="3">Step 3: Minimal &rarr; Basis!</button>
+        </div>
+        <div class="sift-report" id="siftOutput"></div>
+      </div>
+
+      <!-- Sandbox 2: Field-Dependence Trap -->
+      <div class="drill-item">
+        <strong>Lab 2 &middot; Field-Choice Trap Drill (Definition 6.1):</strong>
+        Consider <var class="math">V = &Copf;</var> and the 2-element set <var class="math">S = { 1, i }</var>. How does linear independence of <var class="math">S</var> behave when we change the base field <var class="math">K</var>?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Nailed it! Over ℝ, λ₁·1 + λ₂·i = 0 with λ₁, λ₂ ∈ ℝ forces λ₁ = λ₂ = 0 (linearly independent — in fact a basis of ℂ as an ℝ-vector space!). Over ℂ, i·1 + (−1)·i = 0 uses nonzero complex scalars, so {1, i} is linearly dependent over ℂ!">Linearly independent over &Ropf;, but linearly dependent over &Copf;</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Remember that scalars λ_i must belong to K! Over ℝ, i ∉ ℝ so you cannot form i·1 − i = 0.">Linearly dependent over both &Ropf; and &Copf;</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Over ℂ, i is a valid scalar in K = ℂ, so i·1 + (−1)·i = 0 is a non-trivial linear combination!">Linearly independent over both &Ropf; and &Copf;</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+
+      <!-- Sandbox 3: Theorem 6.2 b) Duplicate Vector Trap -->
+      <div class="drill-item">
+        <strong>Lab 3 &middot; Hypothesis Dropper (Theorem 6.2 b):</strong>
+        In <var class="math">&Ropf;<sup>3</sup></var>, let <var class="math">u<sub>1</sub> = (1, 0, 0)<sup>T</sup></var>, <var class="math">u<sub>2</sub> = (0, 1, 0)<sup>T</sup></var>, and <var class="math">v = (0, 1, 0)<sup>T</sup></var>. Notice <var class="math">v &isin; span({u<sub>1</sub>, u<sub>2</sub>})</var>. Is the set <var class="math">{u<sub>1</sub>, u<sub>2</sub>, v}</var> linearly dependent?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Exact! Because sets do not store duplicate elements, {u₁, u₂, v} = {(1,0,0)^T, (0,1,0)^T} has only 2 vectors and is linearly INDEPENDENT! That is the exact reason Theorem 6.2 b) explicitly includes the hypothesis 'where v ≠ u_i for all i'!">No &mdash; as a set {u<sub>1</sub>, u<sub>2</sub>, v} = {u<sub>1</sub>, u<sub>2</sub>} is linearly independent (v = u<sub>2</sub> breaks v &ne; u<sub>i</sub>)</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Check the hypothesis of Theorem 6.2 b)! It requires 'where v ≠ u_i for all i'. Here v = u₂, so as a set {u₁, u₂, v} only has 2 distinct elements!">Yes &mdash; Theorem 6.2 b) says it is always linearly dependent</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Bottom chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch05-vector-spaces.html">&larr; Ch. 5 Vector Spaces</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">End of Chapter 6 &middot; Progress auto-saved</small>
+      <a class="nav-btn" href="ch07-dimension-and-rank.html">Next: Ch. 7 Dimension &amp; Rank &rarr;</a>
+    </nav>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- IN-PLACE CITATION MODAL (Zero Bare Citations)         -->
+  <!-- ===================================================== -->
+  <div class="overlay-backdrop" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 id="citeModalTitle" style="margin:0; font-size:1.08rem;">Reference</h3>
+        <button type="button" id="closeCiteModalBtn">Close (Esc)</button>
+      </div>
+      <div id="citeModalBody" style="font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- DUAL REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER (R)  -->
+  <!-- ===================================================== -->
+  <div class="drawer-backdrop" id="refDrawer" role="dialog" aria-modal="true" aria-label="Reference Handbook and Symbol Glossary">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0; font-size:1.12rem;">Reference &amp; Symbol Drawer</h2>
+        <button type="button" id="closeDrawerBtn">Close (Esc)</button>
+      </div>
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab-btn btn-active" data-tab="defs" style="flex:1;">Definitions &amp; Theorems</button>
+        <button type="button" class="drawer-tab-btn" data-tab="syms" style="flex:1;">Global Symbol Glossary</button>
+      </div>
+      <input type="search" id="drawerSearch" class="drawer-search" placeholder="Filter definitions, theorems, or symbols...">
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "compendium_linalg5172_ch06_state";
+      const THEME_KEY = "compendium_linalg5172_theme";
+      const TOTAL_ITEMS = 7;
+
+      const REFERENCES = {
+        "def-2-7": {
+          title: "Definition 2.7 &mdash; Field (Ch. 2, p. 2)",
+          body: "A <strong>field</strong> is a commutative ring (K, +, &middot;) with 1 &ne; 0 such that <strong>(R9)</strong> every 0 &ne; a &isin; K has a multiplicative inverse a<sup>&minus;1</sup> &isin; K with aa<sup>&minus;1</sup> = 1."
+        },
+        "def-3-1": {
+          title: "Definition 3.1 &mdash; Linear &amp; Homogeneous Systems (Ch. 3, p. 3)",
+          body: "A linear system over K has equations a<sub>i1</sub>x<sub>1</sub> + &hellip; + a<sub>in</sub>x<sub>n</sub> = b<sub>i</sub> (1 &le; i &le; m). Homogeneous if all b<sub>i</sub> = 0."
+        },
+        "def-5-1": {
+          title: "Definition 5.1 &mdash; K-Vector Space (Ch. 5, p. 5)",
+          body: "A set V with + : V &times; V &rarr; V and &middot; : K &times; V &rarr; V satisfying axioms (V1)&ndash;(V7)."
+        },
+        "thm-5-2": {
+          title: "Theorem 5.2 &mdash; Arithmetic Rules in a K-Vector Space (Ch. 5, p. 5)",
+          body: "<strong>i)</strong> 0v = 0; <strong>ii)</strong> &lambda;0 = 0; <strong>iii)</strong> &lambda;v = 0 &rArr; &lambda; = 0 or v = 0; <strong>iv)</strong> (&minus;&lambda;)v = &lambda;(&minus;v) = &minus;(&lambda;v); <strong>v)</strong> &lambda;(v &minus; w) = &lambda;v &minus; &lambda;w and (&lambda; &minus; &mu;)v = &lambda;v &minus; &mu;v."
+        },
+        "def-5-6": {
+          title: "Definition 5.6 &mdash; Linear Combination &amp; Linear Span (Ch. 5, p. 6)",
+          body: "<strong>i)</strong> A linear combination in V is &sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub> (&lambda;<sub>i</sub> &isin; K, v<sub>i</sub> &isin; V). <strong>ii)</strong> span(S) is the set of all finite linear combinations of vectors from S (with span(&empty;) = {0})."
+        },
+        "prop-5-7": {
+          title: "Proposition 5.7 &mdash; Minimal Subspace Property of span(S) (Ch. 5, p. 6)",
+          body: "For any subset S &sube; V, span(S) is the smallest subvector space of V which contains all vectors from S."
+        },
+        "def-5-8": {
+          title: "Definition 5.8 &mdash; Generating System &amp; Finitely Generated (Ch. 5, p. 6)",
+          body: "<strong>i)</strong> S &sube; V is a generating system of V if span(S) = V. <strong>ii)</strong> V is finitely generated if there is a finite set S &sube; V with span(S) = V."
+        },
+        "def-6-1": {
+          title: "Definition 6.1 &mdash; Linearly Dependent &amp; Independent (Ch. 6, p. 6)",
+          body: "S &sube; V is <strong>linearly dependent</strong> if there exist &lambda;<sub>1</sub>, &hellip;, &lambda;<sub>n</sub> &isin; K not all 0 and distinct v<sub>1</sub>, &hellip;, v<sub>n</sub> &isin; S with &sum;<sub>i=1</sub><sup>n</sup> &lambda;<sub>i</sub> v<sub>i</sub> = 0. Otherwise S is <strong>linearly independent</strong> (&sum; &lambda;<sub>i</sub> v<sub>i</sub> = 0 &rArr; &lambda;<sub>i</sub> = 0 for all i). &empty; and {v} (v &ne; 0) are linearly independent; any set containing 0 is linearly dependent."
+        },
+        "thm-6-2": {
+          title: "Theorem 6.2 &mdash; Characterizations of Linear Dependence/Independence (Ch. 6, p. 6)",
+          body: "<strong>a)</strong> If {v<sub>1</sub>, &hellip;, v<sub>n</sub>} &sube; V is linearly dependent, then some v<sub>i</sub> is a linear combination of the other v<sub>j</sub> (j &ne; i).<br><strong>b)</strong> If u<sub>1</sub>, &hellip;, u<sub>r</sub> &isin; V and v &isin; span({u<sub>1</sub>, &hellip;, u<sub>r</sub>}) with v &ne; u<sub>i</sub> for all i, then {u<sub>1</sub>, &hellip;, u<sub>r</sub>, v} is linearly dependent.<br><strong>c)</strong> S &sube; V is linearly independent iff every u &isin; span(S) can be uniquely written as a linear combination in S (apart from zero coefficients)."
+        },
+        "def-6-3": {
+          title: "Definition 6.3 &mdash; Basis of a Vector Space (Ch. 6, p. 7)",
+          body: "A subset S &sube; V is called a <strong>basis</strong> of V if S is a generating system of V (span(S) = V) and S is linearly independent."
+        },
+        "prop-6-4": {
+          title: "Proposition 6.4 &mdash; Basis &hArr; Unique Representation in V (Ch. 6, p. 7)",
+          body: "S &sube; V is a basis of V precisely if every vector in V has a unique representation as a linear combination in S (apart from zero coefficients)."
+        },
+        "def-6-5": {
+          title: "Definition 6.5 &mdash; Maximal Lin. Indep. &amp; Minimal Generating (Ch. 6, p. 7)",
+          body: "<strong>a)</strong> A linearly independent subset S &sube; V is <strong>maximal</strong> if for all v &isin; V &setminus; S, S &cup; {v} is linearly dependent.<br><strong>b)</strong> A generating system S of V is <strong>minimal</strong> if for all s &isin; S, S &setminus; {s} is not a generating system."
+        },
+        "thm-6-6": {
+          title: "Theorem 6.6 &mdash; Triple Characterization of a Basis (Ch. 6, p. 7)",
+          body: "For S &sube; V, the following are equivalent: <strong>i)</strong> S is a basis of V, <strong>ii)</strong> S is linearly independent and maximal, <strong>iii)</strong> S is a generating system and minimal."
+        },
+        "thm-6-7": {
+          title: "Theorem 6.7 &mdash; Existence of a Basis (Ch. 6, p. 7)",
+          body: "Every finitely generated K-vector space has a basis. (Also holds for general K-vector spaces, cf. Linear Algebra II.)"
+        }
+      };
+
+      const SYMBOLS = [
+        { sym: "S &sube; V", name: "Subset of vectors in V", type: "Set of vectors", desc: "Candidate generating system, linearly independent set, or basis." },
+        { sym: "&empty;", name: "Empty set", type: "Subset of V", desc: "Linearly independent; unique basis of the zero vector space {0}." },
+        { sym: "V &setminus; S", name: "Set difference ('V minus S')", type: "Subset of V", desc: "All vectors v ∈ V such that v ∉ S." },
+        { sym: "S &cup; {v}", name: "Adjoining a vector ('S union singleton v')", type: "Subset of V", desc: "Adds v ∈ V \\ S to S; linearly dependent for all outside v iff S is maximal." },
+        { sym: "S &setminus; {s}", name: "Deleting a vector ('S minus singleton s')", type: "Subset of V", desc: "Removes s ∈ S; fails to generate V for all s ∈ S iff S is minimal." },
+        { sym: "B", name: "Basis of V", type: "Subset of V", desc: "Simultaneously linearly independent and generating (span(B) = V)." }
+      ];
+
+      // ---- Persistence (Mastery + Theme) ----
+      let chapterState = { mastery: {}, totalItems: TOTAL_ITEMS };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.mastery) chapterState = parsed;
+        }
+      } catch (e) {}
+
+      function saveState() {
+        chapterState.totalItems = TOTAL_ITEMS;
+        chapterState.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chapterState)); } catch (e) {}
+        updateMasterySummary();
+      }
+
+      function updateMasterySummary() {
+        let mastered = 0, fuzzy = 0, redrill = 0;
+        Object.values(chapterState.mastery).forEach(v => {
+          if (v === "mastered") mastered++;
+          else if (v === "fuzzy") fuzzy++;
+          else if (v === "redrill") redrill++;
+        });
+        document.getElementById("sumMastered").textContent = "Mastered: " + mastered + "/" + TOTAL_ITEMS;
+        document.getElementById("sumFuzzy").textContent = "Fuzzy: " + fuzzy;
+        document.getElementById("sumRedrill").textContent = "Re-drill: " + redrill;
+      }
+
+      const MASTERY_CYCLE = ["unrated", "mastered", "fuzzy", "redrill"];
+      const MASTERY_LABELS = { unrated: "Unrated", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+      document.querySelectorAll(".concept-card").forEach(card => {
+        const itemId = card.getAttribute("data-item-id");
+        const btn = card.querySelector(".mastery-btn");
+        const saved = chapterState.mastery[itemId] || "unrated";
+        btn.setAttribute("data-state", saved);
+        btn.textContent = MASTERY_LABELS[saved];
+
+        btn.addEventListener("click", () => {
+          const cur = btn.getAttribute("data-state");
+          const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
+          btn.setAttribute("data-state", next);
+          btn.textContent = MASTERY_LABELS[next];
+          if (next === "unrated") delete chapterState.mastery[itemId];
+          else chapterState.mastery[itemId] = next;
+          saveState();
+        });
+
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".concept-card").forEach(c => c.classList.remove("active-card"));
+          card.classList.add("active-card");
+        });
+      });
+      updateMasterySummary();
+
+      // ---- Theme ----
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("themeToggleBtn").textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+      let initTheme = "light";
+      try { initTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+      applyTheme(initTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // ---- Exam-Priority Filter ----
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          const f = btn.getAttribute("data-filter");
+          document.querySelectorAll(".concept-card").forEach(card => {
+            const tags = (card.getAttribute("data-tags") || "").split(/\s+/);
+            card.classList.toggle("dimmed", f !== "all" && !tags.includes(f));
+          });
+        });
+      });
+
+      // ---- Quiz Mode / Study Mode ----
+      const modeBtn = document.getElementById("modeToggleBtn");
+      function setQuizMode(isQuiz) {
+        document.body.classList.toggle("quiz-mode", isQuiz);
+        modeBtn.textContent = isQuiz ? "Mode: Quiz (ON)" : "Mode: Study (All Shown)";
+        modeBtn.classList.toggle("btn-accent", isQuiz);
+      }
+      setQuizMode(true);
+      modeBtn.addEventListener("click", () => setQuizMode(!document.body.classList.contains("quiz-mode")));
+
+      // ---- Proof Strategy & Step Controls ----
+      document.querySelectorAll(".reveal-strategy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ans = btn.closest(".strategy-box").querySelector(".strategy-answer");
+          const isOpen = ans.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Strategy" : "Reveal Strategy";
+        });
+      });
+
+      document.querySelectorAll(".hint-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          btn.closest(".step-item").querySelector(".step-hint").classList.toggle("open");
+        });
+      });
+
+      document.querySelectorAll(".reveal-step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const body = btn.closest(".step-item").querySelector(".step-body");
+          const isOpen = body.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Step" : "Reveal Step";
+        });
+      });
+
+      document.getElementById("revealAllBtn").addEventListener("click", () => {
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.add("revealed"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Hide Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Hide Step"; });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        setQuizMode(true);
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.remove("revealed"));
+        document.querySelectorAll(".step-hint").forEach(el => el.classList.remove("open"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Reveal Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Reveal Step"; });
+        document.querySelectorAll(".sanity-feedback").forEach(fb => { fb.className = "sanity-feedback"; fb.textContent = ""; });
+        document.querySelectorAll(".drill-result").forEach(r => { r.textContent = ""; });
+      });
+
+      // ---- Notation Decoders ----
+      let allDecodersOpen = false;
+      function setDecoder(btn, open) {
+        btn.nextElementSibling.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", String(open));
+        const sm = btn.querySelector("small");
+        if (sm) sm.textContent = open ? "Click to collapse" : "Click to expand";
+      }
+
+      document.querySelectorAll(".decoder-toggle").forEach(btn => {
+        btn.addEventListener("click", () => setDecoder(btn, !btn.nextElementSibling.classList.contains("open")));
+      });
+
+      function toggleAllDecoders() {
+        allDecodersOpen = !allDecodersOpen;
+        document.querySelectorAll(".decoder-toggle").forEach(btn => setDecoder(btn, allDecodersOpen));
+        document.getElementById("toggleAllDecodersBtn").textContent =
+          allDecodersOpen ? "Collapse All Decoders (N)" : "Expand All Decoders (N)";
+      }
+      document.getElementById("toggleAllDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+      // ---- 1-Minute Sanity Checks ----
+      document.querySelectorAll(".sanity-choice").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const box = btn.closest(".sanity-box");
+          const fb = box.querySelector(".sanity-feedback");
+          const isOk = btn.getAttribute("data-choice") === box.getAttribute("data-correct");
+          fb.className = "sanity-feedback " + (isOk ? "ok" : "bad");
+          fb.textContent = isOk ? fb.getAttribute("data-ok") : fb.getAttribute("data-bad");
+        });
+      });
+
+      // ---- Lab Drills ----
+      document.querySelectorAll(".drill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const res = btn.closest(".drill-item").querySelector(".drill-result");
+          res.style.color = btn.getAttribute("data-ok") === "true" ? "var(--ok)" : "var(--danger)";
+          res.textContent = btn.getAttribute("data-msg");
+        });
+      });
+
+      // ---- Interactive Basis Sifter (Thm. 6.7) ----
+      const SIFT_STEPS = [
+        {
+          setText: "S<sub>0</sub> = { v<sub>1</sub>=(1,0,0)<sup>T</sup>, v<sub>2</sub>=(2,0,0)<sup>T</sup>, v<sub>3</sub>=(0,1,1)<sup>T</sup>, v<sub>4</sub>=(1,2,2)<sup>T</sup>, v<sub>5</sub>=(0,0,1)<sup>T</sup> }",
+          status: "Generating system of ℝ³ (|S₀| = 5), NOT linearly independent.",
+          detail: "Notice v₂ = 2v₁ and v₄ = v₁ + 2v₃. By Theorem 6.6 iii), S₀ is not minimal, so we can prune redundant elements without shrinking span."
+        },
+        {
+          setText: "S<sub>1</sub> = { v<sub>1</sub>=(1,0,0)<sup>T</sup>, v<sub>3</sub>=(0,1,1)<sup>T</sup>, v<sub>4</sub>=(1,2,2)<sup>T</sup>, v<sub>5</sub>=(0,0,1)<sup>T</sup> }",
+          status: "Dropped v₂ = 2v₁ &rarr; span(S₁) = ℝ³ still holds (|S₁| = 4).",
+          detail: "Since v₂ ∈ span({v₁}) ⊆ span(S₁), Proposition 5.7 guarantees span(S₀) = span(S₁) = ℝ³. Still not minimal because v₄ = v₁ + 2v₃!"
+        },
+        {
+          setText: "S<sub>2</sub> = { v<sub>1</sub>=(1,0,0)<sup>T</sup>, v<sub>3</sub>=(0,1,1)<sup>T</sup>, v<sub>5</sub>=(0,0,1)<sup>T</sup> }",
+          status: "Dropped v₄ = v₁ + 2v₃ &rarr; span(S₂) = ℝ³ still holds (|S₂| = 3).",
+          detail: "Since v₄ ∈ span({v₁, v₃}) ⊆ span(S₂), we still have span(S₂) = ℝ³. Now test removing any remaining vector from S₂!"
+        },
+        {
+          setText: "B = { (1,0,0)<sup>T</sup>, (0,1,1)<sup>T</sup>, (0,0,1)<sup>T</sup> }",
+          status: "Minimal Generating System &rArr; BASIS of ℝ³ (Theorem 6.6 iii &rArr; i)!",
+          detail: "Removing v₁ loses the 1st coordinate; removing v₃ loses the 2nd coordinate; removing v₅ leaves only vectors with 2nd = 3rd coordinate. Thus B is a minimal generating system of ℝ³, hence a basis of ℝ³!"
+        }
+      ];
+
+      function renderSift(idx) {
+        const s = SIFT_STEPS[idx];
+        const out = document.getElementById("siftOutput");
+        out.innerHTML =
+          '<div class="math-scroll"><div class="math-display" style="justify-content:flex-start;">' + s.setText + '</div></div>' +
+          '<strong style="display:block; margin:4px 0; color:var(--accent);">' + s.status + '</strong>' +
+          '<p style="margin:0; font-size:0.89rem;">' + s.detail + '</p>';
+      }
+
+      document.querySelectorAll(".sift-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sift-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          renderSift(parseInt(btn.getAttribute("data-sift"), 10));
+        });
+      });
+      renderSift(0);
+
+      // ---- Citation Modal ----
+      const citeModal = document.getElementById("citeModal");
+      function openCiteModal(refId) {
+        const ref = REFERENCES[refId];
+        if (!ref) return;
+        document.getElementById("citeModalTitle").innerHTML = ref.title;
+        document.getElementById("citeModalBody").innerHTML = ref.body;
+        citeModal.classList.add("open");
+      }
+      function closeCiteModal() { citeModal.classList.remove("open"); }
+
+      document.addEventListener("click", e => {
+        const badge = e.target.closest(".cite-badge");
+        if (badge) {
+          e.stopPropagation();
+          openCiteModal(badge.getAttribute("data-ref"));
+        }
+      });
+      document.getElementById("closeCiteModalBtn").addEventListener("click", closeCiteModal);
+      citeModal.addEventListener("click", e => { if (e.target === citeModal) closeCiteModal(); });
+
+      // ---- Dual Reference Drawer (R) ----
+      const refDrawer = document.getElementById("refDrawer");
+      const drawerSearch = document.getElementById("drawerSearch");
+      const drawerContent = document.getElementById("drawerContent");
+      let activeDrawerTab = "defs";
+
+      function renderDrawer() {
+        const q = (drawerSearch.value || "").trim().toLowerCase();
+        drawerContent.innerHTML = "";
+        if (activeDrawerTab === "defs") {
+          Object.values(REFERENCES).forEach(r => {
+            const plain = (r.title + " " + r.body).replace(/<[^>]+>/g, "").toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML = "<strong>" + r.title + "</strong><div>" + r.body + "</div>";
+            drawerContent.appendChild(div);
+          });
+        } else {
+          SYMBOLS.forEach(s => {
+            const plain = (s.sym + " " + s.name + " " + s.type + " " + s.desc).toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML =
+              "<strong><var class='math' style='font-size:1.15em;margin-right:6px;'>" + s.sym + "</var> " + s.name + "</strong>" +
+              "<small style='color:var(--muted);display:block;margin-bottom:3px;'>Type: " + s.type + "</small>" +
+              "<div>" + s.desc + "</div>";
+            drawerContent.appendChild(div);
+          });
+        }
+        if (!drawerContent.children.length) {
+          drawerContent.innerHTML = "<p style='color:var(--muted);font-size:0.9rem;'>No matching entries found.</p>";
+        }
+      }
+
+      function toggleDrawer(forceOpen) {
+        const willOpen = typeof forceOpen === "boolean" ? forceOpen : !refDrawer.classList.contains("open");
+        refDrawer.classList.toggle("open", willOpen);
+        if (willOpen) {
+          renderDrawer();
+          drawerSearch.focus();
+        }
+      }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", () => toggleDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+      refDrawer.addEventListener("click", e => { if (e.target === refDrawer) toggleDrawer(false); });
+      drawerSearch.addEventListener("input", renderDrawer);
+
+      document.querySelectorAll(".drawer-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".drawer-tab-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          activeDrawerTab = btn.getAttribute("data-tab");
+          renderDrawer();
+        });
+      });
+
+      // ---- Keyboard Shortcuts (Left/Right, H, R, N, Esc) ----
+      function getActiveProofSection() {
+        const activeCard = document.querySelector(".concept-card.active-card .proof-section");
+        if (activeCard) return activeCard;
+        return document.querySelector(".proof-section");
+      }
+
+      function stepActiveProof(direction) {
+        const proof = getActiveProofSection();
+        if (!proof) return;
+        const targets = Array.from(proof.querySelectorAll(".quiz-hidden"));
+        if (direction > 0) {
+          const next = targets.find(el => !el.classList.contains("revealed"));
+          if (next) {
+            next.classList.add("revealed");
+            const btn = next.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Hide Strategy" : "Hide Step";
+            next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        } else {
+          const revealed = targets.filter(el => el.classList.contains("revealed"));
+          const last = revealed[revealed.length - 1];
+          if (last) {
+            last.classList.remove("revealed");
+            const btn = last.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Reveal Strategy" : "Reveal Step";
+          }
+        }
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) {
+          if (e.key === "Escape") {
+            closeCiteModal();
+            toggleDrawer(false);
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          closeCiteModal();
+          toggleDrawer(false);
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          toggleDrawer();
+        } else if (e.key === "n" || e.key === "N") {
+          e.preventDefault();
+          toggleAllDecoders();
+        } else if (e.key === "h" || e.key === "H" || e.key === "ArrowRight") {
+          stepActiveProof(1);
+        } else if (e.key === "ArrowLeft") {
+          stepActiveProof(-1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
