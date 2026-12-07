@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lineare Algebra (5172 V/Ü) — Smarter Script Course Hub</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --border: #d8dfec;
+      --text: #182030;
+      --muted: #52607a;
+      --accent: #2457d6;
+      --accent-soft: #e8efff;
+      --core: #b91c1c;
+      --core-bg: #fee2e2;
+      --proof: #7c3aed;
+      --proof-bg: #ede9fe;
+      --supp: #0f766e;
+      --supp-bg: #ccfbf1;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --surface: #171f2e;
+      --surface-alt: #1f293d;
+      --border: #2c3954;
+      --text: #e8eef9;
+      --muted: #9aa8c3;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2d4f;
+      --core: #fca5a5;
+      --core-bg: #451a1a;
+      --proof: #d8b4fe;
+      --proof-bg: #2e1a47;
+      --supp: #5eead4;
+      --supp-bg: #133936;
+      --ok: #86efac;
+      --ok-bg: #143622;
+      --warn: #fcd34d;
+      --warn-bg: #3e2b0d;
+      --danger: #fca5a5;
+      --danger-bg: #451a1a;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-wrap {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    /* Static non-sticky header */
+    .hub-header {
+      position: static;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 22px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .course-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 3.2vw, 2.05rem);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .btn-link {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      min-height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover, .btn-link:hover {
+      border-color: var(--accent);
+    }
+
+    button:active, .btn-link:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.93;
+    }
+
+    .progress-panel {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .progress-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+
+    .stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); }
+    .pill-core { background: var(--core-bg); color: var(--core); }
+    .pill-proof { background: var(--proof-bg); color: var(--proof); }
+    .pill-supp { background: var(--supp-bg); color: var(--supp); }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-seg-ok { background: var(--ok); height: 100%; transition: width 0.25s ease; }
+    .bar-seg-warn { background: var(--warn); height: 100%; transition: width 0.25s ease; }
+    .bar-seg-danger { background: var(--danger); height: 100%; transition: width 0.25s ease; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .chapter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .chapter-card.dimmed {
+      opacity: 0.32;
+    }
+
+    .chapter-card.ready {
+      border-left: 4px solid var(--accent);
+    }
+
+    .chapter-card.queued {
+      border-left: 4px solid var(--border);
+    }
+
+    .ch-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ch-num {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .ch-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .status-ready { background: var(--ok-bg); color: var(--ok); }
+    .status-queued { background: var(--surface-alt); color: var(--muted); }
+
+    .ch-title {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.3;
+    }
+
+    .ch-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .ch-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ch-progress-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mini-bar {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .prereq-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .prereq-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+    }
+
+    .prereq-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.04em;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="hub-header">
+      <div class="header-top">
+        <div>
+          <div class="course-kicker">Uni Passau &middot; WiSe 2026/27 &middot; 5172 V/&Uuml;</div>
+          <h1>Lineare Algebra &mdash; Smarter Script Hub</h1>
+          <p class="subtitle">Prof. Jens Zumbr&auml;gel &middot; Complete active-learning compendium with 100% syllabus coverage, forward proof steppers, and inline notation decoders.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="themeToggle" aria-label="Toggle light or dark theme">Dark Mode</button>
+          <button type="button" id="resetCourseBtn">Reset All Progress</button>
+        </div>
+      </div>
+
+      <div class="progress-panel">
+        <div class="progress-stats">
+          <strong id="overallPctText">Overall Course Mastery: 0% (0 / 62 items mastered)</strong>
+          <div class="stat-pills">
+            <b class="pill pill-ok" id="totalMastered">Mastered: 0</b>
+            <b class="pill pill-warn" id="totalFuzzy">Fuzzy: 0</b>
+            <b class="pill pill-danger" id="totalRedrill">Re-drill: 0</b>
+          </div>
+        </div>
+        <div class="bar-track" aria-label="Overall mastery progress bar">
+          <div class="bar-seg-ok" id="overallBarOk" style="width:0%"></div>
+          <div class="bar-seg-warn" id="overallBarWarn" style="width:0%"></div>
+          <div class="bar-seg-danger" id="overallBarDanger" style="width:0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel" style="margin-bottom: 18px;">
+      <h2>Exam-Priority Overview Filter</h2>
+      <p style="margin: 0 0 10px; font-size: 0.9rem; color: var(--muted);">
+        Highlight chapters by dominant exam focus without hiding any syllabus material. Every chapter contains 100% of its source items tagged individually.
+      </p>
+      <div class="filter-bar" role="group" aria-label="Filter chapters by exam priority">
+        <button type="button" class="filter-btn active" data-filter="all">All Chapters (8)</button>
+        <button type="button" class="filter-btn" data-filter="core">Core Exam Heavy</button>
+        <button type="button" class="filter-btn" data-filter="proof">Proof-Heavy</button>
+        <button type="button" class="filter-btn" data-filter="supporting">Supporting &amp; Structural</button>
+      </div>
+    </section>
+
+    <section class="chapter-grid" id="chapterGrid" aria-label="Course chapters"></section>
+
+    <section class="grid-2">
+      <article class="panel">
+        <h2>Prerequisites &amp; Notation Readiness Checklist</h2>
+        <p style="margin: 0 0 12px; font-size: 0.88rem; color: var(--muted);">
+          Chapter 1 builds logic and proofs from scratch, so no separate Chapter 0 file is needed. Check off these four baseline notations before starting:
+        </p>
+        <ul class="prereq-list" id="prereqList">
+          <li class="prereq-item">
+            <input type="checkbox" id="pre-sets" data-pre="sets">
+            <label for="pre-sets"><strong>Set Membership &amp; Subsets:</strong> <var class="math">a &isin; A</var> ("a is an element of A"), <var class="math">A &sube; B</var> ("A is a subset of B"), <var class="math">A &setminus; B</var> (set difference), and <var class="math">&empty;</var> (empty set).</label>
+          </li>
+          <li class="prereq-item">
+            <input type="checkbox" id="pre-numbers" data-pre="numbers">
+            <label for="pre-numbers"><strong>Standard Number Sets:</strong> <var class="math">&Popf; / &Nopf;</var> natural numbers (<var class="math">&Nopf; = {1, 2, 3, &hellip;}</var>), <var class="math">&Zopf;</var> integers, <var class="math">&Qopf;</var> rational numbers (<var class="math">p/q</var>, <var class="math">q &ne; 0</var>), <var class="math">&Ropf;</var> real numbers.</label>
+          </li>
+          <li class="prereq-item">
+            <input type="checkbox" id="pre-quant" data-pre="quant">
+            <label for="pre-quant"><strong>Quantifiers:</strong> <var class="math">&forall;</var> ("for all / for every") and <var class="math">&exist;</var> ("there exists at least one"), plus negation flipping <var class="math">&forall; &harr; &exist;</var>.</label>
+          </li>
+          <li class="prereq-item">
+            <input type="checkbox" id="pre-sigma" data-pre="sigma">
+            <label for="pre-sigma"><strong>Summation Notation:</strong> <var class="math">&sum;<sub>i=1</sub><sup>n</sup> a<sub>i</sub> = a<sub>1</sub> + a<sub>2</sub> + &hellip; + a<sub>n</sub></var> (dummy index <var class="math">i</var> runs from lower bound to upper bound).</label>
+          </li>
+        </ul>
+      </article>
+
+      <article class="panel">
+        <h2>Course Structure &amp; Study Workflow</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tag</th>
+                <th>Meaning in Exam Prep</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b class="pill pill-core">Core Exam</b></td>
+                <td>Foundational definitions, flagship theorems, and high-frequency calculation/proof tools.</td>
+              </tr>
+              <tr>
+                <td><b class="pill pill-proof">Proof-Heavy</b></td>
+                <td>Theorems, lemmas, and propositions whose exact proof technique is examinable.</td>
+              </tr>
+              <tr>
+                <td><b class="pill pill-supp">Supporting</b></td>
+                <td>Motivation, bridging remarks, or secondary corollaries that connect topics.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin: 12px 0 0; font-size: 0.88rem; color: var(--muted);">
+          <strong>Tip for Obsidian &amp; iPad:</strong> All chapters run 100% offline with zero external CDNs, non-sticky headers, and shared-origin <code>localStorage</code> so progress updates automatically here when you return from any chapter.
+        </p>
+      </article>
+    </section>
+
+    <p class="footer-note">Lineare Algebra 5172 V/&Uuml; &middot; Modular Active-Learning Hub &middot; Offline-First HTML5</p>
+  </div>
+
+  <script>
+    (function () {
+      const THEME_KEY = "compendium_linalg5172_theme";
+      const PREREQ_KEY = "compendium_linalg5172_prereqs";
+
+      const CHAPTERS = [
+        {
+          id: "ch01",
+          num: "Chapter 1",
+          title: "Statements and Proofs",
+          file: "ch01-statements-and-proofs.html",
+          ready: true,
+          totalItems: 8,
+          pages: "pp. 1–2",
+          tags: ["core", "proof"],
+          summary: "Logic connectives, mathematical architecture, parity, Direct Proof (Thm 1.1–1.2), Case Distinction (Thm 1.3), Induction (Thm 1.4), and Contradiction (Thm 1.5)."
+        },
+        {
+          id: "ch02",
+          num: "Chapter 2",
+          title: "Rings and Fields",
+          file: "ch02-rings-and-fields.html",
+          ready: false,
+          totalItems: 8,
+          pages: "p. 2",
+          tags: ["core", "proof"],
+          summary: "Cartesian products, binary operations, neutral/inverse uniqueness (Prop 2.4), Ring axioms R1–R8 (Def 2.5, Prop 2.6), and Field axioms R9 (Def 2.7, Prop 2.8)."
+        },
+        {
+          id: "ch03",
+          num: "Chapter 3",
+          title: "Systems of Linear Equations",
+          file: "ch03-linear-systems.html",
+          ready: false,
+          totalItems: 8,
+          pages: "pp. 3–4",
+          tags: ["core", "proof"],
+          summary: "Systems (B) and (H) over K, K^n arithmetic, solution-space structure S_B = β + S_{H_B} (Thm 3.3–3.5, Cor 3.6), elementary operations E1–E3 (Lemma 3.7), and Thm 3.8."
+        },
+        {
+          id: "ch04",
+          num: "Chapter 4",
+          title: "Gaussian Elimination",
+          file: "ch04-gaussian-elimination.html",
+          ready: false,
+          totalItems: 7,
+          pages: "pp. 4–5",
+          tags: ["core", "supporting"],
+          summary: "Matrices and Ax = b (Def 4.1), elementary row ops (Def 4.2), REF & RREF (Def 4.3, Thm 4.4, Def 4.5, Cor 4.6), and free-variable parametrization (Thm 4.7)."
+        },
+        {
+          id: "ch05",
+          num: "Chapter 5",
+          title: "Vector Spaces",
+          file: "ch05-vector-spaces.html",
+          ready: false,
+          totalItems: 8,
+          pages: "pp. 5–6",
+          tags: ["core", "proof"],
+          summary: "Vector space axioms V1–V7 (Def 5.1, Thm 5.2), subspaces U1–U3 (Def 5.3, Prop 5.4), solution spaces & affine spaces (Thm 5.5), linear combinations, span, and generating systems (Def 5.6–5.8)."
+        },
+        {
+          id: "ch06",
+          num: "Chapter 6",
+          title: "Bases in Vector Space",
+          file: "ch06-bases.html",
+          ready: false,
+          totalItems: 7,
+          pages: "pp. 6–7",
+          tags: ["core", "proof"],
+          summary: "Linear independence/dependence (Def 6.1, Thm 6.2), bases & unique representation (Def 6.3, Prop 6.4), maximal independent / minimal generating equivalence (Def 6.5, Thm 6.6), existence (Thm 6.7)."
+        },
+        {
+          id: "ch07",
+          num: "Chapter 7",
+          title: "Dimension and Rank",
+          file: "ch07-dimension-and-rank.html",
+          ready: false,
+          totalItems: 13,
+          pages: "pp. 7–8",
+          tags: ["core", "proof"],
+          summary: "Basis extension (Thm 7.1), Steinitz Exchange Lemma (7.2), Dimension & Dimension Formula (Thm 7.3–7.7), Row/Column space & Rank equality (Def 7.8–7.12, Thm 7.11), Regularity (Thm 7.13)."
+        },
+        {
+          id: "ch08",
+          num: "Chapter 8",
+          title: "Mappings",
+          file: "ch08-mappings.html",
+          ready: false,
+          totalItems: 7,
+          pages: "pp. 8–9",
+          tags: ["core", "supporting"],
+          summary: "Maps, families, sequences, image & restriction (Def 8.1), injective/surjective/bijective (Def 8.2), linear combination map γ (Remark 8.3), composition & inverses (Def 8.4–8.6, Lemma 8.5, Prop 8.7)."
+        }
+      ];
+
+      function readChapterState(chId) {
+        try {
+          const raw = localStorage.getItem("compendium_linalg5172_" + chId + "_state");
+          if (!raw) return { mastery: {} };
+          const parsed = JSON.parse(raw);
+          return parsed && parsed.mastery ? parsed : { mastery: {} };
+        } catch (e) {
+          return { mastery: {} };
+        }
+      }
+
+      function countStates(masteryObj) {
+        let mastered = 0, fuzzy = 0, redrill = 0;
+        Object.values(masteryObj || {}).forEach(v => {
+          if (v === "mastered") mastered++;
+          else if (v === "fuzzy") fuzzy++;
+          else if (v === "redrill") redrill++;
+        });
+        return { mastered, fuzzy, redrill };
+      }
+
+      function renderHub(activeFilter) {
+        const grid = document.getElementById("chapterGrid");
+        grid.innerHTML = "";
+
+        let grandTotal = 0, grandMastered = 0, grandFuzzy = 0, grandRedrill = 0;
+
+        CHAPTERS.forEach(ch => {
+          grandTotal += ch.totalItems;
+          const st = readChapterState(ch.id);
+          const counts = countStates(st.mastery);
+          grandMastered += counts.mastered;
+          grandFuzzy += counts.fuzzy;
+          grandRedrill += counts.redrill;
+
+          const card = document.createElement("article");
+          const matches = activeFilter === "all" || ch.tags.includes(activeFilter);
+          card.className = "chapter-card " + (ch.ready ? "ready" : "queued") + (matches ? "" : " dimmed");
+
+          const okPct = Math.min(100, (counts.mastered / ch.totalItems) * 100);
+          const warnPct = Math.min(100 - okPct, (counts.fuzzy / ch.totalItems) * 100);
+          const dangerPct = Math.min(100 - okPct - warnPct, (counts.redrill / ch.totalItems) * 100);
+
+          const tagBadges = ch.tags.map(t => {
+            if (t === "core") return '<b class="pill pill-core">Core Exam</b>';
+            if (t === "proof") return '<b class="pill pill-proof">Proof-Heavy</b>';
+            return '<b class="pill pill-supp">Supporting</b>';
+          }).join(" ");
+
+          const actionHtml = ch.ready
+            ? '<a class="btn-link btn-primary" href="' + ch.file + '">Open Chapter &rarr;</a>'
+            : '<button type="button" disabled style="opacity:0.6;cursor:not-allowed;">Queued (Ask to Generate Next)</button>';
+
+          card.innerHTML =
+            '<div class="ch-head">' +
+              '<div class="ch-num">' + ch.num + ' &middot; ' + ch.pages + '</div>' +
+              '<b class="ch-status ' + (ch.ready ? 'status-ready' : 'status-queued') + '">' + (ch.ready ? 'Ready' : 'Queued') + '</b>' +
+            '</div>' +
+            '<h3 class="ch-title">' + ch.title + '</h3>' +
+            '<p class="ch-desc">' + ch.summary + '</p>' +
+            '<div class="ch-tags">' + tagBadges + '</div>' +
+            '<div class="ch-progress-line">' +
+              '<strong>' + counts.mastered + ' / ' + ch.totalItems + ' mastered</strong>' +
+              '<small>' + counts.fuzzy + ' fuzzy &middot; ' + counts.redrill + ' re-drill</small>' +
+            '</div>' +
+            '<div class="mini-bar">' +
+              '<div class="bar-seg-ok" style="width:' + okPct + '%"></div>' +
+              '<div class="bar-seg-warn" style="width:' + warnPct + '%"></div>' +
+              '<div class="bar-seg-danger" style="width:' + dangerPct + '%"></div>' +
+            '</div>' +
+            '<div style="margin-top:4px;">' + actionHtml + '</div>';
+
+          grid.appendChild(card);
+        });
+
+        const pct = grandTotal ? Math.round((grandMastered / grandTotal) * 100) : 0;
+        document.getElementById("overallPctText").textContent =
+          "Overall Course Mastery: " + pct + "% (" + grandMastered + " / " + grandTotal + " items mastered)";
+        document.getElementById("totalMastered").textContent = "Mastered: " + grandMastered;
+        document.getElementById("totalFuzzy").textContent = "Fuzzy: " + grandFuzzy;
+        document.getElementById("totalRedrill").textContent = "Re-drill: " + grandRedrill;
+
+        const gOk = grandTotal ? (grandMastered / grandTotal) * 100 : 0;
+        const gWarn = grandTotal ? (grandFuzzy / grandTotal) * 100 : 0;
+        const gDanger = grandTotal ? (grandRedrill / grandTotal) * 100 : 0;
+        document.getElementById("overallBarOk").style.width = gOk + "%";
+        document.getElementById("overallBarWarn").style.width = gWarn + "%";
+        document.getElementById("overallBarDanger").style.width = gDanger + "%";
+      }
+
+      // Theme persistence
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.getElementById("themeToggle").textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+
+      let savedTheme = "light";
+      try { savedTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+      applyTheme(savedTheme);
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      // Prereq checklist persistence
+      let prereqState = {};
+      try { prereqState = JSON.parse(localStorage.getItem(PREREQ_KEY) || "{}"); } catch (e) {}
+      document.querySelectorAll("#prereqList input[type='checkbox']").forEach(cb => {
+        const key = cb.getAttribute("data-pre");
+        cb.checked = !!prereqState[key];
+        cb.addEventListener("change", () => {
+          prereqState[key] = cb.checked;
+          try { localStorage.setItem(PREREQ_KEY, JSON.stringify(prereqState)); } catch (e) {}
+        });
+      });
+
+      // Filter buttons
+      let currentFilter = "all";
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentFilter = btn.getAttribute("data-filter");
+          renderHub(currentFilter);
+        });
+      });
+
+      // Reset all course progress
+      document.getElementById("resetCourseBtn").addEventListener("click", () => {
+        if (!confirm("Reset mastery states across all chapters and prerequisites?")) return;
+        CHAPTERS.forEach(ch => {
+          try { localStorage.removeItem("compendium_linalg5172_" + ch.id + "_state"); } catch (e) {}
+        });
+        try { localStorage.removeItem(PREREQ_KEY); } catch (e) {}
+        document.querySelectorAll("#prereqList input[type='checkbox']").forEach(cb => { cb.checked = false; });
+        renderHub(currentFilter);
+      });
+
+      renderHub(currentFilter);
+    })();
+  </script>
+</body>
+</html>
