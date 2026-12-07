@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch 05a: Set Systems, Dynkin&rsquo;s Theorem &amp; Measures — Introduction to Stochastics</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --border: #dce2ee;
+      --text: #182030;
+      --muted: #556178;
+      --accent: #2557d6;
+      --accent-soft: #e8effe;
+      --core: #b42318;
+      --core-bg: #fef0ee;
+      --proof: #6938ef;
+      --proof-bg: #f3eeff;
+      --support: #067647;
+      --support-bg: #ecfdf3;
+      --warn: #b54708;
+      --warn-bg: #fffaeb;
+      --mastered: #0e9f6e;
+      --fuzzy: #d97706;
+      --redrill: #e02424;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f131c;
+      --surface: #171d2a;
+      --surface-alt: #1f2738;
+      --border: #2c364d;
+      --text: #e9eef8;
+      --muted: #9aa7c2;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2c4f;
+      --core: #fda29b;
+      --core-bg: #3b191a;
+      --proof: #c4b5fd;
+      --proof-bg: #291e47;
+      --support: #6ce9a6;
+      --support-bg: #133126;
+      --warn: #fec84b;
+      --warn-bg: #382812;
+      --mastered: #31c48d;
+      --fuzzy: #fbbf24;
+      --redrill: #f98080;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-shell {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 16px 14px 56px;
+    }
+
+    /* Static (Non-Sticky) Navigation & Header */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .top-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0 0 4px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3vw, 1.92rem);
+      line-height: 1.22;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .toc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      min-height: 44px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-primary, .btn.active-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover, .btn.active-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      filter: brightness(1.08);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .progress-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .seg-mastered { background: var(--mastered); height: 100%; transition: width 0.25s; }
+    .seg-fuzzy { background: var(--fuzzy); height: 100%; transition: width 0.25s; }
+    .seg-redrill { background: var(--redrill); height: 100%; transition: width 0.25s; }
+
+    /* Section Divider Banner */
+    .sec-banner {
+      margin: 26px 0 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border-left: 5px solid var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-banner h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      color: var(--accent);
+    }
+
+    .sec-banner small {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Tags & Citations */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .tag-core { background: var(--core-bg); color: var(--core); border-color: var(--core); }
+    .tag-proof { background: var(--proof-bg); color: var(--proof); border-color: var(--proof); }
+    .tag-support { background: var(--support-bg); color: var(--support); border-color: var(--support); }
+
+    .cite-badge {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      margin: 0 2px;
+      vertical-align: baseline;
+    }
+
+    .cite-badge:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+
+    .concept-card.dimmed { opacity: 0.3; }
+    .concept-card.focused-card { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-id {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card-header h3 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .mastery-group {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .m-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 6px 10px;
+      min-height: 36px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .m-btn[data-state="mastered"].active { background: var(--mastered); color: #ffffff; border-color: var(--mastered); }
+    .m-btn[data-state="fuzzy"].active { background: var(--fuzzy); color: #182030; border-color: var(--fuzzy); }
+    .m-btn[data-state="redrill"].active { background: var(--redrill); color: #ffffff; border-color: var(--redrill); }
+
+    /* Formal Statement */
+    .formal-box {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .formal-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .math-display {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 11px;
+      margin: 8px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-math);
+      font-size: 1.03rem;
+      white-space: nowrap;
+    }
+
+    .math-inline {
+      font-family: var(--font-math);
+      font-size: 1.03em;
+    }
+
+    .errata-note {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+
+    /* Notation Decoder */
+    .decoder-wrap { margin-bottom: 14px; }
+
+    .decoder-panel {
+      display: none;
+      margin-top: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .decoder-panel.open { display: block; }
+
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .decoder-cell {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .decoder-cell h4 {
+      margin: 0 0 5px;
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .decoder-cell.warn-cell {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+    }
+
+    .decoder-cell.warn-cell h4 { color: var(--warn); }
+
+    /* Sub-boxes */
+    .block-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sub-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      font-size: 0.9rem;
+    }
+
+    .sub-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .breaks-box {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+    }
+
+    .breaks-box h4 { color: var(--warn); }
+
+    /* Interactive Proof Box */
+    .proof-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+      margin-bottom: 14px;
+    }
+
+    .proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proof-top h4 {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .strategy-box {
+      background: var(--surface);
+      border: 1px dashed var(--proof);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.89rem;
+    }
+
+    .strategy-answer {
+      display: none;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .strategy-box.revealed .strategy-answer,
+    body.study-mode .strategy-answer {
+      display: block;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+    }
+
+    .step-prompt { font-size: 0.89rem; font-weight: 600; margin-bottom: 5px; }
+    .step-hint { font-size: 0.84rem; color: var(--muted); margin-bottom: 8px; }
+
+    .step-reveal {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .step-item.revealed .step-reveal,
+    body.study-mode .step-reveal {
+      display: block;
+    }
+
+    /* Sanity Check */
+    .sanity-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+    }
+
+    .sanity-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--support);
+    }
+
+    .sanity-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sanity-feedback {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .sanity-feedback.ok { display: block; background: var(--support-bg); color: var(--support); border: 1px solid var(--support); }
+    .sanity-feedback.no { display: block; background: var(--core-bg); color: var(--core); border: 1px solid var(--core); }
+
+    /* Interactive Sandboxes */
+    .sandbox-card {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin: 14px 0 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sandbox-card h4 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      color: var(--accent);
+    }
+
+    .scroll-x {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      margin: 8px 0;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: var(--surface-alt); font-weight: 700; }
+
+    /* Modals */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 19, 28, 0.62);
+      z-index: 100;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 14px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .muted { color: var(--muted); }
+    .footer-note { text-align: center; font-size: 0.84rem; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- TOP NAVIGATION (NON-STICKY) -->
+    <nav class="chapter-nav" aria-label="Chapter navigation top">
+      <a class="btn" href="ch04-expectation-variance.html">&larr; Prev: Sec 4 Expectation &amp; Variance</a>
+      <a class="btn" href="index.html">Course Hub</a>
+      <a class="btn btn-primary" href="ch05b-caratheodory-lebesgue-cantor.html">Next: Sec 5.4–5.6 Carath&eacute;odory &amp; Lebesgue &rarr;</a>
+    </nav>
+
+    <!-- STATIC (NON-STICKY) TOP BAR -->
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <div>
+          <p class="kicker">Chapter II: Measure Theory &bull; Sections 5.1–5.3 (pp. 64–81)</p>
+          <h1>5. Set Systems and Measures (Part A)</h1>
+          <p class="subtitle">
+            Complete active-learning compendium covering the Measure Problem, &sigma;-Algebras, Algebras, Dynkin Systems, &cap;-Stability, Generated Set Systems, Borel &sigma;-Algebra Generators, Dynkin System Theorem (DST), Extended Real Line, Measures, Calculation Rules, and Uniqueness of Measures.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="openDrawerBtn">Reference &amp; Glossary <kbd>R</kbd></button>
+          <button type="button" class="btn" id="themeToggleBtn">Dark Mode <kbd>T</kbd></button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="btn active-btn" id="modeToggleBtn">Mode: Quiz (Active)</button>
+        <button type="button" class="btn" id="revealAllBtn">Reveal All</button>
+        <button type="button" class="btn" id="resetAllBtn">Reset Steps</button>
+        <button type="button" class="btn" id="toggleDecodersBtn">Expand All Notation <kbd>N</kbd></button>
+        <button type="button" class="btn active-btn" data-priority="all">All (19)</button>
+        <button type="button" class="btn" data-priority="core">Core Exam</button>
+        <button type="button" class="btn" data-priority="proof">Proof-Heavy</button>
+        <button type="button" class="btn" data-priority="support">Supporting</button>
+      </div>
+
+      <div class="toc-pills" aria-label="Jump to subsection">
+        <a class="btn btn-sm" href="#sec-5-1">5.1 Measure Problem</a>
+        <a class="btn btn-sm" href="#sec-5-2">5.2 Set Systems</a>
+        <a class="btn btn-sm" href="#card-c10">Borel &amp; DST</a>
+        <a class="btn btn-sm" href="#sec-5-3">5.3 Measures &amp; Uniqueness</a>
+      </div>
+
+      <div class="progress-strip">
+        <div id="progressText">Mastered: 0/19 &bull; Fuzzy: 0 &bull; Re-drill: 0</div>
+        <div>Shortcuts: <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> Card &bull; <kbd>H</kbd> Next Step &bull; <kbd>N</kbd> Notation &bull; <kbd>R</kbd> Reference</div>
+      </div>
+      <div class="progress-track" style="margin-top:6px;">
+        <div class="seg-mastered" id="barMastered" style="width:0%"></div>
+        <div class="seg-fuzzy" id="barFuzzy" style="width:0%"></div>
+        <div class="seg-redrill" id="barRedrill" style="width:0%"></div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5.1 -->
+    <!-- ========================================================= -->
+    <div class="sec-banner" id="sec-5-1">
+      <h2>5.1 Motivation: The Measure Problem</h2>
+      <small>pp. 64–65 &bull; Q1–Q2, U1–U4, Billingsley Impossibility Theorem</small>
+    </div>
+
+    <!-- CARD 1: Measure Problem -->
+    <article class="concept-card" id="card-c1" data-id="c1" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Sec. 5.1 &bull; Theorem</div>
+          <h3>The Measure Problem &amp; Why <var class="math-inline">P(&#8477;)</var> Is Too Big</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c1">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, pp. 64–65)</div>
+        <p style="margin:0 0 6px;"><strong>Q1 (Length Measure on <var class="math-inline">&#8477;</var>):</strong> Given interval length <var class="math-inline">&lambda;([a, b]) = b &minus; a</var> (<var class="math-inline">a &le; b</var>), can we extend &ldquo;length&rdquo; to a set function <var class="math-inline">&lambda; : P(&#8477;) &rarr; [0, &infin;]</var> satisfying <var class="math-inline">&lambda;(&empty;) = 0</var> and &sigma;-additivity <var class="math-inline">&lambda;(&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub>) = &sum;<sub>i&in;&#8469;</sub> &lambda;(A<sub>i</sub>)</var> for p.d. <var class="math-inline">(A<sub>i</sub>) &sube; P(&#8477;)</var>?</p>
+        <p style="margin:0 0 6px;"><strong>Q2 (Uniform Probability on <var class="math-inline">[0, 1)</var>):</strong> Can we assign <var class="math-inline">&#8473; : P([0, 1)) &rarr; [0, 1]</var> satisfying:</p>
+        <ul style="margin:4px 0 8px 20px; padding:0;">
+          <li><strong>U1) Non-negativity:</strong> <var class="math-inline">&#8473;(A) &ge; 0</var> for all <var class="math-inline">A &in; P([0, 1))</var>;</li>
+          <li><strong>U2) Normalization:</strong> <var class="math-inline">&#8473;([0, 1)) = 1</var>;</li>
+          <li><strong>U3) &sigma;-additivity</strong> (matching Kolmogorov A1–A3 in <button type="button" class="cite-badge" data-ref="def1_10">Def. 1.10</button>);</li>
+          <li><strong>U4) Interval length:</strong> <var class="math-inline">&#8473;([a, b]) = b &minus; a</var> for all <var class="math-inline">[a, b] &sub; [0, 1)</var>?</li>
+        </ul>
+        <p style="margin:0 0 6px;"><strong>Thought Experiment:</strong> If <var class="math-inline">&lambda;</var> solves Q1, then <var class="math-inline">&lambda;({x}) = &lambda;([x, x]) = 0</var> for all <var class="math-inline">x &in; &#8477;</var>, and restricting <var class="math-inline">&#8473; := &lambda;|<sub>P([0,1))</sub></var> solves Q2 with <var class="math-inline">&#8473;({x}) = 0</var> for all <var class="math-inline">x &in; [0, 1)</var>.</p>
+        <p style="margin:0 0 6px;"><strong>Theorem (unnumbered, p. 65; cf. [Billingsley (1995), p. 46]):</strong> There is <strong>no map</strong> <var class="math-inline">&#8473; : P([0, 1)) &rarr; [0, 1]</var> satisfying U1), U2), U3), and <var class="math-inline">&#8473;({x}) = 0</var> for all <var class="math-inline">x &in; [0, 1)</var>. Consequently, <strong>no length measure exists on all of <var class="math-inline">P(&#8477;)</var></strong>!</p>
+        <p style="margin:6px 0 0;"><strong>Way Out of the Misery:</strong> Restrict the domain to a proper set system <var class="math-inline">M &sub; P(&#8477;)</var> that is <em>large enough</em> to contain all intervals and countable set operations, yet <em>small enough</em> to exclude pathological non-measurable sets (constructed explicitly in Thm. 5.43 using the Axiom of Choice).</p>
+        <div class="errata-note"><strong>Minor Script Typos (pp. 64–65):</strong> U1 prints <var class="math-inline">A &in; P(&#8477;)</var> instead of <var class="math-inline">P([0,1))</var>, and the Theorem prints <var class="math-inline">P([0,1])</var> while the condition uses <var class="math-inline">x &in; [0,1)</var>. Both intervals fail identically because <var class="math-inline">{1}</var> has measure 0.</div>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">&lambda; : P(&#8477;) &rarr; [0, &infin;]</var>&rdquo;: lambda maps the power set of R to the extended non-negative half-line zero to infinity inclusive.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">P(&#8477;)</var>: collection of EVERY subset of <var class="math-inline">&#8477;</var> (cardinality strictly larger than <var class="math-inline">&#8477;</var>!). <var class="math-inline">M &sub; P(&#8477;)</var>: a strictly smaller subcollection (soon to be a &sigma;-algebra).
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              In Chapter I (<var class="math-inline">&Omega;</var> countable), assigning probabilities to EVERY subset in <var class="math-inline">P(&Omega;)</var> worked seamlessly. On the uncountable continuum <var class="math-inline">&#8477;</var>, insisting on measuring every bizarre subset simultaneously makes &sigma;-additivity mathematically impossible!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              Notice Billingsley&rsquo;s theorem does <strong>not even assume U4 (interval length)</strong>—just U1, U2, U3 and zero point masses <var class="math-inline">&#8473;({x}) = 0</var> already kill <var class="math-inline">P([0,1))</var> (under the Continuum Hypothesis / Ulam&rsquo;s theorem, whereas Vitali&rsquo;s proof in Thm. 5.43 uses translation invariance + Axiom of Choice)!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-answer="2">
+        <h4>1-Minute Sanity Check</h4>
+        <p style="margin:0;">Why does Chapter II introduce &sigma;-algebras <var class="math-inline">A &sub; P(&Omega;)</var> instead of keeping <var class="math-inline">P(&Omega;)</var> from Chapter I?</p>
+        <div class="sanity-options">
+          <button type="button" class="btn btn-sm sanity-choice" data-val="1">Because P(&Omega;) is not closed under countable unions</button>
+          <button type="button" class="btn btn-sm sanity-choice" data-val="2">Because no &sigma;-additive length/continuous probability measure can be defined on all of P(&#8477;)</button>
+        </div>
+        <div class="sanity-feedback"></div>
+        <div class="sanity-explain" hidden><strong>Correct!</strong> <var class="math-inline">P(&#8477;)</var> IS a &sigma;-algebra (Ex. 5.3(1)), it is just <em>too big</em> to carry a &sigma;-additive length measure!</div>
+      </div>
+    </article>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5.2 -->
+    <!-- ========================================================= -->
+    <div class="sec-banner" id="sec-5-2">
+      <h2>5.2 Set Systems</h2>
+      <small>pp. 65–75 &bull; Def. 5.1 – Thm. 5.17 (DST)</small>
+    </div>
+
+    <div class="sub-box" style="margin-bottom:16px;">
+      <strong>Standing Setting (p. 65):</strong> Let <var class="math-inline">&Omega; &ne; &empty;</var> be an <strong>arbitrary</strong> (not necessarily countable!) non-empty set. Any subset <var class="math-inline">M &sube; P(&Omega;)</var> is called a <strong>set system</strong>.
+    </div>
+
+    <!-- CARD 2: Def 5.1 & Def 5.2 -->
+    <article class="concept-card" id="card-c2" data-id="c2" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 5.1 &bull; Def. 5.2</div>
+          <h3>&sigma;-Algebra and Algebra</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c2">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statements (Verbatim + Complete, pp. 65–66)</div>
+        <p style="margin:0 0 6px;"><strong>Definition 5.1 (&sigma;-Algebra).</strong> A set system <var class="math-inline">A &sube; P(&Omega;)</var> is called a <strong>&sigma;-algebra</strong> if:</p>
+        <ul style="margin:4px 0 10px 20px; padding:0;">
+          <li><strong>&sigma;1)</strong> <var class="math-inline">&Omega; &in; A</var>;</li>
+          <li><strong>&sigma;2)</strong> <var class="math-inline">A &in; A &rArr; A<sup>c</sup> &in; A</var> (closed under complements);</li>
+          <li><strong>&sigma;3)</strong> <var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; A &rArr; &bigcup;<sub>i=1</sub><sup>&infin;</sup> A<sub>i</sub> &in; A</var> (closed under countably infinite unions).</li>
+        </ul>
+        <p style="margin:0 0 6px;"><strong>Definition 5.2 (Algebra).</strong> A set system <var class="math-inline">A &sube; P(&Omega;)</var> is called an <strong>algebra</strong> if:</p>
+        <ul style="margin:4px 0 0 20px; padding:0;">
+          <li><strong>&alpha;1)</strong> <var class="math-inline">&Omega; &in; A</var>;</li>
+          <li><strong>&alpha;2)</strong> <var class="math-inline">A &in; A &rArr; A<sup>c</sup> &in; A</var>;</li>
+          <li><strong>&alpha;3)</strong> <var class="math-inline">A, B &in; A &rArr; A &cup; B &in; A</var> (closed under finite unions).</li>
+        </ul>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">A &sube; P(&Omega;)</var>&rdquo;: script-A is a subset of the power set of Omega. &ldquo;<var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; A</var>&rdquo;: a sequence of sets belonging to script-A.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">A</var> (script-A) is a <strong>collection of subsets</strong> of <var class="math-inline">&Omega;</var>. Its elements <var class="math-inline">A &in; A</var> are themselves subsets <var class="math-inline">A &sube; &Omega;</var>!
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              A &sigma;-algebra is a &ldquo;safe playground of measurable events&rdquo;: it contains the whole space, and whenever you negate events or combine countably many of them, you never fall out of the playground! An algebra only guarantees staying inside for <em>finitely</em> many unions.
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong><var class="math-inline">&in;</var> vs. <var class="math-inline">&sube;</var> with set systems!</strong> Write <var class="math-inline">A &in; A</var> (set <var class="math-inline">A</var> is an <em>element</em> of script-A), <var class="math-inline">&Omega; &in; A</var>, and <var class="math-inline">A &sube; P(&Omega;)</var>. Never write <var class="math-inline">&omega; &in; A</var> for a point <var class="math-inline">&omega; &in; &Omega;</var>—points live in <var class="math-inline">&Omega;</var>, whereas <var class="math-inline">{&omega;}</var> might live in <var class="math-inline">A</var>!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block-grid">
+        <div class="sub-box">
+          <h4>Smallest &amp; Largest &sigma;-Algebras on Any <var class="math-inline">&Omega;</var></h4>
+          &bull; <em>Trivial (coarsest):</em> <var class="math-inline">{&empty;, &Omega;}</var>.<br />
+          &bull; <em>Generated by one event <var class="math-inline">A</var>:</em> <var class="math-inline">{&empty;, A, A<sup>c</sup>, &Omega;}</var>.<br />
+          &bull; <em>Power set (finest):</em> <var class="math-inline">P(&Omega;)</var>.
+        </div>
+        <div class="sub-box breaks-box">
+          <h4>What Breaks If Uncountable Unions Were Required?</h4>
+          A &sigma;-algebra is NOT required to be closed under <em>uncountable</em> unions—for good reason! On <var class="math-inline">&#8477;</var>, every singleton <var class="math-inline">{x}</var> is Borel, so closure under uncountable unions would force <var class="math-inline">B(&#8477;) = P(&#8477;)</var>, crashing straight back into the Measure Problem!
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 3: P_alpha 1-3, P_sigma 1-2 & Ex 5.3 -->
+    <article class="concept-card" id="card-c3" data-id="c3" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">P<sub>&alpha;</sub>1–3 &bull; P<sub>&sigma;</sub>1–2 &bull; Ex. 5.3</div>
+          <h3>Closure Rules for Algebras &amp; &sigma;-Algebras + Finite/Cofinite Example</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c3">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Derived Properties &amp; Examples (Verbatim + Complete, pp. 66–67)</div>
+        <p style="margin:0 0 6px;"><strong>For any Algebra <var class="math-inline">A</var> (closed under all finite set operations):</strong></p>
+        <ul style="margin:4px 0 8px 20px; padding:0;">
+          <li><strong>P<sub>&alpha;</sub>1)</strong> <var class="math-inline">&alpha;3) &hArr; (A<sub>1</sub>,&hellip;,A<sub>n</sub> &in; A, n &in; &#8469; &rArr; &bigcup;<sub>i=1</sub><sup>n</sup> A<sub>i</sub> &in; A)</var>;</li>
+          <li><strong>P<sub>&alpha;</sub>2)</strong> <var class="math-inline">A</var> is <strong>&cap;-stable</strong>: <var class="math-inline">A, B &in; A &rArr; A &cap; B &in; A</var>;</li>
+          <li><strong>P<sub>&alpha;</sub>3)</strong> <var class="math-inline">A, B &in; A &rArr; A \ B = A &cap; B<sup>c</sup> &in; A</var>.</li>
+        </ul>
+        <p style="margin:0 0 6px;"><strong>For any &sigma;-Algebra <var class="math-inline">A</var>:</strong></p>
+        <ul style="margin:4px 0 8px 20px; padding:0;">
+          <li><strong>P<sub>&sigma;</sub>1)</strong> Every &sigma;-algebra is an algebra;</li>
+          <li><strong>P<sub>&sigma;</sub>2)</strong> Closed under all countable set operations, e.g., <var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; A &rArr; &bigcap;<sub>i&in;&#8469;</sub> A<sub>i</sub> &in; A</var>.</li>
+        </ul>
+        <p style="margin:0;"><strong>Example 5.3 (p. 67):</strong> (1) <var class="math-inline">P(&Omega;)</var> is a &sigma;-algebra (and hence an algebra). (2) On <var class="math-inline">&Omega; = &#8477;</var>, <var class="math-inline">A := {A &sube; &#8477; : A \text{ or } A<sup>c</sup> \text{ finite}}</var> is an <strong>algebra</strong>, but <strong>NOT a &sigma;-algebra</strong> (take <var class="math-inline">A<sub>i</sub> := {i} &in; A</var>, then <var class="math-inline">&bigcup;<sub>i=1</sub><sup>&infin;</sup> A<sub>i</sub> = &#8469; &notin; A</var> since both <var class="math-inline">&#8469;</var> and <var class="math-inline">&#8477; \ &#8469;</var> are infinite!).</p>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proofs of P<sub>&alpha;</sub>1–3, P<sub>&sigma;</sub>1–2 &amp; Ex. 5.3(2) (pp. 66–67)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> How do we get intersections from unions + complements, and how do we get finite unions from countable unions (&sigma;3 &rArr; &alpha;3)?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Use De Morgan&rsquo;s law <var class="math-inline">A &cap; B = (A<sup>c</sup> &cup; B<sup>c</sup>)<sup>c</sup></var> (and its countable version), and pad <var class="math-inline">(A, B, &empty;, &empty;, &hellip;)</var> using <var class="math-inline">&empty; = &Omega;<sup>c</sup> &in; A</var> to get &alpha;3 from &sigma;3!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (P<sub>&alpha;</sub>1–3): Prove finite unions, &cap;-stability, and set differences for an algebra.</div>
+          <div class="step-hint">Hint: P<sub>&alpha;</sub>1 iterates &alpha;3 (forward) and sets <var class="math-inline">n=2</var> (backward). P<sub>&alpha;</sub>2 uses <var class="math-inline">A &cap; B = (A<sup>c</sup> &cup; B<sup>c</sup>)<sup>c</sup></var>.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">P<sub>&alpha;</sub>1: Iterating &alpha;3 gives any finite union; setting <var class="math-inline">n=2</var> recovers &alpha;3. P<sub>&alpha;</sub>2: For <var class="math-inline">A, B &in; A</var>, by &alpha;2 and &alpha;3, <var class="math-inline">A &cap; B = ((A&cap;B)<sup>c</sup>)<sup>c</sup> = (A<sup>c</sup> &cup; B<sup>c</sup>)<sup>c</sup> &in; A</var>. P<sub>&alpha;</sub>3: <var class="math-inline">A \ B = A &cap; B<sup>c</sup> &in; A</var> by &alpha;2 and P<sub>&alpha;</sub>2.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (P<sub>&sigma;</sub>1–2): Prove a &sigma;-algebra is an algebra and is closed under countable intersections.</div>
+          <div class="step-hint">Hint: Note <var class="math-inline">&empty; = &Omega;<sup>c</sup> &in; A</var> by &sigma;1, &sigma;2; set <var class="math-inline">A<sub>1</sub>=A, A<sub>2</sub>=B, A<sub>j</sub>=&empty;</var> (<var class="math-inline">j &ge; 3</var>).</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">P<sub>&sigma;</sub>1: &alpha;1, &alpha;2 match &sigma;1, &sigma;2. Since <var class="math-inline">&empty; = &Omega;<sup>c</sup> &in; A</var>, setting <var class="math-inline">A<sub>1</sub>=A, A<sub>2</sub>=B, A<sub>j</sub>=&empty;</var> (<var class="math-inline">j &ge; 3</var>) yields <var class="math-inline">A &cup; B = &bigcup;<sub>i=1</sub><sup>&infin;</sup> A<sub>i</sub> &in; A</var> by &sigma;3. P<sub>&sigma;</sub>2: <var class="math-inline">&bigcap;<sub>i&in;&#8469;</sub> A<sub>i</sub> = (&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub><sup>c</sup>)<sup>c</sup> &in; A</var> by &sigma;2 and &sigma;3.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 3 (Ex. 5.3(2)): Verify <var class="math-inline">A = {A &sube; &#8477; : A \text{ or } A<sup>c</sup> \text{ finite}}</var> satisfies &alpha;1–&alpha;3 but fails &sigma;3.</div>
+          <div class="step-hint">Hint: For &alpha;3, split into two cases: (both finite) vs. (at least one has finite complement, w.l.o.g. <var class="math-inline">A<sup>c</sup></var> finite, using <var class="math-inline">(A &cup; B)<sup>c</sup> = A<sup>c</sup> &cap; B<sup>c</sup> &sube; A<sup>c</sup></var>).</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 3</button>
+          <div class="step-reveal">&alpha;1: <var class="math-inline">&#8477;<sup>c</sup> = &empty;</var> is finite &rArr; <var class="math-inline">&#8477; &in; A</var>. &alpha;2: Symmetric by definition. &alpha;3: If <var class="math-inline">A, B</var> are finite, <var class="math-inline">A &cup; B</var> is finite; if w.l.o.g. <var class="math-inline">A<sup>c</sup></var> is finite, then <var class="math-inline">(A &cup; B)<sup>c</sup> = A<sup>c</sup> &cap; B<sup>c</sup> &sube; A<sup>c</sup></var> is finite &rArr; <var class="math-inline">A &cup; B &in; A</var>. Yet <var class="math-inline">&bigcup;<sub>i=1</sub><sup>&infin;</sup> {i} = &#8469; &notin; A</var>. &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 4: Def 5.4, Ex 5.5 & Lemma 5.6 -->
+    <article class="concept-card" id="card-c4" data-id="c4" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 5.4 &bull; Ex. 5.5 &bull; Lemma 5.6</div>
+          <h3>Dynkin Systems (<var class="math-inline">&lambda;</var>-Systems) &amp; Proper Differences</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c4">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statements (Verbatim + Complete, pp. 67–68)</div>
+        <p style="margin:0 0 6px;"><strong>Definition 5.4 (Dynkin System).</strong> A set system <var class="math-inline">D &sube; P(&Omega;)</var> is called a <strong>Dynkin system</strong> if:</p>
+        <ul style="margin:4px 0 8px 20px; padding:0;">
+          <li><strong>&delta;1)</strong> <var class="math-inline">&Omega; &in; D</var>;</li>
+          <li><strong>&delta;2)</strong> <var class="math-inline">A &in; D &rArr; A<sup>c</sup> &in; D</var>;</li>
+          <li><strong>&delta;3)</strong> <var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; D</var> <strong>pairwise disjoint</strong> <var class="math-inline">&rArr; &bigcup;<sub>i=1</sub><sup>&infin;</sup> A<sub>i</sub> &in; D</var>.</li>
+        </ul>
+        <p style="margin:6px 0;"><strong>Example 5.5 (Dynkin System that is NOT an Algebra, p. 67):</strong> For <var class="math-inline">&Omega; = {1, 2, 3, 4}</var>, <var class="math-inline">D := {A &sube; &Omega; : |A| \text{ even}} = {&empty;, {1,2}, {1,3}, {1,4}, {2,3}, {2,4}, {3,4}, &Omega;}</var>. Clearly &delta;1, &delta;2 hold; for p.d. <var class="math-inline">(A<sub>i</sub>) &sube; D</var>, only finitely many are non-empty so <var class="math-inline">|&bigcup;<sub>i=1</sub><sup>m</sup> A<sub>i</sub>| = &sum;<sub>i=1</sub><sup>m</sup> |A<sub>i</sub>|</var> is even (&delta;3 holds!). Yet <var class="math-inline">{1,2}, {2,3} &in; D</var> while <var class="math-inline">{1,2} &cup; {2,3} = {1,2,3} &notin; D</var> (and <var class="math-inline">{1,2} &cap; {2,3} = {2} &notin; D</var>), so <var class="math-inline">D</var> is <strong>not an algebra</strong>!</p>
+        <p style="margin:6px 0 0;"><strong>Lemma 5.6 (p. 68).</strong> Let <var class="math-inline">D</var> be a Dynkin system. For all <var class="math-inline">A, B &in; D</var> with <var class="math-inline">A &sube; B</var>, we have <var class="math-inline">B \ A &in; D</var>.</p>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">&delta;1, &delta;2, &delta;3</var>&rdquo;: delta-one, delta-two, delta-three (the Dynkin axioms). Notice the ONLY difference from &sigma;-algebra axioms (&sigma;1–&sigma;3) is the word <strong>p.d.</strong> (pairwise disjoint) inside &delta;3!
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">D</var> (script-D): set system designed specifically to mirror the exact domain of <strong>&sigma;-additivity of measures</strong> (which only adds <em>disjoint</em> sets!).
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Why invent Dynkin systems? Because checking whether two measures agree on a set <var class="math-inline">{A : &mu;<sub>1</sub>(A) = &mu;<sub>2</sub>(A)}</var> easily satisfies &delta;1, &delta;2, &delta;3 (measures add on <em>disjoint</em> unions!), whereas checking non-disjoint unions directly is hard!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              In Lemma 5.6, <var class="math-inline">A &sube; B</var> is <strong>mandatory</strong>! In Ex. 5.5, <var class="math-inline">A = {1,2}</var> and <var class="math-inline">B = {2,3}</var> are in <var class="math-inline">D</var> without <var class="math-inline">A &sube; B</var>, and <var class="math-inline">B \ A = {3} &notin; D</var>!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Lemma 5.6 (p. 68)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> Given <var class="math-inline">A, B &in; D</var> with <var class="math-inline">A &sube; B</var>, how do we build <var class="math-inline">B \ A</var> using ONLY complements (&delta;2) and <em>disjoint</em> unions (&delta;3)?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Because <var class="math-inline">A &sube; B</var>, the sets <var class="math-inline">A</var> and <var class="math-inline">B<sup>c</sup></var> are <strong>disjoint</strong>! Form <var class="math-inline">A &cup; B<sup>c</sup> &in; D</var> via &delta;3, then complement it via &delta;2 to get <var class="math-inline">(A &cup; B<sup>c</sup>)<sup>c</sup> = B &cap; A<sup>c</sup> = B \ A</var>!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1: Verify <var class="math-inline">&empty;, B<sup>c</sup> &in; D</var> and disjointness of <var class="math-inline">A</var> and <var class="math-inline">B<sup>c</sup></var>.</div>
+          <div class="step-hint">Hint: Apply &delta;1, &delta;2, then apply &delta;3 to the p.d. sequence <var class="math-inline">(A, B<sup>c</sup>, &empty;, &empty;, &hellip;)</var>.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">By &delta;1 and &delta;2, <var class="math-inline">&empty; = &Omega;<sup>c</sup> &in; D</var> and <var class="math-inline">B<sup>c</sup> &in; D</var>. Since <var class="math-inline">A &sube; B</var>, <var class="math-inline">A &cap; B<sup>c</sup> = &empty;</var>. Applying &delta;3 to <var class="math-inline">(A, B<sup>c</sup>, &empty;, &empty;, &hellip;)</var> gives <var class="math-inline">A &cup; B<sup>c</sup> &in; D</var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2: Take the complement of <var class="math-inline">A &cup; B<sup>c</sup></var> using &delta;2 and De Morgan.</div>
+          <div class="step-hint">Hint: <var class="math-inline">(A &cup; B<sup>c</sup>)<sup>c</sup> = A<sup>c</sup> &cap; B = B \ A</var>.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">By &delta;2, <var class="math-inline">B \ A = B &cap; A<sup>c</sup> = (A &cup; B<sup>c</sup>)<sup>c</sup> &in; D</var>. &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 5: Def 5.7, Lemma 5.8, Lemma 5.9 + INTERACTIVE SET-SYSTEM HIERARCHY SANDBOX -->
+    <article class="concept-card" id="card-c5" data-id="c5" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 5.7 &bull; Lem. 5.8 &bull; Lem. 5.9</div>
+          <h3>&cap;-Stability (&pi;-System) &amp; Upgrading Dynkin / Algebras to &sigma;-Algebras</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c5">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statements (Verbatim + Complete, pp. 68–69)</div>
+        <p style="margin:0 0 6px;"><strong>Definition 5.7.</strong> A set system <var class="math-inline">M &sube; P(&Omega;)</var> is called <strong>intersection stable</strong> or <strong>&cap;-stable</strong> (or a <strong>&pi;-system</strong>) if <var class="math-inline">A, B &in; M &rArr; A &cap; B &in; M</var>.</p>
+        <p style="margin:6px 0;"><strong>Lemma 5.8.</strong> Every &cap;-stable Dynkin system <var class="math-inline">D</var> is a <strong>&sigma;-algebra</strong>.</p>
+        <p style="margin:6px 0 0;"><strong>Lemma 5.9.</strong> Let <var class="math-inline">A &sube; P(&Omega;)</var> be an algebra satisfying <var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; A \text{ p.d.} &rArr; &bigcup;<sub>i=1</sub><sup>&infin;</sup> A<sub>i</sub> &in; A</var>. Then <var class="math-inline">A</var> is a <strong>&sigma;-algebra</strong>.</p>
+      </div>
+
+      <!-- INTERACTIVE SET-SYSTEM CLASSIFIER SANDBOX -->
+      <div class="sandbox-card">
+        <h4>Interactive Sandbox: Set-System Diagnostic Classifier (Tap Any Candidate Family!)</h4>
+        <p class="muted" style="margin:0 0 8px; font-size:0.86rem;">Test concrete set systems from the lecture script to see which exact combination of properties (&pi;-system, Algebra, Dynkin system, &sigma;-Algebra) holds—and why!</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="sysBtns">
+          <button type="button" class="btn btn-sm active-btn" data-sys="even">{A &sube; {1,2,3,4} : |A| even} (Ex. 5.5)</button>
+          <button type="button" class="btn btn-sm" data-sys="fin">Finite / Cofinite on &#8477; (Ex. 5.3)</button>
+          <button type="button" class="btn btn-sm" data-sys="rays">{(&minus;&infin;, b] : b &in; &#8477;} (Thm. 5.16)</button>
+          <button type="button" class="btn btn-sm" data-sys="half">{(a, b] : a &le; b} (Ex. 5.30)</button>
+          <button type="button" class="btn btn-sm" data-sys="cnt">Countable / Cocountable on &#8477; (Ex. 5.13)</button>
+        </div>
+        <div id="sysOutput" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:12px 14px; font-size:0.89rem;"></div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proofs of Lemma 5.8 &amp; Lemma 5.9 (pp. 68–69)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> In Lemma 5.8, we have &delta;3 (disjoint countable unions) and want &sigma;3 (arbitrary countable unions). How does &cap;-stability unlock disjointification?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Rewrite the peel-off slice <var class="math-inline">&Atilde;<sub>n</sub> := A<sub>n</sub> \ (A<sub>1</sub> &cup; &hellip; &cup; A<sub>n&minus;1</sub>)</var> as a finite <em>intersection</em> <var class="math-inline">A<sub>n</sub> &cap; A<sub>1</sub><sup>c</sup> &cap; &hellip; &cap; A<sub>n&minus;1</sub><sup>c</sup></var>! By &delta;2 and &cap;-stability, every <var class="math-inline">&Atilde;<sub>n</sub> &in; D</var>; then &delta;3 finishes!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (Lemma 5.8): Disjointify <var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; D</var> using intersections and complements, then apply &delta;3.</div>
+          <div class="step-hint">Hint: Set <var class="math-inline">&Atilde;<sub>1</sub> := A<sub>1</sub></var> and <var class="math-inline">&Atilde;<sub>n</sub> := A<sub>n</sub> &cap; A<sub>1</sub><sup>c</sup> &cap; &hellip; &cap; A<sub>n&minus;1</sub><sup>c</sup></var> for <var class="math-inline">n &ge; 2</var>.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">&sigma;1, &sigma;2 match &delta;1, &delta;2. For &sigma;3, let <var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; D</var> and define <var class="math-inline">&Atilde;<sub>1</sub> := A<sub>1</sub></var>, <var class="math-inline">&Atilde;<sub>n</sub> := A<sub>n</sub> &cap; A<sub>1</sub><sup>c</sup> &cap; &hellip; &cap; A<sub>n&minus;1</sub><sup>c</sup></var> (<var class="math-inline">n &ge; 2</var>). By &delta;2 and iterated &cap;-stability, <var class="math-inline">(&Atilde;<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; D</var>. Moreover <var class="math-inline">(&Atilde;<sub>i</sub>)</var> is p.d. with <var class="math-inline">&bigcup;<sub>i=1</sub><sup>&infin;</sup> A<sub>i</sub> = &bigcup;<sub>i=1</sub><sup>&infin;</sup> &Atilde;<sub>i</sub> &in; D</var> by &delta;3!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (Lemma 5.9): Deduce Lemma 5.9 from Lemma 5.8 in one sentence!</div>
+          <div class="step-hint">Hint: By P<sub>&alpha;</sub>2, an algebra is automatically &cap;-stable!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">By P<sub>&alpha;</sub>2, the algebra <var class="math-inline">A</var> is &cap;-stable; by &alpha;1, &alpha;2 and the given p.d. countable-union property, <var class="math-inline">A</var> is a Dynkin system. Lemma 5.8 immediately yields that <var class="math-inline">A</var> is a &sigma;-algebra! &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 6: Lemma 5.10, Thm 5.11, Lemma 5.12 & Remark -->
+    <article class="concept-card" id="card-c6" data-id="c6" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Lem. 5.10 &bull; Thm. 5.11 &bull; Lem. 5.12</div>
+          <h3>Arbitrary Intersections &amp; Generated Set Systems <var class="math-inline">&sigma;(E), &alpha;(E), &delta;(E)</var></h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c6">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statements (Verbatim + Complete, pp. 69–70)</div>
+        <p style="margin:0 0 6px;"><strong>Lemma 5.10.</strong> Let <var class="math-inline">I &ne; &empty;</var> be an arbitrary index set and <var class="math-inline">M<sub>i</sub> &sube; P(&Omega;)</var> be a &sigma;-algebra (resp. algebra, Dynkin system) for every <var class="math-inline">i &in; I</var>. Then <var class="math-inline">&bigcap;<sub>i&in;I</sub> M<sub>i</sub> = {A &sube; &Omega; : A &in; M<sub>i</sub> &forall; i &in; I}</var> is again a &sigma;-algebra (resp. algebra, Dynkin system).</p>
+        <p style="margin:6px 0;"><strong>Theorem 5.11.</strong> Let <var class="math-inline">E &sube; P(&Omega;)</var> (the <strong>generator</strong>). Define:</p>
+        <div class="math-display">&sigma;(E) := &bigcap;<sub>E &sube; A, A &sigma;-alg</sub> A , &nbsp;&nbsp; &alpha;(E) := &bigcap;<sub>E &sube; A, A alg</sub> A , &nbsp;&nbsp; &delta;(E) := &bigcap;<sub>E &sube; D, D Dynkin</sub> D</div>
+        <p style="margin:6px 0;">Then: <strong>1.</strong> <var class="math-inline">&sigma;(E)</var>, <var class="math-inline">&alpha;(E)</var>, <var class="math-inline">&delta;(E)</var> are a &sigma;-algebra, algebra, and Dynkin system (called generated by <var class="math-inline">E</var>; note the intersections are non-empty because <var class="math-inline">P(&Omega;)</var> always contains <var class="math-inline">E</var>!). <strong>2.</strong> <var class="math-inline">&alpha;(E) &sube; &sigma;(E)</var> and <var class="math-inline">&delta;(E) &sube; &sigma;(E)</var>.</p>
+        <p style="margin:6px 0 0;"><strong>Lemma 5.12 (Minimality) &amp; Remark (p. 70):</strong> If <var class="math-inline">E &sube; M &sube; P(&Omega;)</var> where <var class="math-inline">M</var> is a &sigma;-algebra (resp. algebra, Dynkin system), then <var class="math-inline">&sigma;(E) &sube; M</var> (resp. <var class="math-inline">&alpha;(E) &sube; M</var>, <var class="math-inline">&delta;(E) &sube; M</var>). Hence <var class="math-inline">&sigma;(E)</var> is the <strong>smallest</strong> &sigma;-algebra containing <var class="math-inline">E</var>.</p>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">&sigma;(E)</var>&rdquo;: sigma of script-E (the &sigma;-algebra generated by E). &ldquo;<var class="math-inline">&delta;(E)</var>&rdquo;: delta of script-E (Dynkin system generated by E).
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              Note the top-down construction! Rather than trying to build <var class="math-inline">&sigma;(E)</var> &ldquo;from below&rdquo; (which requires uncountably many transfinite steps!), we intersect ALL &sigma;-algebras sitting above <var class="math-inline">E</var>.
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              How do you prove a property holds for every set in <var class="math-inline">&sigma;(E)</var> when you can&rsquo;t list its elements? Use the <strong>Good-Sets Principle (Lemma 5.12)</strong>: collect all &ldquo;good&rdquo; sets <var class="math-inline">M</var>, show <var class="math-inline">M</var> is a &sigma;-algebra (or Dynkin system), and show <var class="math-inline">E &sube; M</var> &rArr; immediately <var class="math-inline">&sigma;(E) &sube; M</var>!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>Intersection vs. Union of &sigma;-algebras!</strong> Intersections of &sigma;-algebras are ALWAYS &sigma;-algebras (Lemma 5.10). By contrast, the <strong>UNION</strong> of two &sigma;-algebras <var class="math-inline">A<sub>1</sub> &cup; A<sub>2</sub></var> is generally <strong>NOT</strong> a &sigma;-algebra! (Try <var class="math-inline">&Omega;={1,2,3}</var>, <var class="math-inline">A<sub>1</sub>={&empty;,{1},{2,3},&Omega;}</var>, <var class="math-inline">A<sub>2</sub>={&empty;,{2},{1,3},&Omega;}</var>: <var class="math-inline">{1}&cup;{2}={1,2} &notin; A<sub>1</sub>&cup;A<sub>2</sub></var>!)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proofs of Lemma 5.10, Thm. 5.11 &amp; Lemma 5.12 (pp. 69–70)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (Lemma 5.10): Check &sigma;1, &sigma;2, &sigma;3 for <var class="math-inline">M := &bigcap;<sub>i&in;I</sub> M<sub>i</sub></var>.</div>
+          <div class="step-hint">Hint: Membership in <var class="math-inline">M</var> means &ldquo;in <var class="math-inline">M<sub>i</sub></var> for EVERY <var class="math-inline">i &in; I</var>&rdquo;; pass each axiom inside <var class="math-inline">&forall; i &in; I</var>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">&sigma;1: <var class="math-inline">&forall; i &in; I : &Omega; &in; M<sub>i</sub> &rArr; &Omega; &in; M</var>. &sigma;2: <var class="math-inline">A &in; M &rArr; &forall; i : A &in; M<sub>i</sub> &rArr; &forall; i : A<sup>c</sup> &in; M<sub>i</sub> &rArr; A<sup>c</sup> &in; M</var>. &sigma;3: <var class="math-inline">(A<sub>j</sub>)<sub>j&in;&#8469;</sub> &sube; M &rArr; &forall; i : (A<sub>j</sub>) &sube; M<sub>i</sub> &rArr; &forall; i : &bigcup;<sub>j=1</sub><sup>&infin;</sup> A<sub>j</sub> &in; M<sub>i</sub> &rArr; &bigcup;<sub>j=1</sub><sup>&infin;</sup> A<sub>j</sub> &in; M</var>. Identical logic applies to algebras and Dynkin systems.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (Thm. 5.11 &amp; Lemma 5.12): Apply Lemma 5.10, P<sub>&sigma;</sub>1, and the intersection definition.</div>
+          <div class="step-hint">Hint: Since <var class="math-inline">&sigma;(E)</var> is both an algebra (P<sub>&sigma;</sub>1) and a Dynkin system (&delta;3 is a special case of &sigma;3) containing <var class="math-inline">E</var>, it is one of the intersected families!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">Thm. 5.11(1) follows directly from Lemma 5.10 (non-empty index set since <var class="math-inline">P(&Omega;)</var> contains <var class="math-inline">E</var>). For 5.11(2), <var class="math-inline">&sigma;(E)</var> is an algebra and a Dynkin system containing <var class="math-inline">E</var>, so it appears in the intersections defining <var class="math-inline">&alpha;(E)</var> and <var class="math-inline">&delta;(E)</var>, giving <var class="math-inline">&alpha;(E) &sube; &sigma;(E)</var> and <var class="math-inline">&delta;(E) &sube; &sigma;(E)</var>. Lemma 5.12 holds identically: <var class="math-inline">M</var> is one of the sets in the intersection, so the intersection is <var class="math-inline">&sube; M</var>. &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 7: Ex 5.13 -->
+    <article class="concept-card" id="card-c7" data-id="c7" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Ex. 5.13</div>
+          <h3>Singletons as Generator: Explicit <var class="math-inline">&sigma;(E), &alpha;(E), &delta;(E)</var></h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c7">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Complete Worked Example (p. 71)</div>
+        <strong>Example 5.13.</strong> Let <var class="math-inline">E := {{&omega;} : &omega; &in; &Omega;} &sube; P(&Omega;)</var> be the set system of all singletons. Then:
+        <ol style="margin:6px 0 0 20px; padding:0;">
+          <li><var class="math-inline">&sigma;(E) = C := {A &sube; &Omega; : A \text{ countable or } A<sup>c</sup> \text{ countable}}</var>;</li>
+          <li><var class="math-inline">&alpha;(E) = F := {A &sube; &Omega; : A \text{ finite or } A<sup>c</sup> \text{ finite}}</var>;</li>
+          <li><var class="math-inline">&delta;(E) = &sigma;(E)</var>.</li>
+        </ol>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of All 3 Claims in Example 5.13 (p. 71 — Classic Exam Proof!)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> How do you prove an explicit set-system equality like <var class="math-inline">&sigma;(E) = C</var>?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Always prove TWO inclusions! For &ldquo;<var class="math-inline">&supe;</var>&rdquo;: construct every <var class="math-inline">A &in; C</var> directly from <var class="math-inline">E</var> using the axioms of <var class="math-inline">&sigma;(E)</var>. For &ldquo;<var class="math-inline">&sube;</var>&rdquo;: show <var class="math-inline">E &sube; C</var> and verify <var class="math-inline">C</var> is a &sigma;-algebra, then invoke minimality (<button type="button" class="cite-badge" data-ref="lem5_12">Lemma 5.12</button>)!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (Claim 1 — <var class="math-inline">&sigma;(E) = C</var>): Prove both <var class="math-inline">C &sube; &sigma;(E)</var> and <var class="math-inline">&sigma;(E) &sube; C</var>.</div>
+          <div class="step-hint">Hint: For <var class="math-inline">C &sube; &sigma;(E)</var>, write any countable <var class="math-inline">A = &bigcup;<sub>&omega;&in;A</sub> {&omega;}</var> (pad finite <var class="math-inline">A</var> with <var class="math-inline">&empty;</var>). For <var class="math-inline">&sigma;(E) &sube; C</var>, prove <var class="math-inline">C</var> is a &sigma;-algebra (for &sigma;3: split into &ldquo;all <var class="math-inline">A<sub>i</sub></var> countable&rdquo; vs. &ldquo;some <var class="math-inline">A<sub>j</sub><sup>c</sup></var> countable&rdquo;).</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal"><strong>&supe;:</strong> Let <var class="math-inline">A &in; C</var>. If <var class="math-inline">A</var> is countable, <var class="math-inline">A = &bigcup;<sub>&omega;&in;A</sub> {&omega;} &in; &sigma;(E)</var> by &sigma;3 (padding with <var class="math-inline">&empty; = &Omega;<sup>c</sup></var> if finite). If <var class="math-inline">A<sup>c</sup></var> is countable, <var class="math-inline">A<sup>c</sup> &in; &sigma;(E)</var>, so <var class="math-inline">A = (A<sup>c</sup>)<sup>c</sup> &in; &sigma;(E)</var> by &sigma;2.<br />
+          <strong>&sube;:</strong> Clearly <var class="math-inline">E &sube; C</var>. We check <var class="math-inline">C</var> is a &sigma;-algebra: &Omega;<sup>c</sup> = &empty; is countable (&sigma;1); symmetric under complements (&sigma;2); for <var class="math-inline">(A<sub>i</sub>) &sube; C</var>, if all <var class="math-inline">A<sub>i</sub></var> are countable, <var class="math-inline">&bigcup; A<sub>i</sub></var> is countable; else <var class="math-inline">&exist; j</var> with <var class="math-inline">A<sub>j</sub><sup>c</sup></var> countable, so <var class="math-inline">(&bigcup; A<sub>i</sub>)<sup>c</sup> = &bigcap; A<sub>i</sub><sup>c</sup> &sube; A<sub>j</sub><sup>c</sup></var> is countable (&sigma;3). Lemma 5.12 yields <var class="math-inline">&sigma;(E) &sube; C</var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (Claims 2 &amp; 3 — <var class="math-inline">&alpha;(E) = F</var> and <var class="math-inline">&delta;(E) = &sigma;(E)</var>):</div>
+          <div class="step-hint">Hint: Claim 2 uses P<sub>&alpha;</sub>1 and Ex. 5.3(2). For Claim 3, <var class="math-inline">&delta;(E) &sube; &sigma;(E)</var> holds by Thm. 5.11(2); for <var class="math-inline">C &sube; &delta;(E)</var>, notice distinct singletons <var class="math-inline">{&omega;}</var> are automatically <strong>pairwise disjoint</strong>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal"><strong>Claim 2:</strong> Finite unions of singletons lie in <var class="math-inline">&alpha;(E)</var> by P<sub>&alpha;</sub>1 (plus complements via &alpha;2) &rArr; <var class="math-inline">F &sube; &alpha;(E)</var>; <var class="math-inline">F</var> is an algebra containing <var class="math-inline">E</var> (same proof as Ex. 5.3(2)) &rArr; <var class="math-inline">&alpha;(E) &sube; F</var> by Lemma 5.12.<br />
+          <strong>Claim 3:</strong> <var class="math-inline">&delta;(E) &sube; &sigma;(E)</var> by Thm. 5.11(2). Conversely, if <var class="math-inline">A &in; C</var> is countable, <var class="math-inline">A = &bigcup;<sub>&omega;&in;A</sub> {&omega;}</var> is a countable union of <em>p.d.</em> singletons (padded with <var class="math-inline">&empty;</var> if finite), hence in <var class="math-inline">&delta;(E)</var> by &delta;3; if <var class="math-inline">A<sup>c</sup></var> is countable, <var class="math-inline">A &in; &delta;(E)</var> by &delta;2. Thus <var class="math-inline">&sigma;(E) = C &sube; &delta;(E)</var>. &#8718;</div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-answer="no">
+        <h4>1-Minute Sanity Check</h4>
+        <p style="margin:0;">On <var class="math-inline">&Omega; = &#8477;</var>, does the interval <var class="math-inline">[0, 1]</var> belong to <var class="math-inline">&sigma;({{x} : x &in; &#8477;})</var>?</p>
+        <div class="sanity-options">
+          <button type="button" class="btn btn-sm sanity-choice" data-val="yes">Yes, [0, 1] is a union of singletons</button>
+          <button type="button" class="btn btn-sm sanity-choice" data-val="no">No, both [0, 1] and &#8477; \ [0, 1] are uncountable!</button>
+        </div>
+        <div class="sanity-feedback"></div>
+        <div class="sanity-explain" hidden><strong>Correct: No!</strong> Singletons generate only countable/cocountable sets—which is why <var class="math-inline">B(&#8477;)</var> needs <em>open sets / intervals</em> as generators instead of singletons!</div>
+      </div>
+    </article>
+
+    <!-- CARD 8: Lemma 5.14 -->
+    <article class="concept-card" id="card-c8" data-id="c8" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Lemma 5.14</div>
+          <h3>Comparing Generated &sigma;-Algebras</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c8">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, p. 72)</div>
+        <strong>Lemma 5.14.</strong> Let <var class="math-inline">E<sub>1</sub>, E<sub>2</sub> &sube; P(&Omega;)</var>. Then:
+        <ol style="margin:6px 0 0 20px; padding:0;">
+          <li><var class="math-inline">E<sub>1</sub> &sube; &sigma;(E<sub>2</sub>) &rArr; &sigma;(E<sub>1</sub>) &sube; &sigma;(E<sub>2</sub>)</var>;</li>
+          <li><var class="math-inline">E<sub>1</sub> &sube; E<sub>2</sub> &rArr; &sigma;(E<sub>1</sub>) &sube; &sigma;(E<sub>2</sub>)</var>;</li>
+          <li><var class="math-inline">E<sub>1</sub> &sube; &sigma;(E<sub>2</sub>) \text{ and } E<sub>2</sub> &sube; &sigma;(E<sub>1</sub>) &rArr; &sigma;(E<sub>1</sub>) = &sigma;(E<sub>2</sub>)</var>.</li>
+        </ol>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Lemma 5.14 (p. 72)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1: Prove (1), (2), and (3) directly from Lemma 5.12.</div>
+          <div class="step-hint">Hint: Plug <var class="math-inline">E := E<sub>1</sub></var> and <var class="math-inline">M := &sigma;(E<sub>2</sub>)</var> into <button type="button" class="cite-badge" data-ref="lem5_12">Lemma 5.12</button>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">(1) Apply Lemma 5.12 with <var class="math-inline">E = E<sub>1</sub></var> and &sigma;-algebra <var class="math-inline">M = &sigma;(E<sub>2</sub>)</var>. (2) Follows from (1) since <var class="math-inline">E<sub>1</sub> &sube; E<sub>2</sub> &sube; &sigma;(E<sub>2</sub>)</var>. (3) Apply (1) twice to get <var class="math-inline">&sigma;(E<sub>1</sub>) &sube; &sigma;(E<sub>2</sub>)</var> and <var class="math-inline">&sigma;(E<sub>2</sub>) &sube; &sigma;(E<sub>1</sub>)</var>. &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 9: Def 5.15 -->
+    <article class="concept-card" id="card-c9" data-id="c9" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 5.15</div>
+          <h3>Borel &sigma;-Algebra <var class="math-inline">B(&#8477;<sup>d</sup>)</var></h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c9">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, p. 72)</div>
+        <strong>Definition 5.15.</strong> For <var class="math-inline">d &in; &#8469;</var>, let <var class="math-inline">O := {A &sube; &#8477;<sup>d</sup> : A \text{ open}}</var>. The &sigma;-algebra generated by <var class="math-inline">O</var> is called the <strong>Borel &sigma;-algebra (on <var class="math-inline">&#8477;<sup>d</sup></var>)</strong> and is denoted by:
+        <div class="math-display">B(&#8477;<sup>d</sup>) := &sigma;(O)</div>
+        A set <var class="math-inline">A &in; B(&#8477;<sup>d</sup>)</var> is called a <strong>Borel-measurable set</strong>.
+        <p style="margin:6px 0 0;"><strong>Remark (p. 72):</strong> An explicit constructive list of elements of <var class="math-inline">B(&#8477;<sup>d</sup>)</var> is difficult, and <var class="math-inline">B(&#8477;<sup>d</sup>) &ne; P(&#8477;<sup>d</sup>)</var>; yet <var class="math-inline">B(&#8477;<sup>d</sup>)</var> is huge—it contains all open sets, closed sets, half-open intervals, singletons, countable unions/intersections thereof, complements, etc.</p>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">B(&#8477;<sup>d</sup>) := &sigma;(O)</var>&rdquo;: Borel sigma-algebra on R-d is defined as the sigma-algebra generated by script-O (the open subsets of R-d).
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">B(&#8477;<sup>d</sup>)</var> is the canonical &sigma;-algebra on Euclidean space <var class="math-inline">&#8477;<sup>d</sup></var>, solving the domain side of the Measure Problem!
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Start with every open set in <var class="math-inline">&#8477;<sup>d</sup></var> and close under complements and countable unions/intersections—you get every &ldquo;reasonable&rdquo; geometric set imaginable, without letting Vitali monsters in.
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              Every closed set <var class="math-inline">F</var> is Borel because <var class="math-inline">F = (F<sup>c</sup>)<sup>c</sup></var> where <var class="math-inline">F<sup>c</sup> &in; O</var>. Every singleton <var class="math-inline">{x}</var> is closed, hence Borel—so <var class="math-inline">&#8474; &in; B(&#8477;)</var> and <var class="math-inline">&#8477; \ &#8474; &in; B(&#8477;)</var> too!
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 10: Thm 5.16 (Generators of B(R^d)) -->
+    <article class="concept-card" id="card-c10" data-id="c10" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Thm. 5.16</div>
+          <h3>Equivalent Generators of <var class="math-inline">B(&#8477;<sup>d</sup>)</var>: Open Boxes, Half-Open Boxes &amp; Rays</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c10">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Complete, pp. 72–73)</div>
+        For <var class="math-inline">a = (a<sub>1</sub>,&hellip;,a<sub>d</sub>), b = (b<sub>1</sub>,&hellip;,b<sub>d</sub>) &in; &#8477;<sup>d</sup></var>, write <var class="math-inline">a &le; b</var> iff <var class="math-inline">a<sub>i</sub> &le; b<sub>i</sub></var> for all <var class="math-inline">i &in; [d]</var>.<br />
+        <strong>Theorem 5.16.</strong> The following three set systems each generate <var class="math-inline">B(&#8477;<sup>d</sup>)</var>:
+        <ul style="margin:6px 0 6px 20px; padding:0;">
+          <li><strong>(i) Open boxes:</strong> <var class="math-inline">E<sub>1</sub> := {(a, b) : a, b &in; &#8477;<sup>d</sup>, a &le; b}</var> where <var class="math-inline">(a, b) := &times;<sub>i=1</sub><sup>d</sup> (a<sub>i</sub>, b<sub>i</sub>)</var>;</li>
+          <li><strong>(ii) Half-open boxes:</strong> <var class="math-inline">E<sub>2</sub> := {(a, b] : a, b &in; &#8477;<sup>d</sup>, a &le; b}</var> where <var class="math-inline">(a, b] := &times;<sub>i=1</sub><sup>d</sup> (a<sub>i</sub>, b<sub>i</sub>]</var>;</li>
+          <li><strong>(iii) Left-infinite rays:</strong> <var class="math-inline">E<sub>3</sub> := {(&minus;&infin;, b] : b &in; &#8477;<sup>d</sup>}</var> where <var class="math-inline">(&minus;&infin;, b] := &times;<sub>i=1</sub><sup>d</sup> (&minus;&infin;, b<sub>i</sub>]</var>.</li>
+        </ul>
+        <div class="math-display">&sigma;(E<sub>1</sub>) = &sigma;(E<sub>2</sub>) = &sigma;(E<sub>3</sub>) = B(&#8477;<sup>d</sup>)</div>
+        <div class="errata-note"><strong>OCR Note (pp. 72–73):</strong> The PDF OCR rendered the Cartesian product symbol <var class="math-inline">&times;<sub>i=1</sub><sup>d</sup></var> as <var class="math-inline">&sum;<sub>i=1</sub><sup>d</sup></var> (and <var class="math-inline">&bigcup;<sub>i=1</sub><sup>d</sup></var> as <var class="math-inline">&int;<sub>i=1</sub><sup>d</sup></var> in Part iii). All exact set products and unions are restored cleanly here.</div>
+      </div>
+
+      <!-- Inline SVG reproducing the d=2 ray-subtraction figure from p. 73 -->
+      <div class="sub-box" style="margin-bottom:14px;">
+        <h4>Visual Key from Script (p. 73, <var class="math-inline">d = 2</var>): Building <var class="math-inline">(a, b]</var> from Left-Infinite Rays <var class="math-inline">E<sub>3</sub></var></h4>
+        <div class="scroll-x">
+          <svg viewBox="0 0 420 185" width="420" height="185" role="img" aria-label="2D geometric construction of half-open rectangle (a,b] by subtracting two rays from (-inf, b]" style="display:block; background:var(--surface-alt); border:1px solid var(--border); border-radius:8px;">
+            <!-- Full ray (-inf, b] -->
+            <rect x="20" y="28" width="290" height="135" fill="rgba(37,87,214,0.14)" stroke="var(--accent)" stroke-width="1.4" />
+            <!-- Subtracted ray 1: (-inf, x^(1)] where x1 = a1, x2 = b2 -->
+            <rect x="20" y="28" width="130" height="135" fill="rgba(180,35,24,0.18)" stroke="var(--core)" stroke-dasharray="4 3" />
+            <!-- Subtracted ray 2: (-inf, x^(2)] where x1 = b1, x2 = a2 -->
+            <rect x="20" y="102" width="290" height="61" fill="rgba(180,35,24,0.18)" stroke="var(--core)" stroke-dasharray="4 3" />
+            <!-- Surviving box (a, b] -->
+            <rect x="150" y="28" width="160" height="74" fill="rgba(6,118,71,0.38)" stroke="var(--support)" stroke-width="2.2" />
+            <!-- Corner dots -->
+            <circle cx="310" cy="28" r="4" fill="var(--text)" />
+            <circle cx="150" cy="28" r="4" fill="var(--core)" />
+            <circle cx="310" cy="102" r="4" fill="var(--core)" />
+            <circle cx="150" cy="102" r="4" fill="var(--muted)" />
+            <text x="318" y="26" fill="var(--text)" font-size="12" font-weight="800">b = (b_1, b_2)</text>
+            <text x="148" y="18" text-anchor="middle" fill="var(--core)" font-size="11.5" font-weight="700">x^(1) = (a_1, b_2)</text>
+            <text x="318" y="107" fill="var(--core)" font-size="11.5" font-weight="700">x^(2) = (b_1, a_2)</text>
+            <text x="156" y="117" fill="var(--muted)" font-size="11.5" font-weight="700">a = (a_1, a_2)</text>
+            <text x="230" y="70" text-anchor="middle" fill="var(--support)" font-size="13" font-weight="800">(a, b]</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Theorem 5.16 (pp. 73–74 — Uses Lemma 5.14(3) in Every Step!)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> How do we prove <var class="math-inline">&sigma;(O) = &sigma;(E<sub>1</sub>) = &sigma;(E<sub>2</sub>) = &sigma;(E<sub>3</sub>)</var> cleanly?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Chain <button type="button" class="cite-badge" data-ref="lem5_14">Lemma 5.14(3)</button> three times! (i) Write every open set as a <em>countable</em> union of rational open boxes; (ii) approximate <var class="math-inline">(a, b)</var> from inside by <var class="math-inline">(a, b&minus;x<sup>(k)</sup>]</var> and <var class="math-inline">(a, b]</var> from outside by <var class="math-inline">(a, b+x<sup>(k)</sup>)</var>; (iii) build rays as expanding unions of boxes, and boxes as rays minus <var class="math-inline">d</var> shifted rays!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (Part i — <var class="math-inline">&sigma;(E<sub>1</sub>) = &sigma;(O)</var>): Express every open <var class="math-inline">A &in; O</var> as a countable union of rational open boxes (Eq. 16).</div>
+          <div class="step-hint">Hint: Clearly <var class="math-inline">E<sub>1</sub> &sube; O &sube; &sigma;(O)</var>. For <var class="math-inline">x &in; A</var> (open), pick <var class="math-inline">&epsilon; &gt; 0</var> and rational <var class="math-inline">a<sub>i</sub> &in; (x<sub>i</sub>&minus;&epsilon;, x<sub>i</sub>) &cap; &#8474;</var>, <var class="math-inline">b<sub>i</sub> &in; (x<sub>i</sub>, x<sub>i</sub>+&epsilon;) &cap; &#8474;</var> (<button type="button" class="cite-badge" data-ref="prereq9">Prereq 0.9</button>).</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal"><var class="math-inline">E<sub>1</sub> &sube; O &sube; &sigma;(O)</var>. Conversely, for any <var class="math-inline">A &in; O</var> and <var class="math-inline">x &in; A</var>, openness gives <var class="math-inline">&epsilon; &gt; 0</var> with <var class="math-inline">&times;<sub>i=1</sub><sup>d</sup> (x<sub>i</sub>&minus;&epsilon;, x<sub>i</sub>+&epsilon;) &sube; A</var>. Picking rational <var class="math-inline">a<sub>i</sub> &in; (x<sub>i</sub>&minus;&epsilon;, x<sub>i</sub>) &cap; &#8474;</var> and <var class="math-inline">b<sub>i</sub> &in; (x<sub>i</sub>, x<sub>i</sub>+&epsilon;) &cap; &#8474;</var> yields <var class="math-inline">x &in; (a, b) &sube; A</var>. Thus Eq. (16): <var class="math-inline">A = &bigcup;<sub>a,b&in;&#8474;<sup>d</sup>, (a,b)&sube;A</sub> (a, b)</var>. Since <var class="math-inline">&#8474;<sup>d</sup> &times; &#8474;<sup>d</sup></var> is countable, <var class="math-inline">A &in; &sigma;(E<sub>1</sub>)</var>, so <var class="math-inline">O &sube; &sigma;(E<sub>1</sub>)</var> and <var class="math-inline">&sigma;(E<sub>1</sub>) = &sigma;(O)</var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (Part ii — <var class="math-inline">&sigma;(E<sub>2</sub>) = &sigma;(E<sub>1</sub>)</var>): Use <var class="math-inline">x<sup>(k)</sup> := (1/k, &hellip;, 1/k)</var>.</div>
+          <div class="step-hint">Hint: Union from inside gives open <var class="math-inline">(a, b)</var>; intersection from outside gives half-open <var class="math-inline">(a, b]</var>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">With <var class="math-inline">x<sup>(k)</sup> = (1/k,&hellip;,1/k)</var>: <var class="math-inline">(a, b) = &bigcup;<sub>k&ge;k<sub>0</sub></sub> (a, b &minus; x<sup>(k)</sup>] &in; &sigma;(E<sub>2</sub>)</var> (where <var class="math-inline">k<sub>0</sub></var> satisfies <var class="math-inline">a &le; b &minus; x<sup>(k<sub>0</sub>)</sup></var>; if none exists, <var class="math-inline">(a,b) = &empty; = (a,a] &in; E<sub>2</sub></var>), and <var class="math-inline">(a, b] = &bigcap;<sub>k=1</sub><sup>&infin;</sup> (a, b + x<sup>(k)</sup>) &in; &sigma;(E<sub>1</sub>)</var>. By Lemma 5.14(3), <var class="math-inline">&sigma;(E<sub>2</sub>) = &sigma;(E<sub>1</sub>) = &sigma;(O)</var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 3 (Part iii — <var class="math-inline">&sigma;(E<sub>3</sub>) = &sigma;(E<sub>2</sub>)</var>): Use <var class="math-inline">a<sup>(k)</sup> := (&minus;k, &hellip;, &minus;k)</var> and corner points <var class="math-inline">x<sup>(i)</sup></var>.</div>
+          <div class="step-hint">Hint: Define <var class="math-inline">x<sup>(i)</sup></var> by replacing only coordinate <var class="math-inline">i</var> of <var class="math-inline">b</var> with <var class="math-inline">a<sub>i</sub></var>; subtract <var class="math-inline">&bigcup;<sub>i=1</sub><sup>d</sup> (&minus;&infin;, x<sup>(i)</sup>]</var> from <var class="math-inline">(&minus;&infin;, b]</var>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 3</button>
+          <div class="step-reveal"><var class="math-inline">(&minus;&infin;, b] = &bigcup;<sub>k&ge;k<sub>0</sub></sub> (a<sup>(k)</sup>, b] &in; &sigma;(E<sub>2</sub>)</var> (for <var class="math-inline">a<sup>(k<sub>0</sub>)</sup> &le; b</var>), giving <var class="math-inline">E<sub>3</sub> &sube; &sigma;(E<sub>2</sub>)</var>. Conversely, set <var class="math-inline">x<sub>j</sub><sup>(i)</sup> := b<sub>j</sub></var> (<var class="math-inline">j &ne; i</var>) and <var class="math-inline">a<sub>i</sub></var> (<var class="math-inline">j = i</var>). Then <var class="math-inline">(a, b] = (&minus;&infin;, b] \ &bigcup;<sub>i=1</sub><sup>d</sup> (&minus;&infin;, x<sup>(i)</sup>] &in; &sigma;(E<sub>3</sub>)</var> (for <var class="math-inline">d=1</var>: <var class="math-inline">(a,b] = (&minus;&infin;,b] \ (&minus;&infin;,a]</var>). Hence <var class="math-inline">E<sub>2</sub> &sube; &sigma;(E<sub>3</sub>)</var>, so <var class="math-inline">&sigma;(E<sub>3</sub>) = &sigma;(E<sub>2</sub>) = B(&#8477;<sup>d</sup>)</var>. &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 11: Thm 5.17 (Dynkin System Theorem - DST) -->
+    <article class="concept-card" id="card-c11" data-id="c11" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Thm. 5.17 (DST)</div>
+          <h3>Dynkin System Theorem (<var class="math-inline">&pi;-&lambda;</var> Theorem)</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c11">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, p. 74)</div>
+        <strong>Theorem 5.17 (Dynkin system theorem (DST)).</strong> Let <var class="math-inline">&Omega; &ne; &empty;</var> and <var class="math-inline">D, E &sube; P(&Omega;)</var>. Then:
+        <ul style="margin:6px 0 0 20px; padding:0;">
+          <li><strong>a)</strong> If <var class="math-inline">D</var> is a Dynkin system, <var class="math-inline">E &sube; D</var>, and <var class="math-inline">E</var> is <strong>&cap;-stable</strong> (<button type="button" class="cite-badge" data-ref="def5_7">Def. 5.7</button>), then <var class="math-inline">&sigma;(E) &sube; D</var>.</li>
+          <li><strong>b)</strong> If <var class="math-inline">E</var> is <strong>&cap;-stable</strong>, then <var class="math-inline">&sigma;(E) = &delta;(E)</var>.</li>
+        </ul>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;DST&rdquo;: Dynkin System Theorem (internationally also called Sierpi&nacute;ski&ndash;Dynkin &pi;-&lambda; Theorem: if a &lambda;-system contains a &pi;-system, it contains the &sigma;-algebra generated by that &pi;-system!).
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              <var class="math-inline">D<sub>B</sub> := {A &sube; &Omega; : A &cap; B &in; &delta;(E)}</var> (the &ldquo;good-partners&rdquo; auxiliary set system in Step 2 of the proof!).
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              The single most important proof engine in Measure Theory! Want to prove a property holds on ALL of <var class="math-inline">&sigma;(E)</var> (like uniqueness of measures in Thm. 5.23)? Show the good sets form a <em>Dynkin system</em> (much easier than a &sigma;-algebra!) containing a <em>&cap;-stable generator</em> <var class="math-inline">E</var>—DST automatically lifts it to all of <var class="math-inline">&sigma;(E)</var>!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>What breaks if <var class="math-inline">E</var> is NOT &cap;-stable?</strong> On <var class="math-inline">&Omega; = {1,2,3,4}</var>, take <var class="math-inline">E = {{1,2}, {2,3}}</var> (NOT &cap;-stable since <var class="math-inline">{2} &notin; E</var>) and <var class="math-inline">D = {A : |A| \text{ even}}</var> (Ex. 5.5). Then <var class="math-inline">E &sube; D</var>, yet <var class="math-inline">&sigma;(E) = P(&Omega;) &not;&sube; D</var> (since <var class="math-inline">{2} &in; &sigma;(E) \ D</var>)!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Theorem 5.17 (pp. 74–75 — Flagship Exam Proof!)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> What single key claim (Eq. 17) immediately implies BOTH (a) and (b), and how do we bootstrap it in two stages (A &rarr; B &rarr; C)?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">Key claim (Eq. 17): <em><var class="math-inline">E</var> &cap;-stable &rArr; <var class="math-inline">&delta;(E)</var> &cap;-stable!</em> Once Eq. (17) holds, <button type="button" class="cite-badge" data-ref="lem5_8">Lemma 5.8</button> makes <var class="math-inline">&delta;(E)</var> a &sigma;-algebra, giving (a) and (b) immediately. To prove Eq. (17), define <var class="math-inline">D<sub>B</sub> := {A &sube; &Omega; : A &cap; B &in; &delta;(E)}</var>, prove <var class="math-inline">D<sub>B</sub></var> is a Dynkin system for any <var class="math-inline">B &in; &delta;(E)</var>, then run a double &ldquo;ping-pong&rdquo; with Lemma 5.12: <var class="math-inline">E &sube; D<sub>E</sub> &rArr; &delta;(E) &sube; D<sub>E</sub> &rArr; E &sube; D<sub>B</sub> &rArr; &delta;(E) &sube; D<sub>B</sub></var>!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (Eq. 17 &rArr; Theorem): Assume <var class="math-inline">&delta;(E)</var> is &cap;-stable and deduce both (a) and (b).</div>
+          <div class="step-hint">Hint: Apply Lemma 5.8, Lemma 5.12, and Thm. 5.11(2).</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">If <var class="math-inline">&delta;(E)</var> is &cap;-stable, Lemma 5.8 says <var class="math-inline">&delta;(E)</var> is a &sigma;-algebra containing <var class="math-inline">E</var>, so Lemma 5.12 gives <var class="math-inline">&sigma;(E) &sube; &delta;(E)</var>.<br />
+          &bull; <em>(a):</em> Since <var class="math-inline">E &sube; D</var> (Dynkin), Lemma 5.12 gives <var class="math-inline">&delta;(E) &sube; D</var>, hence <var class="math-inline">&sigma;(E) &sube; &delta;(E) &sube; D</var>.<br />
+          &bull; <em>(b):</em> Combining with <var class="math-inline">&delta;(E) &sube; &sigma;(E)</var> (Thm. 5.11(2)) yields <var class="math-inline">&sigma;(E) = &delta;(E)</var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2A (Verify <var class="math-inline">D<sub>B</sub></var> is a Dynkin system): For arbitrary <var class="math-inline">B &in; &delta;(E)</var>, define <var class="math-inline">D<sub>B</sub> := {A &sube; &Omega; : A &cap; B &in; &delta;(E)}</var> and check &delta;1–&delta;3.</div>
+          <div class="step-hint">Hint: For &delta;2, rewrite <var class="math-inline">A<sup>c</sup> &cap; B = B \ (A &cap; B)</var> and apply <button type="button" class="cite-badge" data-ref="lem5_6">Lemma 5.6</button>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2A</button>
+          <div class="step-reveal">&delta;1: <var class="math-inline">&Omega; &cap; B = B &in; &delta;(E) &rArr; &Omega; &in; D<sub>B</sub></var>. &delta;2: If <var class="math-inline">A &in; D<sub>B</sub></var>, then <var class="math-inline">A &cap; B, B &in; &delta;(E)</var> with <var class="math-inline">A &cap; B &sube; B</var>, so <var class="math-inline">A<sup>c</sup> &cap; B = B \ (A &cap; B) &in; &delta;(E)</var> by Lemma 5.6 &rArr; <var class="math-inline">A<sup>c</sup> &in; D<sub>B</sub></var>. &delta;3: For p.d. <var class="math-inline">(A<sub>i</sub>) &sube; D<sub>B</sub></var>, <var class="math-inline">(A<sub>i</sub> &cap; B) &sube; &delta;(E)</var> is p.d., so <var class="math-inline">(&bigcup; A<sub>i</sub>) &cap; B = &bigcup; (A<sub>i</sub> &cap; B) &in; &delta;(E)</var> by &delta;3 &rArr; <var class="math-inline">&bigcup; A<sub>i</sub> &in; D<sub>B</sub></var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2B &amp; 2C (The Double Ping-Pong): Show <var class="math-inline">E &sube; D<sub>B</sub></var> for all <var class="math-inline">B &in; &delta;(E)</var>, then conclude <var class="math-inline">&delta;(E) &sube; D<sub>B</sub></var>.</div>
+          <div class="step-hint">Hint: First fix <var class="math-inline">E &in; E</var>: &cap;-stability of <var class="math-inline">E</var> gives <var class="math-inline">E &sube; D<sub>E</sub></var>! Apply Lemma 5.12 to get <var class="math-inline">&delta;(E) &sube; D<sub>E</sub></var>, swap <var class="math-inline">B &cap; E = E &cap; B</var>, then apply Lemma 5.12 a second time to <var class="math-inline">D<sub>B</sub></var>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2B &amp; 2C</button>
+          <div class="step-reveal"><strong>2B:</strong> Fix any <var class="math-inline">E &in; E</var>. By &cap;-stability of <var class="math-inline">E</var>, every <var class="math-inline">&Etilde; &in; E</var> satisfies <var class="math-inline">&Etilde; &cap; E &in; E &sube; &delta;(E)</var>, i.e., <var class="math-inline">E &sube; D<sub>E</sub></var>. Since <var class="math-inline">D<sub>E</sub></var> is a Dynkin system (by 2A), Lemma 5.12 yields <var class="math-inline">&delta;(E) &sube; D<sub>E</sub></var>. In particular, for our arbitrary <var class="math-inline">B &in; &delta;(E)</var>, <var class="math-inline">B &cap; E &in; &delta;(E)</var>, meaning <var class="math-inline">E &in; D<sub>B</sub></var>. Since <var class="math-inline">E &in; E</var> was arbitrary, <var class="math-inline">E &sube; D<sub>B</sub></var>.<br />
+          <strong>2C:</strong> Since <var class="math-inline">D<sub>B</sub></var> is a Dynkin system containing <var class="math-inline">E</var>, Lemma 5.12 yields <var class="math-inline">&delta;(E) &sube; D<sub>B</sub></var>, i.e., <var class="math-inline">A &cap; B &in; &delta;(E)</var> for all <var class="math-inline">A, B &in; &delta;(E)</var>. Thus <var class="math-inline">&delta;(E)</var> is &cap;-stable (Eq. 17)! &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5.3 -->
+    <!-- ========================================================= -->
+    <div class="sec-banner" id="sec-5-3">
+      <h2>5.3 Set Functions and Measures</h2>
+      <small>pp. 75–81 &bull; Extended Reals, Def. 5.18 – Ex. 5.24</small>
+    </div>
+
+    <!-- CARD 12: Extended Real Line R-bar -->
+    <article class="concept-card" id="card-c12" data-id="c12" data-priority="support">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Sec. 5.3 Prelim.</div>
+          <h3>Extended Real Line <var class="math-inline">&#8477;&#772;</var>, Measure Arithmetic (<var class="math-inline">0 &middot; &infin; = 0</var>) &amp; <var class="math-inline">B(&#8477;&#772;)</var></h3>
+          <b class="tag tag-support">Supporting</b>
+        </div>
+        <div class="mastery-group" data-card="c12">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Rules &amp; Topology (Verbatim + Complete, pp. 75–76)</div>
+        <p style="margin:0 0 6px;">Define <var class="math-inline">&#8477;&#772; := &#8477; &cup; {&minus;&infin;, &infin;}</var>, <var class="math-inline">[0, &infin;] := [0, &infin;) &cup; {&infin;}</var>, <var class="math-inline">[&minus;&infin;, 0] := (&minus;&infin;, 0] &cup; {&minus;&infin;}</var>, ordered by <var class="math-inline">&minus;&infin; &lt; x &lt; &infin;</var> for all <var class="math-inline">x &in; &#8477;</var>.</p>
+        <ul style="margin:4px 0 8px 20px; padding:0;">
+          <li><strong>Calculation rules (<var class="math-inline">&forall; x &in; &#8477;</var>):</strong> <var class="math-inline">x / (&plusmn;&infin;) := 0</var>, <var class="math-inline">|&plusmn;&infin;| := &infin;</var>, <var class="math-inline">x + (&plusmn;&infin;) = (&plusmn;&infin;) + x = (&plusmn;&infin;) + (&plusmn;&infin;) := &plusmn;&infin;</var>, and:
+            <div class="math-display">x &middot; (&plusmn;&infin;) = (&plusmn;&infin;) &middot; x := &plusmn;&infin; (if x &gt; 0), &nbsp; <strong>0 (if x = 0)</strong>, &nbsp; &mp;&infin; (if x &lt; 0)</div>
+          </li>
+          <li><strong>Unspecified (FORBIDDEN) forms:</strong> <var class="math-inline">&infin; &minus; &infin;</var>, <var class="math-inline">&minus;&infin; + &infin;</var>, <var class="math-inline">&plusmn;&infin; / &plusmn;&infin;</var>, <var class="math-inline">&plusmn;&infin; / &mp;&infin;</var>.</li>
+          <li><strong>Convergence:</strong> <var class="math-inline">x<sub>n</sub> &rarr; &infin; &hArr; &forall; M &gt; 0 &exist; n<sub>0</sub> &in; &#8469; &forall; n &ge; n<sub>0</sub> : x<sub>n</sub> &gt; M</var> (analogously <var class="math-inline">x<sub>n</sub> &lt; &minus;M</var> for <var class="math-inline">&minus;&infin;</var>).</li>
+          <li><strong>Open sets &amp; Borel &sigma;-algebra on <var class="math-inline">&#8477;&#772;</var>:</strong> <var class="math-inline">O &sube; &#8477;&#772;</var> is open in <var class="math-inline">&#8477;&#772;</var> iff <var class="math-inline">&forall; x &in; O &exist; K &in; U(x) : K &sube; O</var>, where <var class="math-inline">U(z) := {(z&minus;&epsilon;, z+&epsilon;) : &epsilon; &gt; 0}</var> (<var class="math-inline">z &in; &#8477;</var>), <var class="math-inline">{[&minus;&infin;, a) : a &in; &#8477;}</var> (<var class="math-inline">z = &minus;&infin;</var>), <var class="math-inline">{(a, &infin;] : a &in; &#8477;}</var> (<var class="math-inline">z = &infin;</var>). Set <var class="math-inline">B(&#8477;&#772;) := &sigma;(O&#772;)</var>. <strong>Example:</strong> <var class="math-inline">[&minus;&infin;, x)</var>, <var class="math-inline">(x, &infin;]</var>, and <var class="math-inline">&#8477;</var> are open in <var class="math-inline">&#8477;&#772;</var>.</li>
+        </ul>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">&#8477;&#772;</var>&rdquo;: R-bar (extended real line). &ldquo;<var class="math-inline">0 &middot; &infin; = 0</var>&rdquo;: measure-theoretic convention!
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              Measures output values in <var class="math-inline">[0, &infin;]</var> (e.g., <var class="math-inline">&lambda;(&#8477;) = &infin;</var>), so arithmetic must safely handle <var class="math-inline">+&infin;</var>.
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Why set <var class="math-inline">0 &middot; &infin; := 0</var>? Because a rectangle of width 0 and infinite height (like the real line times weight 0 in Ex. 5.21(3): <var class="math-inline">b<sub>n</sub> &mu;<sub>n</sub>(A)</var> when <var class="math-inline">b<sub>n</sub> = 0</var> and <var class="math-inline">&mu;<sub>n</sub>(A) = &infin;</var>) must have zero area!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>Calculus vs. Measure Theory!</strong> In calculus limits, <var class="math-inline">0 &middot; &infin;</var> is indeterminate. In Measure Theory, as an exact arithmetic convention, <var class="math-inline">0 &middot; (&plusmn;&infin;) := 0</var> ALWAYS, whereas <var class="math-inline">&infin; &minus; &infin;</var> remains STRICTLY FORBIDDEN (which is why Thm. 5.22(2) and (5) demand <var class="math-inline">&mu;(B) &lt; &infin;</var> and <var class="math-inline">&mu;(A<sub>1</sub>) &lt; &infin;</var>!).
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 13: Def 5.18 -->
+    <article class="concept-card" id="card-c13" data-id="c13" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 5.18</div>
+          <h3>Set Functions &amp; Six Core Properties (Finite, &sigma;-Finite, (&sigma;-)(Sub-)Additive)</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c13">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, p. 76)</div>
+        <strong>Definition 5.18.</strong> Let <var class="math-inline">M &sube; P(&Omega;)</var>. A map <var class="math-inline">&mu; : M &rarr; [0, &infin;]</var> is called a <strong>set function</strong>. Further, <var class="math-inline">&mu;</var> is called:
+        <ol style="margin:6px 0 0 20px; padding:0;">
+          <li><strong>finite</strong>, if <var class="math-inline">&mu;(A) &lt; &infin;</var> for all <var class="math-inline">A &in; M</var>;</li>
+          <li><strong>&sigma;-finite</strong>, if <var class="math-inline">&exist; (A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; M</var> with <var class="math-inline">A<sub>1</sub> &sube; A<sub>2</sub> &sube; &hellip;</var>, <var class="math-inline">&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub> = &Omega;</var>, and <var class="math-inline">&mu;(A<sub>i</sub>) &lt; &infin;</var> for all <var class="math-inline">i &in; &#8469;</var>;</li>
+          <li><strong>additive</strong>, if for all <var class="math-inline">n &in; &#8469;</var> and p.d. <var class="math-inline">A<sub>1</sub>,&hellip;,A<sub>n</sub> &in; M</var> with <var class="math-inline">&bigcup;<sub>i=1</sub><sup>n</sup> A<sub>i</sub> &in; M</var>: <var class="math-inline">&mu;(&bigcup;<sub>i=1</sub><sup>n</sup> A<sub>i</sub>) = &sum;<sub>i=1</sub><sup>n</sup> &mu;(A<sub>i</sub>)</var>;</li>
+          <li><strong>&sigma;-additive</strong>, if for all p.d. <var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; M</var> with <var class="math-inline">&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub> &in; M</var>: <var class="math-inline">&mu;(&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub>) = &sum;<sub>i&in;&#8469;</sub> &mu;(A<sub>i</sub>)</var>;</li>
+          <li><strong>subadditive</strong>, if for all <var class="math-inline">n &in; &#8469;</var> and <var class="math-inline">A<sub>1</sub>,&hellip;,A<sub>n</sub> &in; M</var> with <var class="math-inline">&bigcup;<sub>i=1</sub><sup>n</sup> A<sub>i</sub> &in; M</var>: <var class="math-inline">&mu;(&bigcup;<sub>i=1</sub><sup>n</sup> A<sub>i</sub>) &le; &sum;<sub>i=1</sub><sup>n</sup> &mu;(A<sub>i</sub>)</var>;</li>
+          <li><strong>&sigma;-subadditive</strong>, if for all <var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; M</var> with <var class="math-inline">&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub> &in; M</var>: <var class="math-inline">&mu;(&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub>) &le; &sum;<sub>i&in;&#8469;</sub> &mu;(A<sub>i</sub>)</var>.</li>
+        </ol>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">&sigma;-finite</var>&rdquo;: sigma-finite (exhaustible by a countable expanding sequence of finite-measure pieces!).
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              Notice <var class="math-inline">M</var> does NOT have to be a &sigma;-algebra yet (it might just be a semiring like <var class="math-inline">{(a, b]}</var>!), which is why (3)–(6) explicitly stipulate &ldquo;<em>with <var class="math-inline">&bigcup; A<sub>i</sub> &in; M</var></em>&rdquo;!
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Lebesgue length <var class="math-inline">&lambda;</var> on <var class="math-inline">&#8477;</var> is NOT finite (<var class="math-inline">&lambda;(&#8477;) = &infin;</var>), but it IS <strong>&sigma;-finite</strong> because <var class="math-inline">(&minus;n, n] &uarr; &#8477;</var> and <var class="math-inline">&lambda;((&minus;n, n]) = 2n &lt; &infin;</var>!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>Not every measure is &sigma;-finite!</strong> Counting measure on an <em>uncountable</em> set like <var class="math-inline">(&#8477;, P(&#8477;))</var> is NOT &sigma;-finite: every finite-measure set is finite, and a countable union of finite sets is countable, so it can NEVER exhaust <var class="math-inline">&#8477;</var>!
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 14: Def 5.19, Remark & Def 5.20 -->
+    <article class="concept-card" id="card-c14" data-id="c14" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Def. 5.19 &bull; Def. 5.20</div>
+          <h3>Measures, Measure Spaces, General Probability Spaces &amp; Measurable Spaces</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c14">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statements (Verbatim + Complete, p. 77)</div>
+        <p style="margin:0 0 6px;"><strong>Definition 5.19 (Measure &amp; Probability Space).</strong> Let <var class="math-inline">M &sube; P(&Omega;)</var>. A set function <var class="math-inline">&mu; : M &rarr; [0, &infin;]</var> is called a <strong>measure</strong> if:</p>
+        <ul style="margin:4px 0 8px 20px; padding:0;">
+          <li><strong>M1)</strong> <var class="math-inline">M</var> is a <strong>&sigma;-algebra</strong> (<button type="button" class="cite-badge" data-ref="def5_1">Def. 5.1</button>);</li>
+          <li><strong>M2)</strong> <var class="math-inline">&mu;(&empty;) = 0</var>;</li>
+          <li><strong>M3)</strong> <var class="math-inline">&mu;</var> is <strong>&sigma;-additive</strong> (<button type="button" class="cite-badge" data-ref="def5_18">Def. 5.18(4)</button>).</li>
+        </ul>
+        <p style="margin:6px 0;">Then <var class="math-inline">(&Omega;, M, &mu;)</var> is called a <strong>measure space</strong> (finite / &sigma;-finite if <var class="math-inline">&mu;</var> is). If additionally <var class="math-inline">&mu;(&Omega;) = 1</var>, then <var class="math-inline">(&Omega;, M, &mu;)</var> is a <strong>probability space</strong> and <var class="math-inline">&mu;</var> is a <strong>probability measure</strong>.</p>
+        <p style="margin:6px 0;"><strong>Remark (p. 77):</strong> Every measure is additive (set <var class="math-inline">A<sub>i</sub> = &empty;</var> for <var class="math-inline">i &gt; n</var> using M2 and M3) and &sigma;-subadditive (proved in Thm. 5.22(3)), hence satisfies properties 3)–6) of Def. 5.18.</p>
+        <p style="margin:6px 0 0;"><strong>Definition 5.20.</strong> If <var class="math-inline">M &sube; P(&Omega;)</var> is a &sigma;-algebra, the tuple <var class="math-inline">(&Omega;, M)</var> is called a <strong>measurable space</strong>.</p>
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">(&Omega;, A, &mu;)</var>&rdquo;: measure space Omega, script-A, mu. &ldquo;<var class="math-inline">(&Omega;, A)</var>&rdquo;: measurable space (before assigning a measure!).
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              Generalizing Ch. I! A discrete probability space <var class="math-inline">(&Omega;, &#8473;)</var> from Def. 1.10 is simply the triple <var class="math-inline">(&Omega;, P(&Omega;), &#8473;)</var> with countable <var class="math-inline">&Omega;</var>.
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              A measurable space <var class="math-inline">(&Omega;, M)</var> specifies the allowed events; adding a measure <var class="math-inline">&mu;</var> assigns non-negative sizes to those events consistently under countable disjoint unions.
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>Why is M2 (<var class="math-inline">&mu;(&empty;)=0</var>) an axiom here when R1 was a theorem in Ch. I?</strong> Because <var class="math-inline">&mu;</var> can take <var class="math-inline">+&infin;</var>! Without M2, <var class="math-inline">&mu;(A) &equiv; &infin;</var> for all <var class="math-inline">A</var> would satisfy M1 and M3 (since <var class="math-inline">&infin; = &sum; &infin;</var>)!
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 15: Ex 5.21 (1-4) -->
+    <article class="concept-card" id="card-c15" data-id="c15" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Ex. 5.21 (1–4)</div>
+          <h3>Canonical Measures: Dirac, Counting, Weighted Sums &amp; Non-Measure</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c15">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">All 4 Script Examples (Verbatim + Complete, pp. 77–78)</div>
+        Let <var class="math-inline">(&Omega;, A)</var> be a measurable space.
+        <ol style="margin:6px 0 0 20px; padding:0;">
+          <li><strong>Dirac Measure at <var class="math-inline">&omega; &in; &Omega;</var>:</strong> <var class="math-inline">&delta;<sub>&omega;</sub>(A) := 1</var> if <var class="math-inline">&omega; &in; A</var>, else <var class="math-inline">0</var>. This is a <strong>probability measure</strong> (<var class="math-inline">&delta;<sub>&omega;</sub>(&Omega;) = 1</var>).</li>
+          <li><strong>Counting Measure:</strong> <var class="math-inline">&mu;(A) := |A|</var> if <var class="math-inline">|A| &lt; &infin;</var>, else <var class="math-inline">&infin;</var> (mapping into <var class="math-inline">&#8469;<sub>0</sub> &cup; {&infin;}</var>).</li>
+          <li><strong>Infinite Weighted Sum of Measures:</strong> For measures <var class="math-inline">(&mu;<sub>n</sub>)<sub>n&in;&#8469;</sub></var> on <var class="math-inline">(&Omega;, A)</var> and weights <var class="math-inline">(b<sub>n</sub>)<sub>n&in;&#8469;</sub> &sube; [0, &infin;)</var>, <var class="math-inline">&mu;(A) := &sum;<sub>n=1</sub><sup>&infin;</sup> b<sub>n</sub> &middot; &mu;<sub>n</sub>(A)</var> (using <var class="math-inline">0 &middot; &infin; = 0</var>) is a measure! Special case: for <var class="math-inline">(&omega;<sub>n</sub>) &sube; &Omega;</var> and <var class="math-inline">(p<sub>n</sub>) &sube; [0, 1]</var> with <var class="math-inline">&sum; p<sub>n</sub> = 1</var>, <var class="math-inline">&mu; := &sum;<sub>n=1</sub><sup>&infin;</sup> p<sub>n</sub> &delta;<sub>&omega;<sub>n</sub></sub></var> is a <strong>discrete probability measure</strong> (unifying ALL of Ch. I inside Ch. II!).</li>
+          <li><strong>Non-Measure Counterexample:</strong> On <var class="math-inline">(&#8469;, P(&#8469;))</var>, <var class="math-inline">&mu;(A) := 0</var> if <var class="math-inline">A</var> finite, else <var class="math-inline">&infin;</var> is finitely additive with <var class="math-inline">&mu;(&empty;)=0</var>, yet <strong>NOT a measure</strong>: taking p.d. <var class="math-inline">A<sub>n</sub> = {n}</var>, <var class="math-inline">&mu;(&bigcup;<sub>n&in;&#8469;</sub> {n}) = &mu;(&#8469;) = &infin; &ne; 0 = &sum;<sub>n&in;&#8469;</sub> &mu;({n})</var>!</li>
+        </ol>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Verification of Example 5.21 (3) (p. 78)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1: Verify M2 and M3 for <var class="math-inline">&mu;(A) := &sum;<sub>n=1</sub><sup>&infin;</sup> b<sub>n</sub> &mu;<sub>n</sub>(A)</var> using <button type="button" class="cite-badge" data-ref="prereq6">Prereq 0.6</button>.</div>
+          <div class="step-hint">Hint: Swap the double sum <var class="math-inline">&sum;<sub>n=1</sub><sup>&infin;</sup> &sum;<sub>i=1</sub><sup>&infin;</sup></var> using the Rearrangement Theorem for non-negative series!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">M2: <var class="math-inline">&mu;(&empty;) = &sum; b<sub>n</sub> &middot; 0 = 0</var>. M3: For p.d. <var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; A</var>, by M3 of each <var class="math-inline">&mu;<sub>n</sub></var> and non-negative rearrangement:
+            <div class="math-display">&mu;(&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub>) = &sum;<sub>n=1</sub><sup>&infin;</sup> b<sub>n</sub> (&sum;<sub>i=1</sub><sup>&infin;</sup> &mu;<sub>n</sub>(A<sub>i</sub>)) = &sum;<sub>i=1</sub><sup>&infin;</sup> (&sum;<sub>n=1</sub><sup>&infin;</sup> b<sub>n</sub> &mu;<sub>n</sub>(A<sub>i</sub>)) = &sum;<sub>i=1</sub><sup>&infin;</sup> &mu;(A<sub>i</sub>) &nbsp; &#8718;</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 16: Thm 5.22 (1-3) -->
+    <article class="concept-card" id="card-c16" data-id="c16" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Thm. 5.22 (1–3)</div>
+          <h3>Measure Calculation Rules: Monotonicity, Difference &amp; &sigma;-Subadditivity</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c16">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, p. 79)</div>
+        <strong>Theorem 5.22 (Parts 1–3).</strong> Let <var class="math-inline">(&Omega;, A, &mu;)</var> be a measure space, <var class="math-inline">A, B &in; A</var>, and <var class="math-inline">(A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; A</var>. Then:
+        <ol style="margin:6px 0 0 20px; padding:0;">
+          <li><strong>Monotonicity:</strong> <var class="math-inline">B &sube; A &rArr; &mu;(B) &le; &mu;(A)</var>;</li>
+          <li><strong>Set Difference:</strong> <var class="math-inline">B &sube; A \text{ and } <strong>&mu;(B) &lt; &infin;</strong> &rArr; &mu;(A \ B) = &mu;(A) &minus; &mu;(B)</var>;</li>
+          <li><strong>&sigma;-Subadditivity:</strong> <var class="math-inline">&mu;(&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub>) &le; &sum;<sub>i=1</sub><sup>&infin;</sup> &mu;(A<sub>i</sub>)</var>.</li>
+        </ol>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Theorem 5.22 (1–3) (p. 79)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (Parts 1 &amp; 2): Decompose <var class="math-inline">A = B &#8846; (A \ B)</var> (Eq. 18) and note why <var class="math-inline">&mu;(B) &lt; &infin;</var> is needed in (2).</div>
+          <div class="step-hint">Hint: Subtracting <var class="math-inline">&mu;(B)</var> from Eq. (18) is legal even if <var class="math-inline">&mu;(A \ B) = &infin;</var>, PROVIDED <var class="math-inline">&mu;(B) &lt; &infin;</var> (avoiding <var class="math-inline">&infin; &minus; &infin;</var>)!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">(1) Since <var class="math-inline">B &sube; A</var>, <var class="math-inline">A = B &#8846; (A \ B)</var> with <var class="math-inline">A \ B &in; A</var>. Additivity and <var class="math-inline">&mu;(A \ B) &ge; 0</var> give Eq. (18): <var class="math-inline">&mu;(A) = &mu;(B) + &mu;(A \ B) &ge; &mu;(B)</var>. (2) Since <var class="math-inline">&mu;(B) &lt; &infin;</var>, subtracting <var class="math-inline">&mu;(B)</var> from both sides of Eq. (18) yields <var class="math-inline">&mu;(A \ B) = &mu;(A) &minus; &mu;(B)</var> (even if <var class="math-inline">&mu;(A) = &infin;</var>!).</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (Part 3 — &sigma;-subadditivity): Disjointify <var class="math-inline">(A<sub>i</sub>)</var> into <var class="math-inline">(B<sub>i</sub>) &sube; A</var> and apply M3 + Part 1.</div>
+          <div class="step-hint">Hint: Identical disjointification to R7 in Ch. 1: <var class="math-inline">B<sub>1</sub> = A<sub>1</sub></var>, <var class="math-inline">B<sub>i</sub> = A<sub>i</sub> \ &bigcup;<sub>j=1</sub><sup>i&minus;1</sup> A<sub>j</sub> &in; A</var>.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">Set <var class="math-inline">B<sub>1</sub> := A<sub>1</sub></var> and <var class="math-inline">B<sub>i</sub> := A<sub>i</sub> \ (&bigcup;<sub>j=1</sub><sup>i&minus;1</sup> A<sub>j</sub>) &in; A</var> (<var class="math-inline">i &ge; 2</var>). Then <var class="math-inline">(B<sub>i</sub>)</var> is p.d. with <var class="math-inline">B<sub>i</sub> &sube; A<sub>i</sub></var> and <var class="math-inline">&bigcup; A<sub>i</sub> = &bigcup; B<sub>i</sub></var>, so <var class="math-inline">&mu;(&bigcup;<sub>i&in;&#8469;</sub> A<sub>i</sub>) = &mu;(&bigcup;<sub>i&in;&#8469;</sub> B<sub>i</sub>) = &sum;<sub>i=1</sub><sup>&infin;</sup> &mu;(B<sub>i</sub>) &le; &sum;<sub>i=1</sub><sup>&infin;</sup> &mu;(A<sub>i</sub>)</var>. &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 17: Thm 5.22 (4-5) -->
+    <article class="concept-card" id="card-c17" data-id="c17" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Thm. 5.22 (4–5)</div>
+          <h3>Continuity of Measures from Below &amp; Above (<var class="math-inline">&mu;(A<sub>1</sub>) &lt; &infin;</var>!)</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c17">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, p. 79)</div>
+        <strong>Theorem 5.22 (Parts 4–5).</strong> Let <var class="math-inline">(&Omega;, A, &mu;)</var> be a measure space and <var class="math-inline">(A<sub>n</sub>)<sub>n&in;&#8469;</sub> &sube; A</var>.
+        <ol start="4" style="margin:6px 0 0 20px; padding:0;">
+          <li><strong>Continuity from below:</strong> If <var class="math-inline">A<sub>n</sub> &uarr; A</var> (i.e., <var class="math-inline">A<sub>1</sub> &sube; A<sub>2</sub> &sube; &hellip;</var> and <var class="math-inline">&bigcup;<sub>i=1</sub><sup>&infin;</sup> A<sub>i</sub> = A</var>), then:
+            <div class="math-display">&mu;(A) = lim<sub>n&rarr;&infin;</sub> &mu;(A<sub>n</sub>) &nbsp;&nbsp; (NO finiteness needed!)</div>
+          </li>
+          <li><strong>Continuity from above:</strong> If <var class="math-inline">A<sub>n</sub> &darr; A</var> (i.e., <var class="math-inline">A<sub>1</sub> &supe; A<sub>2</sub> &supe; &hellip;</var> and <var class="math-inline">&bigcap;<sub>i=1</sub><sup>&infin;</sup> A<sub>i</sub> = A</var>) <strong>AND <var class="math-inline">&mu;(A<sub>1</sub>) &lt; &infin;</var></strong>, then:
+            <div class="math-display">&mu;(A) = lim<sub>n&rarr;&infin;</sub> &mu;(A<sub>n</sub>)</div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="block-grid">
+        <div class="sub-box">
+          <h4>Why Continuity from Above Needs <var class="math-inline">&mu;(A<sub>1</sub>) &lt; &infin;</var></h4>
+          In Ch. I (R9), we complemented inside <var class="math-inline">&Omega;</var> because <var class="math-inline">&#8473;(&Omega;) = 1 &lt; &infin;</var>. For a general measure, <var class="math-inline">&mu;(&Omega;)</var> may be <var class="math-inline">&infin;</var>, so we instead complement inside <var class="math-inline">A<sub>1</sub></var>: <var class="math-inline">(A<sub>1</sub> \ A<sub>n</sub>) &uarr; (A<sub>1</sub> \ A)</var>, which requires <var class="math-inline">&mu;(A<sub>1</sub>) &lt; &infin;</var> to subtract!
+        </div>
+        <div class="sub-box breaks-box">
+          <h4>What Breaks If <var class="math-inline">&mu;(A<sub>1</sub>) = &infin;</var>? (Exam Classic Counterexample!)</h4>
+          Take counting measure on <var class="math-inline">(&#8469;, P(&#8469;))</var> (or Lebesgue measure on <var class="math-inline">&#8477;</var>) and set <var class="math-inline">A<sub>n</sub> := {n, n+1, n+2, &hellip;}</var> (or <var class="math-inline">[n, &infin;)</var>). Then <var class="math-inline">A<sub>n</sub> &darr; &empty;</var>, so <var class="math-inline">&mu;(&bigcap; A<sub>n</sub>) = &mu;(&empty;) = 0</var>, yet <var class="math-inline">&mu;(A<sub>n</sub>) = &infin;</var> for every <var class="math-inline">n</var>, so <var class="math-inline">lim<sub>n&rarr;&infin;</sub> &mu;(A<sub>n</sub>) = &infin; &ne; 0</var>!
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Theorem 5.22 (4–5) (p. 79)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1 (Part 4 — Continuity from below): Peel off rings <var class="math-inline">B<sub>i</sub> := A<sub>i</sub> \ A<sub>i&minus;1</sub></var> (with <var class="math-inline">A<sub>0</sub> := &empty;</var>).</div>
+          <div class="step-hint">Hint: <var class="math-inline">(B<sub>i</sub>)</var> is p.d. with <var class="math-inline">&bigcup;<sub>i=1</sub><sup>n</sup> B<sub>i</sub> = A<sub>n</sub></var>; apply M3 and finite additivity!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">Set <var class="math-inline">A<sub>0</sub> := &empty;</var>, <var class="math-inline">B<sub>i</sub> := A<sub>i</sub> \ A<sub>i&minus;1</sub> &in; A</var>. Since <var class="math-inline">A<sub>n</sub> &uarr; A</var>, <var class="math-inline">(B<sub>i</sub>)</var> is p.d., <var class="math-inline">&bigcup;<sub>i=1</sub><sup>n</sup> B<sub>i</sub> = A<sub>n</sub></var>, and <var class="math-inline">&bigcup;<sub>i=1</sub><sup>&infin;</sup> B<sub>i</sub> = A</var>. Thus:
+            <div class="math-display">&mu;(A) = &mu;(&bigcup;<sub>i&in;&#8469;</sub> B<sub>i</sub>) = &sum;<sub>i=1</sub><sup>&infin;</sup> &mu;(B<sub>i</sub>) = lim<sub>n&rarr;&infin;</sub> &sum;<sub>i=1</sub><sup>n</sup> &mu;(B<sub>i</sub>) = lim<sub>n&rarr;&infin;</sub> &mu;(&bigcup;<sub>i=1</sub><sup>n</sup> B<sub>i</sub>) = lim<sub>n&rarr;&infin;</sub> &mu;(A<sub>n</sub>)</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (Part 5 — Continuity from above): Complement inside <var class="math-inline">A<sub>1</sub></var> and apply Parts (1), (2), and (4).</div>
+          <div class="step-hint">Hint: <var class="math-inline">A<sub>n</sub> &darr; A &rArr; (A<sub>1</sub> \ A<sub>n</sub>) &uarr; (A<sub>1</sub> \ A)</var>, and monotonicity gives <var class="math-inline">&mu;(A) &le; &mu;(A<sub>n</sub>) &le; &mu;(A<sub>1</sub>) &lt; &infin;</var>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">Since <var class="math-inline">(A<sub>1</sub> \ A<sub>n</sub>) &uarr; (A<sub>1</sub> \ A)</var> and <var class="math-inline">&mu;(A) &le; &mu;(A<sub>n</sub>) &le; &mu;(A<sub>1</sub>) &lt; &infin;</var>, applying Part (2) and Part (4):
+            <div class="math-display">&mu;(A<sub>1</sub>) &minus; &mu;(A<sub>n</sub>) = &mu;(A<sub>1</sub> \ A<sub>n</sub>) &xrarr;<sub>n&rarr;&infin;</sub> &mu;(A<sub>1</sub> \ A) = &mu;(A<sub>1</sub>) &minus; &mu;(A)</div>
+            Canceling the finite real number <var class="math-inline">&mu;(A<sub>1</sub>)</var> yields <var class="math-inline">lim<sub>n&rarr;&infin;</sub> &mu;(A<sub>n</sub>) = &mu;(A)</var>. &#8718;
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-answer="yes">
+        <h4>1-Minute Sanity Check</h4>
+        <p style="margin:0;">If <var class="math-inline">A<sub>n</sub> &darr; A</var> and <var class="math-inline">&mu;(A<sub>1</sub>) = &infin;</var>, what if <var class="math-inline">&mu;(A<sub>n<sub>0</sub></sub>) &lt; &infin;</var> for some LATER index <var class="math-inline">n<sub>0</sub> &in; &#8469;</var>? Does <var class="math-inline">&mu;(A) = lim<sub>n&rarr;&infin;</sub> &mu;(A<sub>n</sub>)</var> still hold?</p>
+        <div class="sanity-options">
+          <button type="button" class="btn btn-sm sanity-choice" data-val="yes">Yes! Just start the tail sequence at n_0 instead of 1</button>
+          <button type="button" class="btn btn-sm sanity-choice" data-val="no">No, strictly requires n = 1 to be finite</button>
+        </div>
+        <div class="sanity-feedback"></div>
+        <div class="sanity-explain" hidden><strong>Correct: Yes!</strong> Throwing away the first <var class="math-inline">n<sub>0</sub> &minus; 1</var> sets doesn&rsquo;t change <var class="math-inline">&bigcap;<sub>n</sub> A<sub>n</sub></var> or <var class="math-inline">lim<sub>n&rarr;&infin;</sub> &mu;(A<sub>n</sub>)</var>, and Part (5) applies directly to <var class="math-inline">(A<sub>n</sub>)<sub>n&ge;n<sub>0</sub></sub></var>!</div>
+      </div>
+    </article>
+
+    <!-- CARD 18: Thm 5.23 (Uniqueness of Measures) -->
+    <article class="concept-card" id="card-c18" data-id="c18" data-priority="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Thm. 5.23</div>
+          <h3>Uniqueness of Measures (via DST)</h3>
+          <b class="tag tag-proof">Proof-Heavy</b>
+        </div>
+        <div class="mastery-group" data-card="c18">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Formal Statement (Verbatim + Complete, p. 80)</div>
+        <strong>Theorem 5.23 (Uniqueness of measures).</strong> Let <var class="math-inline">&mu;<sub>1</sub>, &mu;<sub>2</sub></var> be measures on a measurable space <var class="math-inline">(&Omega;, A)</var> and let <var class="math-inline">E &sube; P(&Omega;)</var> be <strong>&cap;-stable</strong> with <var class="math-inline">&sigma;(E) = A</var>, such that:
+        <ul style="margin:6px 0 6px 20px; padding:0;">
+          <li><strong>a)</strong> <var class="math-inline">&mu;<sub>1</sub>(E) = &mu;<sub>2</sub>(E)</var> for all <var class="math-inline">E &in; E</var>; and</li>
+          <li><strong>b)</strong> <var class="math-inline">&mu;<sub>1</sub>|<sub>E</sub>, &mu;<sub>2</sub>|<sub>E</sub></var> are <strong>&sigma;-finite on <var class="math-inline">E</var></strong>, i.e., <var class="math-inline">&exist; (E<sub>n</sub>)<sub>n&in;&#8469;</sub> &sube; E</var> with <var class="math-inline">E<sub>n</sub> &uarr; &Omega;</var> and <var class="math-inline">&mu;<sub>1</sub>(E<sub>n</sub>) = &mu;<sub>2</sub>(E<sub>n</sub>) &lt; &infin;</var> for all <var class="math-inline">n &in; &#8469;</var>.</li>
+        </ul>
+        Then <var class="math-inline">&mu;<sub>1</sub>(A) = &mu;<sub>2</sub>(A)</var> for all <var class="math-inline">A &in; A</var>, i.e., <strong><var class="math-inline">&mu;<sub>1</sub> = &mu;<sub>2</sub></var></strong>.<br />
+        <strong>Further:</strong> If <var class="math-inline">&mu;<sub>1</sub>, &mu;<sub>2</sub></var> are <strong>probability measures</strong>, then <strong>a) alone (without b))</strong> is sufficient for <var class="math-inline">&mu;<sub>1</sub> = &mu;<sub>2</sub></var>.
+      </div>
+
+      <div class="decoder-wrap">
+        <button type="button" class="btn btn-sm decoder-toggle">Decode Notation</button>
+        <div class="decoder-panel">
+          <div class="decoder-grid">
+            <div class="decoder-cell">
+              <h4>How to say it out loud</h4>
+              &ldquo;<var class="math-inline">&mu;<sub>1</sub>|<sub>E</sub></var>&rdquo;: mu-one restricted to the generator script-E. &ldquo;<var class="math-inline">E<sub>n</sub> &uarr; &Omega;</var>&rdquo;: an increasing sequence of sets inside script-E whose union is all of Omega.
+            </div>
+            <div class="decoder-cell">
+              <h4>Object type</h4>
+              Notice the subtle strength of b): the exhausting sets <var class="math-inline">E<sub>n</sub></var> must live INSIDE the generator <var class="math-inline">E</var> (not just anywhere in <var class="math-inline">A</var>)!
+            </div>
+            <div class="decoder-cell">
+              <h4>Clause-by-clause plain English</h4>
+              Why localize by intersecting with <var class="math-inline">E</var> (<var class="math-inline">D<sub>E</sub> := {A &in; A : &mu;<sub>1</sub>(A &cap; E) = &mu;<sub>2</sub>(A &cap; E)}</var>)? Because for infinite measures, directly testing <var class="math-inline">&mu;<sub>1</sub>(A) = &mu;<sub>2</sub>(A)</var> fails &delta;2 (complements would subtract <var class="math-inline">&infin; &minus; &infin;</var>!). Intersecting with finite-measure <var class="math-inline">E<sub>n</sub></var> keeps every number finite, lets DST run, and then continuity from below takes <var class="math-inline">n &rarr; &infin;</var>!
+            </div>
+            <div class="decoder-cell warn-cell">
+              <h4>Look-alike / Overload warning</h4>
+              <strong>What breaks if you drop &cap;-stability of <var class="math-inline">E</var> OR drop &sigma;-finiteness b)?</strong><br />
+              &bull; <em>Drop &cap;-stability:</em> On <var class="math-inline">&Omega;={1,2,3,4}</var>, <var class="math-inline">E={{1,2},{2,3}}</var> generates <var class="math-inline">P(&Omega;)</var>; measures <var class="math-inline">(0, 1/2, 0, 1/2)</var> and <var class="math-inline">(1/4, 1/4, 1/4, 1/4)</var> agree on <var class="math-inline">E</var> (both 1/2) yet differ on <var class="math-inline">{2}</var>!<br />
+              &bull; <em>Drop &sigma;-finiteness b):</em> On <var class="math-inline">(&#8477;, B(&#8477;))</var>, counting measure <var class="math-inline">&mu;<sub>1</sub></var> and <var class="math-inline">2&mu;<sub>1</sub></var> BOTH give <var class="math-inline">&infin;</var> on every non-empty interval <var class="math-inline">(a, b]</var> (and 0 on <var class="math-inline">&empty;</var>), yet <var class="math-inline">&mu;<sub>1</sub>({0}) = 1 &ne; 2 = 2&mu;<sub>1</sub>({0})</var>!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proof-box">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof of Theorem 5.23 (pp. 80–81 — Flagship Exam Proof!)</h4>
+          <button type="button" class="btn btn-sm reveal-card-steps">Reveal Steps</button>
+        </div>
+        <div class="strategy-box">
+          <strong>Strategy Checkpoint:</strong> What are the 3 sequential steps (Local Dynkin &rarr; DST &rarr; Exhausting Limit) plus the trick for the &ldquo;Further&rdquo; probability case?
+          <button type="button" class="btn btn-sm toggle-strategy" style="margin-left:8px;">Check Strategy</button>
+          <div class="strategy-answer">(1) For fixed <var class="math-inline">E &in; E</var> with finite measure, prove <var class="math-inline">D<sub>E</sub> := {A &in; A : &mu;<sub>1</sub>(A&cap;E) = &mu;<sub>2</sub>(A&cap;E)}</var> is a Dynkin system. (2) Use &cap;-stability of <var class="math-inline">E</var> + <button type="button" class="cite-badge" data-ref="thm5_17">DST (Thm. 5.17a)</button> to get <var class="math-inline">&sigma;(E) &sube; D<sub>E</sub></var>. (3) Plug in <var class="math-inline">E = E<sub>n</sub> &uarr; &Omega;</var> and apply continuity from below (<button type="button" class="cite-badge" data-ref="thm5_22">Thm. 5.22(4)</button>). For probability measures, enlarge <var class="math-inline">E&prime; := E &cup; {&Omega;}</var> and set <var class="math-inline">E<sub>n</sub> := &Omega;</var>!</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 1: Fix <var class="math-inline">E &in; E</var> with <var class="math-inline">&mu;<sub>1</sub>(E) = &mu;<sub>2</sub>(E) &lt; &infin;</var> and prove <var class="math-inline">D<sub>E</sub> := {A &in; A : &mu;<sub>1</sub>(A &cap; E) = &mu;<sub>2</sub>(A &cap; E)}</var> is a Dynkin system.</div>
+          <div class="step-hint">Hint: &delta;1 uses (a); &delta;2 writes <var class="math-inline">A<sup>c</sup> &cap; E = E \ (A &cap; E)</var> and applies Thm. 5.22(2) (legal since <var class="math-inline">&mu;<sub>i</sub>(A &cap; E) &le; &mu;<sub>i</sub>(E) &lt; &infin;</var>!); &delta;3 uses M3.</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 1</button>
+          <div class="step-reveal">&delta;1: <var class="math-inline">&mu;<sub>1</sub>(&Omega;&cap;E) = &mu;<sub>1</sub>(E) = &mu;<sub>2</sub>(E) = &mu;<sub>2</sub>(&Omega;&cap;E) &rArr; &Omega; &in; D<sub>E</sub></var>.<br />
+          &delta;2: Let <var class="math-inline">A &in; D<sub>E</sub></var>. Since <var class="math-inline">&mu;<sub>1</sub>(A&cap;E) = &mu;<sub>2</sub>(A&cap;E) &le; &mu;<sub>1</sub>(E) &lt; &infin;</var>, Thm. 5.22(2) gives <var class="math-inline">&mu;<sub>1</sub>(A<sup>c</sup>&cap;E) = &mu;<sub>1</sub>(E) &minus; &mu;<sub>1</sub>(A&cap;E) = &mu;<sub>2</sub>(E) &minus; &mu;<sub>2</sub>(A&cap;E) = &mu;<sub>2</sub>(A<sup>c</sup>&cap;E)</var> &rArr; <var class="math-inline">A<sup>c</sup> &in; D<sub>E</sub></var>.<br />
+          &delta;3: For p.d. <var class="math-inline">(A<sub>i</sub>) &sube; D<sub>E</sub></var>, <var class="math-inline">(A<sub>i</sub>&cap;E)</var> is p.d., so M3 gives <var class="math-inline">&mu;<sub>1</sub>((&bigcup; A<sub>i</sub>)&cap;E) = &sum; &mu;<sub>1</sub>(A<sub>i</sub>&cap;E) = &sum; &mu;<sub>2</sub>(A<sub>i</sub>&cap;E) = &mu;<sub>2</sub>((&bigcup; A<sub>i</sub>)&cap;E)</var> &rArr; <var class="math-inline">&bigcup; A<sub>i</sub> &in; D<sub>E</sub></var>.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 2 (Invoke DST): Prove Eq. (19): <var class="math-inline">&mu;<sub>1</sub>(A &cap; E) = &mu;<sub>2</sub>(A &cap; E)</var> for ALL <var class="math-inline">A &in; &sigma;(E)</var>.</div>
+          <div class="step-hint">Hint: For any <var class="math-inline">F &in; E</var>, &cap;-stability of <var class="math-inline">E</var> puts <var class="math-inline">F &cap; E &in; E</var>, so (a) puts <var class="math-inline">F &in; D<sub>E</sub></var>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 2</button>
+          <div class="step-reveal">By &cap;-stability of <var class="math-inline">E</var> and (a), <var class="math-inline">E &sube; D<sub>E</sub></var>. Since <var class="math-inline">D<sub>E</sub></var> is a Dynkin system and <var class="math-inline">E</var> is &cap;-stable, DST (Thm. 5.17a) yields <var class="math-inline">&sigma;(E) &sube; D<sub>E</sub></var>, proving Eq. (19).</div>
+        </div>
+        <div class="step-item">
+          <div class="step-prompt">Step 3 (Continuity from below + &ldquo;Further&rdquo; Probability Case):</div>
+          <div class="step-hint">Hint: Apply Eq. (19) to <var class="math-inline">E = E<sub>n</sub></var> from (b) and note <var class="math-inline">E<sub>n</sub> &cap; A &uarr; A</var>. For probability measures, set <var class="math-inline">E&prime; := E &cup; {&Omega;}</var>!</div>
+          <button type="button" class="btn btn-sm reveal-step-btn">Reveal Step 3</button>
+          <div class="step-reveal">For any <var class="math-inline">A &in; A = &sigma;(E)</var>, <var class="math-inline">E<sub>n</sub> &cap; A &uarr; A</var>, so by continuity from below (Thm. 5.22(4)) and Eq. (19): <var class="math-inline">&mu;<sub>1</sub>(A) = lim<sub>n&rarr;&infin;</sub> &mu;<sub>1</sub>(E<sub>n</sub> &cap; A) = lim<sub>n&rarr;&infin;</sub> &mu;<sub>2</sub>(E<sub>n</sub> &cap; A) = &mu;<sub>2</sub>(A)</var>.<br />
+          <em>Addr. &lsquo;Further&rsquo;:</em> If <var class="math-inline">&mu;<sub>1</sub>, &mu;<sub>2</sub></var> are probability measures, <var class="math-inline">E&prime; := E &cup; {&Omega;}</var> stays &cap;-stable with <var class="math-inline">&sigma;(E&prime;) = &sigma;(E) = A</var>; condition (a) holds on <var class="math-inline">E&prime;</var> since <var class="math-inline">&mu;<sub>1</sub>(&Omega;) = &mu;<sub>2</sub>(&Omega;) = 1</var>; and (b) holds trivially with <var class="math-inline">E<sub>n</sub> := &Omega;</var> for all <var class="math-inline">n</var>! &#8718;</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CARD 19: Ex 5.24 (A-B) & Synthesis -->
+    <article class="concept-card" id="card-c19" data-id="c19" data-priority="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-id">Ex. 5.24 (A–B)</div>
+          <h3>Applications of Uniqueness: Distributions on <var class="math-inline">B(&#8477;<sup>d</sup>)</var> &amp; <var class="math-inline">d</var>-Dim Volume</h3>
+          <b class="tag tag-core">Core Exam</b>
+        </div>
+        <div class="mastery-group" data-card="c19">
+          <button type="button" class="m-btn" data-state="mastered">Mastered</button>
+          <button type="button" class="m-btn" data-state="fuzzy">Fuzzy</button>
+          <button type="button" class="m-btn" data-state="redrill">Re-drill</button>
+        </div>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-label">Complete Script Examples (p. 81)</div>
+        <p style="margin:0 0 8px;"><strong>Example 5.24 A) (Uniqueness from Distribution Functions):</strong> Let <var class="math-inline">&#8473;<sub>1</sub>, &#8473;<sub>2</sub></var> be probability measures on <var class="math-inline">B(&#8477;<sup>d</sup>)</var> with <var class="math-inline">&#8473;<sub>1</sub>((&minus;&infin;, x]) = &#8473;<sub>2</sub>((&minus;&infin;, x])</var> for all <var class="math-inline">x &in; &#8477;<sup>d</sup></var>. Since <var class="math-inline">E := {(&minus;&infin;, x] : x &in; &#8477;<sup>d</sup>}</var> is <strong>&cap;-stable</strong> (<var class="math-inline">(&minus;&infin;, x] &cap; (&minus;&infin;, y] = (&minus;&infin;, min(x,y)]</var>) and generates <var class="math-inline">B(&#8477;<sup>d</sup>)</var> (<button type="button" class="cite-badge" data-ref="thm5_16">Thm. 5.16(iii)</button>), the &ldquo;Further&rdquo; part of <button type="button" class="cite-badge" data-ref="thm5_23">Thm. 5.23</button> immediately yields <strong><var class="math-inline">&#8473;<sub>1</sub> = &#8473;<sub>2</sub></var></strong>!</p>
+        <p style="margin:0;"><strong>Example 5.24 B) (Uniqueness of <var class="math-inline">d</var>-Dimensional Lebesgue Measure):</strong> The box volume <var class="math-inline">&lambda;<sup>d</sup>((a, b]) := &prod;<sub>i=1</sub><sup>d</sup> (b<sub>i</sub> &minus; a<sub>i</sub>)</var> (<var class="math-inline">a &le; b</var> in <var class="math-inline">&#8477;<sup>d</sup></var>) has <strong>at most one</strong> extension to a measure <var class="math-inline">&lambda;<sup>d</sup></var> on <var class="math-inline">B(&#8477;<sup>d</sup>)</var>: half-open boxes <var class="math-inline">(a, b]</var> form a <strong>&cap;-stable</strong> generator of <var class="math-inline">B(&#8477;<sup>d</sup>)</var> (<button type="button" class="cite-badge" data-ref="thm5_16">Thm. 5.16(ii)</button>), and condition (b) of Thm. 5.23 holds with <var class="math-inline">E<sub>n</sub> := (&minus;n, n]<sup>d</sup> &uarr; &#8477;<sup>d</sup></var>, <var class="math-inline">&lambda;<sup>d</sup>(E<sub>n</sub>) = (2n)<sup>d</sup> &lt; &infin;</var>!</p>
+      </div>
+
+      <div class="sub-box" style="margin-bottom:12px;">
+        <h4>The Big Picture Bridge to Sec. 5.4–5.6</h4>
+        Notice what Ex. 5.24(B) proves vs. what remains: Thm. 5.23 guarantees <strong>UNIQUENESS</strong> (at most one Lebesgue measure exists on <var class="math-inline">B(&#8477;<sup>d</sup>)</var>). Proving <strong>EXISTENCE</strong> (at least one exists!) is the exact goal of <strong>Carath&eacute;odory&rsquo;s Extension Theorem</strong> in the next file (<code>ch05b-caratheodory-lebesgue-cantor.html</code>)!
+      </div>
+
+      <div class="sanity-box" data-answer="yes">
+        <h4>1-Minute Sanity Check</h4>
+        <p style="margin:0;">To apply Thm. 5.23 to prove two probability measures on <var class="math-inline">(&#8477;, B(&#8477;))</var> are equal, is it enough to check they agree on all open intervals <var class="math-inline">(a, b)</var> with <var class="math-inline">a &le; b</var>?</p>
+        <div class="sanity-options">
+          <button type="button" class="btn btn-sm sanity-choice" data-val="yes">Yes! Open intervals are &cap;-stable (incl. &empty; = (a,a)) and generate B(&#8477;) by Thm. 5.16(i)</button>
+          <button type="button" class="btn btn-sm sanity-choice" data-val="no">No, only half-open intervals work</button>
+        </div>
+        <div class="sanity-feedback"></div>
+        <div class="sanity-explain" hidden><strong>Correct: Yes!</strong> The intersection of two open intervals is either empty <var class="math-inline">(a,a) &in; E<sub>1</sub></var> or another open interval, so <var class="math-inline">E<sub>1</sub></var> is a &cap;-stable generator of <var class="math-inline">B(&#8477;)</var> and the &ldquo;Further&rdquo; part of Thm. 5.23 applies immediately!</div>
+      </div>
+    </article>
+
+    <!-- BOTTOM NAVIGATION (NON-STICKY) -->
+    <nav class="chapter-nav" aria-label="Chapter navigation bottom">
+      <a class="btn" href="ch04-expectation-variance.html">&larr; Prev: Sec 4 Expectation &amp; Variance</a>
+      <a class="btn" href="index.html">Course Hub</a>
+      <a class="btn btn-primary" href="ch05b-caratheodory-lebesgue-cantor.html">Next: Sec 5.4–5.6 Carath&eacute;odory &amp; Lebesgue &rarr;</a>
+    </nav>
+
+    <p class="footer-note">
+      Ch 05a Set Systems, DST &amp; Measures &bull; Zero-CDN Offline Compendium &bull; Progress synced to <code>compendium_stochastics_ch05a_state</code>
+    </p>
+  </div>
+
+  <!-- IN-PLACE CITATION MODAL -->
+  <div class="backdrop" id="citeBackdrop" role="dialog" aria-modal="true" aria-labelledby="citeTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="citeTitle" style="margin:0; font-size:1.08rem;">Referenced Statement</h3>
+        <button type="button" class="btn btn-sm" id="closeCiteBtn">Close <kbd>Esc</kbd></button>
+      </div>
+      <div id="citeBody" style="font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <!-- REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER -->
+  <div class="backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="drawerTitle" style="margin:0; font-size:1.12rem;">Sec. 5.1–5.3 Reference Handbook &amp; Symbol Glossary</h3>
+        <button type="button" class="btn btn-sm" id="closeDrawerBtn">Close <kbd>Esc</kbd></button>
+      </div>
+      <div class="tab-bar">
+        <button type="button" class="btn btn-sm active-btn" data-dtab="dtabDefs">Definitions &amp; Theorems</button>
+        <button type="button" class="btn btn-sm" data-dtab="dtabSyms">Sec. 5.1–5.3 Symbol Glossary</button>
+      </div>
+      <div id="dtabDefs" class="tab-panel active">
+        <input type="search" id="defSearch" class="search-box" placeholder="Search definitions, lemmas &amp; theorems..." />
+        <div id="defList"></div>
+      </div>
+      <div id="dtabSyms" class="tab-panel">
+        <input type="search" id="symSearch" class="search-box" placeholder="Filter symbols..." />
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Symbol</th><th>Pronunciation</th><th>Type</th><th>Meaning</th></tr></thead>
+            <tbody id="symBody">
+              <tr><td class="math-inline">M, A, D, E</td><td>script M, A, D, E</td><td>Set systems &sube; P(&Omega;)</td><td>Set system, (&sigma;-)algebra, Dynkin system, generator</td></tr>
+              <tr><td class="math-inline">&sigma;(E), &alpha;(E), &delta;(E)</td><td>sigma/alpha/delta of E</td><td>Generated set systems</td><td>Smallest &sigma;-algebra / algebra / Dynkin system containing E</td></tr>
+              <tr><td class="math-inline">B(&#8477;<sup>d</sup>), O</td><td>Borel of R-d; open sets</td><td>&sigma;-algebra / family</td><td>&sigma;(O), generated by open sets (or E<sub>1</sub>, E<sub>2</sub>, E<sub>3</sub>)</td></tr>
+              <tr><td class="math-inline">(&minus;&infin;, b], (a, b]</td><td>left-infinite ray / half-open box</td><td>Subsets of &#8477;<sup>d</sup></td><td>Cartesian products of 1D rays / half-open intervals</td></tr>
+              <tr><td class="math-inline">&#8477;&#772;, B(&#8477;&#772;)</td><td>R-bar; Borel of R-bar</td><td>Extended reals / &sigma;-alg.</td><td>&#8477; &cup; {&minus;&infin;, &infin;} with convention 0 &middot; (&plusmn;&infin;) = 0</td></tr>
+              <tr><td class="math-inline">(&Omega;, A), (&Omega;, A, &mu;)</td><td>measurable / measure space</td><td>Tuples</td><td>Space with &sigma;-algebra; space with &sigma;-algebra &amp; measure &mu;</td></tr>
+              <tr><td class="math-inline">&delta;<sub>&omega;</sub></td><td>Dirac measure at omega</td><td>Prob. measure</td><td>1 if &omega; &in; A, else 0</td></tr>
+              <tr><td class="math-inline">A<sub>n</sub> &uarr; A, A<sub>n</sub> &darr; A</td><td>A-n increases / decreases to A</td><td>Monotone sequences</td><td>A<sub>1</sub> &sube; A<sub>2</sub> &sube; &hellip; with union A; A<sub>1</sub> &supe; A<sub>2</sub> &supe; &hellip; with intersection A</td></tr>
+              <tr><td class="math-inline">&mu;|<sub>E</sub></td><td>mu restricted to E</td><td>Restricted set function</td><td>Values of measure &mu; on generator E</td></tr>
+              <tr><td class="math-inline">&lambda;<sup>d</sup></td><td>d-dim Lebesgue measure</td><td>Measure on B(&#8477;<sup>d</sup>)</td><td>Volume measure extending &prod;(b<sub>i</sub> &minus; a<sub>i</sub>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "compendium_stochastics_ch05a_state";
+      const THEME_KEY = "compendium_stochastics_theme";
+
+      const REFS = {
+        def1_10: {
+          title: "Def. 1.10 — Discrete Probability Space / Kolmogorov Axioms (Ch. I, p. 6)",
+          body: "Countable &Omega; &ne; &empty; with &#8473; : P(&Omega;) &rarr; &#8477; satisfying A1) &#8473;(A) &ge; 0; A2) &#8473;(&Omega;) = 1; A3) &sigma;-additivity on p.d. sequences."
+        },
+        def5_1: {
+          title: "Def. 5.1 — &sigma;-Algebra (Sec. 5.2, p. 65)",
+          body: "A &sube; P(&Omega;) satisfying &sigma;1) &Omega; &in; A; &sigma;2) A &in; A &rArr; A<sup>c</sup> &in; A; &sigma;3) (A<sub>i</sub>)<sub>i&in;&#8469;</sub> &sube; A &rArr; &bigcup;<sub>i=1</sub><sup>&infin;</sup> A<sub>i</sub> &in; A."
+        },
+        lem5_6: {
+          title: "Lemma 5.6 — Proper Set Differences in a Dynkin System (Sec. 5.2, p. 68)",
+          body: "If D is a Dynkin system and A, B &in; D with A &sube; B, then B \\ A &in; D."
+        },
+        def5_7: {
+          title: "Def. 5.7 — &cap;-Stable Set System / &pi;-System (Sec. 5.2, p. 68)",
+          body: "M &sube; P(&Omega;) is &cap;-stable (&pi;-system) iff A, B &in; M &rArr; A &cap; B &in; M."
+        },
+        lem5_8: {
+          title: "Lemma 5.8 — &cap;-Stable Dynkin System is a &sigma;-Algebra (Sec. 5.2, p. 68)",
+          body: "Every &cap;-stable Dynkin system D is a &sigma;-algebra."
+        },
+        lem5_12: {
+          title: "Lemma 5.12 — Minimality of Generated Set Systems (Sec. 5.2, p. 70)",
+          body: "If E &sube; M &sube; P(&Omega;) where M is a &sigma;-algebra (algebra, Dynkin system), then &sigma;(E) &sube; M (&alpha;(E) &sube; M, &delta;(E) &sube; M)."
+        },
+        lem5_14: {
+          title: "Lemma 5.14 — Comparing Generated &sigma;-Algebras (Sec. 5.2, p. 72)",
+          body: "(1) E<sub>1</sub> &sube; &sigma;(E<sub>2</sub>) &rArr; &sigma;(E<sub>1</sub>) &sube; &sigma;(E<sub>2</sub>); (2) E<sub>1</sub> &sube; E<sub>2</sub> &rArr; &sigma;(E<sub>1</sub>) &sube; &sigma;(E<sub>2</sub>); (3) E<sub>1</sub> &sube; &sigma;(E<sub>2</sub>) &amp; E<sub>2</sub> &sube; &sigma;(E<sub>1</sub>) &rArr; &sigma;(E<sub>1</sub>) = &sigma;(E<sub>2</sub>)."
+        },
+        thm5_16: {
+          title: "Thm. 5.16 — Generators of B(R^d) (Sec. 5.2, pp. 72–73)",
+          body: "Open boxes E<sub>1</sub>, half-open boxes E<sub>2</sub>, and left-infinite rays E<sub>3</sub> each generate B(&#8477;<sup>d</sup>) = &sigma;(O)."
+        },
+        thm5_17: {
+          title: "Thm. 5.17 — Dynkin System Theorem / DST (Sec. 5.2, p. 74)",
+          body: "(a) D Dynkin, E &sube; D, E &cap;-stable &rArr; &sigma;(E) &sube; D. (b) E &cap;-stable &rArr; &sigma;(E) = &delta;(E)."
+        },
+        def5_18: {
+          title: "Def. 5.18 — Set Function Properties (Sec. 5.3, p. 76)",
+          body: "&mu; : M &rarr; [0, &infin;] is finite, &sigma;-finite, additive, &sigma;-additive, subadditive, or &sigma;-subadditive."
+        },
+        thm5_22: {
+          title: "Thm. 5.22 — Calculation Rules for Measures (Sec. 5.3, p. 79)",
+          body: "(1) Monotonicity; (2) B &sube; A, &mu;(B)&lt;&infin; &rArr; &mu;(A\\B) = &mu;(A)&minus;&mu;(B); (3) &sigma;-subadditivity; (4) A<sub>n</sub> &uarr; A &rArr; &mu;(A<sub>n</sub>) &rarr; &mu;(A); (5) A<sub>n</sub> &darr; A, &mu;(A<sub>1</sub>)&lt;&infin; &rArr; &mu;(A<sub>n</sub>) &rarr; &mu;(A)."
+        },
+        thm5_23: {
+          title: "Thm. 5.23 — Uniqueness of Measures (Sec. 5.3, p. 80)",
+          body: "Two measures agreeing on a &cap;-stable generator E of A and &sigma;-finite on E must coincide on all of A (for probability measures, agreement on E alone suffices)."
+        },
+        prereq6: {
+          title: "Prereq 0.6 — Rearrangement Theorem for Non-Negative Series (Ch 00)",
+          body: "Non-negative double sums may be swapped freely in [0, &infin;]."
+        },
+        prereq9: {
+          title: "Prereq 0.9 — Open Sets & Density of Q in R (Ch 00)",
+          body: "Around every point x in an open set A &sube; &#8477;<sup>d</sup>, there is a rational-endpoint open box (a, b) with x &in; (a, b) &sube; A."
+        }
+      };
+
+      let studyMode = false;
+      let allDecodersOpen = false;
+      let activePriority = "all";
+      let focusedCardIdx = 0;
+
+      const cards = Array.from(document.querySelectorAll(".concept-card"));
+
+      function readState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed.mastery ? parsed : { mastery: parsed || {} };
+        } catch (e) {
+          return { mastery: {} };
+        }
+      }
+
+      function writeState(st) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+      }
+
+      function updateMasteryUI() {
+        const st = readState().mastery || {};
+        let m = 0, f = 0, r = 0;
+        const total = cards.length;
+        document.querySelectorAll(".mastery-group").forEach(function (grp) {
+          const id = grp.getAttribute("data-card");
+          const cur = st[id] || "";
+          if (cur === "mastered") m++;
+          else if (cur === "fuzzy") f++;
+          else if (cur === "redrill") r++;
+          grp.querySelectorAll(".m-btn").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-state") === cur);
+          });
+        });
+        document.getElementById("progressText").textContent =
+          "Mastered: " + m + "/" + total + " \u2022 Fuzzy: " + f + " \u2022 Re-drill: " + r;
+        document.getElementById("barMastered").style.width = ((m / total) * 100).toFixed(1) + "%";
+        document.getElementById("barFuzzy").style.width = ((f / total) * 100).toFixed(1) + "%";
+        document.getElementById("barRedrill").style.width = ((r / total) * 100).toFixed(1) + "%";
+      }
+
+      document.querySelectorAll(".mastery-group").forEach(function (grp) {
+        grp.addEventListener("click", function (e) {
+          const btn = e.target.closest(".m-btn");
+          if (!btn) return;
+          const id = grp.getAttribute("data-card");
+          const val = btn.getAttribute("data-state");
+          const st = readState();
+          st.mastery[id] = st.mastery[id] === val ? "" : val;
+          writeState(st);
+          updateMasteryUI();
+        });
+      });
+
+      function syncMode() {
+        document.body.classList.toggle("study-mode", studyMode);
+        const btn = document.getElementById("modeToggleBtn");
+        btn.textContent = studyMode ? "Mode: Study (All Shown)" : "Mode: Quiz (Active)";
+        btn.classList.toggle("active-btn", !studyMode);
+      }
+
+      document.getElementById("modeToggleBtn").addEventListener("click", function () {
+        studyMode = !studyMode;
+        syncMode();
+      });
+
+      document.getElementById("revealAllBtn").addEventListener("click", function () {
+        document.querySelectorAll(".step-item, .strategy-box").forEach(function (el) { el.classList.add("revealed"); });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", function () {
+        studyMode = false;
+        syncMode();
+        document.querySelectorAll(".step-item, .strategy-box").forEach(function (el) { el.classList.remove("revealed"); });
+        document.querySelectorAll(".sanity-feedback").forEach(function (fb) {
+          fb.className = "sanity-feedback";
+          fb.textContent = "";
+        });
+      });
+
+      document.querySelectorAll(".decoder-toggle").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const open = btn.nextElementSibling.classList.toggle("open");
+          btn.textContent = open ? "Hide Notation Decoder" : "Decode Notation";
+        });
+      });
+
+      function toggleAllDecoders() {
+        allDecodersOpen = !allDecodersOpen;
+        document.querySelectorAll(".decoder-toggle").forEach(function (btn) {
+          btn.nextElementSibling.classList.toggle("open", allDecodersOpen);
+          btn.textContent = allDecodersOpen ? "Hide Notation Decoder" : "Decode Notation";
+        });
+        document.getElementById("toggleDecodersBtn").innerHTML =
+          (allDecodersOpen ? "Collapse All Notation" : "Expand All Notation") + " <kbd>N</kbd>";
+      }
+
+      document.getElementById("toggleDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+      document.querySelectorAll(".reveal-step-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { btn.closest(".step-item").classList.toggle("revealed"); });
+      });
+
+      document.querySelectorAll(".toggle-strategy").forEach(function (btn) {
+        btn.addEventListener("click", function () { btn.closest(".strategy-box").classList.toggle("revealed"); });
+      });
+
+      document.querySelectorAll(".reveal-card-steps").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          btn.closest(".proof-box").querySelectorAll(".step-item, .strategy-box").forEach(function (el) { el.classList.add("revealed"); });
+        });
+      });
+
+      document.querySelectorAll(".sanity-box").forEach(function (box) {
+        const expected = box.getAttribute("data-answer");
+        const fb = box.querySelector(".sanity-feedback");
+        const explain = box.querySelector(".sanity-explain").innerHTML;
+        box.querySelectorAll(".sanity-choice").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const ok = btn.getAttribute("data-val") === expected;
+            fb.className = "sanity-feedback " + (ok ? "ok" : "no");
+            fb.innerHTML = ok ? explain : "Not quite. " + explain;
+          });
+        });
+      });
+
+      document.querySelectorAll("button[data-priority]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("button[data-priority]").forEach(function (b) { b.classList.remove("active-btn"); });
+          btn.classList.add("active-btn");
+          activePriority = btn.getAttribute("data-priority");
+          cards.forEach(function (c) {
+            c.classList.toggle("dimmed", activePriority !== "all" && c.getAttribute("data-priority") !== activePriority);
+          });
+        });
+      });
+
+      // Set-System Classifier Sandbox
+      const SYS_INFO = {
+        even: {
+          pi: "NO ({1,2} &cap; {2,3} = {2} has odd size 1)",
+          alg: "NO ({1,2} &cup; {2,3} = {1,2,3} has odd size 3)",
+          dyn: "YES (&Omega; even, complement of even is even, disjoint union adds even sizes)",
+          sig: "NO (fails &cap;-stability, so Lemma 5.8 cannot upgrade it!)"
+        },
+        fin: {
+          pi: "YES (every algebra is &cap;-stable by P_&alpha;2)",
+          alg: "YES (proved in Ex. 5.3(2))",
+          dyn: "NO (p.d. union &bigcup;_{i=1}^&infin; {i} = &#8469; is neither finite nor cofinite)",
+          sig: "NO (fails &sigma;3 on &#8469;)"
+        },
+        rays: {
+          pi: "YES ((&minus;&infin;, a] &cap; (&minus;&infin;, b] = (&minus;&infin;, min(a,b)])",
+          alg: "NO (misses &#8477; and complements (b, &infin;))",
+          dyn: "NO (misses &#8477; and complements)",
+          sig: "NO (generates B(&#8477;) via Thm. 5.16(iii), ideal &pi;-system for Thm. 5.23!)"
+        },
+        half: {
+          pi: "YES ((a, b] &cap; (c, d] = (max(a,c), min(b,d)] or &empty; = (a,a])",
+          alg: "NO (disjoint union (0,1] &cup; (2,3] is NOT a single interval — it is a semiring, Def. 5.29!)",
+          dyn: "NO (misses &#8477; and disjoint unions)",
+          sig: "NO (generates B(&#8477;) via Thm. 5.16(ii), ideal &pi;-system &amp; semiring!)"
+        },
+        cnt: {
+          pi: "YES (every &sigma;-algebra is &cap;-stable)",
+          alg: "YES (P_&sigma;1)",
+          dyn: "YES (every &sigma;-algebra is a Dynkin system)",
+          sig: "YES (equals &sigma;(singletons) = &delta;(singletons), Ex. 5.13!)"
+        }
+      };
+
+      function showSys(key) {
+        const d = SYS_INFO[key];
+        document.getElementById("sysOutput").innerHTML =
+          '<table>' +
+            '<tbody>' +
+              '<tr><th style="width:180px;">&cap;-stable (&pi;-system)</th><td>' + d.pi + '</td></tr>' +
+              '<tr><th>Algebra</th><td>' + d.alg + '</td></tr>' +
+              '<tr><th>Dynkin System</th><td>' + d.dyn + '</td></tr>' +
+              '<tr><th>&sigma;-Algebra</th><td>' + d.sig + '</td></tr>' +
+            '</tbody>' +
+          '</table>';
+      }
+
+      document.getElementById("sysBtns").addEventListener("click", function (e) {
+        const b = e.target.closest("[data-sys]");
+        if (!b) return;
+        document.querySelectorAll("#sysBtns .btn").forEach(function (el) { el.classList.remove("active-btn"); });
+        b.classList.add("active-btn");
+        showSys(b.getAttribute("data-sys"));
+      });
+      showSys("even");
+
+      // Citation Modal
+      const citeBackdrop = document.getElementById("citeBackdrop");
+      document.addEventListener("click", function (e) {
+        const b = e.target.closest(".cite-badge");
+        if (!b) return;
+        const item = REFS[b.getAttribute("data-ref")];
+        if (!item) return;
+        document.getElementById("citeTitle").textContent = item.title;
+        document.getElementById("citeBody").innerHTML = "<p style='margin:0;'>" + item.body + "</p>";
+        citeBackdrop.classList.add("open");
+      });
+      document.getElementById("closeCiteBtn").addEventListener("click", function () { citeBackdrop.classList.remove("open"); });
+      citeBackdrop.addEventListener("click", function (e) { if (e.target === citeBackdrop) citeBackdrop.classList.remove("open"); });
+
+      // Reference Drawer
+      const drawer = document.getElementById("drawerBackdrop");
+      function populateDefs(q) {
+        const list = document.getElementById("defList");
+        list.innerHTML = "";
+        Object.keys(REFS).forEach(function (k) {
+          const item = REFS[k];
+          if (q && (item.title + " " + item.body).toLowerCase().indexOf(q) === -1) return;
+          const div = document.createElement("div");
+          div.style.cssText = "border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:8px; background:var(--surface-alt); font-size:0.88rem;";
+          div.innerHTML = "<strong>" + item.title + "</strong><div style='margin-top:4px;'>" + item.body + "</div>";
+          list.appendChild(div);
+        });
+      }
+      populateDefs("");
+      document.getElementById("defSearch").addEventListener("input", function (e) { populateDefs(e.target.value.trim().toLowerCase()); });
+      document.getElementById("symSearch").addEventListener("input", function (e) {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll("#symBody tr").forEach(function (tr) {
+          tr.style.display = !q || tr.textContent.toLowerCase().indexOf(q) !== -1 ? "" : "none";
+        });
+      });
+
+      document.getElementById("openDrawerBtn").addEventListener("click", function () { drawer.classList.add("open"); });
+      document.getElementById("closeDrawerBtn").addEventListener("click", function () { drawer.classList.remove("open"); });
+      drawer.addEventListener("click", function (e) { if (e.target === drawer) drawer.classList.remove("open"); });
+
+      document.querySelectorAll("[data-dtab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-dtab");
+          document.querySelectorAll("[data-dtab]").forEach(function (b) { b.classList.remove("active-btn"); });
+          document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
+          btn.classList.add("active-btn");
+          document.getElementById(target).classList.add("active");
+        });
+      });
+
+      // Theme sync
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.getElementById("themeToggleBtn").innerHTML =
+          (theme === "dark" ? "Light Mode" : "Dark Mode") + " <kbd>T</kbd>";
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+      const initTheme = (function () {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === "dark" || saved === "light") return saved;
+        } catch (e) {}
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      })();
+      applyTheme(initTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", function () {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // Keyboard Shortcuts
+      function focusCard(idx) {
+        focusedCardIdx = Math.max(0, Math.min(cards.length - 1, idx));
+        cards.forEach(function (c, i) { c.classList.toggle("focused-card", i === focusedCardIdx); });
+        cards[focusedCardIdx].scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (e.key === "Escape") {
+          citeBackdrop.classList.remove("open");
+          drawer.classList.remove("open");
+          return;
+        }
+        if (tag === "input" || tag === "textarea") return;
+        if (e.key === "r" || e.key === "R") { e.preventDefault(); drawer.classList.toggle("open"); }
+        else if (e.key === "n" || e.key === "N") { e.preventDefault(); toggleAllDecoders(); }
+        else if (e.key === "t" || e.key === "T") { e.preventDefault(); applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); focusCard(focusedCardIdx + 1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); focusCard(focusedCardIdx - 1); }
+        else if (e.key === "h" || e.key === "H") {
+          e.preventDefault();
+          const card = cards[focusedCardIdx];
+          if (!card) return;
+          const nextHidden = card.querySelector(".strategy-box:not(.revealed), .step-item:not(.revealed)");
+          if (nextHidden) nextHidden.classList.add("revealed");
+        }
+      });
+
+      syncMode();
+      updateMasteryUI();
+    })();
+  </script>
+</body>
+</html>
