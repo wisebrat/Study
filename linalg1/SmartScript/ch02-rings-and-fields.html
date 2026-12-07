@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ch. 2: Rings and Fields — Lineare Algebra (5172 V/Ü)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --surface-code: #eef2fa;
+      --border: #d7dfec;
+      --text: #182030;
+      --muted: #51607a;
+      --accent: #2457d6;
+      --accent-soft: #e8efff;
+      --core: #b91c1c;
+      --core-bg: #fee2e2;
+      --proof: #7c3aed;
+      --proof-bg: #ede9fe;
+      --supp: #0f766e;
+      --supp-bg: #ccfbf1;
+      --bridge: #0369a1;
+      --bridge-bg: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --surface: #171f2e;
+      --surface-alt: #1f293d;
+      --surface-code: #121a28;
+      --border: #2c3954;
+      --text: #e8eef9;
+      --muted: #9aa8c3;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2d4f;
+      --core: #fca5a5;
+      --core-bg: #451a1a;
+      --proof: #d8b4fe;
+      --proof-bg: #2e1a47;
+      --supp: #5eead4;
+      --supp-bg: #133936;
+      --bridge: #7dd3fc;
+      --bridge-bg: #0c2e45;
+      --ok: #86efac;
+      --ok-bg: #143622;
+      --warn: #fcd34d;
+      --warn-bg: #3e2b0d;
+      --danger: #fca5a5;
+      --danger-bg: #451a1a;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 54px;
+    }
+
+    /* Strictly static (non-sticky) navigation and control bars */
+    .chapter-nav {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-header {
+      position: static;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3vw, 1.95rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .source-motto {
+      margin: 0 0 14px;
+      padding: 9px 13px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--text);
+    }
+
+    .toolbar {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-row {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    button, .nav-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 39px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover, .nav-btn:hover { border-color: var(--accent); }
+    button:active, .nav-btn:active { transform: scale(0.98); }
+
+    .btn-accent, .btn-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .nav-btn.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mastery-summary {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-core { background: var(--core-bg); color: var(--core); }
+    .pill-proof { background: var(--proof-bg); color: var(--proof); }
+    .pill-supp { background: var(--supp-bg); color: var(--supp); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); }
+    .pill-bridge { background: var(--bridge-bg); color: var(--bridge); }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+
+    .concept-card.dimmed { opacity: 0.28; }
+
+    .concept-card.active-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.14rem;
+      line-height: 1.3;
+    }
+
+    .mastery-btn {
+      min-width: 112px;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      min-height: 36px;
+    }
+
+    .mastery-btn[data-state="unrated"] { background: var(--surface-alt); color: var(--muted); }
+    .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .mastery-btn[data-state="redrill"] { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    .formal-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .formal-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .axiom-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 6px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .axiom-list li {
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+    }
+
+    .axiom-code {
+      display: inline-block;
+      min-width: 44px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.07em;
+    }
+
+    .math-display {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      text-align: center;
+      padding: 8px 4px;
+      white-space: nowrap;
+    }
+
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      min-height: 26px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .bridge-box {
+      background: var(--bridge-bg);
+      border: 1px solid var(--bridge);
+      border-radius: 9px;
+      padding: 10px 13px;
+      margin: 10px 0 12px;
+      font-size: 0.89rem;
+    }
+
+    .bridge-label {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bridge);
+      margin-right: 6px;
+    }
+
+    /* Notation Decoder */
+    .decoder-toggle {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .decoder-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .decoder-panel.open { display: block; }
+
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .decoder-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .decoder-cell h4 {
+      margin: 0 0 5px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .decoder-cell.warn-cell h4 { color: var(--warn); }
+
+    /* Intuition, Example, What Breaks If */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .info-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .breaks-box { border-left: 4px solid var(--warn); }
+    .breaks-box h4 { color: var(--warn); }
+
+    /* Interactive Forward Proof */
+    .proof-section {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      background: var(--surface-alt);
+    }
+
+    .proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proof-top h4 { margin: 0; font-size: 0.98rem; }
+
+    .strategy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--proof);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .strategy-answer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.91rem;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+    }
+
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-prompt {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-hint {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--text);
+      font-size: 0.87rem;
+    }
+
+    .step-hint.open { display: block; }
+
+    .step-body {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    body.quiz-mode .quiz-hidden { display: none; }
+    body.quiz-mode .quiz-hidden.revealed { display: block; }
+
+    /* Sanity Check */
+    .sanity-box {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .sanity-q {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0 0 9px;
+    }
+
+    .sanity-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sanity-feedback {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--text); }
+    .sanity-feedback.bad { display: block; background: var(--danger-bg); color: var(--text); }
+
+    /* Pure-Math Sandboxes & Visuals */
+    .sandbox-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sandbox-panel h2 { margin: 0 0 6px; font-size: 1.2rem; }
+
+    .drill-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .drill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .drill-result {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { background: var(--surface-alt); }
+
+    .mod-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .mod-controls select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .mod-grid {
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      width: auto;
+    }
+
+    .mod-grid th, .mod-grid td {
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      text-align: center;
+    }
+
+    .mod-grid td.zero-div {
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .mod-grid td.unit-one {
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 800;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0;
+      text-align: center;
+    }
+
+    /* Overlay Modals & Dual Reference Drawer */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.58);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.55);
+      z-index: 1010;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      width: min(500px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-tabs { display: flex; gap: 8px; }
+
+    .drawer-search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .ref-entry {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      font-size: 0.89rem;
+    }
+
+    .ref-entry strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="quiz-mode">
+  <div class="page-wrap">
+    <!-- Top Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Top chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch01-statements-and-proofs.html">&larr; Ch. 1 Statements</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">Chapter 2 of 8 &middot; p. 2</small>
+      <a class="nav-btn disabled" href="ch03-linear-systems.html" aria-disabled="true">Next: Ch. 3 Linear Systems &rarr;</a>
+    </nav>
+
+    <!-- Static Non-Sticky Header & Controls -->
+    <header class="top-header">
+      <div class="kicker">Lineare Algebra 5172 V/&Uuml; &middot; Chapter 2</div>
+      <h1>2. Rings and Fields</h1>
+      <p class="lead">
+        Building the exact algebraic rules of a number system from scratch: Cartesian products, binary operations, neutral &amp; inverse uniqueness, Ring axioms (R1&ndash;R8), and Field axioms (R9).
+      </p>
+      <p class="source-motto">
+        Source opening remark (p. 2): &ldquo;We introduce basic algebraic structures so to formalise the notion of a number system.&rdquo;
+      </p>
+
+      <!-- Visual Hierarchy Diagram (Inline SVG) -->
+      <div class="svg-wrap" aria-label="Hierarchy from Sets to Fields">
+        <svg viewBox="0 0 760 88" width="760" height="88" style="max-width:100%; height:auto;">
+          <rect x="6" y="14" width="142" height="58" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="77" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">Set + Op (M, *)</text>
+          <text x="77" y="57" text-anchor="middle" font-size="11" fill="var(--muted)">Def. 2.1&ndash;2.3, Prop. 2.4</text>
+
+          <line x1="148" y1="43" x2="192" y2="43" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="192,43 183,38 183,48" fill="var(--accent)"/>
+
+          <rect x="196" y="14" width="154" height="58" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="273" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">Ring (R, +, &middot;)</text>
+          <text x="273" y="57" text-anchor="middle" font-size="11" fill="var(--muted)">(R1)&ndash;(R7) &middot; Prop. 2.6</text>
+
+          <line x1="350" y1="43" x2="394" y2="43" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="394,43 385,38 385,48" fill="var(--accent)"/>
+
+          <rect x="398" y="14" width="166" height="58" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="481" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">Commutative Ring</text>
+          <text x="481" y="57" text-anchor="middle" font-size="11" fill="var(--muted)">+ (R8) ab = ba</text>
+
+          <line x1="564" y1="43" x2="608" y2="43" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="608,43 599,38 599,48" fill="var(--accent)"/>
+
+          <rect x="612" y="14" width="142" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="683" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">Field (K, +, &middot;)</text>
+          <text x="683" y="57" text-anchor="middle" font-size="11" fill="var(--text)">1 &ne; 0 + (R9) &middot; Prop. 2.8</text>
+        </svg>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" id="modeToggleBtn" class="btn-accent">Mode: Quiz (ON)</button>
+        <button type="button" id="revealAllBtn">Reveal All</button>
+        <button type="button" id="resetAllBtn">Reset All</button>
+        <button type="button" id="toggleAllDecodersBtn">Expand All Decoders (N)</button>
+        <button type="button" id="openDrawerBtn">Reference &amp; Glossary (R)</button>
+        <button type="button" id="themeToggleBtn">Dark Mode</button>
+      </div>
+
+      <div class="filter-row">
+        <strong style="font-size:0.84rem; color:var(--muted);">Exam Priority:</strong>
+        <button type="button" class="filter-btn btn-active" data-filter="all">All (8)</button>
+        <button type="button" class="filter-btn" data-filter="core">Core Exam</button>
+        <button type="button" class="filter-btn" data-filter="proof">Proof-Heavy</button>
+        <button type="button" class="filter-btn" data-filter="supporting">Supporting</button>
+        <div class="mastery-summary" id="masterySummary">
+          <b class="pill pill-ok" id="sumMastered">Mastered: 0/8</b>
+          <b class="pill pill-warn" id="sumFuzzy">Fuzzy: 0</b>
+          <b class="pill pill-danger" id="sumRedrill">Re-drill: 0</b>
+        </div>
+      </div>
+
+      <div class="shortcut-hint">
+        Shortcuts: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> step active proof &middot; <kbd>H</kbd> reveal next step &middot; <kbd>N</kbd> toggle all notation decoders &middot; <kbd>R</kbd> Reference &amp; Glossary &middot; <kbd>Esc</kbd> close overlays
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 1: Definition 2.1 (Cartesian Product)            -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-2-1" data-item-id="def-2-1" data-tags="supporting core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 2.1</b>
+          <h2 class="card-title">Cartesian Product of Two Sets</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-supp">Supporting</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0;">
+          The <strong>cartesian product</strong> of two sets <var class="math">A</var> and <var class="math">B</var> is the set of all pairs
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">A &times; B := {(a, b) &mid; a &isin; A, b &isin; B}.</div>
+        </div>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: A &times; B := {(a, b) &mid; a &isin; A, b &isin; B}</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "A cross B is defined to be the set of all ordered pairs a comma b such that a is in A and b is in B."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">A, B</var> are <strong>sets</strong>. <var class="math">A &times; B</var> is a new <strong>set</strong> whose elements are <strong>ordered pairs</strong> (2-tuples) <var class="math">(a, b)</var>, where <var class="math">a</var> is an element of <var class="math">A</var> and <var class="math">b</var> is an element of <var class="math">B</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Pick every possible first coordinate from <var class="math">A</var> and pair it with every possible second coordinate from <var class="math">B</var>. Collect all resulting pairs into one set.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1.</strong> <var class="math">(a, b)</var> (ordered pair: order matters, <var class="math">(1, 2) &ne; (2, 1)</var>) vs. <var class="math">{a, b}</var> (unordered set: <var class="math">{1, 2} = {2, 1}</var>) vs. open real interval <var class="math">(a, b) &sube; &Ropf;</var>!<br>
+            <strong>2.</strong> <var class="math">&times;</var> here is the set Cartesian product, NOT scalar multiplication or the 3D cross product of vectors.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of a coordinate grid or a deck of cards: <var class="math">Suits &times; Ranks</var> produces all <var class="math">4 &times; 13 = 52</var> cards. In this chapter, we need <var class="math">M &times; M</var> to describe the input domain of any 2-input operation (like adding two numbers).
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          Let <var class="math">A = {1, 2}</var> and <var class="math">B = {x, y, z}</var>.<br>
+          Then <var class="math">A &times; B = {(1, x), (1, y), (1, z), (2, x), (2, y), (2, z)}</var> (size <var class="math">2 &middot; 3 = 6</var>).<br>
+          Meanwhile, <var class="math">&Ropf; &times; &Ropf; = &Ropf;<sup>2</sup></var> is the familiar 2D coordinate plane!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Swapping <var class="math">A</var> and <var class="math">B</var>:</strong> In general, <var class="math">A &times; B &ne; B &times; A</var>! Above, <var class="math">(1, x) &isin; A &times; B</var>, whereas <var class="math">(1, x) &notin; B &times; A</var>. Also, if either <var class="math">A = &empty;</var> or <var class="math">B = &empty;</var>, no pairs can be formed, so <var class="math">A &times; B = &empty;</var>.
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: For A = {1, 2} and B = {2, 3}, is (2, 1) an element of A &times; B?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; 1 is in A and 2 is in B</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; the second entry 1 is not in B</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! Order is strict: in A × B, the FIRST coordinate must come from A and the SECOND from B. Since 1 ∉ B, (2, 1) ∉ A × B (though (1, 2) IS in A × B)." data-bad="Watch the order! (a, b) ∈ A × B requires a ∈ A AND b ∈ B. Here b = 1 ∉ {2, 3} = B, so (2, 1) ∉ A × B."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 2: Definition 2.2 (Operation, Assoc., Comm.)     -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-2-2" data-item-id="def-2-2" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 2.2</b>
+          <h2 class="card-title">Binary Operation, Associativity &amp; Commutativity</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0 0 8px;">
+          Let <var class="math">M</var> be a non-empty set.
+        </p>
+        <p style="margin:0 0 6px;">
+          <strong>a)</strong> By an <strong>operation</strong> on <var class="math">M</var> we mean a mapping
+          <var class="math">* : <button type="button" class="cite-badge" data-ref="def-2-1">M &times; M</button> &rarr; M</var>,
+          <var class="math">(a, b) &mapsto; a * b</var>.
+        </p>
+        <p style="margin:0;">
+          <strong>b)</strong> It is called <strong>associative</strong> if <var class="math">a * (b * c) = (a * b) * c</var> holds, and <strong>commutative</strong> if <var class="math">a * b = b * a</var> is true, where <var class="math">a, b, c &isin; M</var> (implicitly for all <var class="math">a, b, c &isin; M</var>).
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: * : M &times; M &rarr; M, (a, b) &mapsto; a * b</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">* : M &times; M &rarr; M</var>: "star from M cross M to M."<br>
+            <var class="math">(a, b) &mapsto; a * b</var>: "the pair a comma b maps to a star b."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">M</var> is a <strong>non-empty set</strong>. <var class="math">*</var> is a <strong>binary function</strong> (mapping) taking two inputs from <var class="math">M</var> and outputting a single element <em>back inside <var class="math">M</var></em> (built-in <strong>closure</strong>!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            An operation combines any two elements of <var class="math">M</var> and stays inside <var class="math">M</var>. <strong>Associative</strong> means parentheses don't change the answer when chaining three elements. <strong>Commutative</strong> means swapping input order doesn't change the answer.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1.</strong> <var class="math">&rarr;</var> connects <em>sets</em> (domain &rarr; codomain), whereas <var class="math">&mapsto;</var> (with the vertical bar at the tail) connects an <em>element</em> to its output!<br>
+            <strong>2.</strong> <var class="math">*</var> is a generic placeholder symbol for ANY binary operation (addition, multiplication, composition, max, etc.), NOT specifically multiplication.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Why care about associativity vs. commutativity? <strong>Associativity</strong> lets you drop parentheses and write <var class="math">a * b * c</var> unambiguously (and lets you shift brackets in proofs!). <strong>Commutativity</strong> lets you reorder operands freely. Many huge objects in Linear Algebra (like matrix multiplication and function composition) are associative but NOT commutative!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><var class="math">+</var> on <var class="math">&Zopf;</var>: associative AND commutative.</li>
+            <li>Subtraction <var class="math">&minus;</var> on <var class="math">&Zopf;</var>: NEITHER associative (<var class="math">(5 &minus; 3) &minus; 1 = 1 &ne; 3 = 5 &minus; (3 &minus; 1)</var>) NOR commutative (<var class="math">2 &minus; 5 &ne; 5 &minus; 2</var>).</li>
+            <li>Matrix multiplication on <var class="math">&Ropf;<sup>2&times;2</sup></var>: associative, NOT commutative.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Violating closure (landing outside <var class="math">M</var>):</strong> Subtraction <var class="math">&minus;</var> on <var class="math">&Nopf; = {1, 2, 3, &hellip;}</var> is <em>not even an operation on <var class="math">&Nopf;</var></em> because <var class="math">2 &minus; 5 = &minus;3 &notin; &Nopf;</var>. Similarly, division is not an operation on <var class="math">&Zopf;</var> (<var class="math">1/2 &notin; &Zopf;</var>).
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: If an operation * on M is commutative (a * b = b * a for all a, b), is it automatically associative?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; commutativity implies associativity</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; they are independent properties</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! Classic counterexample: midpoint a * b := (a + b)/2 on ℝ. Clearly (a+b)/2 = (b+a)/2 (commutative), yet (0 * 2) * 4 = 1 * 4 = 2.5 ≠ 1.5 = 0 * 3 = 0 * (2 * 4) (NOT associative)!" data-bad="Trap! Commutativity does NOT imply associativity. Try the average a * b := (a + b)/2 on ℝ: it is commutative, but (0 * 2) * 4 = 2.5 while 0 * (2 * 4) = 1.5!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 3: Definition 2.3 (Neutral & Inverse Element)    -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-2-3" data-item-id="def-2-3" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 2.3</b>
+          <h2 class="card-title">Neutral Element and Inverse Element</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0 0 8px;">
+          Let <var class="math">* : M &times; M &rarr; M</var> be an <button type="button" class="cite-badge" data-ref="def-2-2">operation</button>.
+        </p>
+        <p style="margin:0 0 6px;">
+          <strong>a)</strong> A <strong>neutral element</strong> is <var class="math">e &isin; M</var> such that <var class="math">e * a = a = a * e</var> for all <var class="math">a &isin; M</var>.
+        </p>
+        <p style="margin:0;">
+          <strong>b)</strong> If <var class="math">e &isin; M</var> is neutral, then an <strong>inverse element</strong> to <var class="math">a &isin; M</var> is an element <var class="math">b &isin; M</var> such that <var class="math">a * b = e = b * a</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: e * a = a = a * e, a * b = e = b * a</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "e is a neutral element if for every a in M, e star a equals a and a star e equals a."<br>
+            "b is an inverse to a if a star b equals e and b star a equals e."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">e</var> is one <strong>global special element</strong> of <var class="math">M</var> (works for ALL <var class="math">a</var>). <var class="math">b</var> is an element of <var class="math">M</var> that <strong>depends on <var class="math">a</var></strong> (each <var class="math">a</var> gets its own undo-partner).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            The neutral element <var class="math">e</var> is the "do-nothing" element from BOTH left and right. An inverse <var class="math">b</var> of <var class="math">a</var> is the "undo button" that brings <var class="math">a</var> back to the neutral state <var class="math">e</var> from BOTH left and right.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1.</strong> <var class="math">e</var> here stands for <em>Einselement / neutral element</em>, NOT Euler's constant <var class="math">2.71828&hellip;</var>!<br>
+            <strong>2.</strong> Notice the <strong>quantifier order</strong>: for neutral, <var class="math">&exist;e &isin; M &forall;a &isin; M: e*a = a = a*e</var> (one <var class="math">e</var> for all <var class="math">a</var>); for inverses, <var class="math">&forall;a &exist;b: a*b = e = b*a</var> (<var class="math">b</var> depends on <var class="math">a</var>).<br>
+            <strong>3.</strong> Two-sided checks matter whenever <var class="math">*</var> is NOT commutative!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Every operation has its own "invisible" element (<var class="math">0</var> for addition, <var class="math">1</var> for multiplication, identity matrix <var class="math">I</var> for matrices). You literally cannot even ask what an inverse is until a neutral element <var class="math">e</var> exists — because "undoing" means returning to <var class="math">e</var>.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li>In <var class="math">(&Zopf;, +)</var>: neutral element is <var class="math">e = 0</var>; inverse of <var class="math">5</var> is <var class="math">&minus;5</var>.</li>
+            <li>In <var class="math">(&Zopf;, &middot;)</var>: neutral element is <var class="math">e = 1</var>; ONLY <var class="math">1</var> and <var class="math">&minus;1</var> have inverses inside <var class="math">&Zopf;</var> (<var class="math">2</var> has no integer inverse!).</li>
+            <li>In <var class="math">(&Nopf;, +)</var> (where <var class="math">0 &notin; &Nopf;</var>): NO neutral element exists at all.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Checking only one side when <var class="math">*</var> is non-commutative:</strong> Define <var class="math">a * b := a</var> on <var class="math">M = {1, 2}</var>. Every element is a <em>right-neutral</em> (<var class="math">a * 1 = a</var> and <var class="math">a * 2 = a</var>), so right-neutrals aren't even unique! Requiring BOTH <var class="math">e * a = a</var> AND <var class="math">a * e = a</var> kills that pathology and makes Proposition 2.4 possible.
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: In (&Zopf;, &minus;) (subtraction on integers), is 0 a neutral element?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; a &minus; 0 = a for all a</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; 0 &minus; a = &minus;a &ne; a in general</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Right! Subtraction is not commutative, so checking a − 0 = a is only half the definition. Since 0 − 5 = −5 ≠ 5, 0 fails the left-neutral condition e * a = a." data-bad="Watch both sides! Definition 2.3 requires e * a = a AND a * e = a. Here a − 0 = a works on the right, but 0 − 5 = −5 ≠ 5 fails on the left!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 4: Proposition 2.4 (Uniqueness)                  -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-prop-2-4" data-item-id="prop-2-4" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Proposition 2.4</b>
+          <h2 class="card-title">Uniqueness of Neutral and Inverse Elements</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0;">
+          There is <strong>at most one</strong> <button type="button" class="cite-badge" data-ref="def-2-3">neutral element</button>.
+          If the <button type="button" class="cite-badge" data-ref="def-2-2">operation is associative</button> with neutral element, then there is <strong>at most one</strong> <button type="button" class="cite-badge" data-ref="def-2-3">inverse element</button> (for each <var class="math">a &isin; M</var>).
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: "At Most One" &hArr; Uniqueness Proof Pattern</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "If e and e-prime are both neutral elements, then e equals e-prime. And if star is associative and b, c are both inverses of a, then b equals c."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            Universal uniqueness statements about elements <var class="math">e, e', b, c &isin; M</var> relative to a binary operation <var class="math">* : M &times; M &rarr; M</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            "At most one" means there could be 0 or 1 — NEVER 2 distinct ones. Notice how the first claim needs NO associativity or commutativity at all, whereas the second claim explicitly requires <strong>associativity</strong> (still NO commutativity needed!).
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>"At most one" vs. "Exactly one":</strong> Proposition 2.4 does NOT claim that a neutral element or inverse <em>exists</em>! It only guarantees that <em>if</em> one exists, it is unique — which is what gives us the legal right to write <strong>the</strong> inverse (<var class="math">&minus;a</var>, <var class="math">a<sup>&minus;1</sup></var>) as a single well-defined notation!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          How do you pit two neutral elements <var class="math">e</var> and <var class="math">e'</var> against each other? Combine them: <var class="math">e * e'</var>! Since <var class="math">e</var> does nothing, the result is <var class="math">e'</var>; since <var class="math">e'</var> does nothing, the result is <var class="math">e</var>. For two inverses <var class="math">b, c</var> of <var class="math">a</var>, evaluate the 3-term sandwich <var class="math">b * a * c</var> in both bracketings!
+        </div>
+        <div class="info-box">
+          <h4>Why This Prop Is a Workhorse in Proofs</h4>
+          Throughout Linear Algebra (already in <button type="button" class="cite-badge" data-ref="prop-2-6">Proposition 2.6</button>!), whenever you want to prove <var class="math">x = &minus;a</var>, you don't manipulate <var class="math">&minus;a</var> directly — you just check <var class="math">a + x = 0 = x + a</var> and invoke <strong>Proposition 2.4</strong>!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Drop associativity for inverse uniqueness:</strong> On <var class="math">M = {e, a, b, c}</var>, define a non-associative operation where <var class="math">e</var> is neutral and <var class="math">a * b = b * a = e</var> AND <var class="math">a * c = c * a = e</var> (e.g., set <var class="math">b * b = c</var>, <var class="math">c * c = b</var>, <var class="math">b * c = a</var>, <var class="math">a * a = a</var>). Then <var class="math">a</var> genuinely has <strong>two distinct inverses</strong> <var class="math">b &ne; c</var>, because <var class="math">(b * a) * c = e * c = c</var> whereas <var class="math">b * (a * c) = b * e = b</var>!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-2-4">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Two-Part Uniqueness Proof</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do you prove "at most one" in mathematics?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Assume two elements satisfy the definition (e.g., <var class="math">e, e'</var> for neutral; <var class="math">b, c</var> for inverses of <var class="math">a</var>) and chain equalities strictly forward from the first element to the second using the defining equations (plus associativity for inverses).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Part 1 &mdash; Neutral Uniqueness): Assume <var class="math">e, e' &isin; M</var> are both neutral elements and derive <var class="math">e = e'</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Start from <var class="math">e</var>, rewrite it as <var class="math">e * e'</var> using neutrality of <var class="math">e'</var>, then simplify using neutrality of <var class="math">e</var>.</div>
+          <div class="step-body quiz-hidden">
+            Suppose <var class="math">e, e' &isin; M</var> are both neutral elements for <var class="math">*</var>. Starting from <var class="math">e</var>:
+            <div class="math-scroll">
+              <div class="math-display">
+                e &nbsp;=&nbsp; e * e' &nbsp;=&nbsp; e'.
+              </div>
+            </div>
+            The first equality holds because <var class="math">e'</var> is neutral (<var class="math">a * e' = a</var> applied to <var class="math">a = e</var>); the second holds because <var class="math">e</var> is neutral (<var class="math">e * a = a</var> applied to <var class="math">a = e'</var>). Hence there is at most one neutral element.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Part 2 &mdash; Setup for Inverse Uniqueness): Assume <var class="math">*</var> is associative with neutral element <var class="math">e</var>, and let <var class="math">b, c &isin; M</var> both be inverses of <var class="math">a &isin; M</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Write down the two inverse equations from <button type="button" class="cite-badge" data-ref="def-2-3">Def. 2.3 b)</button> for <var class="math">b</var> and <var class="math">c</var>.</div>
+          <div class="step-body quiz-hidden">
+            By <button type="button" class="cite-badge" data-ref="def-2-3">Definition 2.3 b)</button>, since both <var class="math">b</var> and <var class="math">c</var> are inverses of <var class="math">a</var>, we have:
+            <div class="math-scroll"><div class="math-display">a * b = e = b * a &nbsp;&nbsp;and&nbsp;&nbsp; a * c = e = c * a.</div></div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Forward Chain <var class="math">b &rarr; c</var>): Start from <var class="math">b</var>, introduce <var class="math">e</var>, substitute <var class="math">a * c</var>, re-associate, and simplify to <var class="math">c</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Follow the chain: <var class="math">b = b * e = b * (a * c) = (b * a) * c = e * c = c</var>, justifying every single equality!</div>
+          <div class="step-body quiz-hidden">
+            Computing strictly forward from <var class="math">b</var>:
+            <div class="math-scroll">
+              <div class="math-display">
+                b &nbsp;=&nbsp; b * e &nbsp;=&nbsp; b * (a * c) &nbsp;=&nbsp; (b * a) * c &nbsp;=&nbsp; e * c &nbsp;=&nbsp; c.
+              </div>
+            </div>
+            Step-by-step justifications: (1) <var class="math">e</var> is neutral; (2) <var class="math">c</var> is an inverse of <var class="math">a</var> (<var class="math">a * c = e</var>); (3) <strong>associativity</strong> of <var class="math">*</var>; (4) <var class="math">b</var> is an inverse of <var class="math">a</var> (<var class="math">b * a = e</var>); (5) <var class="math">e</var> is neutral. Hence <var class="math">b = c</var>, proving at most one inverse exists. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Did our proof of Proposition 2.4 require the operation * to be commutative?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; we swapped operands</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; we only shifted parentheses (associativity)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! We NEVER swapped the order of a, b, c — we used a*c = e on the right, shifted parentheses via associativity to get (b*a)*c, and used b*a = e on the left. That's why inverse matrices are unique even though matrix multiplication is NOT commutative!" data-bad="Look back at Step 3: b * (a * c) = (b * a) * c keeps b, a, c in the EXACT same order! Commutativity was never used, only associativity."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 5: Definition 2.5 (Ring & Commutative Ring)      -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-2-5" data-item-id="def-2-5" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 2.5</b>
+          <h2 class="card-title">Ring (R1&ndash;R7) and Commutative Ring (R8)</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0 0 6px;">
+          A <strong>ring</strong> is a set <var class="math">R</var> with two <button type="button" class="cite-badge" data-ref="def-2-2">operations</button>
+          <var class="math">+ : R &times; R &rarr; R</var> (addition) and <var class="math">&middot; : R &times; R &rarr; R</var> (multiplication), such that for all <var class="math">a, b, c &isin; R</var> there holds:
+        </p>
+        <ul class="axiom-list">
+          <li><b class="axiom-code">(R1)</b> addition is associative: <var class="math">(a + b) + c = a + (b + c)</var>,</li>
+          <li><b class="axiom-code">(R2)</b> additively neutral element: there is <var class="math">0 &isin; R</var> with <var class="math">0 + a = a = a + 0</var>,</li>
+          <li><b class="axiom-code">(R3)</b> additive inverses: there is <var class="math">a' &isin; R</var> with <var class="math">a + a' = 0 = a' + a</var>, denoted <var class="math">&minus;a := a'</var>,</li>
+          <li><b class="axiom-code">(R4)</b> addition is commutative: <var class="math">a + b = b + a</var>,</li>
+          <li><b class="axiom-code">(R5)</b> multiplication is associative: <var class="math">(ab)c = a(bc)</var>,</li>
+          <li><b class="axiom-code">(R6)</b> multiplicatively neutral element: there is <var class="math">1 &isin; R</var> with <var class="math">1a = a = a1</var>,</li>
+          <li><b class="axiom-code">(R7)</b> distributive: <var class="math">(a + b)c = ac + bc</var> and <var class="math">a(b + c) = ab + ac</var>.</li>
+        </ul>
+        <p style="margin:8px 0 4px;">
+          The ring is called <strong>commutative</strong> if moreover for all <var class="math">a, b &isin; R</var> there holds:
+        </p>
+        <ul class="axiom-list" style="margin-top:4px;">
+          <li><b class="axiom-code">(R8)</b> multiplication is commutative: <var class="math">ab = ba</var>.</li>
+        </ul>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context]</b>
+        <strong>1. Source Typo Corrected:</strong> In <code>contents.pdf</code> p. 2, axiom (R3) prints <code>there is a' &isin; K</code> instead of <code>a' &isin; R</code> (a small slip anticipating field notation <var class="math">K</var>). Mathematically it must be <var class="math">a' &isin; R</var>.<br>
+        <strong>2. Convention Alert (Ring with 1):</strong> Notice Zumbr&auml;gel includes (R6) (existence of multiplicative identity <var class="math">1</var>) directly inside the definition of a ring! Some external textbooks call this a "unital ring". Always follow your lecture's (R1)&ndash;(R7).
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: (R, +, &middot;), 0, 1, &minus;a, ab, (R1)&ndash;(R8)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">(R, +, &middot;)</var>: "a ring R with addition and multiplication."<br>
+            <var class="math">&minus;a := a'</var>: "minus a is defined to be a-prime, the unique additive inverse of a."<br>
+            <var class="math">ab</var>: shorthand for <var class="math">a &middot; b</var> ("a times b").
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">R</var> is a <strong>set</strong> (could be numbers, polynomials, matrices, functions, modular integers). <var class="math">0</var> and <var class="math">1</var> are <strong>abstract elements of <var class="math">R</var></strong> (neutral elements for <var class="math">+</var> and <var class="math">&middot;</var> — unique by <button type="button" class="cite-badge" data-ref="prop-2-4">Prop. 2.4</button>!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            (R1)&ndash;(R4): You can add and subtract cleanly in any order (abelian group under <var class="math">+</var>).<br>
+            (R5)&ndash;(R6): Multiplication is associative with a "1" (no division or commutativity required yet!).<br>
+            (R7): The <strong>bridge axiom</strong> gluing <var class="math">+</var> and <var class="math">&middot;</var> together from BOTH left and right!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1.</strong> <var class="math">0</var> and <var class="math">1</var> are NOT always the integers 0 and 1! In <var class="math">&Ropf;<sup>2&times;2</sup></var>, <var class="math">0</var> is the zero matrix and <var class="math">1</var> is the identity matrix <var class="math">I<sub>2</sub></var>.<br>
+            <strong>2.</strong> Why does (R7) list BOTH <var class="math">(a+b)c = ac+bc</var> AND <var class="math">a(b+c) = ab+ac</var>? Because a general ring does NOT have (R8) (<var class="math">ab = ba</var>), so right-distributivity does NOT follow from left-distributivity!<br>
+            <strong>3.</strong> In a ring, <var class="math">1 = 0</var> is legally allowed (giving the trivial zero ring <var class="math">R = {0}</var>)!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          A <strong>ring</strong> is the mathematical blueprint of the integers <var class="math">&Zopf;</var>: you can add, subtract, and multiply freely — you just can't necessarily divide!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Examples</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Commutative rings:</strong> <var class="math">&Zopf;</var>, <var class="math">&Qopf;</var>, <var class="math">&Ropf;</var>, polynomials <var class="math">&Ropf;[x]</var>, and modular integers <var class="math">&Zopf;/n&Zopf;</var>.</li>
+            <li><strong>Non-commutative ring:</strong> <var class="math">n &times; n</var> real matrices <var class="math">&Ropf;<sup>n&times;n</sup></var> (for <var class="math">n &ge; 2</var>): satisfies (R1)&ndash;(R7), fails (R8)!</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Drop (R3) (additive inverses):</strong> <var class="math">(&Nopf;<sub>0</sub>, +, &middot;)</var> satisfies every other ring axiom, yet you cannot solve <var class="math">5 + x = 2</var> (no subtraction!).<br>
+        <strong>2. Drop (R6) (multiplicative 1):</strong> The even integers <var class="math">2&Zopf; = {&hellip;, &minus;4, &minus;2, 0, 2, 4, &hellip;}</var> satisfy (R1)&ndash;(R5) and (R7)&ndash;(R8), but fail (R6) because <var class="math">1 &notin; 2&Zopf;</var>.<br>
+        <strong>3. Drop (R7) (distributivity):</strong> <var class="math">+</var> and <var class="math">&middot;</var> would never interact — you could no longer prove <var class="math">0 &middot; a = 0</var>!
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Does the singleton set R = {0} (with 0 + 0 = 0 and 0 &middot; 0 = 0, setting 1 := 0) satisfy all axioms (R1)&ndash;(R8) of a commutative ring?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; it is the trivial (zero) ring</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; rings forbid 1 = 0</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! Check (R1)–(R8): every equation becomes 0 = 0, so R = {0} IS a valid commutative ring! It is only Definition 2.7 (Fields) that adds the explicit condition 1 ≠ 0 to exclude {0}." data-bad="Look closely at Definition 2.5: nowhere in (R1)–(R8) does it say 1 ≠ 0! Setting 1 := 0 in R = {0} satisfies every ring axiom vacuously. The restriction 1 ≠ 0 only appears in Definition 2.7 (Fields)!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 6: Proposition 2.6 (Rules in Any Ring)           -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-prop-2-6" data-item-id="prop-2-6" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Proposition 2.6</b>
+          <h2 class="card-title">Arithmetic Rules Valid in Any Ring</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0 0 6px;">
+          In any <button type="button" class="cite-badge" data-ref="def-2-5">ring</button> <var class="math">R</var> the following rules hold (for all <var class="math">a, b, c &isin; R</var>):
+        </p>
+        <p style="margin:0 0 5px;">
+          <strong>a)</strong> If <var class="math">a + b = a + c</var>, then <var class="math">b = c</var>. &nbsp;<small style="color:var(--muted);">(Additive cancellation law)</small>
+        </p>
+        <p style="margin:0;">
+          <strong>b)</strong> There holds:
+          <var class="math">0a = 0 = a0</var>, &nbsp;
+          <var class="math">&minus;(&minus;a) = a</var>, &nbsp;
+          <var class="math">(&minus;1)a = &minus;a = a(&minus;1)</var>, &nbsp;
+          <var class="math">(&minus;a)(&minus;b) = ab</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: 0a = 0, &minus;(&minus;a) = a, (&minus;1)a = &minus;a, (&minus;a)(&minus;b) = ab</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "Zero times a equals zero equals a times zero."<br>
+            "The additive inverse of the additive inverse of a equals a."<br>
+            "Minus-one times a equals minus a equals a times minus-one."<br>
+            "Minus a times minus b equals a times b."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            All letters <var class="math">a, b, c, 0, 1, &minus;1, &minus;a, &minus;b</var> are <strong>elements of an arbitrary (possibly non-commutative!) ring <var class="math">R</var></strong>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            None of these familiar "high-school rules" were listed as axioms in (R1)&ndash;(R7)! Proposition 2.6 proves they are <em>automatic logical consequences</em> of the ring axioms — even for matrices or polynomials!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Biggest Exam Mistake:</strong> In a ring, you CANNOT assume <var class="math">0a = 0</var> or <var class="math">(&minus;1)a = &minus;a</var> "because that's obvious"! Nor can you use commutativity <var class="math">ab = ba</var> (R8) in proving Prop. 2.6, because Prop. 2.6 claims "In <strong>any</strong> ring" (including non-commutative ones!). Notice why both <var class="math">0a = 0 = a0</var> and <var class="math">(&minus;1)a = &minus;a = a(&minus;1)</var> must be proved on BOTH sides!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Why is "negative times negative equals positive" (<var class="math">(&minus;a)(&minus;b) = ab</var>) true? Not because someone arbitrarily declared it in middle school — it is the ONLY choice that doesn't break the distributive law (R7)! If <var class="math">(&minus;1)(&minus;1)</var> were <var class="math">&minus;1</var>, then <var class="math">0 = (&minus;1)(1 + (&minus;1)) = &minus;1 + (&minus;1) = &minus;2</var>!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Non-Commutative Matrices)</h4>
+          Because <var class="math">&Ropf;<sup>2&times;2</sup></var> is a ring, Prop. 2.6 immediately guarantees for ANY <var class="math">2 &times; 2</var> matrices <var class="math">A, B</var> that <var class="math">0 &middot; A = 0 = A &middot; 0</var>, <var class="math">(&minus;I<sub>2</sub>)A = &minus;A</var>, and <var class="math">(&minus;A)(&minus;B) = AB</var> without ever touching matrix entries!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Trying multiplicative cancellation in a ring:</strong> Prop. 2.6 a) gives <em>additive</em> cancellation (<var class="math">a + b = a + c &rArr; b = c</var>). Does <em>multiplicative</em> cancellation (<var class="math">ab = ac</var> with <var class="math">a &ne; 0 &rArr; b = c</var>) hold in every ring? <strong>NO!</strong> In the ring <var class="math">&Zopf;/6&Zopf;</var>, <var class="math">2 &middot; 1 = 2 &middot; 4</var> (both are <var class="math">2 mod 6</var>) with <var class="math">2 &ne; 0</var>, yet <var class="math">1 &ne; 4</var>! Multiplicative cancellation requires a Field (or integral domain).
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-2-6">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; All Five Parts (No Commutativity Used!)</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: Which two tools drive almost every ring-rule proof in Prop. 2.6?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            1. <strong>Distributivity (R7)</strong> paired with <var class="math">0 + 0 = 0</var> or <var class="math">a + (&minus;a) = 0</var>. 2. <strong>Uniqueness of additive inverses (<button type="button" class="cite-badge" data-ref="prop-2-4">Prop. 2.4</button>)</strong>: to prove <var class="math">x = &minus;y</var>, simply verify <var class="math">y + x = 0 = x + y</var>!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Part a &mdash; Cancellation): From <var class="math">a + b = a + c</var>, derive <var class="math">b = c</var> using (R1), (R2), (R3).</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Add <var class="math">&minus;a</var> (exists by R3) on the left of both sides, re-group with (R1), collapse <var class="math">(&minus;a) + a = 0</var> by (R3), and drop <var class="math">0</var> by (R2).</div>
+          <div class="step-body quiz-hidden">
+            Assume <var class="math">a + b = a + c</var>. By (R3), <var class="math">&minus;a &isin; R</var> exists. Add <var class="math">&minus;a</var> to the left of both sides:
+            <div class="math-scroll">
+              <div class="math-display">
+                (&minus;a) + (a + b) = (&minus;a) + (a + c)
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R1</sup>&rArr;&nbsp;
+                ((&minus;a) + a) + b = ((&minus;a) + a) + c
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R3</sup>&rArr;&nbsp;
+                0 + b = 0 + c
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R2</sup>&rArr;&nbsp;
+                b = c.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Part b-i &mdash; Zero Absorption): Prove <var class="math">0a = 0</var> and <var class="math">a0 = 0</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Start from <var class="math">0 + 0 = 0</var> (R2), multiply on the right by <var class="math">a</var>, expand with (R7), write the RHS as <var class="math">0a + 0</var>, and cancel <var class="math">0a</var> using Step 1! Repeat on the left for <var class="math">a0</var>.</div>
+          <div class="step-body quiz-hidden">
+            By (R2) applied to <var class="math">0</var>, we have <var class="math">0 + 0 = 0</var>. Multiplying both sides on the right by <var class="math">a</var>:
+            <div class="math-scroll">
+              <div class="math-display">
+                (0 + 0)a = 0a
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R7</sup>&rArr;&nbsp;
+                0a + 0a = 0a
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R2</sup>&rArr;&nbsp;
+                0a + 0a = 0a + 0
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">Part a</sup>&rArr;&nbsp;
+                0a = 0.
+              </div>
+            </div>
+            Symmetrically, multiplying <var class="math">0 + 0 = 0</var> on the left by <var class="math">a</var> gives <var class="math">a0 + a0 = a(0+0) = a0 = a0 + 0</var>, so by Part a), <var class="math">a0 = 0</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Part b-ii &mdash; Double Negation): Prove <var class="math">&minus;(&minus;a) = a</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Look at the defining equation of <var class="math">&minus;a</var> in (R3): it simultaneously says <var class="math">a</var> is an additive inverse of <var class="math">(&minus;a)</var>! Apply <button type="button" class="cite-badge" data-ref="prop-2-4">Prop. 2.4</button>.</div>
+          <div class="step-body quiz-hidden">
+            By (R3) for <var class="math">a</var>, we have:
+            <div class="math-scroll"><div class="math-display">(&minus;a) + a = 0 = a + (&minus;a).</div></div>
+            This means <var class="math">a</var> is an additive inverse of <var class="math">(&minus;a)</var>. Since <var class="math">+</var> is associative (R1) with neutral element <var class="math">0</var> (R2), <button type="button" class="cite-badge" data-ref="prop-2-4">Proposition 2.4</button> guarantees that the additive inverse of <var class="math">(&minus;a)</var> is unique. Therefore <var class="math">&minus;(&minus;a) = a</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="4">
+          <div class="step-head">
+            <div class="step-prompt">Step 4 (Part b-iii &mdash; Multiplying by <var class="math">&minus;1</var>): Prove <var class="math">(&minus;1)a = &minus;a = a(&minus;1)</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Show <var class="math">a + (&minus;1)a = 0</var> by writing <var class="math">a = 1a</var> (R6), factoring out <var class="math">a</var> via (R7), using <var class="math">1 + (&minus;1) = 0</var> (R3), and <var class="math">0a = 0</var> (Step 2). Then invoke (R4) and <button type="button" class="cite-badge" data-ref="prop-2-4">Prop. 2.4</button>. Repeat for <var class="math">a(&minus;1)</var>.</div>
+          <div class="step-body quiz-hidden">
+            Compute <var class="math">a + (&minus;1)a</var> forward:
+            <div class="math-scroll">
+              <div class="math-display">
+                a + (&minus;1)a
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R6</sup>=&nbsp; 1a + (&minus;1)a
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R7</sup>=&nbsp; (1 + (&minus;1))a
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R3</sup>=&nbsp; 0a
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">Step 2</sup>=&nbsp; 0.
+              </div>
+            </div>
+            By commutativity of addition (R4), <var class="math">(&minus;1)a + a = 0</var> too. Thus <var class="math">(&minus;1)a</var> is an additive inverse of <var class="math">a</var>, so by <button type="button" class="cite-badge" data-ref="prop-2-4">Proposition 2.4</button>, <var class="math">(&minus;1)a = &minus;a</var>.<br>
+            Symmetrically, <var class="math">a + a(&minus;1) = a1 + a(&minus;1) = a(1 + (&minus;1)) = a0 = 0 = a(&minus;1) + a</var>, so <var class="math">a(&minus;1) = &minus;a</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="5">
+          <div class="step-head">
+            <div class="step-prompt">Step 5 (Part b-iv &mdash; Minus Times Minus): Prove <var class="math">(&minus;a)(&minus;b) = ab</var> (without assuming commutativity!).</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Show that BOTH <var class="math">(&minus;a)(&minus;b)</var> AND <var class="math">ab</var> are additive inverses of the same element <var class="math">a(&minus;b)</var>, then conclude they must be equal by <button type="button" class="cite-badge" data-ref="prop-2-4">Prop. 2.4</button>!</div>
+          <div class="step-body quiz-hidden">
+            First compute <var class="math">a(&minus;b) + (&minus;a)(&minus;b)</var> using (R7), (R3), and Step 2:
+            <div class="math-scroll">
+              <div class="math-display">
+                a(&minus;b) + (&minus;a)(&minus;b) = (a + (&minus;a))(&minus;b) = 0(&minus;b) = 0.
+              </div>
+            </div>
+            By (R4), <var class="math">(&minus;a)(&minus;b) + a(&minus;b) = 0</var> as well, so <var class="math">(&minus;a)(&minus;b)</var> is an additive inverse of <var class="math">a(&minus;b)</var>.<br>
+            Next compute <var class="math">a(&minus;b) + ab</var> using (R7), (R3), and Step 2:
+            <div class="math-scroll">
+              <div class="math-display">
+                a(&minus;b) + ab = a((&minus;b) + b) = a0 = 0,
+              </div>
+            </div>
+            and by (R4), <var class="math">ab + a(&minus;b) = 0</var>, so <var class="math">ab</var> is ALSO an additive inverse of <var class="math">a(&minus;b)</var>. By uniqueness of additive inverses (<button type="button" class="cite-badge" data-ref="prop-2-4">Proposition 2.4</button>), we conclude <var class="math">(&minus;a)(&minus;b) = ab</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: In Step 5, why was it better to show both (&minus;a)(&minus;b) and ab are inverses of a(&minus;b) rather than writing (&minus;1)a(&minus;1)b = (&minus;1)(&minus;1)ab?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Because swapping a and (&minus;1) requires checking a(&minus;1) = (&minus;1)a (not automatic commutativity!)</button>
+          <button type="button" class="sanity-choice" data-choice="no">Because (&minus;1) doesn't exist in a ring</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Great catch! Wait — interestingly, Step 4 DID prove a(−1) = −a = (−1)a, so (−1) actually commutes with every element! Still, showing both equal −(a(−b)) is super clean, direct, and never even needs (R6) or (−1)!" data-bad="Actually (−1) DOES exist in every ring (by R6 and R3). The real subtlety is commutativity: a general ring is NOT commutative, so you must never swap a and b casually! Using −(a(−b)) avoids any risk of accidentally invoking (R8)."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 7: Definition 2.7 (Field & Axiom R9)             -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-2-7" data-item-id="def-2-7" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 2.7</b>
+          <h2 class="card-title">Field (Commutative Ring + 1 &ne; 0 + R9)</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0 0 6px;">
+          A <strong>field</strong> is a <button type="button" class="cite-badge" data-ref="def-2-5">commutative ring</button> <var class="math">(K, +, &middot;)</var> with <var class="math">1 &ne; 0</var>, such that:
+        </p>
+        <ul class="axiom-list">
+          <li><b class="axiom-code">(R9)</b> mult. inverse: for every <var class="math">0 &ne; a &isin; K</var> there exists <var class="math">a' &isin; K</var> with <var class="math">aa' = 1 = a'a</var>, denoted <var class="math">a<sup>&minus;1</sup> := a'</var>.</li>
+        </ul>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: (K, +, &middot;), 1 &ne; 0, 0 &ne; a &isin; K, a<sup>&minus;1</sup> := a'</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">K</var>: "K" (German <em>K&ouml;rper</em> = field!).<br>
+            <var class="math">0 &ne; a &isin; K</var>: "a in K with a not equal to zero" (nonzero element of K).<br>
+            <var class="math">a<sup>&minus;1</sup></var>: "a inverse" (the multiplicative inverse of a, unique by <button type="button" class="cite-badge" data-ref="prop-2-4">Prop. 2.4</button>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">K</var> is a <strong>set with at least two elements</strong> (since <var class="math">0, 1 &isin; K</var> and <var class="math">1 &ne; 0</var>). Elements of <var class="math">K</var> are called <strong>scalars</strong> throughout Chapters 3&ndash;8.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            A field satisfies ALL NINE axioms (R1)&ndash;(R9) PLUS <var class="math">1 &ne; 0</var>. You can add, subtract, multiply, AND divide by anything except <var class="math">0</var> — and multiplication order never matters.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1.</strong> Why does <var class="math">K</var> stand for field instead of <var class="math">F</var>? In German math (including Uni Passau), "field" is <em>K&ouml;rper</em> — so <var class="math">K</var> is universal across your entire script!<br>
+            <strong>2.</strong> <var class="math">a<sup>&minus;1</sup></var> means multiplicative inverse in <var class="math">K</var> (where <var class="math">a &ne; 0</var>), NOT <var class="math">1/a</var> in some external set and NOT an inverse function <var class="math">f<sup>&minus;1</sup></var> (Ch. 8).<br>
+            <strong>3.</strong> Zero NEVER has a multiplicative inverse! (Why? See "What Breaks If...?" below.)
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Fields are the exact playground Linear Algebra needs so Gaussian elimination (Chapter 4) and vector spaces (Chapter 5) work smoothly: whenever you need to turn a nonzero pivot <var class="math">a &ne; 0</var> into <var class="math">1</var>, you simply multiply the row by <var class="math">a<sup>&minus;1</sup></var>!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Examples</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Infinite fields:</strong> <var class="math">&Qopf;</var> (rationals), <var class="math">&Ropf;</var> (reals), <var class="math">&Copf;</var> (complex numbers).</li>
+            <li><strong>Smallest possible field (<var class="math">&Fopf;<sub>2</sub> = &Zopf;/2&Zopf; = {0, 1}</var>):</strong> Addition is XOR (<var class="math">1 + 1 = 0</var>), multiplication is AND (<var class="math">1 &middot; 1 = 1</var>). Huge in Computer Science &amp; coding theory!</li>
+            <li><strong>Finite prime fields:</strong> <var class="math">&Zopf;/p&Zopf;</var> is a field <em>precisely when</em> <var class="math">p</var> is prime (e.g., <var class="math">&Zopf;/3&Zopf;, &Zopf;/5&Zopf;, &Zopf;/7&Zopf;</var>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Why <var class="math">1 &ne; 0</var> is explicitly required:</strong> Without <var class="math">1 &ne; 0</var>, the trivial ring <var class="math">{0}</var> would vacuously satisfy (R9) (there are NO nonzero elements to check!) and count as a field — ruining statements like "every field has a 1-dimensional vector space <var class="math">K<sup>1</sup></var>".<br>
+        <strong>2. Why <var class="math">0</var> can NEVER have a multiplicative inverse:</strong> If <var class="math">0 &middot; a' = 1</var>, then by <button type="button" class="cite-badge" data-ref="prop-2-6">Prop. 2.6 b)</button> <var class="math">0 = 0 &middot; a' = 1</var>, contradicting <var class="math">1 &ne; 0</var>!<br>
+        <strong>3. Why <var class="math">&Zopf;</var> is NOT a field:</strong> <var class="math">2 &ne; 0</var> has no integer <var class="math">a' &isin; &Zopf;</var> with <var class="math">2a' = 1</var>.
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: In the 2-element field &Fopf;<sub>2</sub> = {0, 1} (mod 2), what is &minus;1? Is it true that &minus;1 = 1?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; because 1 + 1 = 0 in &Fopf;<sub>2</sub></button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; &minus;1 can never equal 1 in a field</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! In 𝔽₂, 1 + 1 = 0, so 1 is its own additive inverse (−1 = 1)! Never assume 2 ≠ 0 or −1 ≠ 1 in an arbitrary field K — always check whether the proof works in 𝔽₂!" data-bad="Watch out for ℝ-bias! In 𝔽₂ = {0, 1}, 1 + 1 = 0, which directly satisfies (R3) for 1: hence −1 = 1! That's a famous Linear Algebra exam trap (fields of characteristic 2)."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 8: Proposition 2.8 (Rules in a Field)            -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-prop-2-8" data-item-id="prop-2-8" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Proposition 2.8</b>
+          <h2 class="card-title">Zero-Product Property &amp; Unique Linear Equation Solving</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0 0 6px;">
+          In a <button type="button" class="cite-badge" data-ref="def-2-7">field</button> <var class="math">K</var> the following rules hold (for all <var class="math">a, b &isin; K</var>):
+        </p>
+        <p style="margin:0 0 5px;">
+          <strong>a)</strong> If <var class="math">ab = 0</var>, then <var class="math">a = 0</var> or <var class="math">b = 0</var>. &nbsp;<small style="color:var(--muted);">(No zero divisors / Nullteilerfreiheit)</small>
+        </p>
+        <p style="margin:0;">
+          <strong>b)</strong> If <var class="math">a &ne; 0</var>, then the equation <var class="math">ax = b</var> has <strong>exactly one</strong> solution <var class="math">&xi; := a<sup>&minus;1</sup>b</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: ab = 0 &rArr; (a = 0 &or; b = 0), &xi; := a<sup>&minus;1</sup>b</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <strong>a)</strong> "If a times b equals zero, then a equals zero or b equals zero."<br>
+            <strong>b)</strong> "If a is not zero, then the equation a x equals b has a unique solution <strong>xi</strong> (pronounced 'ksee' or 'zai'), defined to be a-inverse times b."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">a, b</var> are given <strong>scalars in <var class="math">K</var></strong>. <var class="math">x</var> is an <strong>unknown scalar</strong> in <var class="math">K</var>. <var class="math">&xi;</var> (lowercase Greek letter xi) is the specific <strong>solution element</strong> in <var class="math">K</var> — notice Zumbr&auml;gel uses <var class="math">x</var> for indeterminates and <var class="math">&xi;</var> for actual solution values starting right here and continuing throughout Ch. 3!
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            <strong>a)</strong> You can never multiply two nonzero field elements and accidentally get zero.<br>
+            <strong>b)</strong> Every 1-variable linear equation <var class="math">ax = b</var> with <var class="math">a &ne; 0</var> has BOTH existence (at least one solution) AND uniqueness (at most one solution).
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1.</strong> <var class="math">&xi;</var> (xi) vs. <var class="math">&zeta;</var> (zeta): <var class="math">&xi;</var> has three squiggles and pairs with Latin <var class="math">x</var> (just as <var class="math">&eta;</var> pairs with <var class="math">y</var> in Ch. 3!).<br>
+            <strong>2.</strong> "Or" in Part a) is <strong>inclusive</strong> (<var class="math">&or;</var>): BOTH <var class="math">a = 0</var> and <var class="math">b = 0</var> can happen simultaneously.<br>
+            <strong>3.</strong> "Exactly one" ALWAYS requires TWO proof parts: (i) <strong>Existence</strong> (plug <var class="math">&xi;</var> in and verify) and (ii) <strong>Uniqueness</strong> (assume any <var class="math">x</var> solves it and derive <var class="math">x = &xi;</var>).
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Part a) says fields have <strong>no hidden zero-traps</strong> (which also immediately gives multiplicative cancellation: if <var class="math">a &ne; 0</var> and <var class="math">ab = ac</var>, then <var class="math">a(b &minus; c) = 0 &rArr; b = c</var>). Part b) is the 1&times;1 base case of all of Chapter 3 (Systems of Linear Equations)!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Solving in <var class="math">&Zopf;/5&Zopf;</var>)</h4>
+          Solve <var class="math">3x = 2</var> in the field <var class="math">K = &Zopf;/5&Zopf;</var>.<br>
+          Since <var class="math">3 &middot; 2 = 6 &equiv; 1 (mod 5)</var>, we have <var class="math">3<sup>&minus;1</sup> = 2</var>.<br>
+          By Prop. 2.8 b), the unique solution is <var class="math">&xi; = 3<sup>&minus;1</sup> &middot; 2 = 2 &middot; 2 = 4 &isin; &Zopf;/5&Zopf;</var>. Check: <var class="math">3 &middot; 4 = 12 &equiv; 2 (mod 5)</var>!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Drop the field axiom (R9) (work in the ring <var class="math">&Zopf;/6&Zopf;</var>):</strong><br>
+        <strong>Part a) breaks:</strong> <var class="math">2 &ne; 0</var> and <var class="math">3 &ne; 0</var>, yet <var class="math">2 &middot; 3 = 6 &equiv; 0 (mod 6)</var>! (<var class="math">2</var> and <var class="math">3</var> are <em>zero divisors</em>.)<br>
+        <strong>Part b) breaks:</strong> Consider <var class="math">2x = 4</var> in <var class="math">&Zopf;/6&Zopf;</var> (<var class="math">2 &ne; 0</var>): it has TWO solutions (<var class="math">x = 2</var> and <var class="math">x = 5</var>), while <var class="math">2x = 3</var> has ZERO solutions!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-2-8">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Zero-Product &amp; Existence + Uniqueness</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we prove an "a = 0 or b = 0" conclusion, and how do we prove "exactly one solution"?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            <strong>For Part a):</strong> Split into Case 1 (<var class="math">a = 0</var>, done!) and Case 2 (<var class="math">a &ne; 0</var>, multiply <var class="math">ab = 0</var> by <var class="math">a<sup>&minus;1</sup></var> to force <var class="math">b = 0</var>).<br>
+            <strong>For Part b):</strong> Prove TWO separate claims: (i) <strong>Existence</strong> — plug <var class="math">&xi; := a<sup>&minus;1</sup>b</var> into <var class="math">ax</var> and reach <var class="math">b</var>; (ii) <strong>Uniqueness</strong> — assume <var class="math">ax = b</var> for an arbitrary <var class="math">x &isin; K</var> and multiply by <var class="math">a<sup>&minus;1</sup></var> to force <var class="math">x = a<sup>&minus;1</sup>b = &xi;</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Part a &mdash; Case Distinction on <var class="math">a</var>): Assume <var class="math">ab = 0</var> and handle Case 1 (<var class="math">a = 0</var>) and Case 2 (<var class="math">a &ne; 0</var>).</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">If <var class="math">a = 0</var>, the disjunction holds immediately. If <var class="math">a &ne; 0</var>, invoke (R9) for <var class="math">a<sup>&minus;1</sup></var>, left-multiply <var class="math">ab = 0</var> by <var class="math">a<sup>&minus;1</sup></var>, and use (R5), <button type="button" class="cite-badge" data-ref="prop-2-6">Prop. 2.6 b)</button>, (R9), and (R6).</div>
+          <div class="step-body quiz-hidden">
+            Assume <var class="math">a, b &isin; K</var> satisfy <var class="math">ab = 0</var>.<br>
+            <strong>Case 1 (<var class="math">a = 0</var>):</strong> Then "<var class="math">a = 0</var> or <var class="math">b = 0</var>" holds immediately.<br>
+            <strong>Case 2 (<var class="math">a &ne; 0</var>):</strong> By (R9), <var class="math">a<sup>&minus;1</sup> &isin; K</var> exists with <var class="math">a<sup>&minus;1</sup>a = 1</var>. Multiply both sides of <var class="math">ab = 0</var> on the left by <var class="math">a<sup>&minus;1</sup></var>:
+            <div class="math-scroll">
+              <div class="math-display">
+                a<sup>&minus;1</sup>(ab) = a<sup>&minus;1</sup> &middot; 0
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R5 &amp; Prop. 2.6b</sup>&rArr;&nbsp;
+                (a<sup>&minus;1</sup>a)b = 0
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R9</sup>&rArr;&nbsp;
+                1b = 0
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R6</sup>&rArr;&nbsp;
+                b = 0.
+              </div>
+            </div>
+            In both cases, <var class="math">a = 0</var> or <var class="math">b = 0</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Part b &mdash; Existence): Given <var class="math">a &ne; 0</var>, verify that <var class="math">&xi; := a<sup>&minus;1</sup>b</var> actually solves <var class="math">ax = b</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Start strictly from <var class="math">a&xi;</var>, substitute <var class="math">&xi; = a<sup>&minus;1</sup>b</var>, re-associate via (R5), and apply (R9) and (R6).</div>
+          <div class="step-body quiz-hidden">
+            Since <var class="math">a &ne; 0</var>, <var class="math">a<sup>&minus;1</sup> &isin; K</var> exists by (R9), so <var class="math">&xi; := a<sup>&minus;1</sup>b &isin; K</var> is well-defined. Plugging <var class="math">x = &xi;</var> into the left-hand side:
+            <div class="math-scroll">
+              <div class="math-display">
+                a&xi; = a(a<sup>&minus;1</sup>b)
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R5</sup>=&nbsp; (aa<sup>&minus;1</sup>)b
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R9</sup>=&nbsp; 1b
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R6</sup>=&nbsp; b.
+              </div>
+            </div>
+            Thus <var class="math">&xi;</var> is indeed a solution of <var class="math">ax = b</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Part b &mdash; Uniqueness): Assume <var class="math">x &isin; K</var> is ANY solution of <var class="math">ax = b</var> and derive <var class="math">x = &xi;</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Multiply <var class="math">ax = b</var> on the left by <var class="math">a<sup>&minus;1</sup></var> and simplify using (R5), (R9), and (R6).</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">x &isin; K</var> be any solution of <var class="math">ax = b</var>. Multiplying both sides on the left by <var class="math">a<sup>&minus;1</sup></var>:
+            <div class="math-scroll">
+              <div class="math-display">
+                a<sup>&minus;1</sup>(ax) = a<sup>&minus;1</sup>b
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R5</sup>&rArr;&nbsp;
+                (a<sup>&minus;1</sup>a)x = a<sup>&minus;1</sup>b
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R9</sup>&rArr;&nbsp;
+                1x = a<sup>&minus;1</sup>b
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">R6</sup>&rArr;&nbsp;
+                x = a<sup>&minus;1</sup>b = &xi;.
+              </div>
+            </div>
+            Hence <var class="math">&xi; := a<sup>&minus;1</sup>b</var> is the unique solution of <var class="math">ax = b</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: In Proposition 2.8 b), if we only proved Step 3 (assuming ax = b implies x = a<sup>&minus;1</sup>b), would the proof of "exactly one solution" be complete?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; Step 3 already gives the formula for x</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; Step 3 only proves uniqueness (at most one), not existence!</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Sharp! Step 3 only proves 'IF a solution exists, it must equal a⁻¹b' (at most one). Without Step 2 plugging ξ back in to verify a(a⁻¹b) = b, there could theoretically be zero solutions! Always prove BOTH Existence and Uniqueness." data-bad="Classic exam trap! Step 3 alone only proves 'at most one solution' (if x solves ax = b, then x must be a⁻¹b). You MUST also show Step 2 (existence: a⁻¹b actually satisfies ax = b) to conclude 'exactly one'!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PURE MATH INTERACTIVE SANDBOXES (CH. 2)               -->
+    <!-- ===================================================== -->
+    <section class="sandbox-panel" aria-label="Interactive Ring and Field Labs">
+      <h2>Chapter 2 Active-Learning Lab (Algebraic Structure &amp; Counterexample Sandbox)</h2>
+      <p style="margin:0 0 10px; font-size:0.9rem; color:var(--muted);">
+        Test the difference between a ring and a field visually with modular multiplication tables (<var class="math">&Zopf;/n&Zopf;</var>), then drill the exact failing axiom on classic exam structures.
+      </p>
+
+      <!-- Sandbox 1: Interactive Z/nZ Multiplication Table & Zero-Divisor Detector -->
+      <div class="drill-item">
+        <strong>Lab 1 &middot; Interactive <var class="math">&Zopf;/n&Zopf;</var> Field vs. Ring Explorer:</strong>
+        Pick a modulus <var class="math">n</var> to inspect its multiplication table. Green cells highlight <var class="math">1</var> (multiplicative inverses, R9); red cells highlight <strong>zero divisors</strong> (<var class="math">a &middot; b = 0</var> with <var class="math">a, b &ne; 0</var>, breaking Prop. 2.8a!).
+        <div class="mod-controls">
+          <label for="modSelect"><strong>Modulus <var class="math">n</var>:</strong></label>
+          <select id="modSelect">
+            <option value="2">n = 2 (Field 𝔽₂)</option>
+            <option value="3">n = 3 (Field 𝔽₃)</option>
+            <option value="4">n = 4 (Ring — composite!)</option>
+            <option value="5" selected>n = 5 (Field 𝔽₅)</option>
+            <option value="6">n = 6 (Ring — composite!)</option>
+            <option value="7">n = 7 (Field 𝔽₇)</option>
+          </select>
+          <b id="modVerdict" class="pill pill-ok">Field!</b>
+        </div>
+        <div class="table-scroll" id="modTableWrap"></div>
+        <p id="modNote" style="margin:8px 0 0; font-size:0.87rem; color:var(--muted);"></p>
+      </div>
+
+      <!-- Sandbox 2: Structure Classifier -->
+      <div class="drill-item">
+        <strong>Lab 2 &middot; Axiom Pinpointer:</strong> What is the highest algebraic structure of <var class="math">(&Zopf;, +, &middot;)</var> and which exact axiom blocks it from going higher?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="false" data-msg="ℤ DOES satisfy (R8) ab = ba, so it is a commutative ring, not merely a non-commutative one.">Non-commutative ring (fails R8)</button>
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Correct! (ℤ, +, ·) satisfies (R1)–(R8) and 1 ≠ 0, so it is a commutative ring, but fails (R9): e.g., 2 ≠ 0 has no multiplicative inverse inside ℤ.">Commutative ring, not a field (fails R9)</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Not a field! Try solving 2x = 1 inside ℤ — no integer solution exists, so (R9) fails.">Field (satisfies R1&ndash;R9)</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+
+      <div class="drill-item">
+        <strong>Lab 3 &middot; Axiom Pinpointer:</strong> Consider the <var class="math">2 &times; 2</var> real matrices <var class="math">(&Ropf;<sup>2&times;2</sup>, +, &middot;)</var>. What is its exact classification?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Exact! (ℝ^{2×2}, +, ·) satisfies (R1)–(R7) (with 0 = zero matrix, 1 = identity matrix I₂), so it IS a ring — but fails (R8) (AB ≠ BA in general) AND fails (R9) (singular matrices have no inverse) AND has zero divisors!">Ring, but NOT commutative (fails R8 &amp; R9)</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Check matrix multiplication: it IS associative ((AB)C = A(BC)), so (R5) holds! What fails is commutativity (R8) and inverses (R9).">Not even a ring (fails R5 associativity)</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Matrices fail commutativity (R8) AND nonzero matrices like diag(1,0) have no inverse!">Commutative ring, not a field</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+
+      <div class="drill-item">
+        <strong>Lab 4 &middot; Counterexample Builder:</strong> Consider the set of even integers <var class="math">2&Zopf; = {&hellip;, &minus;4, &minus;2, 0, 2, 4, &hellip;}</var> with usual <var class="math">+</var> and <var class="math">&middot;</var>. Under Zumbr&auml;gel's Definition 2.5, is <var class="math">2&Zopf;</var> a ring?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Check Definition 2.5 (R6)! Does 2ℤ contain a multiplicatively neutral element 1 such that 1·a = a for all a ∈ 2ℤ?">Yes &mdash; closed under +, &minus;, and &middot;</button>
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Nailed it! Even though 2ℤ is closed under +, −, · and satisfies (R1)–(R5), (R7)–(R8), it has NO multiplicatively neutral element (1 ∉ 2ℤ), so it fails axiom (R6) of Definition 2.5!">No &mdash; fails (R6) (no multiplicative neutral element 1)</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="0 = 2·0 IS in 2ℤ, and −(2k) = 2(−k) IS in 2ℤ, so (R2) and (R3) both hold!">No &mdash; fails (R2) (no zero element)</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Bottom chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch01-statements-and-proofs.html">&larr; Ch. 1 Statements</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">End of Chapter 2 &middot; Progress auto-saved</small>
+      <a class="nav-btn disabled" href="ch03-linear-systems.html" aria-disabled="true">Next: Ch. 3 Linear Systems &rarr;</a>
+    </nav>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- IN-PLACE CITATION MODAL (Zero Bare Citations)         -->
+  <!-- ===================================================== -->
+  <div class="overlay-backdrop" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 id="citeModalTitle" style="margin:0; font-size:1.08rem;">Reference</h3>
+        <button type="button" id="closeCiteModalBtn">Close (Esc)</button>
+      </div>
+      <div id="citeModalBody" style="font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- DUAL REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER (R)  -->
+  <!-- ===================================================== -->
+  <div class="drawer-backdrop" id="refDrawer" role="dialog" aria-modal="true" aria-label="Reference Handbook and Symbol Glossary">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0; font-size:1.12rem;">Reference &amp; Symbol Drawer</h2>
+        <button type="button" id="closeDrawerBtn">Close (Esc)</button>
+      </div>
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab-btn btn-active" data-tab="defs" style="flex:1;">Definitions &amp; Theorems</button>
+        <button type="button" class="drawer-tab-btn" data-tab="syms" style="flex:1;">Global Symbol Glossary</button>
+      </div>
+      <input type="search" id="drawerSearch" class="drawer-search" placeholder="Filter definitions, theorems, or symbols...">
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "compendium_linalg5172_ch02_state";
+      const THEME_KEY = "compendium_linalg5172_theme";
+      const TOTAL_ITEMS = 8;
+
+      const REFERENCES = {
+        "num-sets": {
+          title: "Standard Number Sets (Prerequisite Reference)",
+          body: "<strong>&Nopf;</strong> = {1, 2, 3, &hellip;} (natural numbers).<br><strong>&Zopf;</strong> = {&hellip;, &minus;2, &minus;1, 0, 1, 2, &hellip;} (integers — commutative ring, not a field).<br><strong>&Qopf;</strong> = {p/q | p, q &isin; &Zopf;, q &ne; 0} (rational numbers — field).<br><strong>&Ropf;</strong> = real numbers (field).<br><strong>&Zopf;/n&Zopf;</strong> = {0, 1, &hellip;, n&minus;1} with mod-n arithmetic (commutative ring; field iff n is prime)."
+        },
+        "def-2-1": {
+          title: "Definition 2.1 &mdash; Cartesian Product (Ch. 2, p. 2)",
+          body: "The <strong>cartesian product</strong> of two sets <strong>A</strong> and <strong>B</strong> is the set of all ordered pairs:<br><strong>A &times; B := {(a, b) | a &isin; A, b &isin; B}</strong>."
+        },
+        "def-2-2": {
+          title: "Definition 2.2 &mdash; Operation, Associativity &amp; Commutativity (Ch. 2, p. 2)",
+          body: "Let <strong>M</strong> be a non-empty set.<br><strong>a)</strong> An <strong>operation</strong> on M is a mapping <strong>* : M &times; M &rarr; M</strong>, <strong>(a, b) &mapsto; a * b</strong>.<br><strong>b)</strong> It is <strong>associative</strong> if <strong>a * (b * c) = (a * b) * c</strong>, and <strong>commutative</strong> if <strong>a * b = b * a</strong> for all a, b, c &isin; M."
+        },
+        "def-2-3": {
+          title: "Definition 2.3 &mdash; Neutral and Inverse Element (Ch. 2, p. 2)",
+          body: "Let <strong>* : M &times; M &rarr; M</strong> be an operation.<br><strong>a)</strong> A <strong>neutral element</strong> is <strong>e &isin; M</strong> such that <strong>e * a = a = a * e</strong> for all a &isin; M.<br><strong>b)</strong> If e &isin; M is neutral, an <strong>inverse element</strong> to a &isin; M is an element <strong>b &isin; M</strong> such that <strong>a * b = e = b * a</strong>."
+        },
+        "prop-2-4": {
+          title: "Proposition 2.4 &mdash; Uniqueness of Neutral &amp; Inverse (Ch. 2, p. 2)",
+          body: "There is <strong>at most one</strong> neutral element. If the operation is <strong>associative</strong> with neutral element, then there is <strong>at most one</strong> inverse element (for any given a &isin; M)."
+        },
+        "def-2-5": {
+          title: "Definition 2.5 &mdash; Ring &amp; Commutative Ring (Ch. 2, p. 2)",
+          body: "A <strong>ring</strong> is a set R with operations + and &middot; such that for all a, b, c &isin; R:<br>(R1) (a+b)+c = a+(b+c)<br>(R2) 0+a = a = a+0<br>(R3) &exist;a' &isin; R: a+a' = 0 = a'+a, denoted &minus;a := a'<br>(R4) a+b = b+a<br>(R5) (ab)c = a(bc)<br>(R6) 1a = a = a1<br>(R7) (a+b)c = ac+bc and a(b+c) = ab+ac.<br>Commutative if additionally (R8) ab = ba."
+        },
+        "prop-2-6": {
+          title: "Proposition 2.6 &mdash; Rules in Any Ring (Ch. 2, p. 2)",
+          body: "In any ring R:<br><strong>a)</strong> If a + b = a + c, then b = c.<br><strong>b)</strong> 0a = 0 = a0, &minus;(&minus;a) = a, (&minus;1)a = &minus;a = a(&minus;1), and (&minus;a)(&minus;b) = ab."
+        },
+        "def-2-7": {
+          title: "Definition 2.7 &mdash; Field (Ch. 2, p. 2)",
+          body: "A <strong>field</strong> is a commutative ring <strong>(K, +, &middot;)</strong> with <strong>1 &ne; 0</strong> such that:<br><strong>(R9)</strong> for every 0 &ne; a &isin; K there exists a' &isin; K with aa' = 1 = a'a, denoted <strong>a<sup>&minus;1</sup> := a'</strong>."
+        },
+        "prop-2-8": {
+          title: "Proposition 2.8 &mdash; Rules in a Field (Ch. 2, p. 2)",
+          body: "In a field K:<br><strong>a)</strong> If ab = 0, then a = 0 or b = 0.<br><strong>b)</strong> If a &ne; 0, then the equation ax = b has <strong>exactly one</strong> solution <strong>&xi; := a<sup>&minus;1</sup>b</strong>."
+        }
+      };
+
+      const SYMBOLS = [
+        { sym: "A &times; B", name: "Cartesian product ('A cross B')", type: "Set of ordered pairs", desc: "{(a, b) | a &isin; A, b &isin; B}." },
+        { sym: "(a, b)", name: "Ordered pair ('a comma b')", type: "2-tuple element", desc: "Order matters: (a, b) = (c, d) iff a = c and b = d." },
+        { sym: "*", name: "Generic binary operation ('star')", type: "Mapping M &times; M &rarr; M", desc: "Combines two elements of M into one element of M." },
+        { sym: "&rarr; vs. &mapsto;", name: "Set arrow vs. element arrow", type: "Mapping notation", desc: "f : X &rarr; Y maps sets; x &mapsto; f(x) maps an individual input to output." },
+        { sym: "e", name: "Neutral element ('e', Einselement)", type: "Element of M", desc: "Satisfies e * a = a = a * e for all a &isin; M (at most one)." },
+        { sym: "R", name: "Ring ('R')", type: "Algebraic structure (R, +, &middot;)", desc: "Set satisfying ring axioms (R1)&ndash;(R7) (plus (R8) if commutative)." },
+        { sym: "0", name: "Additively neutral element ('zero')", type: "Element of R or K", desc: "Satisfies 0 + a = a = a + 0; also absorbs multiplication (0a = 0 = a0)." },
+        { sym: "&minus;a", name: "Additive inverse ('minus a')", type: "Element of R or K", desc: "Unique element a' with a + a' = 0 = a' + a." },
+        { sym: "1", name: "Multiplicatively neutral element ('one')", type: "Element of R or K", desc: "Satisfies 1a = a = a1; required to satisfy 1 &ne; 0 in a field." },
+        { sym: "K", name: "Field ('K', German K&ouml;rper)", type: "Algebraic structure (K, +, &middot;)", desc: "Commutative ring with 1 &ne; 0 where every nonzero element has a mult. inverse (R9)." },
+        { sym: "a<sup>&minus;1</sup>", name: "Multiplicative inverse ('a inverse')", type: "Element of K (for a &ne; 0)", desc: "Unique element a' with aa' = 1 = a'a." },
+        { sym: "&xi;", name: "Lowercase Greek xi ('ksee' / 'zai')", type: "Solution element in K", desc: "Used for concrete solution values (e.g., &xi; := a<sup>&minus;1</sup>b for ax = b)." },
+        { sym: "&Zopf;/n&Zopf;", name: "Integers modulo n ('Z mod n Z')", type: "Finite commutative ring", desc: "Remainders {0, 1, &hellip;, n&minus;1} under mod-n arithmetic; a field iff n is prime." }
+      ];
+
+      // ---- Persistence (Mastery + Theme) ----
+      let chapterState = { mastery: {}, totalItems: TOTAL_ITEMS };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.mastery) chapterState = parsed;
+        }
+      } catch (e) {}
+
+      function saveState() {
+        chapterState.totalItems = TOTAL_ITEMS;
+        chapterState.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chapterState)); } catch (e) {}
+        updateMasterySummary();
+      }
+
+      function updateMasterySummary() {
+        let mastered = 0, fuzzy = 0, redrill = 0;
+        Object.values(chapterState.mastery).forEach(v => {
+          if (v === "mastered") mastered++;
+          else if (v === "fuzzy") fuzzy++;
+          else if (v === "redrill") redrill++;
+        });
+        document.getElementById("sumMastered").textContent = "Mastered: " + mastered + "/" + TOTAL_ITEMS;
+        document.getElementById("sumFuzzy").textContent = "Fuzzy: " + fuzzy;
+        document.getElementById("sumRedrill").textContent = "Re-drill: " + redrill;
+      }
+
+      const MASTERY_CYCLE = ["unrated", "mastered", "fuzzy", "redrill"];
+      const MASTERY_LABELS = { unrated: "Unrated", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+      document.querySelectorAll(".concept-card").forEach(card => {
+        const itemId = card.getAttribute("data-item-id");
+        const btn = card.querySelector(".mastery-btn");
+        const saved = chapterState.mastery[itemId] || "unrated";
+        btn.setAttribute("data-state", saved);
+        btn.textContent = MASTERY_LABELS[saved];
+
+        btn.addEventListener("click", () => {
+          const cur = btn.getAttribute("data-state");
+          const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
+          btn.setAttribute("data-state", next);
+          btn.textContent = MASTERY_LABELS[next];
+          if (next === "unrated") delete chapterState.mastery[itemId];
+          else chapterState.mastery[itemId] = next;
+          saveState();
+        });
+
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".concept-card").forEach(c => c.classList.remove("active-card"));
+          card.classList.add("active-card");
+        });
+      });
+      updateMasterySummary();
+
+      // ---- Theme ----
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("themeToggleBtn").textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+      let initTheme = "light";
+      try { initTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+      applyTheme(initTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // ---- Exam-Priority Filter ----
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          const f = btn.getAttribute("data-filter");
+          document.querySelectorAll(".concept-card").forEach(card => {
+            const tags = (card.getAttribute("data-tags") || "").split(/\s+/);
+            card.classList.toggle("dimmed", f !== "all" && !tags.includes(f));
+          });
+        });
+      });
+
+      // ---- Quiz Mode / Study Mode ----
+      const modeBtn = document.getElementById("modeToggleBtn");
+      function setQuizMode(isQuiz) {
+        document.body.classList.toggle("quiz-mode", isQuiz);
+        modeBtn.textContent = isQuiz ? "Mode: Quiz (ON)" : "Mode: Study (All Shown)";
+        modeBtn.classList.toggle("btn-accent", isQuiz);
+      }
+      setQuizMode(true);
+      modeBtn.addEventListener("click", () => setQuizMode(!document.body.classList.contains("quiz-mode")));
+
+      // ---- Proof Strategy & Step Controls ----
+      document.querySelectorAll(".reveal-strategy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ans = btn.closest(".strategy-box").querySelector(".strategy-answer");
+          const isOpen = ans.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Strategy" : "Reveal Strategy";
+        });
+      });
+
+      document.querySelectorAll(".hint-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          btn.closest(".step-item").querySelector(".step-hint").classList.toggle("open");
+        });
+      });
+
+      document.querySelectorAll(".reveal-step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const body = btn.closest(".step-item").querySelector(".step-body");
+          const isOpen = body.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Step" : "Reveal Step";
+        });
+      });
+
+      document.getElementById("revealAllBtn").addEventListener("click", () => {
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.add("revealed"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Hide Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Hide Step"; });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        setQuizMode(true);
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.remove("revealed"));
+        document.querySelectorAll(".step-hint").forEach(el => el.classList.remove("open"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Reveal Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Reveal Step"; });
+        document.querySelectorAll(".sanity-feedback").forEach(fb => { fb.className = "sanity-feedback"; fb.textContent = ""; });
+        document.querySelectorAll(".drill-result").forEach(r => { r.textContent = ""; });
+      });
+
+      // ---- Notation Decoders ----
+      let allDecodersOpen = false;
+      function setDecoder(btn, open) {
+        btn.nextElementSibling.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", String(open));
+        const sm = btn.querySelector("small");
+        if (sm) sm.textContent = open ? "Click to collapse" : "Click to expand";
+      }
+
+      document.querySelectorAll(".decoder-toggle").forEach(btn => {
+        btn.addEventListener("click", () => setDecoder(btn, !btn.nextElementSibling.classList.contains("open")));
+      });
+
+      function toggleAllDecoders() {
+        allDecodersOpen = !allDecodersOpen;
+        document.querySelectorAll(".decoder-toggle").forEach(btn => setDecoder(btn, allDecodersOpen));
+        document.getElementById("toggleAllDecodersBtn").textContent =
+          allDecodersOpen ? "Collapse All Decoders (N)" : "Expand All Decoders (N)";
+      }
+      document.getElementById("toggleAllDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+      // ---- 1-Minute Sanity Checks ----
+      document.querySelectorAll(".sanity-choice").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const box = btn.closest(".sanity-box");
+          const fb = box.querySelector(".sanity-feedback");
+          const isOk = btn.getAttribute("data-choice") === box.getAttribute("data-correct");
+          fb.className = "sanity-feedback " + (isOk ? "ok" : "bad");
+          fb.textContent = isOk ? fb.getAttribute("data-ok") : fb.getAttribute("data-bad");
+        });
+      });
+
+      // ---- Lab Drills ----
+      document.querySelectorAll(".drill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const res = btn.closest(".drill-item").querySelector(".drill-result");
+          res.style.color = btn.getAttribute("data-ok") === "true" ? "var(--ok)" : "var(--danger)";
+          res.textContent = btn.getAttribute("data-msg");
+        });
+      });
+
+      // ---- Interactive Z/nZ Table Explorer ----
+      function renderModTable(n) {
+        const wrap = document.getElementById("modTableWrap");
+        const verdict = document.getElementById("modVerdict");
+        const note = document.getElementById("modNote");
+
+        let zeroDivPairs = [];
+        let missingInverses = [];
+        let html = '<table class="mod-grid"><thead><tr><th>&middot; mod ' + n + '</th>';
+        for (let j = 0; j < n; j++) html += '<th>' + j + '</th>';
+        html += '</tr></thead><tbody>';
+
+        for (let i = 0; i < n; i++) {
+          html += '<tr><th>' + i + '</th>';
+          let hasInv = false;
+          for (let j = 0; j < n; j++) {
+            const prod = (i * j) % n;
+            let cls = "";
+            if (i > 0 && j > 0 && prod === 0) {
+              cls = ' class="zero-div"';
+              if (i <= j) zeroDivPairs.push(i + " · " + j + " ≡ 0");
+            } else if (i > 0 && j > 0 && prod === 1) {
+              cls = ' class="unit-one"';
+              hasInv = true;
+            }
+            html += '<td' + cls + '>' + prod + '</td>';
+          }
+          if (i > 0 && !hasInv) missingInverses.push(i);
+          html += '</tr>';
+        }
+        html += '</tbody></table>';
+        wrap.innerHTML = html;
+
+        if (missingInverses.length === 0) {
+          verdict.className = "pill pill-ok";
+          verdict.textContent = "Field (Prime n = " + n + ")";
+          note.textContent = "Every nonzero row contains a green '1' (R9 holds!) and there are zero red cells (Prop. 2.8a holds: no zero divisors).";
+        } else {
+          verdict.className = "pill pill-danger";
+          verdict.textContent = "Commutative Ring ONLY (Not a Field)";
+          note.textContent = "Fails (R9): element(s) {" + missingInverses.join(", ") + "} have no green '1' (no inverse). Zero divisors found: " + zeroDivPairs.join(", ") + " (breaks Prop. 2.8a & b)!";
+        }
+      }
+
+      const modSelect = document.getElementById("modSelect");
+      modSelect.addEventListener("change", () => renderModTable(parseInt(modSelect.value, 10)));
+      renderModTable(parseInt(modSelect.value, 10));
+
+      // ---- Citation Modal ----
+      const citeModal = document.getElementById("citeModal");
+      function openCiteModal(refId) {
+        const ref = REFERENCES[refId];
+        if (!ref) return;
+        document.getElementById("citeModalTitle").innerHTML = ref.title;
+        document.getElementById("citeModalBody").innerHTML = ref.body;
+        citeModal.classList.add("open");
+      }
+      function closeCiteModal() { citeModal.classList.remove("open"); }
+
+      document.addEventListener("click", e => {
+        const badge = e.target.closest(".cite-badge");
+        if (badge) {
+          e.stopPropagation();
+          openCiteModal(badge.getAttribute("data-ref"));
+        }
+      });
+      document.getElementById("closeCiteModalBtn").addEventListener("click", closeCiteModal);
+      citeModal.addEventListener("click", e => { if (e.target === citeModal) closeCiteModal(); });
+
+      // ---- Dual Reference Drawer (R) ----
+      const refDrawer = document.getElementById("refDrawer");
+      const drawerSearch = document.getElementById("drawerSearch");
+      const drawerContent = document.getElementById("drawerContent");
+      let activeDrawerTab = "defs";
+
+      function renderDrawer() {
+        const q = (drawerSearch.value || "").trim().toLowerCase();
+        drawerContent.innerHTML = "";
+        if (activeDrawerTab === "defs") {
+          Object.values(REFERENCES).forEach(r => {
+            const plain = (r.title + " " + r.body).replace(/<[^>]+>/g, "").toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML = "<strong>" + r.title + "</strong><div>" + r.body + "</div>";
+            drawerContent.appendChild(div);
+          });
+        } else {
+          SYMBOLS.forEach(s => {
+            const plain = (s.sym + " " + s.name + " " + s.type + " " + s.desc).toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML =
+              "<strong><var class='math' style='font-size:1.15em;margin-right:6px;'>" + s.sym + "</var> " + s.name + "</strong>" +
+              "<small style='color:var(--muted);display:block;margin-bottom:3px;'>Type: " + s.type + "</small>" +
+              "<div>" + s.desc + "</div>";
+            drawerContent.appendChild(div);
+          });
+        }
+        if (!drawerContent.children.length) {
+          drawerContent.innerHTML = "<p style='color:var(--muted);font-size:0.9rem;'>No matching entries found.</p>";
+        }
+      }
+
+      function toggleDrawer(forceOpen) {
+        const willOpen = typeof forceOpen === "boolean" ? forceOpen : !refDrawer.classList.contains("open");
+        refDrawer.classList.toggle("open", willOpen);
+        if (willOpen) {
+          renderDrawer();
+          drawerSearch.focus();
+        }
+      }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", () => toggleDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+      refDrawer.addEventListener("click", e => { if (e.target === refDrawer) toggleDrawer(false); });
+      drawerSearch.addEventListener("input", renderDrawer);
+
+      document.querySelectorAll(".drawer-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".drawer-tab-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          activeDrawerTab = btn.getAttribute("data-tab");
+          renderDrawer();
+        });
+      });
+
+      // ---- Keyboard Shortcuts (Left/Right, H, R, N, Esc) ----
+      function getActiveProofSection() {
+        const activeCard = document.querySelector(".concept-card.active-card .proof-section");
+        if (activeCard) return activeCard;
+        return document.querySelector(".proof-section");
+      }
+
+      function stepActiveProof(direction) {
+        const proof = getActiveProofSection();
+        if (!proof) return;
+        const targets = Array.from(proof.querySelectorAll(".quiz-hidden"));
+        if (direction > 0) {
+          const next = targets.find(el => !el.classList.contains("revealed"));
+          if (next) {
+            next.classList.add("revealed");
+            const btn = next.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Hide Strategy" : "Hide Step";
+            next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        } else {
+          const revealed = targets.filter(el => el.classList.contains("revealed"));
+          const last = revealed[revealed.length - 1];
+          if (last) {
+            last.classList.remove("revealed");
+            const btn = last.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Reveal Strategy" : "Reveal Step";
+          }
+        }
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) {
+          if (e.key === "Escape") {
+            closeCiteModal();
+            toggleDrawer(false);
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          closeCiteModal();
+          toggleDrawer(false);
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          toggleDrawer();
+        } else if (e.key === "n" || e.key === "N") {
+          e.preventDefault();
+          toggleAllDecoders();
+        } else if (e.key === "h" || e.key === "H" || e.key === "ArrowRight") {
+          stepActiveProof(1);
+        } else if (e.key === "ArrowLeft") {
+          stepActiveProof(-1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
