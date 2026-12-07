@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Algebra I — Sheet 8: Maps Whiteboard</title>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --surface: #ffffff;
+    --surface-2: #f0f4fa;
+    --surface-3: #e5ebf5;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --accent: #3730a3;
+    --accent-hover: #312e81;
+    --accent-soft: #eef2ff;
+    --accent-border: #c7d2fe;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --teal-border: #99f6e4;
+    --scalar: #6d28d9;
+    --scalar-soft: #f5f3ff;
+    --vector: #047857;
+    --vector-soft: #ecfdf5;
+    --set-col: #0369a1;
+    --set-soft: #f0f9ff;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --warn-border: #fde68a;
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --ok-border: #bbf7d0;
+    --bad: #b91c1c;
+    --bad-soft: #fef2f2;
+    --bad-border: #fecaca;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-math: "STIX Two Math", "Cambria Math", Georgia, "Times New Roman", serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #131c31;
+    --surface-2: #1b2640;
+    --surface-3: #243252;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --accent: #818cf8;
+    --accent-hover: #a5b4fc;
+    --accent-soft: #1e2447;
+    --accent-border: #4338ca;
+    --teal: #2dd4bf;
+    --teal-soft: #112d2d;
+    --teal-border: #115e59;
+    --scalar: #c4b5fd;
+    --scalar-soft: #241b42;
+    --vector: #34d399;
+    --vector-soft: #102e26;
+    --set-col: #38bdf8;
+    --set-soft: #0c2638;
+    --warn: #fbbf24;
+    --warn-soft: #2b2110;
+    --warn-border: #78350f;
+    --ok: #4ade80;
+    --ok-soft: #112a1c;
+    --ok-border: #166534;
+    --bad: #f87171;
+    --bad-soft: #2e1518;
+    --bad-border: #7f1d1d;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .app-shell {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px 14px 64px;
+  }
+
+  /* STATIC (NON-STICKY) TOP BAR */
+  .top-header {
+    position: static;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .header-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .course-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .sheet-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  .sheet-meta {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    align-items: center;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 9px 14px;
+    min-height: 42px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+
+  button:hover { border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  [data-theme="dark"] .btn-primary { color: #0b1120; }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-switch button {
+    min-height: 36px;
+    padding: 6px 13px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+  .mode-switch button.active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  [data-theme="dark"] .mode-switch button.active { color: #0b1120; }
+
+  .kbd-badge {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    color: var(--text);
+  }
+
+  /* STATIC (NON-STICKY) EXERCISE TAB BAR */
+  .tab-bar {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 720px) {
+    .tab-bar { grid-template-columns: repeat(2, 1fr); }
+    .kbd-badge { display: none; }
+  }
+
+  .tab-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 11px 13px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    text-align: left;
+    min-height: 64px;
+  }
+  .tab-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .tab-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .tab-sub {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+  .status-dot.solo { background: var(--ok); }
+  .status-dot.hints { background: var(--warn); }
+  .status-dot.redrill { background: var(--bad); }
+
+  /* EXERCISE PANELS */
+  .exercise-panel { display: none; }
+  .exercise-panel.active { display: block; }
+
+  .ex-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .confidence-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .confidence-label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+  .conf-btn {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .conf-btn.active-solo { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .conf-btn.active-hints { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+  .conf-btn.active-redrill { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+
+  .ex-step-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* SECTION CARDS */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 600px) {
+    .section-card { padding: 16px 14px; }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+  }
+  .sec-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+    font-weight: 800;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  /* SECTION 1: PROBLEM BOX & NOTATION DECODER */
+  .problem-box {
+    background: var(--surface-2);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+  }
+  .problem-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .problem-name { font-size: 16.5px; font-weight: 800; }
+  .points-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .problem-list {
+    margin: 10px 0 0;
+    padding-left: 22px;
+  }
+  .problem-list li { margin-bottom: 8px; }
+  .formula-strip {
+    margin: 10px 0;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+  }
+
+  .btn-decoder {
+    margin-top: 14px;
+    width: 100%;
+    justify-content: space-between;
+    background: var(--teal-soft);
+    border: 1.5px solid var(--teal-border);
+    color: var(--teal);
+    padding: 12px 16px;
+    text-align: left;
+  }
+  .btn-decoder:hover { border-color: var(--teal); }
+
+  .decoder-panel {
+    display: none;
+    margin-top: 10px;
+    background: var(--teal-soft);
+    border: 1.5px solid var(--teal-border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+  .decoder-panel.open { display: block; }
+
+  .decoder-subhead {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--teal);
+    margin: 16px 0 8px;
+  }
+  .decoder-subhead:first-child { margin-top: 0; }
+
+  .table-scroll {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  table.data-table th, table.data-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  table.data-table th {
+    background: var(--surface-2);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+  table.data-table tr:last-child td { border-bottom: none; }
+  .sym-cell {
+    font-family: var(--font-math);
+    font-size: 16.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--accent);
+  }
+  .pron-cell {
+    font-style: italic;
+    font-weight: 600;
+    color: var(--scalar);
+    white-space: nowrap;
+  }
+
+  .syntax-callout {
+    background: var(--surface);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .role-switch {
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-border);
+    border-left: 4px solid var(--warn);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    font-size: 13.5px;
+    margin-top: 8px;
+  }
+
+  .translation-grid { display: grid; gap: 10px; }
+  .trans-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+  .trans-ex {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    padding: 7px 10px;
+    border-radius: 6px;
+  }
+
+  /* SECTION 2: DECONSTRUCTION */
+  .decon-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 720px) {
+    .decon-grid { grid-template-columns: 1fr; }
+  }
+  .decon-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 14.5px;
+  }
+  .decon-label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .type-map {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .type-chip {
+    font-size: 12.5px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .type-scalar { background: var(--scalar-soft); color: var(--scalar); border-color: rgba(109,40,217,0.28); }
+  .type-vector { background: var(--vector-soft); color: var(--vector); border-color: rgba(4,120,87,0.28); }
+  .type-set { background: var(--set-soft); color: var(--set-col); border-color: rgba(3,105,161,0.28); }
+
+  /* SECTION 3: TOOLS */
+  .tool-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .tool-trigger {
+    width: 100%;
+    border: none;
+    border-radius: 0;
+    background: var(--surface-2);
+    justify-content: space-between;
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 14.5px;
+  }
+  .tool-body {
+    display: none;
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .tool-card.open .tool-body { display: block; }
+  .axiom-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .axiom-list li {
+    background: var(--surface-2);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border-left: 3px solid var(--accent);
+  }
+  .ax-code {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    color: var(--accent);
+    margin-right: 6px;
+  }
+
+  /* SECTION 4: TRAPS */
+  .trap-list { display: grid; gap: 10px; }
+  .trap-item {
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-border);
+    border-left: 4px solid var(--warn);
+    border-radius: var(--radius-sm);
+    padding: 12px 15px;
+    font-size: 14px;
+  }
+  .trap-title {
+    font-weight: 800;
+    color: var(--warn);
+    margin-bottom: 3px;
+  }
+
+  /* SECTION 5: STEP-BY-STEP INTERACTIVE RESOLUTION */
+  .subpart-divider {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 22px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .subpart-divider:first-of-type { margin-top: 4px; }
+
+  .verdict-pill {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+    margin-right: 4px;
+  }
+  .verdict-yes { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+  .verdict-no { background: var(--bad-soft); color: var(--bad); border: 1px solid var(--bad-border); }
+  .verdict-info { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+
+  .step-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 11px;
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .step-card.active-focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .step-prompt {
+    padding: 13px 16px;
+    background: var(--surface-2);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-q-wrap { flex: 1 1 320px; }
+  .step-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+  .step-question {
+    font-size: 14.5px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .step-hint-text {
+    display: none;
+    margin-top: 8px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border-left: 3px solid var(--scalar);
+    padding: 8px 12px;
+    border-radius: 5px;
+  }
+  .step-card.hint-open .step-hint-text { display: block; }
+  .step-controls {
+    display: flex;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .step-controls button {
+    min-height: 38px;
+    padding: 6px 13px;
+    font-size: 13px;
+  }
+
+  .step-answer {
+    display: none;
+    padding: 15px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .step-card.revealed .step-answer { display: block; }
+
+  .math-scroll {
+    overflow-x: auto;
+    padding: 10px 14px;
+    margin: 8px 0;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  /* MATH FORMATTING */
+  .m {
+    font-family: var(--font-math);
+    font-size: 1.07em;
+    white-space: nowrap;
+  }
+  .m i { font-style: italic; }
+  .m-block {
+    font-family: var(--font-math);
+    font-size: 1.12em;
+    display: inline-block;
+    white-space: nowrap;
+    line-height: 1.85;
+  }
+  .hl {
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .cancel {
+    background: var(--bad-soft);
+    color: var(--bad);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  /* INLINE CLICKABLE CITATION CHIPS */
+  .cite-chip {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    min-height: 26px;
+    cursor: pointer;
+    vertical-align: baseline;
+    margin: 1px 2px;
+  }
+  .cite-chip:hover {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  [data-theme="dark"] .cite-chip:hover { color: #0b1120; }
+
+  /* INTERACTIVE SANDBOXES */
+  .sandbox-box {
+    margin-top: 18px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .sandbox-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    color: var(--accent);
+  }
+  .sandbox-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .sandbox-controls select {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    min-height: 40px;
+  }
+  .sandbox-result {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-size: 14px;
+    overflow-x: auto;
+  }
+
+  /* EX 1 SANDBOX GRID & TARGET STRIP */
+  .sb1-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(64px, 1fr));
+    gap: 6px;
+    max-width: 400px;
+    margin: 8px 0 12px;
+  }
+  .sb1-hdr {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 4px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .sb1-cell {
+    min-height: 44px;
+    padding: 6px;
+    font-family: var(--font-math);
+    font-size: 15px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+  }
+  .sb1-cell.hit {
+    background: var(--ok-soft);
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  .sb1-cell.active-pair {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  [data-theme="dark"] .sb1-cell.active-pair { color: #0b1120; }
+
+  .codomain-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .cod-chip {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-math);
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .cod-chip.hit { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .cod-chip.selected { background: var(--accent); border-color: var(--accent); color: #ffffff; transform: scale(1.08); }
+  [data-theme="dark"] .cod-chip.selected { color: #0b1120; }
+  .cod-chip.missed { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+
+  /* EX 2 & EX 3 SPLIT LAYOUTS */
+  .split-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 720px) {
+    .split-2 { grid-template-columns: 1fr; }
+  }
+  .pipe-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .svg-frame {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  /* SECTION 6: EXAM-READY WRITE-UP */
+  .writeup-toggle {
+    width: 100%;
+    justify-content: space-between;
+    background: var(--surface-2);
+  }
+  .writeup-body {
+    display: none;
+    margin-top: 12px;
+    padding: 18px;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    font-size: 14.5px;
+  }
+  .writeup-body.open { display: block; }
+  .writeup-body h4 {
+    margin: 14px 0 6px;
+    font-size: 15px;
+    color: var(--accent);
+  }
+  .writeup-body h4:first-child { margin-top: 0; }
+  .qed { float: right; font-weight: 800; }
+
+  /* OVERLAYS: INLINE CITATION MODAL & SLIDE-OVER REFERENCE DRAWER */
+  .overlay-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 15, 28, 0.6);
+    z-index: 900;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay-backdrop.open { display: flex; }
+
+  .ref-modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    max-width: 680px;
+    width: 100%;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 15, 28, 0.6);
+    z-index: 950;
+    justify-content: flex-end;
+  }
+  .drawer-backdrop.open { display: flex; }
+
+  .drawer-panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    width: min(650px, 100%);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .modal-head {
+    padding: 14px 18px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .modal-body {
+    padding: 18px;
+    overflow-y: auto;
+    font-size: 14.5px;
+    flex: 1;
+  }
+
+  .drawer-search {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 14px;
+    min-height: 44px;
+    margin-bottom: 12px;
+  }
+  .drawer-entry {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+    margin-bottom: 12px;
+    background: var(--surface-2);
+  }
+  .drawer-entry h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- STATIC (NON-STICKY) TOP BAR -->
+  <header class="top-header">
+    <div class="header-top-row">
+      <div>
+        <div class="course-kicker">University of Passau · Prof. Dr. Jens Zumbrägel · Winter 2026/27</div>
+        <h1 class="sheet-title">Linear Algebra I — Exercise Sheet 8: Maps</h1>
+        <p class="sheet-meta">M. Reif, J. Epperlein, Q. Chen, J. Kotschenreuther · Due Thu, 10 Dec, 14:00 · 16 points total · Zero-CDN Offline Edition</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Study Mode Toggle">
+        <button id="btnQuizMode" class="active" onclick="setGlobalMode('quiz')">Quiz Mode</button>
+        <button id="btnStudyMode" onclick="setGlobalMode('study')">Study Mode</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn-primary" onclick="openRefDrawer()">Definitions &amp; Axioms Reference Drawer</button>
+      <button id="btnTheme" onclick="toggleTheme()">Dark Theme</button>
+      <div class="kbd-badge">
+        <span><kbd>←</kbd>/<kbd>→</kbd> Step</span>
+        <span><kbd>H</kbd> Hint / Reveal</span>
+        <span><kbd>R</kbd> Reference</span>
+        <span><kbd>Esc</kbd> Close</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATIC (NON-STICKY) EXERCISE TAB BAR -->
+  <nav class="tab-bar" role="tablist" aria-label="Exercises">
+    <button class="tab-btn active" data-tab="ex1" onclick="switchTab('ex1')">
+      <span class="tab-top"><span>Exercise 1</span><span class="status-dot" id="dot-ex1"></span></span>
+      <span class="tab-sub">Map Table &amp; Properties (4 pt)</span>
+    </button>
+    <button class="tab-btn" data-tab="ex2" onclick="switchTab('ex2')">
+      <span class="tab-top"><span>Exercise 2</span><span class="status-dot" id="dot-ex2"></span></span>
+      <span class="tab-sub">Composites (4 pt)</span>
+    </button>
+    <button class="tab-btn" data-tab="ex3" onclick="switchTab('ex3')">
+      <span class="tab-top"><span>Exercise 3</span><span class="status-dot" id="dot-ex3"></span></span>
+      <span class="tab-sub">Inverse Maps (4 pt)</span>
+    </button>
+    <button class="tab-btn" data-tab="ex4" onclick="switchTab('ex4')">
+      <span class="tab-top"><span>Exercise 4</span><span class="status-dot" id="dot-ex4"></span></span>
+      <span class="tab-sub">Ring Multiplication (4 pt)</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- EXERCISE 1 -->
+  <!-- ========================================================= -->
+  <section class="exercise-panel active" id="panel-ex1">
+    <div class="ex-toolbar">
+      <div class="confidence-group">
+        <span class="confidence-label">Self-Check:</span>
+        <button class="conf-btn" data-ex="ex1" data-val="solo" onclick="setConfidence('ex1','solo')">Solved Solo</button>
+        <button class="conf-btn" data-ex="ex1" data-val="hints" onclick="setConfidence('ex1','hints')">Needed Hints</button>
+        <button class="conf-btn" data-ex="ex1" data-val="redrill" onclick="setConfidence('ex1','redrill')">Re-drill Later</button>
+      </div>
+      <div class="ex-step-actions">
+        <button onclick="setAllSteps('ex1', true)">Reveal All</button>
+        <button onclick="setAllSteps('ex1', false)">Reset All</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">1</span><h2 class="section-title">Full Exercise Text &amp; On-Demand Notation Decoder</h2></div>
+      <div class="problem-box">
+        <div class="problem-head">
+          <span class="problem-name">Exercise 1 (Injectivity, surjectivity, bijectivity)</span>
+          <span class="points-tag">4 points</span>
+        </div>
+        <p style="margin:0;">Represent the map</p>
+        <div class="formula-strip">
+          <span class="m"><i>f</i> : {0, 1, 2} × {0, 3, 6} → {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, &nbsp; (<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) ↦ <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub></span>
+        </div>
+        <p style="margin:0;">as a table of values and examine it for injectivity, surjectivity, and bijectivity.</p>
+      </div>
+
+      <button class="btn-decoder" onclick="toggleDecoder('dec-ex1', this)" aria-expanded="false">
+        <span><strong>Decode the Notation (Letters, Symbols &amp; Plain English)</strong></span>
+        <span class="dec-arrow">Show ▾</span>
+      </button>
+      <div class="decoder-panel" id="dec-ex1">
+        <div class="decoder-subhead">Letter &amp; Symbol Names (Pronunciation + Meaning)</div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Symbol</th><th>Pronunciation</th><th>Meaning in this exercise</th></tr></thead>
+            <tbody>
+              <tr><td class="sym-cell">×</td><td class="pron-cell">"cross" (Cartesian product)</td><td><span class="m"><i>A</i> × <i>B</i></span> is the set of all <strong>ordered pairs</strong> <span class="m">(<i>a</i>, <i>b</i>)</span> with <span class="m"><i>a</i> ∈ <i>A</i></span> and <span class="m"><i>b</i> ∈ <i>B</i></span>. Here <span class="m">3 × 3 = 9</span> pairs total.</td></tr>
+              <tr><td class="sym-cell">→</td><td class="pron-cell">"maps from … to …"</td><td>Connects the <strong>domain</strong> (input set) on the left to the <strong>codomain</strong> (target set) on the right.</td></tr>
+              <tr><td class="sym-cell">↦</td><td class="pron-cell">"maps to" / "sends … to …"</td><td>Connects a specific <strong>input element</strong> <span class="m">(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>)</span> to its <strong>output value</strong> <span class="m"><i>x</i><sub>1</sub> + <i>x</i><sub>2</sub></span>.</td></tr>
+              <tr><td class="sym-cell"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub></td><td class="pron-cell">"x-sub-1, x-sub-2"</td><td>First entry (picked from <span class="m">{0, 1, 2}</span>) and second entry (picked from <span class="m">{0, 3, 6}</span>) of an input pair.</td></tr>
+              <tr><td class="sym-cell">im(<i>f</i>)</td><td class="pron-cell">"image of f"</td><td>The subset of the codomain consisting of outputs actually hit by <i>f</i>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="decoder-subhead">Syntax &amp; Role-Switch Callouts</div>
+        <div class="syntax-callout">
+          <strong>Two Different Arrows (<span class="m">→</span> vs. <span class="m">↦</span>):</strong> Use <span class="m">→</span> between <em>sets</em> (Domain → Codomain) and <span class="m">↦</span> (with the vertical bar on the left) between <em>elements</em> (Input ↦ Output).
+        </div>
+        <div class="role-switch">
+          <strong>Size Clue!</strong> Count both sides before doing any algebra: the domain <span class="m">{0, 1, 2} × {0, 3, 6}</span> has <span class="m">3 × 3 = 9</span> ordered pairs, whereas the codomain <span class="m">{0, 1, …, 9}</span> has <strong>10</strong> numbers!
+        </div>
+
+        <div class="decoder-subhead">Plain-English Translation &amp; Example</div>
+        <div class="translation-grid">
+          <div class="trans-card">
+            <strong>What is being asked:</strong> Plug all 9 pairs <span class="m">(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>)</span> into <span class="m"><i>x</i><sub>1</sub> + <i>x</i><sub>2</sub></span> and organize them in a neat table. Then answer three yes/no questions with justification: (1) Do any two different pairs produce the same sum? (2) Does every number from 0 to 9 appear at least once? (3) Do both hold?
+            <div class="trans-ex">Sample evaluation: <span class="m">(2, 3) ↦ 2 + 3 = 5</span>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">2</span><h2 class="section-title">What This Actually Means (Deconstruction)</h2></div>
+      <div class="decon-grid">
+        <div class="decon-box"><div class="decon-label">Given</div>A finite map <span class="m"><i>f</i> : {0,1,2} × {0,3,6} → {0,1,…,9}</span> defined by <span class="m">(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) ↦ <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub></span>. Uses <button class="cite-chip" onclick="openRef('map')">Def: Map</button>, <button class="cite-chip" onclick="openRef('inj')">Def: Injective</button>, <button class="cite-chip" onclick="openRef('surj')">Def: Surjective</button>, <button class="cite-chip" onclick="openRef('bij')">Def: Bijective</button>.</div>
+        <div class="decon-box"><div class="decon-label">Goal</div>Write out the full table of values for all 9 inputs, then prove whether <i>f</i> is injective, surjective, and bijective.</div>
+        <div class="decon-box"><div class="decon-label">Plain-English Intuition</div><span class="m"><i>x</i><sub>2</sub> ∈ {0, 3, 6}</span> acts like the "tens digit" in base 3 (multiples of 3), and <span class="m"><i>x</i><sub>1</sub> ∈ {0, 1, 2}</span> is the remainder mod 3—so every pair uniquely encodes a number from 0 to 8, leaving 9 untouched!</div>
+        <div class="decon-box"><div class="decon-label">Notation &amp; Type Map</div>
+          <div class="type-map">
+            <span class="type-chip type-set">Domain: {0,1,2} × {0,3,6} (size 9)</span>
+            <span class="type-chip type-set">Codomain: {0,1,…,9} (size 10)</span>
+            <span class="type-chip type-vector">Input: (x₁, x₂) | Output: x₁ + x₂</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">3</span><h2 class="section-title">Tools at Your Disposal (Full Self-Contained Definitions)</h2></div>
+      <div class="tool-card" data-tool>
+        <button class="tool-trigger" onclick="toggleTool(this)"><span><strong>Recall:</strong> Formal definitions of Map, Injective, Surjective, and Bijective</span><span>Toggle ▾</span></button>
+        <div class="tool-body" id="tool-ex1"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">4</span><h2 class="section-title">Traps &amp; Edge Cases</h2></div>
+      <div class="trap-list">
+        <div class="trap-item"><div class="trap-title">Trap 1: Confusing the codomain with the image</div>The image is <span class="m">im(<i>f</i>) = {0, 1, …, 8}</span>, but surjectivity checks whether <span class="m">im(<i>f</i>)</span> equals the <strong>declared codomain</strong> <span class="m">{0, 1, …, 9}</span>! Because <span class="m">9</span> is missing, <i>f</i> is NOT surjective.</div>
+        <div class="trap-item"><div class="trap-title">Trap 2: Writing a 3-row table instead of all 9 ordered pairs</div>The domain is a Cartesian product of 3×3 = 9 pairs, NOT 3 numbers. Make sure all 9 pairs appear in your table.</div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">5</span><h2 class="section-title">Step-by-Step Interactive Resolution</h2></div>
+
+      <div class="step-card" data-step="ex1">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 1.1 (Table of Values)</div>
+            <div class="step-question">Compute <span class="m"><i>f</i>(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) = <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub></span> for all 9 pairs in <span class="m">{0, 1, 2} × {0, 3, 6}</span>. What is the image <span class="m">im(<i>f</i>)</span>?</div>
+            <div class="step-hint-text">Hint: Lay out <span class="m"><i>x</i><sub>1</sub> ∈ {0, 1, 2}</span> across the columns and <span class="m"><i>x</i><sub>2</sub> ∈ {0, 3, 6}</span> down the rows (or list all 9 pairs).</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th><span class="m"><i>x</i><sub>2</sub> \ <i>x</i><sub>1</sub></span></th><th>0</th><th>1</th><th>2</th></tr></thead>
+              <tbody>
+                <tr><td><strong>0</strong></td><td>(0,0) ↦ <strong>0</strong></td><td>(1,0) ↦ <strong>1</strong></td><td>(2,0) ↦ <strong>2</strong></td></tr>
+                <tr><td><strong>3</strong></td><td>(0,3) ↦ <strong>3</strong></td><td>(1,3) ↦ <strong>4</strong></td><td>(2,3) ↦ <strong>5</strong></td></tr>
+                <tr><td><strong>6</strong></td><td>(0,6) ↦ <strong>6</strong></td><td>(1,6) ↦ <strong>7</strong></td><td>(2,6) ↦ <strong>8</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin:8px 0 0;">Image: <span class="hl">im(<i>f</i>) = {0, 1, 2, 3, 4, 5, 6, 7, 8}</span>.</p>
+        </div>
+      </div>
+
+      <div class="step-card" data-step="ex1">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 1.2 (Check Injectivity)</div>
+            <div class="step-question">Is <i>f</i> injective? Justify both by inspecting the table AND by a clean forward algebraic proof from <span class="m"><i>f</i>(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) = <i>f</i>(<i>y</i><sub>1</sub>, <i>y</i><sub>2</sub>)</span>.</div>
+            <div class="step-hint-text">Hint: From <span class="m"><i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> = <i>y</i><sub>1</sub> + <i>y</i><sub>2</sub></span>, rearrange to <span class="m"><i>x</i><sub>1</sub> − <i>y</i><sub>1</sub> = <i>y</i><sub>2</sub> − <i>x</i><sub>2</sub></span> and compare the possible values of each side!</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <span class="verdict-pill verdict-yes">YES — Injective</span><br>
+          <strong>Method 1 (Table Inspection):</strong> All 9 entries in the table (<span class="m">0, 1, 2, 3, 4, 5, 6, 7, 8</span>) are pairwise distinct, so no two distinct pairs map to the same output.<br><br>
+          <strong>Method 2 (Algebraic Forward Proof):</strong> Assume <span class="m"><i>f</i>(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) = <i>f</i>(<i>y</i><sub>1</sub>, <i>y</i><sub>2</sub>)</span>, i.e., <span class="m"><i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> = <i>y</i><sub>1</sub> + <i>y</i><sub>2</sub></span>. Rearranging gives:
+          <div class="math-scroll"><span class="m-block"><i>x</i><sub>1</sub> − <i>y</i><sub>1</sub> = <i>y</i><sub>2</sub> − <i>x</i><sub>2</sub></span></div>
+          Since <span class="m"><i>x</i><sub>1</sub>, <i>y</i><sub>1</sub> ∈ {0, 1, 2}</span>, we have <span class="m"><i>x</i><sub>1</sub> − <i>y</i><sub>1</sub> ∈ {−2, −1, 0, 1, 2}</span>. Since <span class="m"><i>x</i><sub>2</sub>, <i>y</i><sub>2</sub> ∈ {0, 3, 6}</span>, we have <span class="m"><i>y</i><sub>2</sub> − <i>x</i><sub>2</sub> ∈ {−6, −3, 0, 3, 6}</span>. The only common element of these two sets is <span class="m">0</span>, so <span class="m"><i>x</i><sub>1</sub> − <i>y</i><sub>1</sub> = 0</span> and <span class="m"><i>y</i><sub>2</sub> − <i>x</i><sub>2</sub> = 0</span>, hence <span class="hl">(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) = (<i>y</i><sub>1</sub>, <i>y</i><sub>2</sub>)</span> (<button class="cite-chip" onclick="openRef('inj')">Def: Injective</button>).
+        </div>
+      </div>
+
+      <div class="step-card" data-step="ex1">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 1.3 (Check Surjectivity)</div>
+            <div class="step-question">Is <i>f</i> surjective? Which element of the codomain <span class="m">{0, 1, …, 9}</span> has no preimage?</div>
+            <div class="step-hint-text">Hint: Check the maximum possible value of <span class="m"><i>x</i><sub>1</sub> + <i>x</i><sub>2</sub></span> (and also notice <span class="m">|domain| = 9 &lt; 10 = |codomain|</span>).</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <span class="verdict-pill verdict-no">NO — Not Surjective</span><br>
+          Take <span class="m"><i>y</i> = 9 ∈ {0, 1, …, 9}</span>. For every <span class="m">(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) ∈ {0, 1, 2} × {0, 3, 6}</span>, we have <span class="m"><i>f</i>(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) = <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> ≤ 2 + 6 = 8 &lt; 9</span>. Thus <span class="m">9</span> has no preimage under <i>f</i>, so <i>f</i> fails <button class="cite-chip" onclick="openRef('surj')">Def: Surjective</button>. (Equivalently, <span class="m">|{0,1,2} × {0,3,6}| = 9 &lt; 10 = |{0,…,9}|</span>.)
+        </div>
+      </div>
+
+      <div class="step-card" data-step="ex1">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 1.4 (Check Bijectivity)</div>
+            <div class="step-question">Is <i>f</i> bijective?</div>
+            <div class="step-hint-text">Hint: Bijective requires BOTH injective AND surjective.</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <span class="verdict-pill verdict-no">NO — Not Bijective</span><br>
+          By <button class="cite-chip" onclick="openRef('bij')">Def: Bijective</button>, a map is bijective iff it is both injective and surjective. Since <i>f</i> is not surjective, <i>f</i> is not bijective.
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SANDBOX 1 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox: 3×3 Domain Grid &amp; Codomain Target Strip</div>
+        <div class="sandbox-controls">
+          <button class="btn-primary" onclick="sb1MapAll()">Map All 9 Pairs</button>
+          <button onclick="sb1Clear()">Reset Highlights</button>
+          <button id="sb1ShrinkBtn" onclick="sb1ToggleShrink()">Shrink Codomain to {0..8}: OFF</button>
+        </div>
+        <div class="sandbox-result">
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">Tap any pair <span class="m">(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>)</span> to highlight its output <span class="m"><i>x</i><sub>1</sub> + <i>x</i><sub>2</sub></span>:</div>
+          <div class="sb1-grid" id="sb1Grid"></div>
+          <div style="font-weight:700;font-size:13.5px;margin-top:8px;">Codomain Strip:</div>
+          <div class="codomain-strip" id="sb1Codomain"></div>
+          <div id="sb1Status" style="margin-top:10px;font-size:13.5px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">6</span><h2 class="section-title">Exam-Ready Write-Up</h2></div>
+      <button class="writeup-toggle" onclick="toggleWriteup(this)"><span>Show Complete Full-Credit Solution (Exercise 1)</span><span>Expand ▾</span></button>
+      <div class="writeup-body">
+        <h4>Table of Values</h4>
+        <p>The 9 values of <span class="m"><i>f</i>(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) = <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub></span> are: <span class="m">(0,0)↦0, (1,0)↦1, (2,0)↦2, (0,3)↦3, (1,3)↦4, (2,3)↦5, (0,6)↦6, (1,6)↦7, (2,6)↦8</span>.</p>
+        <h4>Injectivity, Surjectivity, Bijectivity</h4>
+        <p><strong>Injective: Yes.</strong> Suppose <span class="m"><i>f</i>(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) = <i>f</i>(<i>y</i><sub>1</sub>, <i>y</i><sub>2</sub>)</span>, so <span class="m"><i>x</i><sub>1</sub> − <i>y</i><sub>1</sub> = <i>y</i><sub>2</sub> − <i>x</i><sub>2</sub></span>. Since <span class="m"><i>x</i><sub>1</sub> − <i>y</i><sub>1</sub> ∈ {−2, −1, 0, 1, 2}</span> and <span class="m"><i>y</i><sub>2</sub> − <i>x</i><sub>2</sub> ∈ {−6, −3, 0, 3, 6}</span>, their only common element is <span class="m">0</span>, forcing <span class="m"><i>x</i><sub>1</sub> = <i>y</i><sub>1</sub></span> and <span class="m"><i>x</i><sub>2</sub> = <i>y</i><sub>2</sub></span>. (Equivalently, all 9 table outputs are distinct.)</p>
+        <p><strong>Surjective: No.</strong> For every <span class="m">(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) ∈ {0,1,2} × {0,3,6}</span>, <span class="m"><i>f</i>(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>) ≤ 2 + 6 = 8 &lt; 9</span>, so <span class="m">9 ∈ {0,…,9}</span> has no preimage.</p>
+        <p><strong>Bijective: No,</strong> because <i>f</i> is not surjective. <span class="qed">□</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- EXERCISE 2 -->
+  <!-- ========================================================= -->
+  <section class="exercise-panel" id="panel-ex2">
+    <div class="ex-toolbar">
+      <div class="confidence-group">
+        <span class="confidence-label">Self-Check:</span>
+        <button class="conf-btn" data-ex="ex2" data-val="solo" onclick="setConfidence('ex2','solo')">Solved Solo</button>
+        <button class="conf-btn" data-ex="ex2" data-val="hints" onclick="setConfidence('ex2','hints')">Needed Hints</button>
+        <button class="conf-btn" data-ex="ex2" data-val="redrill" onclick="setConfidence('ex2','redrill')">Re-drill Later</button>
+      </div>
+      <div class="ex-step-actions">
+        <button onclick="setAllSteps('ex2', true)">Reveal All</button>
+        <button onclick="setAllSteps('ex2', false)">Reset All</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">1</span><h2 class="section-title">Full Exercise Text &amp; On-Demand Notation Decoder</h2></div>
+      <div class="problem-box">
+        <div class="problem-head">
+          <span class="problem-name">Exercise 2 (Injectivity and surjectivity of composites)</span>
+          <span class="points-tag">4 points</span>
+        </div>
+        <p style="margin:0;">Let <span class="m"><i>f</i> : <i>X</i> → <i>Y</i></span> and <span class="m"><i>g</i> : <i>Y</i> → <i>X</i></span> be maps. Show that:</p>
+        <ol class="problem-list" type="a">
+          <li>If <span class="m"><i>f</i></span> and <span class="m"><i>g</i></span> are injective, then <span class="m"><i>g</i> ∘ <i>f</i></span> is injective.</li>
+          <li>If <span class="m"><i>f</i></span> and <span class="m"><i>g</i></span> are surjective, then <span class="m"><i>g</i> ∘ <i>f</i></span> is surjective.</li>
+          <li>If <span class="m"><i>g</i> ∘ <i>f</i></span> is injective, then <span class="m"><i>f</i></span> is injective.</li>
+          <li>If <span class="m"><i>g</i> ∘ <i>f</i></span> is surjective, then <span class="m"><i>g</i></span> is surjective.</li>
+        </ol>
+      </div>
+
+      <button class="btn-decoder" onclick="toggleDecoder('dec-ex2', this)" aria-expanded="false">
+        <span><strong>Decode the Notation (Letters, Symbols &amp; Plain English)</strong></span>
+        <span class="dec-arrow">Show ▾</span>
+      </button>
+      <div class="decoder-panel" id="dec-ex2">
+        <div class="decoder-subhead">Letter &amp; Symbol Names (Pronunciation + Meaning)</div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Symbol</th><th>Pronunciation</th><th>Meaning in this exercise</th></tr></thead>
+            <tbody>
+              <tr><td class="sym-cell"><i>X</i>, <i>Y</i></td><td class="pron-cell">"sets X and Y"</td><td>Two completely arbitrary sets (not necessarily numbers!).</td></tr>
+              <tr><td class="sym-cell"><i>g</i> ∘ <i>f</i></td><td class="pron-cell">"g composed with f" / "g after f"</td><td>The composite map <span class="m"><i>g</i> ∘ <i>f</i> : <i>X</i> → <i>X</i></span> defined by <span class="m">(<i>g</i> ∘ <i>f</i>)(<i>x</i>) := <i>g</i>(<i>f</i>(<i>x</i>))</span>.</td></tr>
+              <tr><td class="sym-cell"><i>x</i>' ∈ <i>X</i></td><td class="pron-cell">"x-prime in X"</td><td>A clean name for a target element in the codomain <i>X</i> of <i>g</i> (so we don't confuse it with an input <i>x</i> ∈ <i>X</i> of <i>f</i>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="decoder-subhead">Syntax &amp; Role-Switch Callouts</div>
+        <div class="syntax-callout">
+          <strong>Read <span class="m"><i>g</i> ∘ <i>f</i></span> RIGHT-TO-LEFT!</strong> First apply <span class="m"><i>f</i> : <i>X</i> → <i>Y</i></span> to <span class="m"><i>x</i> ∈ <i>X</i></span> to get <span class="m"><i>f</i>(<i>x</i>) ∈ <i>Y</i></span>, then apply <span class="m"><i>g</i> : <i>Y</i> → <i>X</i></span> to get <span class="m"><i>g</i>(<i>f</i>(<i>x</i>)) ∈ <i>X</i></span>.
+        </div>
+        <div class="role-switch">
+          <strong>Same Set <i>X</i> on Both Ends!</strong> Because <span class="m"><i>f</i> : <i>X</i> → <i>Y</i></span> and <span class="m"><i>g</i> : <i>Y</i> → <i>X</i></span>, the composite loops back <span class="m"><i>g</i> ∘ <i>f</i> : <i>X</i> → <i>X</i></span>. Always keep track of whether an element of <i>X</i> is an <em>input</em> to <i>f</i> or an <em>output</em> of <i>g</i>!
+        </div>
+
+        <div class="decoder-subhead">Plain-English Sub-Part Translations</div>
+        <div class="translation-grid">
+          <div class="trans-card"><strong>a) &amp; b)</strong> Chaining two no-collision maps stays no-collision; chaining two full-coverage maps stays full-coverage.</div>
+          <div class="trans-card"><strong>c) &amp; d)</strong> If the combined pipeline <span class="m"><i>g</i> ∘ <i>f</i></span> has no collisions, the <em>first</em> stage <i>f</i> couldn't have merged anything. If the combined pipeline hits every target in <i>X</i>, the <em>last</em> stage <i>g</i> must hit every target in <i>X</i>!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">2</span><h2 class="section-title">What This Actually Means (Deconstruction)</h2></div>
+      <div class="decon-grid">
+        <div class="decon-box"><div class="decon-label">Given</div>Arbitrary maps <span class="m"><i>f</i> : <i>X</i> → <i>Y</i></span> and <span class="m"><i>g</i> : <i>Y</i> → <i>X</i></span>, with <button class="cite-chip" onclick="openRef('comp')">Def: Composition</button>, <button class="cite-chip" onclick="openRef('inj')">Def: Injective</button>, <button class="cite-chip" onclick="openRef('surj')">Def: Surjective</button>.</div>
+        <div class="decon-box"><div class="decon-label">Goal</div>Write four crisp 3-line forward proofs—each starting directly from the definition of the property we want to prove!</div>
+        <div class="decon-box"><div class="decon-label">Plain-English Intuition</div>Every proof here is "definition-chasing": to prove injectivity, start with equal outputs; to prove surjectivity, start with an arbitrary target <span class="m"><i>x</i>' ∈ <i>X</i></span> and construct a preimage!</div>
+        <div class="decon-box"><div class="decon-label">Notation &amp; Type Map</div>
+          <div class="type-map">
+            <span class="type-chip type-set">Pipeline: X —(f)→ Y —(g)→ X</span>
+            <span class="type-chip type-vector">Inputs: x, x₁, x₂ ∈ X | Mid: y ∈ Y | Target: x' ∈ X</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">3</span><h2 class="section-title">Tools at Your Disposal (Full Self-Contained Definitions)</h2></div>
+      <div class="tool-card" data-tool>
+        <button class="tool-trigger" onclick="toggleTool(this)"><span><strong>Recall:</strong> Composition <span class="m"><i>g</i> ∘ <i>f</i></span>, Injectivity, and Surjectivity</span><span>Toggle ▾</span></button>
+        <div class="tool-body" id="tool-ex2"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">4</span><h2 class="section-title">Traps &amp; Edge Cases</h2></div>
+      <div class="trap-list">
+        <div class="trap-item"><div class="trap-title">Trap 1: Evaluating <span class="m"><i>g</i> ∘ <i>f</i></span> left-to-right</div><span class="m">(<i>g</i> ∘ <i>f</i>)(<i>x</i>)</span> is <span class="m"><i>g</i>(<i>f</i>(<i>x</i>))</span>, NEVER <span class="m"><i>f</i>(<i>g</i>(<i>x</i>))</span>!</div>
+        <div class="trap-item"><div class="trap-title">Trap 2: Assuming <i>g</i> must be injective in (c) or <i>f</i> must be surjective in (d)</div>Both are <strong>FALSE</strong>! Test Preset 1 in the sandbox below: <span class="m"><i>g</i> ∘ <i>f</i> = id<sub><i>X</i></sub></span> is bijective while <i>f</i> is NOT surjective and <i>g</i> is NOT injective!</div>
+        <div class="trap-item"><div class="trap-title">Trap 3: Reusing the letter <i>x</i> for both domain and codomain of <span class="m"><i>g</i> ∘ <i>f</i> : <i>X</i> → <i>X</i></span></div>Use <span class="m"><i>x</i>' ∈ <i>X</i></span> for the target and <span class="m"><i>x</i> ∈ <i>X</i></span> for the preimage so your proof stays 100% unambiguous.</div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">5</span><h2 class="section-title">Step-by-Step Interactive Resolution</h2></div>
+
+      <div class="step-card" data-step="ex2">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 2a (f, g injective ⇒ g ∘ f injective)</div>
+            <div class="step-question">Assume <i>f</i> and <i>g</i> are injective, and let <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ <i>X</i></span> satisfy <span class="m">(<i>g</i> ∘ <i>f</i>)(<i>x</i><sub>1</sub>) = (<i>g</i> ∘ <i>f</i>)(<i>x</i><sub>2</sub>)</span>. Peel off <i>g</i> first, then <i>f</i>!</div>
+            <div class="step-hint-text">Hint: Rewrite as <span class="m"><i>g</i>(<i>f</i>(<i>x</i><sub>1</sub>)) = <i>g</i>(<i>f</i>(<i>x</i><sub>2</sub>))</span>, apply injectivity of <i>g</i> to get <span class="m"><i>f</i>(<i>x</i><sub>1</sub>) = <i>f</i>(<i>x</i><sub>2</sub>)</span>, then apply injectivity of <i>f</i>.</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          Let <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ <i>X</i></span> with <span class="m">(<i>g</i> ∘ <i>f</i>)(<i>x</i><sub>1</sub>) = (<i>g</i> ∘ <i>f</i>)(<i>x</i><sub>2</sub>)</span>. Proceeding forward:
+          <div class="math-scroll">
+            <span class="m-block"><i>g</i>(<i>f</i>(<i>x</i><sub>1</sub>)) = <i>g</i>(<i>f</i>(<i>x</i><sub>2</sub>))</span> &nbsp;(<button class="cite-chip" onclick="openRef('comp')">Def: Composition</button>)<br>
+            <span class="m-block">⇒ <i>f</i>(<i>x</i><sub>1</sub>) = <i>f</i>(<i>x</i><sub>2</sub>)</span> &nbsp;(<i>g</i> injective)<br>
+            <span class="m-block">⇒ <span class="hl"><i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span></span> &nbsp;(<i>f</i> injective)
+          </div>
+          Hence <span class="m"><i>g</i> ∘ <i>f</i></span> is injective.
+        </div>
+      </div>
+
+      <div class="step-card" data-step="ex2">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 2b (f, g surjective ⇒ g ∘ f surjective)</div>
+            <div class="step-question">Assume <i>f</i> and <i>g</i> are surjective, and pick an arbitrary target <span class="m"><i>x</i>' ∈ <i>X</i></span>. Which map do you use first to step backward into <i>Y</i>, and which map next to reach <i>X</i>?</div>
+            <div class="step-hint-text">Hint: Surjectivity of <i>g</i> gives <span class="m"><i>y</i> ∈ <i>Y</i></span> with <span class="m"><i>g</i>(<i>y</i>) = <i>x</i>'</span>; then surjectivity of <i>f</i> gives <span class="m"><i>x</i> ∈ <i>X</i></span> with <span class="m"><i>f</i>(<i>x</i>) = <i>y</i></span>.</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          Let <span class="m"><i>x</i>' ∈ <i>X</i></span> be arbitrary.
+          <div class="math-scroll">
+            <span class="m-block"><i>g</i> surjective ⇒ ∃ <i>y</i> ∈ <i>Y</i> : <i>g</i>(<i>y</i>) = <i>x</i>'</span><br>
+            <span class="m-block"><i>f</i> surjective ⇒ ∃ <i>x</i> ∈ <i>X</i> : <i>f</i>(<i>x</i>) = <i>y</i></span><br>
+            <span class="m-block">⇒ (<i>g</i> ∘ <i>f</i>)(<i>x</i>) = <i>g</i>(<i>f</i>(<i>x</i>)) = <i>g</i>(<i>y</i>) = <span class="hl"><i>x</i>'</span></span>
+          </div>
+          Hence <span class="m"><i>g</i> ∘ <i>f</i></span> is surjective.
+        </div>
+      </div>
+
+      <div class="step-card" data-step="ex2">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 2c (g ∘ f injective ⇒ f injective)</div>
+            <div class="step-question">Assume <span class="m"><i>g</i> ∘ <i>f</i></span> is injective, and start from <span class="m"><i>f</i>(<i>x</i><sub>1</sub>) = <i>f</i>(<i>x</i><sub>2</sub>)</span> for <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ <i>X</i></span>. How do you turn this into an equation about <span class="m"><i>g</i> ∘ <i>f</i></span>?</div>
+            <div class="step-hint-text">Hint: Apply <i>g</i> to both sides of <span class="m"><i>f</i>(<i>x</i><sub>1</sub>) = <i>f</i>(<i>x</i><sub>2</sub>)</span>!</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          Let <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ <i>X</i></span> with <span class="m"><i>f</i>(<i>x</i><sub>1</sub>) = <i>f</i>(<i>x</i><sub>2</sub>)</span>. Applying <i>g</i> to both sides:
+          <div class="math-scroll">
+            <span class="m-block"><i>g</i>(<i>f</i>(<i>x</i><sub>1</sub>)) = <i>g</i>(<i>f</i>(<i>x</i><sub>2</sub>)) &nbsp;⇒&nbsp; (<i>g</i> ∘ <i>f</i>)(<i>x</i><sub>1</sub>) = (<i>g</i> ∘ <i>f</i>)(<i>x</i><sub>2</sub>)</span><br>
+            <span class="m-block">⇒ <span class="hl"><i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span></span> &nbsp;(<span class="m"><i>g</i> ∘ <i>f</i></span> injective)
+          </div>
+          Hence <i>f</i> is injective.
+        </div>
+      </div>
+
+      <div class="step-card" data-step="ex2">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 2d (g ∘ f surjective ⇒ g surjective)</div>
+            <div class="step-question">Assume <span class="m"><i>g</i> ∘ <i>f</i></span> is surjective, and pick an arbitrary <span class="m"><i>x</i>' ∈ <i>X</i></span>. How do you construct a preimage <span class="m"><i>y</i> ∈ <i>Y</i></span> with <span class="m"><i>g</i>(<i>y</i>) = <i>x</i>'</span>?</div>
+            <div class="step-hint-text">Hint: Use surjectivity of <span class="m"><i>g</i> ∘ <i>f</i></span> to get <span class="m"><i>x</i> ∈ <i>X</i></span> with <span class="m"><i>g</i>(<i>f</i>(<i>x</i>)) = <i>x</i>'</span>, then simply define <span class="m"><i>y</i> := <i>f</i>(<i>x</i>) ∈ <i>Y</i></span>!</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          Let <span class="m"><i>x</i>' ∈ <i>X</i></span> be arbitrary. Since <span class="m"><i>g</i> ∘ <i>f</i> : <i>X</i> → <i>X</i></span> is surjective, there exists <span class="m"><i>x</i> ∈ <i>X</i></span> such that <span class="m">(<i>g</i> ∘ <i>f</i>)(<i>x</i>) = <i>x</i>'</span>, i.e., <span class="m"><i>g</i>(<i>f</i>(<i>x</i>)) = <i>x</i>'</span>. Define <span class="hl"><i>y</i> := <i>f</i>(<i>x</i>) ∈ <i>Y</i></span>. Then:
+          <div class="math-scroll"><span class="m-block"><i>g</i>(<i>y</i>) = <i>g</i>(<i>f</i>(<i>x</i>)) = <span class="hl"><i>x</i>'</span></span></div>
+          Hence <i>g</i> is surjective.
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SANDBOX 2 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox: Finite-Set Composite Explorer (<span class="m"><i>X</i> = {1, 2}, <i>Y</i> = {A, B, C}</span>)</div>
+        <div class="sandbox-controls">
+          <button onclick="sb2Preset(1)">Preset 1: g∘f inj, g NOT inj</button>
+          <button onclick="sb2Preset(2)">Preset 2: g∘f surj, f NOT surj</button>
+          <button onclick="sb2Preset(3)">Preset 3: f not inj ⇒ g∘f not inj</button>
+          <button onclick="sb2Preset(4)">Preset 4: g not surj ⇒ g∘f not surj</button>
+        </div>
+        <div class="sandbox-controls" style="font-size:13.5px;">
+          <label>f(1): <select id="sb2f1" onchange="renderEx2Sandbox()"><option>A</option><option>B</option><option>C</option></select></label>
+          <label>f(2): <select id="sb2f2" onchange="renderEx2Sandbox()"><option>A</option><option selected>B</option><option>C</option></select></label>
+          <label>g(A): <select id="sb2gA" onchange="renderEx2Sandbox()"><option>1</option><option>2</option></select></label>
+          <label>g(B): <select id="sb2gB" onchange="renderEx2Sandbox()"><option>1</option><option selected>2</option></select></label>
+          <label>g(C): <select id="sb2gC" onchange="renderEx2Sandbox()"><option>1</option><option selected>2</option></select></label>
+        </div>
+        <div class="split-2">
+          <div class="svg-frame" id="sb2Svg"></div>
+          <div class="sandbox-result" id="sb2Out"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">6</span><h2 class="section-title">Exam-Ready Write-Up</h2></div>
+      <button class="writeup-toggle" onclick="toggleWriteup(this)"><span>Show Complete Full-Credit Proof (Exercise 2)</span><span>Expand ▾</span></button>
+      <div class="writeup-body">
+        <h4>a) <span class="m"><i>f</i>, <i>g</i></span> injective ⇒ <span class="m"><i>g</i> ∘ <i>f</i></span> injective</h4>
+        <p>Let <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ <i>X</i></span> satisfy <span class="m">(<i>g</i> ∘ <i>f</i>)(<i>x</i><sub>1</sub>) = (<i>g</i> ∘ <i>f</i>)(<i>x</i><sub>2</sub>)</span>, i.e., <span class="m"><i>g</i>(<i>f</i>(<i>x</i><sub>1</sub>)) = <i>g</i>(<i>f</i>(<i>x</i><sub>2</sub>))</span>. Since <i>g</i> is injective, <span class="m"><i>f</i>(<i>x</i><sub>1</sub>) = <i>f</i>(<i>x</i><sub>2</sub>)</span>; since <i>f</i> is injective, <span class="m"><i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span>. <span class="qed">□</span></p>
+        <h4>b) <span class="m"><i>f</i>, <i>g</i></span> surjective ⇒ <span class="m"><i>g</i> ∘ <i>f</i></span> surjective</h4>
+        <p>Let <span class="m"><i>x</i>' ∈ <i>X</i></span>. By surjectivity of <i>g</i>, there exists <span class="m"><i>y</i> ∈ <i>Y</i></span> with <span class="m"><i>g</i>(<i>y</i>) = <i>x</i>'</span>. By surjectivity of <i>f</i>, there exists <span class="m"><i>x</i> ∈ <i>X</i></span> with <span class="m"><i>f</i>(<i>x</i>) = <i>y</i></span>. Then <span class="m">(<i>g</i> ∘ <i>f</i>)(<i>x</i>) = <i>g</i>(<i>f</i>(<i>x</i>)) = <i>g</i>(<i>y</i>) = <i>x</i>'</span>. <span class="qed">□</span></p>
+        <h4>c) <span class="m"><i>g</i> ∘ <i>f</i></span> injective ⇒ <span class="m"><i>f</i></span> injective</h4>
+        <p>Let <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ <i>X</i></span> satisfy <span class="m"><i>f</i>(<i>x</i><sub>1</sub>) = <i>f</i>(<i>x</i><sub>2</sub>)</span>. Applying <i>g</i> yields <span class="m">(<i>g</i> ∘ <i>f</i>)(<i>x</i><sub>1</sub>) = <i>g</i>(<i>f</i>(<i>x</i><sub>1</sub>)) = <i>g</i>(<i>f</i>(<i>x</i><sub>2</sub>)) = (<i>g</i> ∘ <i>f</i>)(<i>x</i><sub>2</sub>)</span>. Since <span class="m"><i>g</i> ∘ <i>f</i></span> is injective, <span class="m"><i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span>. <span class="qed">□</span></p>
+        <h4>d) <span class="m"><i>g</i> ∘ <i>f</i></span> surjective ⇒ <span class="m"><i>g</i></span> surjective</h4>
+        <p>Let <span class="m"><i>x</i>' ∈ <i>X</i></span>. Since <span class="m"><i>g</i> ∘ <i>f</i></span> is surjective, there exists <span class="m"><i>x</i> ∈ <i>X</i></span> with <span class="m"><i>g</i>(<i>f</i>(<i>x</i>)) = (<i>g</i> ∘ <i>f</i>)(<i>x</i>) = <i>x</i>'</span>. Setting <span class="m"><i>y</i> := <i>f</i>(<i>x</i>) ∈ <i>Y</i></span> gives <span class="m"><i>g</i>(<i>y</i>) = <i>x</i>'</span>. <span class="qed">□</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- EXERCISE 3 -->
+  <!-- ========================================================= -->
+  <section class="exercise-panel" id="panel-ex3">
+    <div class="ex-toolbar">
+      <div class="confidence-group">
+        <span class="confidence-label">Self-Check:</span>
+        <button class="conf-btn" data-ex="ex3" data-val="solo" onclick="setConfidence('ex3','solo')">Solved Solo</button>
+        <button class="conf-btn" data-ex="ex3" data-val="hints" onclick="setConfidence('ex3','hints')">Needed Hints</button>
+        <button class="conf-btn" data-ex="ex3" data-val="redrill" onclick="setConfidence('ex3','redrill')">Re-drill Later</button>
+      </div>
+      <div class="ex-step-actions">
+        <button onclick="setAllSteps('ex3', true)">Reveal All</button>
+        <button onclick="setAllSteps('ex3', false)">Reset All</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">1</span><h2 class="section-title">Full Exercise Text &amp; On-Demand Notation Decoder</h2></div>
+      <div class="problem-box">
+        <div class="problem-head">
+          <span class="problem-name">Exercise 3 (Inverse maps)</span>
+          <span class="points-tag">4 points</span>
+        </div>
+        <p style="margin:0;">Consider the following maps, where <span class="m"><i>a</i> ∈ ℕ</span>:</p>
+        <div class="formula-strip">
+          <span class="m"><i>f</i> : ℤ → ℕ, &nbsp; <i>x</i> ↦ <i>x</i>²</span><br>
+          <span class="m"><i>g</i><sub><i>a</i></sub> : ℕ → ℤ, &nbsp; <i>x</i> ↦ <i>x</i> + <i>a</i></span>
+        </div>
+        <ol class="problem-list" type="a">
+          <li>Determine, if possible, the inverse maps <span class="m"><i>f</i><sup>−1</sup></span> and <span class="m"><i>g</i><sub><i>a</i></sub><sup>−1</sup></span>.</li>
+          <li>Specify the maps <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span> and <span class="m"><i>g</i><sub><i>a</i></sub> ∘ <i>f</i></span>. Ensure that the domains and ranges are correct.</li>
+          <li>Examine <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span> and <span class="m"><i>g</i><sub><i>a</i></sub> ∘ <i>f</i></span> for injectivity and surjectivity.</li>
+        </ol>
+      </div>
+
+      <button class="btn-decoder" onclick="toggleDecoder('dec-ex3', this)" aria-expanded="false">
+        <span><strong>Decode the Notation (Letters, Symbols &amp; Plain English)</strong></span>
+        <span class="dec-arrow">Show ▾</span>
+      </button>
+      <div class="decoder-panel" id="dec-ex3">
+        <div class="decoder-subhead">Letter &amp; Symbol Names (Pronunciation + Meaning)</div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Symbol</th><th>Pronunciation</th><th>Meaning in this exercise</th></tr></thead>
+            <tbody>
+              <tr><td class="sym-cell">ℕ</td><td class="pron-cell">"natural numbers"</td><td><span class="m">{0, 1, 2, 3, …}</span> — <strong>includes 0!</strong> (Notice: if 0 were excluded, <span class="m"><i>f</i>(0) = 0² = 0</span> wouldn't even land in ℕ!)</td></tr>
+              <tr><td class="sym-cell">ℤ</td><td class="pron-cell">"Z" (German: Zahlen / integers)</td><td><span class="m">{…, −2, −1, 0, 1, 2, …}</span> — all positive, negative, and zero whole numbers.</td></tr>
+              <tr><td class="sym-cell"><i>g</i><sub><i>a</i></sub></td><td class="pron-cell">"g-sub-a"</td><td>A family of maps parameterized by a fixed <span class="m"><i>a</i> ∈ ℕ</span> (one map for each choice of <i>a</i>).</td></tr>
+              <tr><td class="sym-cell"><i>f</i><sup>−1</sup></td><td class="pron-cell">"f-inverse"</td><td>The <strong>inverse map</strong> (reversing inputs &amp; outputs), <strong>NOT</strong> <span class="m">1 / <i>f</i>(<i>x</i>)</span>! Exists iff <i>f</i> is bijective.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="decoder-subhead">Plain-English Sub-Part Translations</div>
+        <div class="translation-grid">
+          <div class="trans-card"><strong>a)</strong> Check whether <i>f</i> and <span class="m"><i>g</i><sub><i>a</i></sub></span> are bijective. If not, explain why no inverse map exists!</div>
+          <div class="trans-card"><strong>b)</strong> Write out the full signature (Domain → Codomain, <span class="m"><i>x</i> ↦ formula</span>) for both compositions.</div>
+          <div class="trans-card"><strong>c)</strong> Test both composite maps for injectivity and surjectivity for <em>every</em> <span class="m"><i>a</i> ∈ ℕ</span> (including <span class="m"><i>a</i> = 0</span>!).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">2</span><h2 class="section-title">What This Actually Means (Deconstruction)</h2></div>
+      <div class="decon-grid">
+        <div class="decon-box"><div class="decon-label">Given</div><span class="m"><i>a</i> ∈ ℕ = {0, 1, 2, …}</span>, <span class="m"><i>f</i> : ℤ → ℕ</span> (<span class="m"><i>x</i> ↦ <i>x</i>²</span>), <span class="m"><i>g</i><sub><i>a</i></sub> : ℕ → ℤ</span> (<span class="m"><i>x</i> ↦ <i>x</i> + <i>a</i></span>). Uses <button class="cite-chip" onclick="openRef('invmap')">Def: Inverse Map</button>, <button class="cite-chip" onclick="openRef('comp')">Def: Composition</button>, <button class="cite-chip" onclick="openRef('ex2c')">Ex. 2c</button>, <button class="cite-chip" onclick="openRef('ex2d')">Ex. 2d</button>.</div>
+        <div class="decon-box"><div class="decon-label">Goal</div>(a) Show neither <span class="m"><i>f</i><sup>−1</sup></span> nor <span class="m"><i>g</i><sub><i>a</i></sub><sup>−1</sup></span> exists. (b) Specify <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub> : ℕ → ℕ</span> and <span class="m"><i>g</i><sub><i>a</i></sub> ∘ <i>f</i> : ℤ → ℤ</span>. (c) Classify both composites.</div>
+        <div class="decon-box"><div class="decon-label">Plain-English Intuition</div>Here's the cool twist: <i>f</i> isn't injective on ℤ because negatives collide with positives. But in <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span>, <span class="m"><i>g</i><sub><i>a</i></sub></span> only feeds non-negative integers into <i>f</i>—so squaring becomes injective!</div>
+        <div class="decon-box"><div class="decon-label">Notation &amp; Type Map</div>
+          <div class="type-map">
+            <span class="type-chip type-set">f ∘ gₐ : ℕ → ℕ</span>
+            <span class="type-chip type-set">gₐ ∘ f : ℤ → ℤ</span>
+            <span class="type-chip type-scalar">Parameter a ∈ ℕ (a ≥ 0)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">3</span><h2 class="section-title">Tools at Your Disposal (Full Self-Contained Definitions)</h2></div>
+      <div class="tool-card" data-tool>
+        <button class="tool-trigger" onclick="toggleTool(this)"><span><strong>Recall:</strong> Inverse Map Theorem (<span class="m"><i>f</i><sup>−1</sup></span> exists ⇔ <i>f</i> bijective) &amp; Ex. 2c/2d Shortcuts</span><span>Toggle ▾</span></button>
+        <div class="tool-body" id="tool-ex3"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">4</span><h2 class="section-title">Traps &amp; Edge Cases</h2></div>
+      <div class="trap-list">
+        <div class="trap-item"><div class="trap-title">Trap 1: Reflexively writing <span class="m"><i>g</i><sub><i>a</i></sub><sup>−1</sup>(<i>y</i>) = <i>y</i> − <i>a</i></span></div>Check the domain of <span class="m"><i>g</i><sub><i>a</i></sub><sup>−1</sup></span>: it would have to accept EVERY <span class="m"><i>y</i> ∈ ℤ</span> and output an element of ℕ! For <span class="m"><i>y</i> = −1 ∈ ℤ</span>, <span class="m">−1 − <i>a</i> &lt; 0 ∉ ℕ</span>, so <span class="m"><i>g</i><sub><i>a</i></sub><sup>−1</sup></span> does NOT exist!</div>
+        <div class="trap-item"><div class="trap-title">Trap 2: Assuming <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span> isn't injective just because <i>f</i> isn't injective</div>Ex. 2c only says <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span> injective ⇒ <span class="m"><i>g</i><sub><i>a</i></sub></span> injective (NOT <i>f</i>!). On <span class="m">ℕ</span>, <span class="m">(<i>x</i> + <i>a</i>)²</span> IS strictly increasing, hence injective!</div>
+        <div class="trap-item"><div class="trap-title">Trap 3: Picking <span class="m">0</span> as the missed value of <span class="m">(<i>x</i> + <i>a</i>)²</span></div>If <span class="m"><i>a</i> = 0</span>, then <span class="m">(0 + 0)² = 0</span> IS hit! Pick <span class="m">2 ∈ ℕ</span> instead—it is NEVER a perfect square for ANY <span class="m"><i>a</i> ∈ ℕ</span>!</div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">5</span><h2 class="section-title">Step-by-Step Interactive Resolution</h2></div>
+
+      <div class="subpart-divider"><span>Part (a): Existence of <span class="m"><i>f</i><sup>−1</sup></span> and <span class="m"><i>g</i><sub><i>a</i></sub><sup>−1</sup></span></span></div>
+
+      <div class="step-card" data-step="ex3">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 3a.1 (Check f⁻¹)</div>
+            <div class="step-question">Does <span class="m"><i>f</i><sup>−1</sup></span> exist for <span class="m"><i>f</i> : ℤ → ℕ, <i>x</i> ↦ <i>x</i>²</span>? Test bijectivity!</div>
+            <div class="step-hint-text">Hint: Compare <span class="m"><i>f</i>(1)</span> and <span class="m"><i>f</i>(−1)</span> (injectivity), or check <span class="m">2 ∈ ℕ</span> (surjectivity).</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <span class="verdict-pill verdict-no">f⁻¹ DOES NOT EXIST</span><br>
+          <i>f</i> is not injective because <span class="m"><i>f</i>(1) = 1² = 1 = (−1)² = <i>f</i>(−1)</span> while <span class="m">1 ≠ −1</span>. (It also fails surjectivity since <span class="m">2 ∈ ℕ</span> is not a square in ℤ.) By <button class="cite-chip" onclick="openRef('invmap')">Def: Inverse Map</button>, <span class="m"><i>f</i><sup>−1</sup></span> does not exist.
+        </div>
+      </div>
+
+      <div class="step-card" data-step="ex3">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 3a.2 (Check gₐ⁻¹)</div>
+            <div class="step-question">Does <span class="m"><i>g</i><sub><i>a</i></sub><sup>−1</sup></span> exist for <span class="m"><i>g</i><sub><i>a</i></sub> : ℕ → ℤ, <i>x</i> ↦ <i>x</i> + <i>a</i></span>?</div>
+            <div class="step-hint-text">Hint: Check surjectivity onto ℤ—can <span class="m"><i>x</i> + <i>a</i></span> ever equal <span class="m">−1 ∈ ℤ</span> when <span class="m"><i>x</i>, <i>a</i> ∈ ℕ</span>?</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <span class="verdict-pill verdict-no">gₐ⁻¹ DOES NOT EXIST</span><br>
+          Although <span class="m"><i>g</i><sub><i>a</i></sub></span> is injective, it is <strong>not surjective</strong>: for every <span class="m"><i>x</i> ∈ ℕ</span>, <span class="m"><i>g</i><sub><i>a</i></sub>(<i>x</i>) = <i>x</i> + <i>a</i> ≥ <i>a</i> ≥ 0</span>, so <span class="m">−1 ∈ ℤ</span> has no preimage in ℕ. Hence <span class="m"><i>g</i><sub><i>a</i></sub></span> is not bijective and <span class="m"><i>g</i><sub><i>a</i></sub><sup>−1</sup></span> does not exist.
+        </div>
+      </div>
+
+      <div class="subpart-divider"><span>Part (b): Specifying <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span> and <span class="m"><i>g</i><sub><i>a</i></sub> ∘ <i>f</i></span></span></div>
+
+      <div class="step-card" data-step="ex3">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 3b.1 (Domains, Codomains &amp; Formulas)</div>
+            <div class="step-question">Write the exact domain, codomain, and rule for both <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span> and <span class="m"><i>g</i><sub><i>a</i></sub> ∘ <i>f</i></span>.</div>
+            <div class="step-hint-text">Hint: Trace <span class="m">ℕ —(<i>g</i><sub><i>a</i></sub>)→ ℤ —(<i>f</i>)→ ℕ</span> for <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span>, and <span class="m">ℤ —(<i>f</i>)→ ℕ —(<i>g</i><sub><i>a</i></sub>)→ ℤ</span> for <span class="m"><i>g</i><sub><i>a</i></sub> ∘ <i>f</i></span>.</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <div class="math-scroll">
+            <span class="m-block"><span class="hl"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub> : ℕ → ℕ</span>, &nbsp; <i>x</i> ↦ <i>f</i>(<i>g</i><sub><i>a</i></sub>(<i>x</i>)) = <i>f</i>(<i>x</i> + <i>a</i>) = <span class="hl">(<i>x</i> + <i>a</i>)²</span></span><br>
+            <span class="m-block"><span class="hl"><i>g</i><sub><i>a</i></sub> ∘ <i>f</i> : ℤ → ℤ</span>, &nbsp; <i>x</i> ↦ <i>g</i><sub><i>a</i></sub>(<i>f</i>(<i>x</i>)) = <i>g</i><sub><i>a</i></sub>(<i>x</i>²) = <span class="hl"><i>x</i>² + <i>a</i></span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpart-divider"><span>Part (c): Injectivity &amp; Surjectivity of Both Composites</span></div>
+
+      <div class="step-card" data-step="ex3">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 3c.1 (Examine f ∘ gₐ : ℕ → ℕ, x ↦ (x + a)²)</div>
+            <div class="step-question">Test <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span> for injectivity (using <span class="m"><i>x</i><sub>1</sub> + <i>a</i> ≥ 0</span>) and surjectivity (check <span class="m">2 ∈ ℕ</span> or use Ex. 2d!).</div>
+            <div class="step-hint-text">Hint: For injectivity, start from <span class="m">(<i>x</i><sub>1</sub> + <i>a</i>)² = (<i>x</i><sub>2</sub> + <i>a</i>)²</span> and use non-negativity. For surjectivity, <span class="m">2 ∈ ℕ</span> is never a square!</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <span class="verdict-pill verdict-yes">Injective: YES</span> <span class="verdict-pill verdict-no">Surjective: NO</span><br>
+          • <strong>Injective:</strong> Let <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ ℕ</span> with <span class="m">(<i>x</i><sub>1</sub> + <i>a</i>)² = (<i>x</i><sub>2</sub> + <i>a</i>)²</span>. Since <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>a</i> ∈ ℕ</span>, both <span class="m"><i>x</i><sub>1</sub> + <i>a</i> ≥ 0</span> and <span class="m"><i>x</i><sub>2</sub> + <i>a</i> ≥ 0</span>. Taking the non-negative square root (or factoring <span class="m">(<i>x</i><sub>1</sub> − <i>x</i><sub>2</sub>)(<i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> + 2<i>a</i>) = 0</span>) yields <span class="m"><i>x</i><sub>1</sub> + <i>a</i> = <i>x</i><sub>2</sub> + <i>a</i> ⇒ <i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span>.<br>
+          • <strong>Not Surjective:</strong> <span class="m">2 ∈ ℕ</span> has no preimage <span class="m"><i>x</i> ∈ ℕ</span> with <span class="m">(<i>x</i> + <i>a</i>)² = 2</span> (works for ALL <span class="m"><i>a</i> ∈ ℕ</span>!). <em>Shortcut:</em> by <button class="cite-chip" onclick="openRef('ex2d')">Ex. 2d</button>, if <span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span> were surjective, <i>f</i> would be surjective—contradiction!
+        </div>
+      </div>
+
+      <div class="step-card" data-step="ex3">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 3c.2 (Examine gₐ ∘ f : ℤ → ℤ, x ↦ x² + a)</div>
+            <div class="step-question">Test <span class="m"><i>g</i><sub><i>a</i></sub> ∘ <i>f</i></span> for injectivity and surjectivity (both directly AND via Ex. 2c/2d!).</div>
+            <div class="step-hint-text">Hint: Compare inputs <span class="m">1</span> and <span class="m">−1</span> for injectivity; check <span class="m">−1 ∈ ℤ</span> for surjectivity.</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <span class="verdict-pill verdict-no">Injective: NO</span> <span class="verdict-pill verdict-no">Surjective: NO</span><br>
+          • <strong>Not Injective:</strong> <span class="m">(<i>g</i><sub><i>a</i></sub> ∘ <i>f</i>)(1) = 1 + <i>a</i> = (<i>g</i><sub><i>a</i></sub> ∘ <i>f</i>)(−1)</span> with <span class="m">1 ≠ −1</span>. (Also immediate from <button class="cite-chip" onclick="openRef('ex2c')">Ex. 2c</button> since <i>f</i> is not injective!)<br>
+          • <strong>Not Surjective:</strong> For all <span class="m"><i>x</i> ∈ ℤ</span>, <span class="m"><i>x</i>² + <i>a</i> ≥ <i>a</i> ≥ 0</span>, so <span class="m">−1 ∈ ℤ</span> has no preimage. (Also immediate from <button class="cite-chip" onclick="openRef('ex2d')">Ex. 2d</button> since <span class="m"><i>g</i><sub><i>a</i></sub></span> is not surjective!)
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SANDBOX 3 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox: Parameter <i>a</i> &amp; Input <i>x</i> Pipeline Explorer</div>
+        <div class="sandbox-controls">
+          <label><i>a</i> ∈ ℕ:
+            <select id="sb3A" onchange="renderEx3Sandbox()">
+              <option value="0">0</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </label>
+          <label>Test input <i>x</i>:
+            <select id="sb3X" onchange="renderEx3Sandbox()">
+              <option value="-3">−3</option><option value="-2">−2</option><option value="-1" selected>−1</option>
+              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            </select>
+          </label>
+        </div>
+        <div class="split-2" id="sb3Out"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">6</span><h2 class="section-title">Exam-Ready Write-Up</h2></div>
+      <button class="writeup-toggle" onclick="toggleWriteup(this)"><span>Show Complete Full-Credit Solution (Exercise 3)</span><span>Expand ▾</span></button>
+      <div class="writeup-body">
+        <h4>a) Inverse Maps</h4>
+        <p>Neither <span class="m"><i>f</i><sup>−1</sup></span> nor <span class="m"><i>g</i><sub><i>a</i></sub><sup>−1</sup></span> exists: <i>f</i> is not injective since <span class="m"><i>f</i>(1) = 1 = <i>f</i>(−1)</span> with <span class="m">1 ≠ −1</span> (and not surjective since <span class="m">2 ∈ ℕ</span> has no preimage); <span class="m"><i>g</i><sub><i>a</i></sub></span> is not surjective since <span class="m"><i>g</i><sub><i>a</i></sub>(<i>x</i>) = <i>x</i> + <i>a</i> ≥ 0</span> for all <span class="m"><i>x</i> ∈ ℕ</span>, so <span class="m">−1 ∈ ℤ</span> has no preimage. <span class="qed">□</span></p>
+        <h4>b) Composite Maps</h4>
+        <p><span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub> : ℕ → ℕ, <i>x</i> ↦ (<i>x</i> + <i>a</i>)²</span> and <span class="m"><i>g</i><sub><i>a</i></sub> ∘ <i>f</i> : ℤ → ℤ, <i>x</i> ↦ <i>x</i>² + <i>a</i></span>. <span class="qed">□</span></p>
+        <h4>c) Injectivity &amp; Surjectivity</h4>
+        <p><strong><span class="m"><i>f</i> ∘ <i>g</i><sub><i>a</i></sub></span>:</strong> Injective—if <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ ℕ</span> satisfy <span class="m">(<i>x</i><sub>1</sub>+<i>a</i>)² = (<i>x</i><sub>2</sub>+<i>a</i>)²</span>, then since <span class="m"><i>x</i><sub>1</sub>+<i>a</i>, <i>x</i><sub>2</sub>+<i>a</i> ≥ 0</span>, we get <span class="m"><i>x</i><sub>1</sub>+<i>a</i> = <i>x</i><sub>2</sub>+<i>a</i> ⇒ <i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span>. Not surjective—<span class="m">2 ∈ ℕ</span> is not a square in ℕ (or by Ex. 2d since <i>f</i> is not surjective).</p>
+        <p><strong><span class="m"><i>g</i><sub><i>a</i></sub> ∘ <i>f</i></span>:</strong> Not injective—<span class="m">(<i>g</i><sub><i>a</i></sub> ∘ <i>f</i>)(1) = 1 + <i>a</i> = (<i>g</i><sub><i>a</i></sub> ∘ <i>f</i>)(−1)</span> with <span class="m">1 ≠ −1</span>. Not surjective—<span class="m"><i>x</i>² + <i>a</i> ≥ 0</span> for all <span class="m"><i>x</i> ∈ ℤ</span>, so <span class="m">−1 ∈ ℤ</span> has no preimage. <span class="qed">□</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- EXERCISE 4 -->
+  <!-- ========================================================= -->
+  <section class="exercise-panel" id="panel-ex4">
+    <div class="ex-toolbar">
+      <div class="confidence-group">
+        <span class="confidence-label">Self-Check:</span>
+        <button class="conf-btn" data-ex="ex4" data-val="solo" onclick="setConfidence('ex4','solo')">Solved Solo</button>
+        <button class="conf-btn" data-ex="ex4" data-val="hints" onclick="setConfidence('ex4','hints')">Needed Hints</button>
+        <button class="conf-btn" data-ex="ex4" data-val="redrill" onclick="setConfidence('ex4','redrill')">Re-drill Later</button>
+      </div>
+      <div class="ex-step-actions">
+        <button onclick="setAllSteps('ex4', true)">Reveal All</button>
+        <button onclick="setAllSteps('ex4', false)">Reset All</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">1</span><h2 class="section-title">Full Exercise Text &amp; On-Demand Notation Decoder</h2></div>
+      <div class="problem-box">
+        <div class="problem-head">
+          <span class="problem-name">Exercise 4 (Injectivity and surjectivity of a ring multiplication)</span>
+          <span class="points-tag">4 points</span>
+        </div>
+        <p style="margin:0;">Let <span class="m"><i>R</i></span> be a commutative ring and <span class="m"><i>a</i> ∈ <i>R</i></span>. Consider the map</p>
+        <div class="formula-strip"><span class="m"><i>l</i><sub><i>a</i></sub> : <i>R</i> → <i>R</i>, &nbsp; <i>x</i> ↦ <i>a</i> · <i>x</i>.</span></div>
+        <ol class="problem-list" type="a">
+          <li>Show that <span class="m"><i>a</i></span> has a multiplicative inverse if and only if <span class="m"><i>l</i><sub><i>a</i></sub></span> is surjective.</li>
+          <li>Is it also true that <span class="m"><i>a</i></span> is multiplicatively invertible if and only if <span class="m"><i>l</i><sub><i>a</i></sub></span> is injective? Give a proof or a counterexample for both directions.</li>
+        </ol>
+      </div>
+
+      <button class="btn-decoder" onclick="toggleDecoder('dec-ex4', this)" aria-expanded="false">
+        <span><strong>Decode the Notation (Letters, Symbols &amp; Plain English)</strong></span>
+        <span class="dec-arrow">Show ▾</span>
+      </button>
+      <div class="decoder-panel" id="dec-ex4">
+        <div class="decoder-subhead">Letter &amp; Symbol Names (Pronunciation + Meaning)</div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Symbol</th><th>Pronunciation</th><th>Meaning in this exercise</th></tr></thead>
+            <tbody>
+              <tr><td class="sym-cell"><i>R</i></td><td class="pron-cell">"capital R"</td><td>An arbitrary <strong>commutative ring</strong> (with multiplicative identity <span class="m">1<sub><i>R</i></sub></span>)—e.g. ℤ, ℚ, ℝ, or ℤ<sub>6</sub>.</td></tr>
+              <tr><td class="sym-cell"><i>l</i><sub><i>a</i></sub></td><td class="pron-cell">"el-sub-a" (left multiplication by a)</td><td>The map <span class="m"><i>R</i> → <i>R</i></span> that multiplies every ring element <i>x</i> on the left by the fixed element <i>a</i>.</td></tr>
+              <tr><td class="sym-cell">1<sub><i>R</i></sub></td><td class="pron-cell">"one in R"</td><td>The multiplicative neutral element of <i>R</i> (<span class="m">1<sub><i>R</i></sub> · <i>x</i> = <i>x</i> · 1<sub><i>R</i></sub> = <i>x</i></span>).</td></tr>
+              <tr><td class="sym-cell"><i>a</i><sup>−1</sup> (unit)</td><td class="pron-cell">"multiplicative inverse of a"</td><td>An element <span class="m"><i>b</i> ∈ <i>R</i></span> such that <span class="m"><i>a</i> · <i>b</i> = <i>b</i> · <i>a</i> = 1<sub><i>R</i></sub></span>. (Unlike a field, NOT every non-zero element of a ring has one!)</td></tr>
+              <tr><td class="sym-cell">⇔ ("iff")</td><td class="pron-cell">"if and only if"</td><td>Two directions: (⇒) invertible implies injective/surjective; (⇐) injective/surjective implies invertible.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="decoder-subhead">Plain-English Sub-Part Translations</div>
+        <div class="translation-grid">
+          <div class="trans-card"><strong>a)</strong> Multiplying by <i>a</i> can hit EVERY element of <i>R</i> if and only if <i>a</i> has a reciprocal <span class="m"><i>b</i> ∈ <i>R</i></span> (in fact, just hitting <span class="m">1<sub><i>R</i></sub></span> is enough!).</div>
+          <div class="trans-card"><strong>b)</strong> Test BOTH directions separately: (⇒) If <i>a</i> is invertible, must <span class="m"><i>x</i> ↦ <i>a</i><i>x</i></span> be injective? (⇐) If <span class="m"><i>x</i> ↦ <i>a</i><i>x</i></span> is injective, must <i>a</i> be invertible? (Think about <span class="m"><i>R</i> = ℤ</span> and <span class="m"><i>a</i> = 2</span>!)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">2</span><h2 class="section-title">What This Actually Means (Deconstruction)</h2></div>
+      <div class="decon-grid">
+        <div class="decon-box"><div class="decon-label">Given</div>A commutative ring <i>R</i> satisfying <button class="cite-chip" onclick="openRef('ring')">Def: Commutative Ring (R1–R9)</button>, <span class="m"><i>a</i> ∈ <i>R</i></span>, and <span class="m"><i>l</i><sub><i>a</i></sub>(<i>x</i>) = <i>a</i>·<i>x</i></span>. Uses <button class="cite-chip" onclick="openRef('unit')">Def: Multiplicative Inverse</button>.</div>
+        <div class="decon-box"><div class="decon-label">Goal</div>(a) Prove both directions of invertible ⇔ <span class="m"><i>l</i><sub><i>a</i></sub></span> surjective. (b) Prove (⇒) invertible ⇒ <span class="m"><i>l</i><sub><i>a</i></sub></span> injective, and disprove (⇐) with an infinite-ring counterexample!</div>
+        <div class="decon-box"><div class="decon-label">Plain-English Intuition</div>Surjectivity lets you solve <span class="m"><i>a</i>·<i>b</i> = 1<sub><i>R</i></sub></span> directly! Injectivity only guarantees no two elements collide (no zero-divisors), which in an <em>infinite</em> ring like ℤ can happen even when you can't divide by <i>a</i>!</div>
+        <div class="decon-box"><div class="decon-label">Notation &amp; Type Map</div>
+          <div class="type-map">
+            <span class="type-chip type-scalar">Ring elements a, b, x, y, 1_R ∈ R</span>
+            <span class="type-chip type-vector">Map lₐ : R → R</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">3</span><h2 class="section-title">Tools at Your Disposal (Full Commutative Ring Axioms R1–R9)</h2></div>
+      <div class="tool-card" data-tool>
+        <button class="tool-trigger" onclick="toggleTool(this)"><span><strong>Recall:</strong> All 9 Commutative Ring Axioms (R1–R9) &amp; Multiplicative Inverse</span><span>Toggle ▾</span></button>
+        <div class="tool-body" id="tool-ex4"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">4</span><h2 class="section-title">Traps &amp; Edge Cases</h2></div>
+      <div class="trap-list">
+        <div class="trap-item"><div class="trap-title">Trap 1: Forgetting commutativity (R7) in Part (a)(⇐)</div>Surjectivity gives <span class="m"><i>b</i> ∈ <i>R</i></span> with <span class="m"><i>a</i> · <i>b</i> = 1<sub><i>R</i></sub></span>. To prove <i>b</i> is a <em>two-sided</em> multiplicative inverse, explicitly cite commutativity (<button class="cite-chip" onclick="openRef('ring')">R7</button>) to conclude <span class="m"><i>b</i> · <i>a</i> = <i>a</i> · <i>b</i> = 1<sub><i>R</i></sub></span>!</div>
+        <div class="trap-item"><div class="trap-title">Trap 2: Searching for a counterexample to (b)(⇐) in a FINITE ring like ℤ<sub>6</sub></div>In any finite ring <i>R</i>, an injective map <span class="m"><i>R</i> → <i>R</i></span> is automatically surjective (Pigeonhole Principle), which by Part (a) forces <i>a</i> to be invertible! Your counterexample MUST live in an <strong>infinite</strong> ring (like <span class="m"><i>R</i> = ℤ, <i>a</i> = 2</span>).</div>
+        <div class="trap-item"><div class="trap-title">Trap 3: Confusing "not a zero divisor" with "invertible"</div>In ℤ, <span class="m"><i>a</i> = 2</span> is not a zero divisor (so <span class="m"><i>l</i><sub>2</sub></span> is injective!), yet 2 is NOT invertible in ℤ.</div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">5</span><h2 class="section-title">Step-by-Step Interactive Resolution</h2></div>
+
+      <div class="subpart-divider"><span>Part (a): <i>a</i> has a multiplicative inverse ⇔ <span class="m"><i>l</i><sub><i>a</i></sub></span> is surjective</span></div>
+
+      <div class="step-card" data-step="ex4">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 4a.1 (Direction ⇒)</div>
+            <div class="step-question">Assume <i>a</i> has a multiplicative inverse <span class="m"><i>b</i> ∈ <i>R</i></span> (<span class="m"><i>a</i>·<i>b</i> = <i>b</i>·<i>a</i> = 1<sub><i>R</i></sub></span>). Given any target <span class="m"><i>y</i> ∈ <i>R</i></span>, what preimage <span class="m"><i>x</i> ∈ <i>R</i></span> satisfies <span class="m"><i>l</i><sub><i>a</i></sub>(<i>x</i>) = <i>y</i></span>?</div>
+            <div class="step-hint-text">Hint: Set <span class="m"><i>x</i> := <i>b</i> · <i>y</i> ∈ <i>R</i></span> and simplify <span class="m"><i>a</i> · (<i>b</i> · <i>y</i>)</span> using (R5) and (R6).</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          Let <span class="m"><i>y</i> ∈ <i>R</i></span> be arbitrary, and define <span class="hl"><i>x</i> := <i>b</i> · <i>y</i> ∈ <i>R</i></span>. Then:
+          <div class="math-scroll">
+            <span class="m-block"><i>l</i><sub><i>a</i></sub>(<i>x</i>) = <i>a</i> · (<i>b</i> · <i>y</i>) = (<i>a</i> · <i>b</i>) · <i>y</i> = 1<sub><i>R</i></sub> · <i>y</i> = <span class="hl"><i>y</i></span></span> &nbsp;(<button class="cite-chip" onclick="openRef('ring')">R5, R6</button>)
+          </div>
+          Hence <span class="m"><i>l</i><sub><i>a</i></sub></span> is surjective.
+        </div>
+      </div>
+
+      <div class="step-card" data-step="ex4">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 4a.2 (Direction ⇐)</div>
+            <div class="step-question">Assume <span class="m"><i>l</i><sub><i>a</i></sub> : <i>R</i> → <i>R</i></span> is surjective. Which specific target element of <i>R</i> should you pick to produce a multiplicative inverse of <i>a</i>?</div>
+            <div class="step-hint-text">Hint: Pick <span class="m">1<sub><i>R</i></sub> ∈ <i>R</i></span>! Surjectivity gives <span class="m"><i>b</i> ∈ <i>R</i></span> with <span class="m"><i>a</i> · <i>b</i> = 1<sub><i>R</i></sub></span>; then use commutativity (R7).</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          Since <span class="m">1<sub><i>R</i></sub> ∈ <i>R</i></span> (<button class="cite-chip" onclick="openRef('ring')">R6</button>) and <span class="m"><i>l</i><sub><i>a</i></sub></span> is surjective, there exists <span class="m"><i>b</i> ∈ <i>R</i></span> such that <span class="m"><i>l</i><sub><i>a</i></sub>(<i>b</i>) = 1<sub><i>R</i></sub></span>, i.e., <span class="m"><i>a</i> · <i>b</i> = 1<sub><i>R</i></sub></span>. Because <i>R</i> is commutative (<button class="cite-chip" onclick="openRef('ring')">R7</button>), <span class="m"><i>b</i> · <i>a</i> = <i>a</i> · <i>b</i> = 1<sub><i>R</i></sub></span>. Thus <i>b</i> is a multiplicative inverse of <i>a</i> (<button class="cite-chip" onclick="openRef('unit')">Def: Multiplicative Inverse</button>).
+        </div>
+      </div>
+
+      <div class="subpart-divider"><span>Part (b): Is "<i>a</i> invertible ⇔ <span class="m"><i>l</i><sub><i>a</i></sub></span> injective" true?</span></div>
+
+      <div class="step-card" data-step="ex4">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 4b.1 (Direction ⇒: TRUE — Proof)</div>
+            <div class="step-question">Assume <i>a</i> has a multiplicative inverse <span class="m"><i>b</i> ∈ <i>R</i></span>, and start from <span class="m"><i>l</i><sub><i>a</i></sub>(<i>x</i><sub>1</sub>) = <i>l</i><sub><i>a</i></sub>(<i>x</i><sub>2</sub>)</span>. How do you cancel <i>a</i>?</div>
+            <div class="step-hint-text">Hint: Multiply both sides of <span class="m"><i>a</i> · <i>x</i><sub>1</sub> = <i>a</i> · <i>x</i><sub>2</sub></span> on the left by <i>b</i> and apply (R5) and (R6).</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <span class="verdict-pill verdict-yes">(⇒) IS TRUE</span><br>
+          Let <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ <i>R</i></span> satisfy <span class="m"><i>a</i> · <i>x</i><sub>1</sub> = <i>a</i> · <i>x</i><sub>2</sub></span>. Multiplying both sides on the left by <i>b</i>:
+          <div class="math-scroll">
+            <span class="m-block"><i>b</i> · (<i>a</i> · <i>x</i><sub>1</sub>) = <i>b</i> · (<i>a</i> · <i>x</i><sub>2</sub>) ⇒ (<i>b</i> · <i>a</i>) · <i>x</i><sub>1</sub> = (<i>b</i> · <i>a</i>) · <i>x</i><sub>2</sub> ⇒ 1<sub><i>R</i></sub> · <i>x</i><sub>1</sub> = 1<sub><i>R</i></sub> · <i>x</i><sub>2</sub> ⇒ <span class="hl"><i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span></span>
+          </div>
+          Hence <span class="m"><i>l</i><sub><i>a</i></sub></span> is injective.
+        </div>
+      </div>
+
+      <div class="step-card" data-step="ex4">
+        <div class="step-prompt">
+          <div class="step-q-wrap">
+            <div class="step-badge">Step 4b.2 (Direction ⇐: FALSE — Counterexample)</div>
+            <div class="step-question">Disprove "<span class="m"><i>l</i><sub><i>a</i></sub></span> injective ⇒ <i>a</i> invertible" using the infinite commutative ring <span class="m"><i>R</i> = ℤ</span> and <span class="m"><i>a</i> = 2</span>.</div>
+            <div class="step-hint-text">Hint: Verify <span class="m">2<i>x</i><sub>1</sub> = 2<i>x</i><sub>2</sub> ⇒ <i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span> in ℤ, then note <span class="m">2<i>b</i> = 1</span> has no integer solution!</div>
+          </div>
+          <div class="step-controls"><button onclick="toggleHint(this)">Hint</button><button class="btn-primary" onclick="toggleStep(this)">Reveal</button></div>
+        </div>
+        <div class="step-answer">
+          <span class="verdict-pill verdict-no">(⇐) IS FALSE — Overall "iff" is FALSE</span><br>
+          Take the commutative ring <span class="m"><i>R</i> = ℤ</span> and <span class="m"><i>a</i> = 2 ∈ ℤ</span>, so <span class="m"><i>l</i><sub>2</sub> : ℤ → ℤ, <i>x</i> ↦ 2<i>x</i></span>.<br>
+          • <strong><span class="m"><i>l</i><sub>2</sub></span> is injective:</strong> If <span class="m">2<i>x</i><sub>1</sub> = 2<i>x</i><sub>2</sub></span> in ℤ, then <span class="m">2(<i>x</i><sub>1</sub> − <i>x</i><sub>2</sub>) = 0 ⇒ <i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span>.<br>
+          • <strong>2 is NOT invertible in ℤ:</strong> For every <span class="m"><i>b</i> ∈ ℤ</span>, <span class="m">2<i>b</i></span> is even whereas <span class="m">1</span> is odd, so <span class="m">2<i>b</i> ≠ 1</span>.
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SANDBOX 4 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox: Ring Multiplication Lab (<span class="m"><i>l</i><sub><i>a</i></sub> : <i>R</i> → <i>R</i></span>)</div>
+        <div class="sandbox-controls">
+          <label>Ring <i>R</i>:
+            <select id="sb4Ring" onchange="onEx4RingChange()">
+              <option value="Z" selected>R = ℤ (Infinite Ring — Counterexample!)</option>
+              <option value="Z6">R = ℤ₆ (Finite Ring with Zero Divisors)</option>
+              <option value="Z5">R = ℤ₅ (Finite Field)</option>
+            </select>
+          </label>
+          <label>Element <i>a</i> ∈ <i>R</i>:
+            <select id="sb4A" onchange="renderEx4Sandbox()"></select>
+          </label>
+        </div>
+        <div class="sandbox-result" id="sb4Out"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="section-card">
+      <div class="section-header"><span class="sec-num">6</span><h2 class="section-title">Exam-Ready Write-Up</h2></div>
+      <button class="writeup-toggle" onclick="toggleWriteup(this)"><span>Show Complete Full-Credit Proof (Exercise 4)</span><span>Expand ▾</span></button>
+      <div class="writeup-body">
+        <h4>a) <i>a</i> has a multiplicative inverse ⇔ <span class="m"><i>l</i><sub><i>a</i></sub></span> is surjective</h4>
+        <p><strong>(⇒)</strong> Suppose <span class="m"><i>b</i> ∈ <i>R</i></span> satisfies <span class="m"><i>a</i>·<i>b</i> = <i>b</i>·<i>a</i> = 1<sub><i>R</i></sub></span>. For any <span class="m"><i>y</i> ∈ <i>R</i></span>, put <span class="m"><i>x</i> := <i>b</i>·<i>y</i> ∈ <i>R</i></span>. By associativity (R5) and identity (R6), <span class="m"><i>l</i><sub><i>a</i></sub>(<i>x</i>) = <i>a</i>·(<i>b</i>·<i>y</i>) = (<i>a</i>·<i>b</i>)·<i>y</i> = 1<sub><i>R</i></sub>·<i>y</i> = <i>y</i></span>, so <span class="m"><i>l</i><sub><i>a</i></sub></span> is surjective.<br>
+        <strong>(⇐)</strong> Suppose <span class="m"><i>l</i><sub><i>a</i></sub></span> is surjective. Since <span class="m">1<sub><i>R</i></sub> ∈ <i>R</i></span>, there exists <span class="m"><i>b</i> ∈ <i>R</i></span> with <span class="m"><i>a</i>·<i>b</i> = <i>l</i><sub><i>a</i></sub>(<i>b</i>) = 1<sub><i>R</i></sub></span>. By commutativity (R7), <span class="m"><i>b</i>·<i>a</i> = <i>a</i>·<i>b</i> = 1<sub><i>R</i></sub></span>, so <i>b</i> is a multiplicative inverse of <i>a</i>. <span class="qed">□</span></p>
+        <h4>b) <i>a</i> invertible ⇔ <span class="m"><i>l</i><sub><i>a</i></sub></span> injective?</h4>
+        <p><strong>Overall: False.</strong><br>
+        <strong>(⇒) True:</strong> If <span class="m"><i>b</i> ∈ <i>R</i></span> satisfies <span class="m"><i>b</i>·<i>a</i> = 1<sub><i>R</i></sub></span> and <span class="m"><i>l</i><sub><i>a</i></sub>(<i>x</i><sub>1</sub>) = <i>l</i><sub><i>a</i></sub>(<i>x</i><sub>2</sub>)</span> (i.e., <span class="m"><i>a</i>·<i>x</i><sub>1</sub> = <i>a</i>·<i>x</i><sub>2</sub></span>), multiplying on the left by <i>b</i> gives <span class="m"><i>x</i><sub>1</sub> = 1<sub><i>R</i></sub>·<i>x</i><sub>1</sub> = (<i>b</i>·<i>a</i>)·<i>x</i><sub>1</sub> = <i>b</i>·(<i>a</i>·<i>x</i><sub>1</sub>) = <i>b</i>·(<i>a</i>·<i>x</i><sub>2</sub>) = (<i>b</i>·<i>a</i>)·<i>x</i><sub>2</sub> = 1<sub><i>R</i></sub>·<i>x</i><sub>2</sub> = <i>x</i><sub>2</sub></span>, so <span class="m"><i>l</i><sub><i>a</i></sub></span> is injective.<br>
+        <strong>(⇐) False:</strong> Counterexample: <span class="m"><i>R</i> = ℤ</span> and <span class="m"><i>a</i> = 2</span>. The map <span class="m"><i>l</i><sub>2</sub>(<i>x</i>) = 2<i>x</i></span> is injective (<span class="m">2<i>x</i><sub>1</sub> = 2<i>x</i><sub>2</sub> ⇒ <i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span>), yet <span class="m">2</span> has no multiplicative inverse in ℤ since <span class="m">2<i>b</i></span> is even for all <span class="m"><i>b</i> ∈ ℤ</span> and hence <span class="m">2<i>b</i> ≠ 1</span>. <span class="qed">□</span></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- INLINE CITATION MODAL POPOVER -->
+<div class="overlay-backdrop" id="citeOverlay" onclick="if(event.target===this) closeCiteModal()">
+  <div class="ref-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 class="modal-title" id="citeTitle">Reference</h3>
+      <button onclick="closeCiteModal()" style="min-height:36px;padding:4px 12px;">Close ×</button>
+    </div>
+    <div class="modal-body" id="citeBody"></div>
+  </div>
+</div>
+
+<!-- SLIDE-OVER REFERENCE DRAWER -->
+<div class="drawer-backdrop" id="drawerOverlay" onclick="if(event.target===this) closeRefDrawer()">
+  <div class="drawer-panel" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 class="modal-title">Sheet 8 Definitions &amp; Axioms Handbook</h3>
+      <button onclick="closeRefDrawer()" style="min-height:36px;padding:4px 12px;">Close ×</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" class="drawer-search" id="drawerSearch" placeholder="Search definitions (e.g., injective, surjective, inverse, ring, R7, unit, Ex. 2c)..." oninput="filterDrawer()">
+      <div id="drawerList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'linalg1_sheet08_tracker';
+  const THEME_KEY = 'linalg1_sheet08_theme';
+  let activeTab = 'ex1';
+  let focusedStepIdx = -1;
+
+  // COMPLETE UNABRIDGED DEFINITIONS & AXIOMS DATABASE
+  const REFS = {
+    map: {
+      title: 'Def: Map (Function) f : X → Y',
+      tags: 'map function domain codomain image',
+      html: `A <strong>map</strong> <span class="m"><i>f</i> : <i>X</i> → <i>Y</i></span> assigns to every element <span class="m"><i>x</i> ∈ <i>X</i></span> (the <em>domain</em>) a unique element <span class="m"><i>f</i>(<i>x</i>) ∈ <i>Y</i></span> (the <em>codomain</em>). The <strong>image</strong> is <span class="m">im(<i>f</i>) := { <i>f</i>(<i>x</i>) | <i>x</i> ∈ <i>X</i> } ⊆ <i>Y</i></span>.`
+    },
+    inj: {
+      title: 'Def: Injective (One-to-One) Map',
+      tags: 'injective one-to-one collision',
+      html: `A map <span class="m"><i>f</i> : <i>X</i> → <i>Y</i></span> is <strong>injective</strong> iff for all <span class="m"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> ∈ <i>X</i></span>:<div class="math-scroll"><span class="m-block"><i>f</i>(<i>x</i><sub>1</sub>) = <i>f</i>(<i>x</i><sub>2</sub>) ⇒ <i>x</i><sub>1</sub> = <i>x</i><sub>2</sub></span></div>(Equivalently, <span class="m"><i>x</i><sub>1</sub> ≠ <i>x</i><sub>2</sub> ⇒ <i>f</i>(<i>x</i><sub>1</sub>) ≠ <i>f</i>(<i>x</i><sub>2</sub>)</span>: distinct inputs always produce distinct outputs.)`
+    },
+    surj: {
+      title: 'Def: Surjective (Onto) Map',
+      tags: 'surjective onto preimage codomain',
+      html: `A map <span class="m"><i>f</i> : <i>X</i> → <i>Y</i></span> is <strong>surjective</strong> iff for every <span class="m"><i>y</i> ∈ <i>Y</i></span> there exists at least one <span class="m"><i>x</i> ∈ <i>X</i></span> such that <span class="m"><i>f</i>(<i>x</i>) = <i>y</i></span> (equivalently, <span class="m">im(<i>f</i>) = <i>Y</i></span>).`
+    },
+    bij: {
+      title: 'Def: Bijective Map',
+      tags: 'bijective injective surjective one-to-one onto',
+      html: `A map <span class="m"><i>f</i> : <i>X</i> → <i>Y</i></span> is <strong>bijective</strong> iff it is BOTH <strong>injective</strong> AND <strong>surjective</strong> (equivalently, every <span class="m"><i>y</i> ∈ <i>Y</i></span> has a <em>unique</em> preimage <span class="m"><i>x</i> ∈ <i>X</i></span>).`
+    },
+    comp: {
+      title: 'Def: Composition of Maps (g ∘ f)',
+      tags: 'composition composite g after f right to left',
+      html: `Given <span class="m"><i>f</i> : <i>X</i> → <i>Y</i></span> and <span class="m"><i>g</i> : <i>Y</i> → <i>Z</i></span>, their <strong>composition</strong> is the map <span class="m"><i>g</i> ∘ <i>f</i> : <i>X</i> → <i>Z</i></span> defined by <span class="m">(<i>g</i> ∘ <i>f</i>)(<i>x</i>) := <i>g</i>(<i>f</i>(<i>x</i>))</span> for all <span class="m"><i>x</i> ∈ <i>X</i></span>.`
+    },
+    invmap: {
+      title: 'Def & Theorem: Inverse Map f⁻¹',
+      tags: 'inverse map bijective identity',
+      html: `A map <span class="m"><i>f</i> : <i>X</i> → <i>Y</i></span> has an <strong>inverse map</strong> <span class="m"><i>f</i><sup>−1</sup> : <i>Y</i> → <i>X</i></span> satisfying <span class="m"><i>f</i><sup>−1</sup> ∘ <i>f</i> = id<sub><i>X</i></sub></span> and <span class="m"><i>f</i> ∘ <i>f</i><sup>−1</sup> = id<sub><i>Y</i></sub></span> <strong>if and only if <i>f</i> is bijective</strong>. When it exists, <span class="m"><i>f</i><sup>−1</sup></span> is unique.`
+    },
+    ex2c: {
+      title: 'Sheet 8, Ex. 2c — Injectivity of First Map',
+      tags: 'ex 2c composite injective',
+      html: `If <span class="m"><i>g</i> ∘ <i>f</i></span> is injective, then <span class="m"><i>f</i></span> is injective. (Contrapositive: if <i>f</i> is NOT injective, then <span class="m"><i>g</i> ∘ <i>f</i></span> cannot be injective!)`
+    },
+    ex2d: {
+      title: 'Sheet 8, Ex. 2d — Surjectivity of Second Map',
+      tags: 'ex 2d composite surjective',
+      html: `If <span class="m"><i>g</i> ∘ <i>f</i></span> is surjective, then <span class="m"><i>g</i></span> is surjective. (Contrapositive: if <i>g</i> is NOT surjective, then <span class="m"><i>g</i> ∘ <i>f</i></span> cannot be surjective!)`
+    },
+    ring: {
+      title: 'Def: Commutative Ring (R1–R9)',
+      tags: 'commutative ring axioms r1 r2 r3 r4 r5 r6 r7 r8 r9',
+      html: `A <strong>commutative ring</strong> <span class="m">(<i>R</i>, +, ·)</span> is a set <i>R</i> with operations <span class="m">+</span> and <span class="m">·</span> satisfying for all <span class="m"><i>a</i>, <i>b</i>, <i>c</i> ∈ <i>R</i></span>:<ul class="axiom-list">
+        <li><span class="ax-code">R1</span> <strong>Associativity of +:</strong> <span class="m">(<i>a</i> + <i>b</i>) + <i>c</i> = <i>a</i> + (<i>b</i> + <i>c</i>)</span></li>
+        <li><span class="ax-code">R2</span> <strong>Additive identity (0<sub>R</sub>):</strong> <span class="m">∃ 0<sub><i>R</i></sub> ∈ <i>R</i> : 0<sub><i>R</i></sub> + <i>a</i> = <i>a</i> = <i>a</i> + 0<sub><i>R</i></sub></span></li>
+        <li><span class="ax-code">R3</span> <strong>Additive inverses:</strong> <span class="m">∀ <i>a</i> ∈ <i>R</i> ∃ (−<i>a</i>) ∈ <i>R</i> : <i>a</i> + (−<i>a</i>) = 0<sub><i>R</i></sub> = (−<i>a</i>) + <i>a</i></span></li>
+        <li><span class="ax-code">R4</span> <strong>Commutativity of +:</strong> <span class="m"><i>a</i> + <i>b</i> = <i>b</i> + <i>a</i></span></li>
+        <li><span class="ax-code">R5</span> <strong>Associativity of ·:</strong> <span class="m">(<i>a</i> · <i>b</i>) · <i>c</i> = <i>a</i> · (<i>b</i> · <i>c</i>)</span></li>
+        <li><span class="ax-code">R6</span> <strong>Multiplicative identity (1<sub>R</sub>):</strong> <span class="m">∃ 1<sub><i>R</i></sub> ∈ <i>R</i> : 1<sub><i>R</i></sub> · <i>a</i> = <i>a</i> = <i>a</i> · 1<sub><i>R</i></sub></span></li>
+        <li><span class="ax-code">R7</span> <strong>Commutativity of ·:</strong> <span class="m"><i>a</i> · <i>b</i> = <i>b</i> · <i>a</i></span></li>
+        <li><span class="ax-code">R8</span> <strong>Left distributivity:</strong> <span class="m"><i>a</i> · (<i>b</i> + <i>c</i>) = <i>a</i> · <i>b</i> + <i>a</i> · <i>c</i></span></li>
+        <li><span class="ax-code">R9</span> <strong>Right distributivity:</strong> <span class="m">(<i>a</i> + <i>b</i>) · <i>c</i> = <i>a</i> · <i>c</i> + <i>b</i> · <i>c</i></span></li>
+      </ul>`
+    },
+    unit: {
+      title: 'Def: Multiplicative Inverse (Unit) in a Ring',
+      tags: 'multiplicative inverse unit invertible',
+      html: `An element <span class="m"><i>a</i> ∈ <i>R</i></span> is called <strong>multiplicatively invertible</strong> (or a <strong>unit</strong>) iff there exists <span class="m"><i>b</i> ∈ <i>R</i></span> such that <span class="m"><i>a</i> · <i>b</i> = <i>b</i> · <i>a</i> = 1<sub><i>R</i></sub></span>. Such <i>b</i> is unique and denoted <span class="m"><i>a</i><sup>−1</sup></span>.`
+    }
+  };
+
+  function populateTools() {
+    document.getElementById('tool-ex1').innerHTML = REFS.map.html + '<hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">' + REFS.inj.html + '<hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">' + REFS.surj.html + '<hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">' + REFS.bij.html;
+    document.getElementById('tool-ex2').innerHTML = REFS.comp.html + '<hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">' + REFS.inj.html + '<hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">' + REFS.surj.html;
+    document.getElementById('tool-ex3').innerHTML = REFS.invmap.html + '<hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">' + REFS.ex2c.html + '<br><br>' + REFS.ex2d.html;
+    document.getElementById('tool-ex4').innerHTML = REFS.ring.html + '<hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">' + REFS.unit.html;
+  }
+
+  // Tab Switching
+  function switchTab(id) {
+    activeTab = id;
+    focusedStepIdx = -1;
+    clearStepFocus();
+    document.querySelectorAll('.exercise-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    document.querySelector(`.tab-btn[data-tab="${id}"]`).classList.add('active');
+  }
+
+  // Global Mode
+  function setGlobalMode(mode) {
+    document.getElementById('btnQuizMode').classList.toggle('active', mode === 'quiz');
+    document.getElementById('btnStudyMode').classList.toggle('active', mode === 'study');
+    document.querySelectorAll('[data-tool]').forEach(c => c.classList.toggle('open', mode === 'study'));
+    document.querySelectorAll('.step-card').forEach(c => {
+      c.classList.toggle('revealed', mode === 'study');
+      const b = c.querySelector('.step-controls .btn-primary');
+      if (b) b.textContent = mode === 'study' ? 'Hide' : 'Reveal';
+    });
+  }
+
+  // Toggles
+  function toggleDecoder(id, btn) {
+    const open = document.getElementById(id).classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.querySelector('.dec-arrow').textContent = open ? 'Hide ▴' : 'Show ▾';
+  }
+  function toggleTool(btn) { btn.closest('.tool-card').classList.toggle('open'); }
+  function toggleHint(btn) { btn.closest('.step-card').classList.toggle('hint-open'); }
+  function toggleStep(btn) {
+    const card = btn.closest('.step-card');
+    const rev = card.classList.toggle('revealed');
+    btn.textContent = rev ? 'Hide' : 'Reveal';
+  }
+  function setAllSteps(exId, show) {
+    document.querySelectorAll(`.step-card[data-step="${exId}"]`).forEach(c => {
+      c.classList.toggle('revealed', show);
+      if (!show) c.classList.remove('hint-open');
+      const b = c.querySelector('.step-controls .btn-primary');
+      if (b) b.textContent = show ? 'Hide' : 'Reveal';
+    });
+  }
+  function toggleWriteup(btn) {
+    const open = btn.nextElementSibling.classList.toggle('open');
+    btn.querySelector('span:last-child').textContent = open ? 'Collapse ▴' : 'Expand ▾';
+  }
+
+  // Confidence Tracker
+  function loadTracker() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+  }
+  function setConfidence(ex, val) {
+    const data = loadTracker();
+    data[ex] = (data[ex] === val) ? null : val;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+    renderConfidence();
+  }
+  function renderConfidence() {
+    const data = loadTracker();
+    ['ex1','ex2','ex3','ex4'].forEach(ex => {
+      const val = data[ex];
+      const dot = document.getElementById('dot-' + ex);
+      if (dot) dot.className = 'status-dot' + (val ? ' ' + val : '');
+      document.querySelectorAll(`.conf-btn[data-ex="${ex}"]`).forEach(btn => {
+        btn.classList.remove('active-solo','active-hints','active-redrill');
+        if (btn.dataset.val === val) btn.classList.add('active-' + val);
+      });
+    });
+  }
+
+  // Theme
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('btnTheme').textContent = theme === 'dark' ? 'Light Theme' : 'Dark Theme';
+  }
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
+  }
+
+  // Citation Popover & Drawer
+  function openRef(key) {
+    const item = REFS[key];
+    if (!item) return;
+    document.getElementById('citeTitle').textContent = item.title;
+    document.getElementById('citeBody').innerHTML = item.html;
+    document.getElementById('citeOverlay').classList.add('open');
+  }
+  function closeCiteModal() { document.getElementById('citeOverlay').classList.remove('open'); }
+  function openRefDrawer() {
+    document.getElementById('drawerSearch').value = '';
+    renderDrawerList('');
+    document.getElementById('drawerOverlay').classList.add('open');
+  }
+  function closeRefDrawer() { document.getElementById('drawerOverlay').classList.remove('open'); }
+  function filterDrawer() { renderDrawerList(document.getElementById('drawerSearch').value.trim().toLowerCase()); }
+  function renderDrawerList(q) {
+    const order = ['map','inj','surj','bij','comp','invmap','ex2c','ex2d','ring','unit'];
+    const items = order.map(k => REFS[k]).filter(e => !q || e.title.toLowerCase().includes(q) || e.tags.includes(q) || e.html.toLowerCase().includes(q));
+    document.getElementById('drawerList').innerHTML = items.length
+      ? items.map(e => `<div class="drawer-entry"><h4>${e.title}</h4><div>${e.html}</div></div>`).join('')
+      : '<p style="color:var(--text-muted);">No matching definitions found.</p>';
+  }
+
+  // Keyboard Shortcuts
+  function clearStepFocus() {
+    document.querySelectorAll('.step-card.active-focus').forEach(c => c.classList.remove('active-focus'));
+  }
+  document.addEventListener('keydown', e => {
+    if (['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (e.key === 'Escape') { closeCiteModal(); closeRefDrawer(); return; }
+    if (e.key.toLowerCase() === 'r') {
+      const ov = document.getElementById('drawerOverlay');
+      ov.classList.contains('open') ? closeRefDrawer() : openRefDrawer();
+      return;
+    }
+    const steps = Array.from(document.querySelectorAll(`#panel-${activeTab} .step-card`));
+    if (!steps.length) return;
+    if (e.key === 'ArrowRight') {
+      focusedStepIdx = Math.min(steps.length - 1, focusedStepIdx + 1);
+      clearStepFocus();
+      steps[focusedStepIdx].classList.add('active-focus');
+      steps[focusedStepIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (e.key === 'ArrowLeft') {
+      focusedStepIdx = Math.max(0, focusedStepIdx - 1);
+      clearStepFocus();
+      steps[focusedStepIdx].classList.add('active-focus');
+      steps[focusedStepIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (e.key.toLowerCase() === 'h') {
+      if (focusedStepIdx < 0) focusedStepIdx = 0;
+      const card = steps[focusedStepIdx];
+      clearStepFocus();
+      card.classList.add('active-focus');
+      if (!card.classList.contains('hint-open') && !card.classList.contains('revealed')) {
+        card.classList.add('hint-open');
+      } else {
+        const b = card.querySelector('.step-controls .btn-primary');
+        if (b) toggleStep(b);
+      }
+    }
+  });
+
+  // =========================================================
+  // SANDBOX 1: 3x3 GRID + CODOMAIN STRIP
+  // =========================================================
+  let sb1Mapped = new Set();
+  let sb1Active = null;
+  let sb1Shrunk = false;
+
+  function sb1TogglePair(x1, x2) {
+    const sum = x1 + x2;
+    sb1Mapped.add(sum);
+    sb1Active = { x1, x2, sum };
+    renderEx1Sandbox();
+  }
+  function sb1MapAll() {
+    for (let s = 0; s <= 8; s++) sb1Mapped.add(s);
+    sb1Active = null;
+    renderEx1Sandbox();
+  }
+  function sb1Clear() {
+    sb1Mapped.clear();
+    sb1Active = null;
+    renderEx1Sandbox();
+  }
+  function sb1ToggleShrink() {
+    sb1Shrunk = !sb1Shrunk;
+    document.getElementById('sb1ShrinkBtn').textContent = `Shrink Codomain to {0..8}: ${sb1Shrunk ? 'ON' : 'OFF'}`;
+    renderEx1Sandbox();
+  }
+  function renderEx1Sandbox() {
+    const grid = document.getElementById('sb1Grid');
+    let html = '<div class="sb1-hdr">x₂ \\ x₁</div><div class="sb1-hdr">0</div><div class="sb1-hdr">1</div><div class="sb1-hdr">2</div>';
+    [0, 3, 6].forEach(x2 => {
+      html += `<div class="sb1-hdr">${x2}</div>`;
+      [0, 1, 2].forEach(x1 => {
+        const sum = x1 + x2;
+        const isAct = sb1Active && sb1Active.x1 === x1 && sb1Active.x2 === x2;
+        const cls = isAct ? 'sb1-cell active-pair' : (sb1Mapped.has(sum) ? 'sb1-cell hit' : 'sb1-cell');
+        html += `<button class="${cls}" onclick="sb1TogglePair(${x1},${x2})">(${x1},${x2})↦${sum}</button>`;
+      });
+    });
+    grid.innerHTML = html;
+
+    const maxCod = sb1Shrunk ? 8 : 9;
+    let strip = '';
+    for (let y = 0; y <= maxCod; y++) {
+      let cls = 'cod-chip';
+      if (sb1Active && sb1Active.sum === y) cls += ' selected';
+      else if (sb1Mapped.has(y)) cls += ' hit';
+      else if (y === 9 && sb1Mapped.size === 9) cls += ' missed';
+      strip += `<span class="${cls}">${y}</span>`;
+    }
+    document.getElementById('sb1Codomain').innerHTML = strip;
+
+    const status = document.getElementById('sb1Status');
+    const note = sb1Active ? `Selected <strong>(${sb1Active.x1}, ${sb1Active.x2}) ↦ ${sb1Active.sum}</strong>. ` : '';
+    status.innerHTML = note + (sb1Shrunk
+      ? `<span class="verdict-pill verdict-yes">Injective: YES</span> <span class="verdict-pill verdict-yes">Surjective: YES</span> <span class="verdict-pill verdict-yes">Bijective: YES (on {0..8}!)</span>`
+      : `<span class="verdict-pill verdict-yes">Injective: YES</span> <span class="verdict-pill verdict-no">Surjective: NO (9 is unhit!)</span> <span class="verdict-pill verdict-no">Bijective: NO</span>`);
+  }
+
+  // =========================================================
+  // SANDBOX 2: FINITE-SET COMPOSITE EXPLORER
+  // =========================================================
+  function sb2Preset(n) {
+    const sets = {
+      1: ['A','B','1','2','2'],
+      2: ['A','B','1','2','2'],
+      3: ['A','A','1','2','2'],
+      4: ['A','B','1','1','1']
+    }[n];
+    ['sb2f1','sb2f2','sb2gA','sb2gB','sb2gC'].forEach((id, i) => {
+      document.getElementById(id).value = sets[i];
+    });
+    renderEx2Sandbox();
+  }
+  function renderEx2Sandbox() {
+    const f = { 1: document.getElementById('sb2f1').value, 2: document.getElementById('sb2f2').value };
+    const g = { A: document.getElementById('sb2gA').value, B: document.getElementById('sb2gB').value, C: document.getElementById('sb2gC').value };
+    const gf = { 1: g[f[1]], 2: g[f[2]] };
+
+    const fInj = f[1] !== f[2];
+    const fSurj = false; // |X|=2 < |Y|=3
+    const gInj = false;  // |Y|=3 > |X|=2
+    const gSurj = new Set([g.A, g.B, g.C]).size === 2;
+    const gfInj = gf[1] !== gf[2];
+    const gfSurj = new Set([gf[1], gf[2]]).size === 2;
+
+    const yX = { 1: 55, 2: 125 };
+    const yY = { A: 35, B: 90, C: 145 };
+
+    document.getElementById('sb2Svg').innerHTML = `
+      <svg viewBox="0 0 320 180" width="320" height="180">
+        <text x="35" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent)">X</text>
+        <text x="160" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="var(--teal)">Y</text>
+        <text x="285" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent)">X</text>
+        <line x1="47" y1="${yX[1]}" x2="146" y2="${yY[f[1]]}" stroke="var(--accent)" stroke-width="2.5"/>
+        <line x1="47" y1="${yX[2]}" x2="146" y2="${yY[f[2]]}" stroke="var(--accent)" stroke-width="2.5"/>
+        <line x1="174" y1="${yY.A}" x2="273" y2="${yX[g.A]}" stroke="var(--teal)" stroke-width="2.2"/>
+        <line x1="174" y1="${yY.B}" x2="273" y2="${yX[g.B]}" stroke="var(--teal)" stroke-width="2.2"/>
+        <line x1="174" y1="${yY.C}" x2="273" y2="${yX[g.C]}" stroke="var(--teal)" stroke-width="2.2"/>
+        ${[1,2].map(k => `<circle cx="35" cy="${yX[k]}" r="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="35" y="${yX[k]+4}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">${k}</text>`).join('')}
+        ${['A','B','C'].map(k => `<circle cx="160" cy="${yY[k]}" r="12" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/><text x="160" y="${yY[k]+4}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">${k}</text>`).join('')}
+        ${[1,2].map(k => `<circle cx="285" cy="${yX[k]}" r="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="285" y="${yX[k]+4}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">${k}</text>`).join('')}
+      </svg>`;
+
+    const badge = (lbl, ok) => `<span class="verdict-pill ${ok ? 'verdict-yes' : 'verdict-no'}">${lbl}: ${ok ? 'YES' : 'NO'}</span>`;
+    document.getElementById('sb2Out').innerHTML = `
+      <div><strong>f : X → Y</strong> (${f[1]}, ${f[2]}):<br>${badge('Inj', fInj)} ${badge('Surj', fSurj)}</div>
+      <div style="margin-top:8px;"><strong>g : Y → X</strong> (${g.A}, ${g.B}, ${g.C}):<br>${badge('Inj', gInj)} ${badge('Surj', gSurj)}</div>
+      <div style="margin-top:8px;"><strong>g ∘ f : X → X</strong> (1↦${gf[1]}, 2↦${gf[2]}):<br>${badge('Inj', gfInj)} ${badge('Surj', gfSurj)} ${badge('Bij', gfInj && gfSurj)}</div>
+    `;
+  }
+
+  // =========================================================
+  // SANDBOX 3: PIPELINE EXPLORER
+  // =========================================================
+  function renderEx3Sandbox() {
+    const a = parseInt(document.getElementById('sb3A').value, 10);
+    const x = parseInt(document.getElementById('sb3X').value, 10);
+    const inN = x >= 0;
+    const fgVal = (x + a) * (x + a);
+    const gfVal = x * x + a;
+    const fgTable = [0,1,2,3].map(k => `${k}↦${(k+a)*(k+a)}`).join(', ');
+
+    document.getElementById('sb3Out').innerHTML = `
+      <div class="pipe-card">
+        <strong>f ∘ g<sub>${a}</sub> : ℕ → ℕ, &nbsp; x ↦ (x + ${a})²</strong><br><br>
+        ${inN
+          ? `<span class="verdict-pill verdict-yes">Valid input x = ${x} ∈ ℕ</span><br>Pipeline: ${x} → g<sub>${a}</sub>(${x}) = ${x+a} → f(${x+a}) = <strong>${fgVal}</strong>`
+          : `<span class="verdict-pill verdict-no">Outside Domain ℕ!</span><br>x = ${x} ∉ ℕ, so f ∘ g<sub>${a}</sub>(${x}) is <strong>undefined</strong>.`}
+        <div style="margin-top:8px;font-size:13px;color:var(--text-muted);">First outputs: ${fgTable}, … (strictly increasing ⇒ <strong>injective</strong>; 2 is never hit ⇒ <strong>not surjective</strong>).</div>
+      </div>
+      <div class="pipe-card">
+        <strong>g<sub>${a}</sub> ∘ f : ℤ → ℤ, &nbsp; x ↦ x² + ${a}</strong><br><br>
+        <span class="verdict-pill verdict-yes">Valid input x = ${x} ∈ ℤ</span><br>
+        Pipeline: ${x} → f(${x}) = ${x*x} → g<sub>${a}</sub>(${x*x}) = <strong>${gfVal}</strong>
+        <div style="margin-top:8px;font-size:13px;color:var(--text-muted);">${x !== 0 ? `Collision: both <strong>${x}</strong> and <strong>${-x}</strong> map to <strong>${gfVal}</strong> ⇒ <strong>not injective</strong>!` : `Try x = 1 and x = −1 to see collision at ${1+a}!`} Also −1 ∈ ℤ is never hit ⇒ <strong>not surjective</strong>.</div>
+      </div>
+    `;
+  }
+
+  // =========================================================
+  // SANDBOX 4: RING MULTIPLICATION LAB
+  // =========================================================
+  function onEx4RingChange() {
+    const r = document.getElementById('sb4Ring').value;
+    const sel = document.getElementById('sb4A');
+    const opts = r === 'Z' ? [-2,-1,0,1,2,3] : (r === 'Z6' ? [0,1,2,3,4,5] : [0,1,2,3,4]);
+    sel.innerHTML = opts.map(v => `<option value="${v}" ${(r==='Z'&&v===2)||(r!=='Z'&&v===2)?'selected':''}>a = ${v}</option>`).join('');
+    renderEx4Sandbox();
+  }
+  function renderEx4Sandbox() {
+    const r = document.getElementById('sb4Ring').value;
+    const a = parseInt(document.getElementById('sb4A').value, 10);
+    const out = document.getElementById('sb4Out');
+    const badge = (lbl, ok) => `<span class="verdict-pill ${ok ? 'verdict-yes' : 'verdict-no'}">${lbl}: ${ok ? 'YES' : 'NO'}</span>`;
+
+    if (r === 'Z') {
+      const inj = a !== 0;
+      const inv = a === 1 || a === -1;
+      const surj = inv;
+      const rows = [-3,-2,-1,0,1,2,3].map(x => `<td>${a*x}</td>`).join('');
+      out.innerHTML = `
+        ${badge('Injective', inj)} ${badge('Surjective', surj)} ${badge('Invertible in ℤ', inv)}<br>
+        <div class="table-scroll" style="margin:8px 0;"><table class="data-table">
+          <tr><th>x ∈ ℤ</th><th>−3</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th><th>3</th></tr>
+          <tr><th>l<sub>${a}</sub>(x) = ${a}x</th>${rows}</tr>
+        </table></div>
+        ${a === 2 ? '<strong>Golden Counterexample for Ex. 4b(⇐):</strong> l₂ is injective (all outputs distinct), yet 1 is never hit and 2 has NO inverse in ℤ!' : (inv ? 'Unit in ℤ: bijective and invertible!' : (a === 0 ? 'Zero map: neither injective nor surjective.' : 'Injective on ℤ, but not surjective and not invertible!'))}
+      `;
+    } else {
+      const mod = r === 'Z6' ? 6 : 5;
+      const elems = Array.from({ length: mod }, (_, i) => i);
+      const imgs = elems.map(x => (a * x) % mod);
+      const unique = new Set(imgs).size;
+      const inj = unique === mod;
+      const surj = inj;
+      const invIdx = imgs.indexOf(1);
+      const inv = invIdx !== -1;
+      out.innerHTML = `
+        ${badge('Injective', inj)} ${badge('Surjective', surj)} ${badge(`Invertible in ℤ${mod===6?'₆':'₅'}`, inv)}<br>
+        <div class="table-scroll" style="margin:8px 0;"><table class="data-table">
+          <tr><th>x</th>${elems.map(x => `<th>${x}</th>`).join('')}</tr>
+          <tr><th>l<sub>${a}</sub>(x) mod ${mod}</th>${imgs.map(y => `<td><strong>${y}</strong></td>`).join('')}</tr>
+        </table></div>
+        ${inv ? `Multiplicative inverse: <strong>${a}⁻¹ = ${invIdx}</strong> (since ${a}·${invIdx} ≡ 1 mod ${mod}).` : `Notice that in a <em>finite</em> ring, non-invertible elements always fail BOTH injectivity and surjectivity!`}
+      `;
+    }
+  }
+
+  // INIT
+  (function init() {
+    populateTools();
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || saved === 'light') applyTheme(saved);
+    } catch {}
+    renderConfidence();
+    setGlobalMode('quiz');
+    renderEx1Sandbox();
+    sb2Preset(1);
+    renderEx3Sandbox();
+    onEx4RingChange();
+  })();
+</script>
+</body>
+</html>
