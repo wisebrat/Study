@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ch. 4: Gaussian Elimination — Lineare Algebra (5172 V/Ü)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --surface-code: #eef2fa;
+      --border: #d7dfec;
+      --text: #182030;
+      --muted: #51607a;
+      --accent: #2457d6;
+      --accent-soft: #e8efff;
+      --core: #b91c1c;
+      --core-bg: #fee2e2;
+      --proof: #7c3aed;
+      --proof-bg: #ede9fe;
+      --supp: #0f766e;
+      --supp-bg: #ccfbf1;
+      --bridge: #0369a1;
+      --bridge-bg: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --surface: #171f2e;
+      --surface-alt: #1f293d;
+      --surface-code: #121a28;
+      --border: #2c3954;
+      --text: #e8eef9;
+      --muted: #9aa8c3;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2d4f;
+      --core: #fca5a5;
+      --core-bg: #451a1a;
+      --proof: #d8b4fe;
+      --proof-bg: #2e1a47;
+      --supp: #5eead4;
+      --supp-bg: #133936;
+      --bridge: #7dd3fc;
+      --bridge-bg: #0c2e45;
+      --ok: #86efac;
+      --ok-bg: #143622;
+      --warn: #fcd34d;
+      --warn-bg: #3e2b0d;
+      --danger: #fca5a5;
+      --danger-bg: #451a1a;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 54px;
+    }
+
+    /* Strictly static (non-sticky) navigation and control bars */
+    .chapter-nav {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-header {
+      position: static;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3vw, 1.95rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .toolbar {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-row {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    button, .nav-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 39px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover, .nav-btn:hover { border-color: var(--accent); }
+    button:active, .nav-btn:active { transform: scale(0.98); }
+
+    .btn-accent, .btn-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mastery-summary {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-core { background: var(--core-bg); color: var(--core); }
+    .pill-proof { background: var(--proof-bg); color: var(--proof); }
+    .pill-supp { background: var(--supp-bg); color: var(--supp); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); }
+    .pill-bridge { background: var(--bridge-bg); color: var(--bridge); }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+
+    .concept-card.dimmed { opacity: 0.28; }
+
+    .concept-card.active-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.14rem;
+      line-height: 1.3;
+    }
+
+    .mastery-btn {
+      min-width: 112px;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      min-height: 36px;
+    }
+
+    .mastery-btn[data-state="unrated"] { background: var(--surface-alt); color: var(--muted); }
+    .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .mastery-btn[data-state="redrill"] { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    .formal-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .formal-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 0;
+    }
+
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.07em;
+    }
+
+    .math-display {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 4px;
+      white-space: nowrap;
+    }
+
+    /* Pure HTML/CSS Matrix & Column Vector Brackets (Zero CDNs, Zero span tags) */
+    table.mat {
+      display: inline-table;
+      border-collapse: collapse;
+      vertical-align: middle;
+      border-left: 2px solid currentColor;
+      border-right: 2px solid currentColor;
+      border-radius: 7px;
+      margin: 0 3px;
+      font-family: var(--font-serif);
+      font-size: 0.96em;
+    }
+
+    table.mat td {
+      border: none;
+      padding: 2px 7px;
+      text-align: center;
+      line-height: 1.25;
+      background: transparent;
+    }
+
+    table.mat td.aug-col {
+      border-left: 1.5px solid currentColor;
+      padding-left: 9px;
+    }
+
+    table.mat td.pivot-cell {
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 4px;
+    }
+
+    .op-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .op-list li {
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.93rem;
+    }
+
+    .op-code {
+      display: inline-block;
+      min-width: 42px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      min-height: 26px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .bridge-box {
+      background: var(--bridge-bg);
+      border: 1px solid var(--bridge);
+      border-radius: 9px;
+      padding: 10px 13px;
+      margin: 10px 0 12px;
+      font-size: 0.89rem;
+    }
+
+    .bridge-label {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bridge);
+      margin-right: 6px;
+    }
+
+    /* Notation Decoder */
+    .decoder-toggle {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .decoder-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .decoder-panel.open { display: block; }
+
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .decoder-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .decoder-cell h4 {
+      margin: 0 0 5px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .decoder-cell.warn-cell h4 { color: var(--warn); }
+
+    /* Intuition, Example, What Breaks If */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .info-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .breaks-box { border-left: 4px solid var(--warn); }
+    .breaks-box h4 { color: var(--warn); }
+
+    /* Interactive Forward Proof */
+    .proof-section {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      background: var(--surface-alt);
+    }
+
+    .proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proof-top h4 { margin: 0; font-size: 0.98rem; }
+
+    .strategy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--proof);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .strategy-answer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.91rem;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+    }
+
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-prompt {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-hint {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--text);
+      font-size: 0.87rem;
+    }
+
+    .step-hint.open { display: block; }
+
+    .step-body {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    body.quiz-mode .quiz-hidden { display: none; }
+    body.quiz-mode .quiz-hidden.revealed { display: block; }
+
+    /* Sanity Check */
+    .sanity-box {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .sanity-q {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0 0 9px;
+    }
+
+    .sanity-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sanity-feedback {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--text); }
+    .sanity-feedback.bad { display: block; background: var(--danger-bg); color: var(--text); }
+
+    /* Pure-Math Sandboxes */
+    .sandbox-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sandbox-panel h2 { margin: 0 0 6px; font-size: 1.2rem; }
+
+    .drill-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .drill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .drill-result {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .gauss-stage-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 13px 15px;
+      margin-top: 10px;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0 4px;
+      text-align: center;
+    }
+
+    /* Overlay Modals & Dual Reference Drawer */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.58);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.55);
+      z-index: 1010;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      width: min(500px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-tabs { display: flex; gap: 8px; }
+
+    .drawer-search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .ref-entry {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      font-size: 0.89rem;
+    }
+
+    .ref-entry strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="quiz-mode">
+  <div class="page-wrap">
+    <!-- Top Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Top chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch03-linear-systems.html">&larr; Ch. 3 Linear Systems</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">Chapter 4 of 8 &middot; pp. 4&ndash;5</small>
+      <a class="nav-btn" href="ch05-vector-spaces.html">Next: Ch. 5 Vector Spaces &rarr;</a>
+    </nav>
+
+    <!-- Static Non-Sticky Header & Controls -->
+    <header class="top-header">
+      <div class="kicker">Lineare Algebra 5172 V/&Uuml; &middot; Chapter 4</div>
+      <h1>4. Gaussian Elimination</h1>
+      <p class="lead">
+        Encoding linear systems into matrices <var class="math">A &middot; x = b</var> and extended coefficient matrices <var class="math">(A &mid; b)</var>, row echelon form (REF), reduced row echelon form (RREF), and the complete free-variable structure theorem (Theorem 4.7).
+      </p>
+
+      <!-- Visual Pipeline SVG (Inline SVG, Zero span tags) -->
+      <div class="svg-wrap" aria-label="Gaussian Elimination Two-Phase Pipeline">
+        <svg viewBox="0 0 760 106" width="760" height="106" style="max-width:100%; height:auto;">
+          <rect x="6" y="10" width="166" height="84" rx="10" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="89" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Extended Matrix</text>
+          <text x="89" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">(A | b) &isin; K^{m&times;(n+1)}</text>
+          <text x="89" y="73" text-anchor="middle" font-size="10.5" fill="var(--muted)">Def. 4.1 &amp; Ops (E1)&ndash;(E3)</text>
+
+          <line x1="172" y1="52" x2="210" y2="52" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="210,52 201,47 201,57" fill="var(--accent)"/>
+
+          <rect x="214" y="10" width="168" height="84" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="298" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Row Echelon (REF)</text>
+          <text x="298" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">Def. 4.3 &amp; Thm. 4.4</text>
+          <text x="298" y="71" text-anchor="middle" font-size="10.5" fill="var(--muted)">Decides solvability!</text>
+
+          <line x1="382" y1="52" x2="420" y2="52" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="420,52 411,47 411,57" fill="var(--accent)"/>
+
+          <rect x="424" y="10" width="168" height="84" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="508" y="33" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">Reduced REF (RREF)</text>
+          <text x="508" y="52" text-anchor="middle" font-size="11" fill="var(--accent)">Def. 4.5 &amp; Cor. 4.6</text>
+          <text x="508" y="71" text-anchor="middle" font-size="10.5" fill="var(--muted)">Pivots = 1, zeros above</text>
+
+          <line x1="592" y1="52" x2="624" y2="52" stroke="var(--accent)" stroke-width="2"/>
+          <polygon points="624,52 615,47 615,57" fill="var(--accent)"/>
+
+          <rect x="628" y="10" width="126" height="84" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="691" y="33" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accent)">Theorem 4.7</text>
+          <text x="691" y="52" text-anchor="middle" font-size="10.5" fill="var(--text)">s = n &minus; r free vars</text>
+          <text x="691" y="71" text-anchor="middle" font-size="10.5" fill="var(--text)">Unique &xi; per t &isin; K^s</text>
+        </svg>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" id="modeToggleBtn" class="btn-accent">Mode: Quiz (ON)</button>
+        <button type="button" id="revealAllBtn">Reveal All</button>
+        <button type="button" id="resetAllBtn">Reset All</button>
+        <button type="button" id="toggleAllDecodersBtn">Expand All Decoders (N)</button>
+        <button type="button" id="openDrawerBtn">Reference &amp; Glossary (R)</button>
+        <button type="button" id="themeToggleBtn">Dark Mode</button>
+      </div>
+
+      <div class="filter-row">
+        <strong style="font-size:0.84rem; color:var(--muted);">Exam Priority:</strong>
+        <button type="button" class="filter-btn btn-active" data-filter="all">All (7)</button>
+        <button type="button" class="filter-btn" data-filter="core">Core Exam</button>
+        <button type="button" class="filter-btn" data-filter="proof">Proof-Heavy</button>
+        <button type="button" class="filter-btn" data-filter="supporting">Supporting</button>
+        <div class="mastery-summary" id="masterySummary">
+          <b class="pill pill-ok" id="sumMastered">Mastered: 0/7</b>
+          <b class="pill pill-warn" id="sumFuzzy">Fuzzy: 0</b>
+          <b class="pill pill-danger" id="sumRedrill">Re-drill: 0</b>
+        </div>
+      </div>
+
+      <div class="shortcut-hint">
+        Shortcuts: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> step active proof &middot; <kbd>H</kbd> reveal next step &middot; <kbd>N</kbd> toggle all notation decoders &middot; <kbd>R</kbd> Reference &amp; Glossary &middot; <kbd>Esc</kbd> close overlays
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 1: Definition 4.1 (Matrices & Ax = b)            -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-4-1" data-item-id="def-4-1" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 4.1</b>
+          <h2 class="card-title"><var class="math">m &times; n</var> Matrix, Matrix-Vector Product <var class="math">A &middot; x = b</var> &amp; Extended Matrix <var class="math">(A &mid; b)</var></h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 4)</div>
+        <p style="margin:0 0 8px;">
+          <strong>a)</strong> An <var class="math">m &times; n</var> <strong>matrix</strong> over <button type="button" class="cite-badge" data-ref="def-2-7">K</button> is a rectangular scheme
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            A = (a<sub>ij</sub>) =
+            <table class="mat">
+              <tr><td>a<sub>11</sub></td><td>&hellip;</td><td>a<sub>1n</sub></td></tr>
+              <tr><td>&vellip;</td><td>&dtdot;</td><td>&vellip;</td></tr>
+              <tr><td>a<sub>m1</sub></td><td>&hellip;</td><td>a<sub>mn</sub></td></tr>
+            </table>
+          </div>
+        </div>
+        <p style="margin:4px 0 8px;">
+          having <var class="math">m</var> rows, <var class="math">n</var> columns, and entries <var class="math">a<sub>ij</sub> &isin; K</var>.
+        </p>
+        <p style="margin:0 0 8px;">
+          <strong>b)</strong> Let <var class="math">A = (a<sub>ij</sub>)</var> be an <var class="math">m &times; n</var> matrix over <var class="math">K</var> and let
+          <var class="math">x =</var>
+          <table class="mat"><tr><td>x<sub>1</sub></td></tr><tr><td>&vellip;</td></tr><tr><td>x<sub>n</sub></td></tr></table>
+          <var class="math">&isin; <button type="button" class="cite-badge" data-ref="def-3-2">K<sup>n</sup></button></var>.
+          We define a product &ldquo;matrix times vector&rdquo;
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            A &middot; x =
+            <table class="mat">
+              <tr><td>a<sub>11</sub></td><td>&hellip;</td><td>a<sub>1n</sub></td></tr>
+              <tr><td>&vellip;</td><td>&dtdot;</td><td>&vellip;</td></tr>
+              <tr><td>a<sub>m1</sub></td><td>&hellip;</td><td>a<sub>mn</sub></td></tr>
+            </table>
+            &middot;
+            <table class="mat"><tr><td>x<sub>1</sub></td></tr><tr><td>&vellip;</td></tr><tr><td>x<sub>n</sub></td></tr></table>
+            :=
+            <table class="mat">
+              <tr><td>a<sub>11</sub>x<sub>1</sub> + &hellip; + a<sub>1n</sub>x<sub>n</sub></td></tr>
+              <tr><td>&vellip;</td></tr>
+              <tr><td>a<sub>m1</sub>x<sub>1</sub> + &hellip; + a<sub>mn</sub>x<sub>n</sub></td></tr>
+            </table>
+            &isin; K<sup>m</sup>.
+          </div>
+        </div>
+        <p style="margin:6px 0 0;">
+          This allows for a compact notation <var class="math">A &middot; x = b</var> for a <button type="button" class="cite-badge" data-ref="def-3-1">linear system of equations</button>, where
+          <var class="math">b =</var>
+          <table class="mat"><tr><td>b<sub>1</sub></td></tr><tr><td>&vellip;</td></tr><tr><td>b<sub>m</sub></td></tr></table>
+          <var class="math">&isin; K<sup>m</sup></var>.
+          We refer to <var class="math">A</var> as the <strong>coefficient matrix</strong> and the <var class="math">m &times; (n + 1)</var> matrix <var class="math">(A &mid; b)</var> is called <strong>extended coefficient matrix</strong>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: m &times; n, A = (a<sub>ij</sub>), A &middot; x &isin; K<sup>m</sup>, (A &mid; b)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">m &times; n</var>: "m by n matrix" (<var class="math">m</var> rows, <var class="math">n</var> columns).<br>
+            <var class="math">A = (a<sub>ij</sub>)</var>: "A equals the matrix with entries a sub i j."<br>
+            <var class="math">A &middot; x = b</var>: "A times x equals b."<br>
+            <var class="math">(A &mid; b)</var>: "extended (or augmented) coefficient matrix A bar b."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">A</var> is an <var class="math">m &times; n</var> <strong>matrix over <var class="math">K</var></strong>.<br>
+            <var class="math">x</var> is a <strong>column vector in <var class="math">K<sup>n</sup></var></strong> (length <var class="math">n</var> = number of <em>columns</em> of <var class="math">A</var>!).<br>
+            <var class="math">A &middot; x</var> and <var class="math">b</var> are <strong>column vectors in <var class="math">K<sup>m</sup></var></strong> (length <var class="math">m</var> = number of <em>rows</em> of <var class="math">A</var>!).<br>
+            <var class="math">(A &mid; b)</var> is an <var class="math">m &times; (n + 1)</var> matrix.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Strip away all the plus signs and variable names <var class="math">x<sub>1</sub>, &hellip;, x<sub>n</sub></var> from a linear system <var class="math">(B)</var> and pack the numbers into a clean grid <var class="math">(A &mid; b)</var>. The <var class="math">i</var>-th entry of <var class="math">A &middot; x</var> is just the left-hand side of equation <var class="math">i</var>, so the vector equation <var class="math">A &middot; x = b</var> says all <var class="math">m</var> equations hold at once!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Dimension Match Trap (<var class="math">m &times; n</var> times <var class="math">K<sup>n</sup></var> gives <var class="math">K<sup>m</sup></var>):</strong> Notice how the inner <var class="math">n</var> cancels and the outer <var class="math">m</var> survives! Beginners frequently mix up <var class="math">x &isin; K<sup>n</sup></var> with <var class="math">b &isin; K<sup>m</sup></var> when <var class="math">m &ne; n</var>. Always remember: <em>columns = variables (<var class="math">n</var>), rows = equations (<var class="math">m</var>)</em>!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Matrices are a lossless compression format for linear systems: since <var class="math">x<sub>1</sub>, &hellip;, x<sub>n</sub></var> sit in the same column order in every equation, writing them <var class="math">m</var> times is redundant. Storing only <var class="math">(A &mid; b)</var> turns equation manipulation into fast grid manipulation.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (<var class="math">2 &times; 3</var> Matrix)</h4>
+          System: <var class="math">3x<sub>1</sub> &minus; x<sub>2</sub> + 2x<sub>3</sub> = 7</var> and <var class="math">x<sub>2</sub> + 4x<sub>3</sub> = 0</var>.<br>
+          Here <var class="math">m = 2, n = 3</var>, <var class="math">x &isin; K<sup>3</sup></var>, <var class="math">b = (7, 0)<sup>T</sup> &isin; K<sup>2</sup></var>, and
+          <div class="math-scroll" style="margin-top:4px;">
+            <div class="math-display" style="justify-content:flex-start;">
+              (A &mid; b) =
+              <table class="mat">
+                <tr><td>3</td><td>&minus;1</td><td>2</td><td class="aug-col">7</td></tr>
+                <tr><td>0</td><td>1</td><td>4</td><td class="aug-col">0</td></tr>
+              </table>
+              &isin; K<sup>2 &times; 4</sup>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Multiplying <var class="math">A &middot; x</var> when <var class="math">x &isin; K<sup>k</sup></var> with <var class="math">k &ne; n</var>:</strong> The product <var class="math">A &middot; x</var> is <em>undefined</em> unless the length of <var class="math">x</var> equals the column count <var class="math">n</var> of <var class="math">A</var>.<br>
+        <strong>2. Forgetting the <var class="math">b</var> column during elimination:</strong> Row operations on <var class="math">A</var> alone only transform the homogeneous system <var class="math">A &middot; x = 0</var>; to solve <var class="math">A &middot; x = b</var>, every row operation MUST act on the entire row of the extended matrix <var class="math">(A &mid; b)</var>!
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If A is a 3 &times; 5 matrix over &Ropf; and A &middot; x = b is valid, which spaces do x and b belong to?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">x &isin; &Ropf;<sup>5</sup> and b &isin; &Ropf;<sup>3</sup></button>
+          <button type="button" class="sanity-choice" data-choice="no">x &isin; &Ropf;<sup>3</sup> and b &isin; &Ropf;<sup>5</sup></button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! A has 3 rows (equations) and 5 columns (variables), so x has 5 entries (x ∈ ℝ⁵) and the output A·x = b has 3 entries (b ∈ ℝ³)." data-bad="Flip them! An m × n matrix takes x ∈ K^n (column count n = 5) and outputs b ∈ K^m (row count m = 3)."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 2: Definition 4.2 (Elementary Row Operations)    -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-4-2" data-item-id="def-4-2" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 4.2</b>
+          <h2 class="card-title">Elementary Row Operations of a Matrix (E1)&ndash;(E3)</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 4)</div>
+        <p style="margin:0 0 6px;">
+          The <strong>elementary row operations</strong> of a <button type="button" class="cite-badge" data-ref="def-4-1">matrix</button> are:
+        </p>
+        <ul class="op-list">
+          <li><b class="op-code">(E1)</b> swapping two rows,</li>
+          <li><b class="op-code">(E2)</b> multiplication of a row by <var class="math">0 &ne; &lambda; &isin; K</var>,</li>
+          <li><b class="op-code">(E3)</b> addition of <var class="math">&lambda;</var>-times the <var class="math">j</var>-th row to the <var class="math">i</var>-th, <var class="math">i &ne; j</var> (where <var class="math">&lambda; &isin; K</var>).</li>
+        </ul>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context]</b>
+        <strong>1. OCR Restoration (p. 4):</strong> Just as in Lemma 3.7, <code>contents.pdf</code> p. 4 printed <code>addition of A-times the j-th row to the i-th, i &ne; j</code> (OCR misread <var class="math">&lambda;</var> as capital <code>A</code>). Restored to <var class="math">&lambda;</var>-times.<br>
+        <strong>2. Link to Lemma 3.7:</strong> Applying an elementary row operation to the extended coefficient matrix <var class="math">(A &mid; b)</var> is literally the exact same thing as applying the corresponding elementary equation operation from <button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button> to <var class="math">(B)</var> — hence the solution set <var class="math">S<sub>B</sub></var> never changes!
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: R<sub>i</sub> &harr; R<sub>j</sub>, R<sub>i</sub> &larr; &lambda;R<sub>i</sub> (&lambda; &ne; 0), R<sub>i</sub> &larr; R<sub>i</sub> + &lambda;R<sub>j</sub> (i &ne; j)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <strong>(E1):</strong> "Swap row i and row j."<br>
+            <strong>(E2):</strong> "Multiply row i by a nonzero scalar lambda in K."<br>
+            <strong>(E3):</strong> "Replace row i by row i plus lambda times row j, where i is not equal to j."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            Each operation acts on the <strong>rows</strong> <var class="math">&alpha;<sub>1</sub>, &hellip;, &alpha;<sub>m</sub> &isin; K<sup>n</sup></var> of an <var class="math">m &times; n</var> matrix (and NEVER on columns when solving <var class="math">Ax = b</var>!).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            You have exactly three legal moves to clean up a matrix: swap two rows, scale a row by a nonzero constant, or add a multiple of one row to a <em>different</em> row.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Row operations vs. Column operations:</strong> When solving <var class="math">Ax = b</var>, you must ONLY perform <strong>row</strong> operations on <var class="math">(A &mid; b)</var>! Swapping two <em>columns</em> of <var class="math">A</var> swaps the unknowns <var class="math">x<sub>j</sub></var> and <var class="math">x<sub>k</sub></var>, scrambling the solution coordinates unless you track variable relabelings!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Definition 4.2 translates Lemma 3.7 from equations into pure matrix-row moves so we can run a systematic left-to-right clearing algorithm without carrying variable names <var class="math">x<sub>1</sub>, &hellip;, x<sub>n</sub></var> around.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Clearing Below a Pivot)</h4>
+          In <var class="math"><table class="mat"><tr><td>2</td><td>4</td></tr><tr><td>6</td><td>5</td></tr></table></var>, apply <strong>(E3)</strong> with <var class="math">&lambda; = &minus;3, j = 1, i = 2</var> (add <var class="math">&minus;3</var>&times;Row 1 to Row 2) to get <var class="math"><table class="mat"><tr><td>2</td><td>4</td></tr><tr><td>0</td><td>&minus;7</td></tr></table></var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Combining two steps illegally as <var class="math">R<sub>i</sub> &larr; 0 &middot; R<sub>i</sub> + &lambda;R<sub>j</sub></var>:</strong> Just as in Lemma 3.7, scaling row <var class="math">i</var> by <var class="math">0</var> violates <var class="math">&lambda; &ne; 0</var> in (E2) and destroys row <var class="math">i</var>'s equation, enlarging the solution set!
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Can you swap Column 1 and Column 2 of (A &mid; b) as an "elementary row operation" while solving A &middot; x = b?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; columns and rows are interchangeable</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; Def. 4.2 only allows ROW operations (column swaps permute variables!)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Right! Swapping columns 1 and 2 changes the meaning of x₁ and x₂ (so (ξ₁, ξ₂) swaps to (ξ₂, ξ₁)), whereas row operations preserve the exact solution set S_B." data-bad="Watch out! Column swaps permute the unknowns x₁ and x₂, so S_{B'} ≠ S_B! Only elementary ROW operations (E1)–(E3) preserve the solution set."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 3: Definition 4.3 (Row Echelon Form - REF)       -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-4-3" data-item-id="def-4-3" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 4.3</b>
+          <h2 class="card-title">Row Echelon Form (REF / Zeilenstufenform)</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 4)</div>
+        <p style="margin:0 0 8px;">
+          An <var class="math">m &times; n</var> <button type="button" class="cite-badge" data-ref="def-4-1">matrix</button> <var class="math">A = (a<sub>ij</sub>)</var> is in <strong>row echelon form</strong> if
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            A =
+            <table class="mat">
+              <tr><td>0</td><td>&hellip;</td><td>0</td><td class="pivot-cell">a<sub>1j<sub>1</sub></sub></td><td>*</td><td>&hellip;</td><td>*</td></tr>
+              <tr><td>&vellip;</td><td></td><td></td><td>0</td><td class="pivot-cell">a<sub>2j<sub>2</sub></sub></td><td>&hellip;</td><td>*</td></tr>
+              <tr><td>&vellip;</td><td></td><td></td><td>&vellip;</td><td>0</td><td>&dtdot;</td><td>&vellip;</td></tr>
+              <tr><td>0</td><td>&hellip;</td><td>0</td><td>&hellip;</td><td>&hellip;</td><td class="pivot-cell">a<sub>rj<sub>r</sub></sub></td><td>*</td></tr>
+              <tr><td>0</td><td>&hellip;</td><td>&hellip;</td><td>&hellip;</td><td>&hellip;</td><td>&hellip;</td><td>0</td></tr>
+            </table>
+          </div>
+        </div>
+        <p style="margin:6px 0 0;">
+          where <var class="math">a<sub>ij<sub>i</sub></sub> &ne; 0</var> for <var class="math">1 &le; i &le; r</var>. That is, there exist <var class="math">0 &le; r &le; m</var> and <var class="math">1 &le; j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub> &le; n</var> with:
+          <br>
+          &bull; <var class="math">a<sub>i1</sub> = &hellip; = a<sub>i, j<sub>i</sub>&minus;1</sub> = 0</var> and <var class="math">a<sub>ij<sub>i</sub></sub> &ne; 0</var> for <var class="math">1 &le; i &le; r</var>, and
+          <br>
+          &bull; <var class="math">a<sub>i1</sub> = &hellip; = a<sub>in</sub> = 0</var> for <var class="math">i &gt; r</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: r, j<sub>1</sub> &lt; j<sub>2</sub> &lt; &hellip; &lt; j<sub>r</sub>, Pivot Entry a<sub>ij<sub>i</sub></sub> &ne; 0</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">r</var>: "the number of nonzero rows (echelon steps)."<br>
+            <var class="math">j<sub>i</sub></var>: "j sub i — the column index of the first nonzero entry (pivot) in row i."<br>
+            <var class="math">a<sub>ij<sub>i</sub></sub> &ne; 0</var>: "the pivot entry in row i, column j sub i is nonzero."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">r</var> is a <strong>non-negative integer</strong> (<var class="math">0 &le; r &le; min(m, n)</var>).<br>
+            <var class="math">j<sub>1</sub>, &hellip;, j<sub>r</sub></var> are <strong>strictly increasing column indices</strong> in <var class="math">{1, &hellip;, n}</var>.<br>
+            <var class="math">a<sub>ij<sub>i</sub></sub> &isin; K &setminus; {0}</var> are the <strong>pivot (echelon) entries</strong>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            1. All completely-zero rows (rows <var class="math">r+1, &hellip;, m</var>) sit at the very bottom.<br>
+            2. In each nonzero row <var class="math">i &isin; {1, &hellip;, r}</var>, the first nonzero entry occurs in column <var class="math">j<sub>i</sub></var>, and these pivot columns move <strong>strictly to the right</strong> (<var class="math">j<sub>1</sub> &lt; j<sub>2</sub> &lt; &hellip; &lt; j<sub>r</sub></var>) as you go down — forming a staircase ("echelon") with all zeros strictly below it!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. Does REF require pivots <var class="math">a<sub>ij<sub>i</sub></sub></var> to equal <var class="math">1</var>?</strong> <strong>NO!</strong> In REF, pivots only need to be <em>nonzero</em> (<var class="math">a<sub>ij<sub>i</sub></sub> &ne; 0</var>), and entries <em>above</em> pivots can be anything (<var class="math">*</var>). Requiring pivots <var class="math">= 1</var> and zeros <em>above</em> pivots is <strong>Reduced</strong> Row Echelon Form (<button type="button" class="cite-badge" data-ref="def-4-5">Def. 4.5</button>)!<br>
+            <strong>2. Is the REF of a matrix unique?</strong> <strong>NO!</strong> Scaling a row by <var class="math">&lambda; &ne; 0</var> keeps it in REF with different numbers (though <var class="math">r</var> and <var class="math">j<sub>1</sub>, &hellip;, j<sub>r</sub></var> are invariant!).
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of a staircase descending from left to right: every step drops down 1 row and jumps at least 1 column to the right (<var class="math">j<sub>i+1</sub> &ge; j<sub>i</sub> + 1</var>). Everything strictly underneath the staircase is zero, and any all-zero rows rest on the floor at the bottom.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (<var class="math">r = 2</var>, pivots at <var class="math">j<sub>1</sub> = 2, j<sub>2</sub> = 4</var>)</h4>
+          <div class="math-scroll">
+            <div class="math-display" style="justify-content:flex-start;">
+              A =
+              <table class="mat">
+                <tr><td>0</td><td class="pivot-cell">3</td><td>&minus;2</td><td>5</td></tr>
+                <tr><td>0</td><td>0</td><td>0</td><td class="pivot-cell">&minus;7</td></tr>
+                <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+              </table>
+              &nbsp;&rarr; in REF!
+            </div>
+          </div>
+          Notice <var class="math">j<sub>1</sub> = 2 &lt; 4 = j<sub>2</sub></var>, pivots <var class="math">3, &minus;7 &ne; 0</var>, and row 3 is all zeros.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Two pivots in the same column (<var class="math">j<sub>1</sub> = j<sub>2</sub></var>):</strong> <var class="math"><table class="mat"><tr><td>2</td><td>1</td></tr><tr><td>5</td><td>3</td></tr></table></var> is <strong>NOT</strong> in REF because <var class="math">j<sub>1</sub> = 1</var> and <var class="math">j<sub>2</sub> = 1</var> violates the <em>strict</em> inequality <var class="math">j<sub>1</sub> &lt; j<sub>2</sub></var>.<br>
+        <strong>2. A zero row above a nonzero row:</strong> <var class="math"><table class="mat"><tr><td>0</td><td>0</td></tr><tr><td>0</td><td>4</td></tr></table></var> is <strong>NOT</strong> in REF because zero rows must satisfy <var class="math">i &gt; r</var> (at the bottom).<br>
+        <strong>3. Edge case <var class="math">r = 0</var>:</strong> The zero matrix <var class="math">0<sub>m&times;n</sub></var> IS in REF with <var class="math">r = 0</var> (empty list of pivots)!
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Is the 3 &times; 4 zero matrix (all entries equal to 0) in row echelon form according to Definition 4.3?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes &mdash; take r = 0 (all rows have i &gt; r)</button>
+          <button type="button" class="sanity-choice" data-choice="no">No &mdash; REF requires at least one nonzero pivot</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Definition 4.3 explicitly allows 0 ≤ r ≤ m. Setting r = 0 makes the pivot list empty and puts all rows i > 0 into the 'all-zero rows' condition!" data-bad="Look at the range in Def. 4.3: 0 ≤ r ≤ m! When r = 0, there are 0 pivot rows and every row i > 0 is all zeros — so the zero matrix is validly in REF."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 4: Theorem 4.4 (Transformation to REF)           -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-4-4" data-item-id="thm-4-4" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 4.4</b>
+          <h2 class="card-title">Every Matrix Can Be Transformed into Row Echelon Form</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 5)</div>
+        <p style="margin:0;">
+          Every <button type="button" class="cite-badge" data-ref="def-4-1">matrix</button> over a <button type="button" class="cite-badge" data-ref="def-2-7">field</button> can be transformed via <button type="button" class="cite-badge" data-ref="def-4-2">elementary row operations</button> into <button type="button" class="cite-badge" data-ref="def-4-3">row echelon form</button>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: Constructive Proof via Induction on Rows m (Gauss Forward Phase)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "For every m by n matrix A over a field K, there exists a finite sequence of elementary row operations (E1), (E2), (E3) turning A into a matrix in row echelon form."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            An <strong>existence theorem</strong> proved constructively by a terminating algorithm (induction on <var class="math">m</var>, the number of rows).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            No matter how messy an <var class="math">m &times; n</var> matrix over <var class="math">K</var> looks, the forward Gaussian elimination procedure is guaranteed to terminate in at most <var class="math">m</var> rounds and leave the matrix in staircase form.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Why "over a field" is essential!</strong> To clear an entry <var class="math">a<sub>i, j<sub>1</sub></sub></var> below pivot <var class="math">a<sub>1, j<sub>1</sub></sub> &ne; 0</var>, we add <var class="math">(&minus;a<sub>i, j<sub>1</sub></sub> &middot; a<sub>1, j<sub>1</sub></sub><sup>&minus;1</sup>)</var>&times;(row 1) to row <var class="math">i</var>. That inverse <var class="math">a<sub>1, j<sub>1</sub></sub><sup>&minus;1</sup></var> only exists in general because <var class="math">K</var> is a <strong>field</strong> (<button type="button" class="cite-badge" data-ref="def-2-7">R9</button>)!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Find the leftmost column that isn't all zeros (<var class="math">j<sub>1</sub></var>), bring a nonzero entry in that column up to row 1 (via E1), use it to zero out everything below it in column <var class="math">j<sub>1</sub></var> (via E3), and then ignore row 1 and repeat on the remaining <var class="math">(m&minus;1)</var> rows!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (1 Step of Forward Elimination)</h4>
+          <var class="math"><table class="mat"><tr><td>0</td><td>2</td><td>1</td></tr><tr><td>0</td><td>6</td><td>5</td></tr></table></var>: leftmost nonzero column is <var class="math">j<sub>1</sub> = 2</var>.<br>
+          Add <var class="math">(&minus;6 &middot; 2<sup>&minus;1</sup>) = &minus;3</var>&times;Row 1 to Row 2 (E3) &rarr; <var class="math"><table class="mat"><tr><td>0</td><td class="pivot-cell">2</td><td>1</td></tr><tr><td>0</td><td>0</td><td class="pivot-cell">2</td></tr></table></var> (REF!).
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Working over a ring instead of a field (e.g., <var class="math">&Zopf;</var>):</strong> If you restrict scalars in (E2) and (E3) to <var class="math">&Zopf;</var> (no fractions allowed!), you cannot always clear <var class="math">3</var> using pivot <var class="math">2</var> in a single (E3) step because <var class="math">2<sup>&minus;1</sup> &notin; &Zopf;</var> (you would need Euclid's algorithm / Hermite normal form instead).
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-4-4">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Induction on the Number of Rows <var class="math">m</var></h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we structure an airtight induction proof on the row count <var class="math">m &ge; 1</var>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Induct on <var class="math">m &ge; 1</var> (for arbitrary <var class="math">n &ge; 1</var>). For <var class="math">m = 1</var>, any <var class="math">1 &times; n</var> matrix is already in REF! For <var class="math">m &gt; 1</var>, either <var class="math">A = 0</var> (already REF), or we pick the smallest column index <var class="math">j<sub>1</sub></var> having a nonzero entry, swap a nonzero row to row 1 via (E1), eliminate below <var class="math">a<sub>1j<sub>1</sub></sub></var> via (E3), and apply the Inductive Hypothesis to the lower-right <var class="math">(m&minus;1) &times; (n&minus;j<sub>1</sub>)</var> submatrix!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Base Case <var class="math">m = 1</var>): Check that every <var class="math">1 &times; n</var> matrix is already in REF.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Split on whether the single row is all zeros (<var class="math">r = 0</var>) or has a first nonzero entry at some column <var class="math">j<sub>1</sub></var> (<var class="math">r = 1</var>).</div>
+          <div class="step-body quiz-hidden">
+            Let <var class="math">m = 1</var>. If <var class="math">A = (0, &hellip;, 0)</var>, then <var class="math">A</var> is in REF with <var class="math">r = 0</var>. Otherwise, let <var class="math">j<sub>1</sub> &isin; {1, &hellip;, n}</var> be the smallest column index with <var class="math">a<sub>1j<sub>1</sub></sub> &ne; 0</var>; then <var class="math">A</var> satisfies <button type="button" class="cite-badge" data-ref="def-4-3">Def. 4.3</button> with <var class="math">r = 1</var> (zero operations needed).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Inductive Step &mdash; Pivot Selection &amp; Column-<var class="math">j<sub>1</sub></var> Clearing): Assume the claim for <var class="math">m &minus; 1</var> rows, and process a nonzero <var class="math">m &times; n</var> matrix <var class="math">A</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">If <var class="math">A = 0</var>, done (<var class="math">r = 0</var>). Otherwise let <var class="math">j<sub>1</sub></var> be the leftmost nonzero column, swap a row with <var class="math">a<sub>ij<sub>1</sub></sub> &ne; 0</var> to row 1 via (E1), and add <var class="math">(&minus;a<sub>ij<sub>1</sub></sub>a<sub>1j<sub>1</sub></sub><sup>&minus;1</sup>)</var>&times;Row 1 to Row <var class="math">i</var> for all <var class="math">i &ge; 2</var> via (E3).</div>
+          <div class="step-body quiz-hidden">
+            <strong>Inductive Hypothesis (IH):</strong> Assume every <var class="math">(m &minus; 1) &times; k</var> matrix over <var class="math">K</var> can be brought into REF via elementary row operations.<br>
+            Let <var class="math">A</var> be <var class="math">m &times; n</var> (<var class="math">m &ge; 2</var>). If <var class="math">A = 0</var>, it is already in REF (<var class="math">r = 0</var>). Otherwise, let <var class="math">j<sub>1</sub> &isin; {1, &hellip;, n}</var> be the smallest column index containing at least one nonzero entry, and pick <var class="math">i<sub>0</sub></var> with <var class="math">a<sub>i<sub>0</sub>, j<sub>1</sub></sub> &ne; 0</var>.<br>
+            &bull; If <var class="math">i<sub>0</sub> &ne; 1</var>, swap row <var class="math">1</var> and row <var class="math">i<sub>0</sub></var> using <strong>(E1)</strong> so that now <var class="math">a<sub>1j<sub>1</sub></sub> &ne; 0</var> (while columns <var class="math">1, &hellip;, j<sub>1</sub> &minus; 1</var> remain completely zero).<br>
+            &bull; Since <var class="math">a<sub>1j<sub>1</sub></sub> &ne; 0</var>, its inverse <var class="math">a<sub>1j<sub>1</sub></sub><sup>&minus;1</sup> &isin; K</var> exists (<button type="button" class="cite-badge" data-ref="def-2-7">R9</button>). For every <var class="math">i &isin; {2, &hellip;, m}</var>, apply <strong>(E3)</strong>: add <var class="math">(&minus;a<sub>ij<sub>1</sub></sub>a<sub>1j<sub>1</sub></sub><sup>&minus;1</sup>)</var>&times;(row <var class="math">1</var>) to row <var class="math">i</var>. Now all entries in columns <var class="math">1, &hellip;, j<sub>1</sub></var> in rows <var class="math">2, &hellip;, m</var> equal <var class="math">0</var>!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Apply IH to Lower-Right Submatrix &amp; Conclude): Finish the inductive step.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">If <var class="math">j<sub>1</sub> = n</var>, rows <var class="math">2, &hellip;, m</var> are already all zero (<var class="math">r = 1</var>). If <var class="math">j<sub>1</sub> &lt; n</var>, apply the IH to the <var class="math">(m&minus;1) &times; (n&minus;j<sub>1</sub>)</var> submatrix <var class="math">A'</var> in rows <var class="math">2, &hellip;, m</var> and columns <var class="math">j<sub>1</sub>+1, &hellip;, n</var>; note that row operations on rows <var class="math">2, &hellip;, m</var> keep columns <var class="math">1, &hellip;, j<sub>1</sub></var> zero!</div>
+          <div class="step-body quiz-hidden">
+            If <var class="math">j<sub>1</sub> = n</var>, rows <var class="math">2, &hellip;, m</var> are entirely zero, so the matrix is already in REF with <var class="math">r = 1</var>.<br>
+            If <var class="math">j<sub>1</sub> &lt; n</var>, let <var class="math">A'</var> be the <var class="math">(m &minus; 1) &times; (n &minus; j<sub>1</sub>)</var> submatrix formed by rows <var class="math">2, &hellip;, m</var> and columns <var class="math">j<sub>1</sub> + 1, &hellip;, n</var>. By the IH, <var class="math">A'</var> can be transformed into REF via elementary row operations on rows <var class="math">2, &hellip;, m</var>. Because rows <var class="math">2, &hellip;, m</var> are identically zero in columns <var class="math">1, &hellip;, j<sub>1</sub></var>, those row operations preserve all zeros in columns <var class="math">1, &hellip;, j<sub>1</sub></var> and leave row <var class="math">1</var> untouched. Any pivots of <var class="math">A'</var> sit in columns <var class="math">j<sub>2</sub> &lt; &hellip; &lt; j<sub>r</sub></var> with <var class="math">j<sub>1</sub> &lt; j<sub>2</sub></var>. Thus the entire <var class="math">m &times; n</var> matrix is in REF. By induction, Theorem 4.4 holds. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: In Step 2 of Theorem 4.4, if column 1 already has a<sub>11</sub> = 0 and a<sub>21</sub> = 5, why MUST we use (E1) to swap rows 1 and 2 before using (E3)?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Because 0 has no multiplicative inverse (0<sup>&minus;1</sup> does not exist!)</button>
+          <button type="button" class="sanity-choice" data-choice="no">Only for aesthetic neatness &mdash; we could divide by 0 in (E3)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! You cannot eliminate a₂₁ = 5 using row 1 when a₁₁ = 0 because 0 has no inverse in K. Swapping a nonzero pivot into row 1 via (E1) is mathematically mandatory!" data-bad="Never divide by zero! When a₁₁ = 0, you cannot clear a₂₁ ≠ 0 using row 1; you MUST swap a nonzero entry into the pivot position using (E1)."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 5: Definition 4.5 (Reduced Row Echelon Form)     -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-def-4-5" data-item-id="def-4-5" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Definition 4.5</b>
+          <h2 class="card-title">Reduced Row Echelon Form (RREF)</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 5)</div>
+        <p style="margin:0 0 6px;">
+          An <var class="math">m &times; n</var> <button type="button" class="cite-badge" data-ref="def-4-1">matrix</button> <var class="math">A = (a<sub>ij</sub>)</var> over a <button type="button" class="cite-badge" data-ref="def-2-7">field</button> <var class="math">K</var> is in <strong>reduced row echelon form</strong> if:
+        </p>
+        <p style="margin:0 0 5px;">
+          <strong>i)</strong> <var class="math">A</var> is in <button type="button" class="cite-badge" data-ref="def-4-3">row echelon form</button>, i.e., there exist <var class="math">0 &le; r &le; m</var> and <var class="math">j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub></var> with
+          <var class="math">a<sub>i1</sub> = &hellip; = a<sub>i, j<sub>i</sub>&minus;1</sub> = 0</var>, <var class="math">a<sub>ij<sub>i</sub></sub> &ne; 0</var> for <var class="math">1 &le; i &le; r</var>, and <var class="math">a<sub>i1</sub> = &hellip; = a<sub>in</sub> = 0</var> for <var class="math">i &gt; r</var>,
+        </p>
+        <p style="margin:0;">
+          <strong>ii)</strong> <var class="math">a<sub>ij<sub>i</sub></sub> = 1</var> and <var class="math">a<sub>1j<sub>i</sub></sub> = &hellip; = a<sub>i&minus;1, j<sub>i</sub></sub> = 0</var> for <var class="math">1 &le; i &le; r</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: a<sub>ij<sub>i</sub></sub> = 1 and a<sub>1j<sub>i</sub></sub> = &hellip; = a<sub>i&minus;1, j<sub>i</sub></sub> = 0</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "a sub i, j sub i equals 1 (every pivot equals 1), and a sub 1, j sub i through a sub i-minus-1, j sub i all equal 0 (every entry strictly above each pivot equals 0)."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            In RREF, every pivot column <var class="math">j<sub>i</sub></var> (<var class="math">1 &le; i &le; r</var>) equals the <var class="math">i</var>-th <strong>standard unit column vector</strong> <var class="math">e<sub>i</sub> &isin; K<sup>m</sup></var> (a single <var class="math">1</var> in row <var class="math">i</var> and <var class="math">0</var> everywhere else)!
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Take a matrix already in REF (Condition i) and polish each pivot column <var class="math">j<sub>i</sub></var> so that: (1) the pivot itself is scaled to <var class="math">1</var>, and (2) all entries <em>above</em> the pivot in that column are cleared to <var class="math">0</var> (the entries <em>below</em> it are already <var class="math">0</var> from REF!).
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Do non-pivot columns have to be zero?</strong> <strong>NO!</strong> Non-pivot columns (corresponding to free variables <var class="math">x<sub>k<sub>1</sub></sub>, &hellip;, x<sub>k<sub>s</sub></sub></var>) can contain <em>arbitrary</em> field elements in rows <var class="math">1, &hellip;, r</var>! Only the <var class="math">r</var> pivot columns are forced to look like <var class="math">e<sub>1</sub>, &hellip;, e<sub>r</sub></var>.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          REF puts the system in triangular staircase form so you still have to do tedious back-substitution by hand. <strong>RREF</strong> finishes the algebra inside the matrix itself: each pivot variable <var class="math">x<sub>j<sub>i</sub></sub></var> appears in ONLY equation <var class="math">i</var> with coefficient <var class="math">1</var>, so you can read off the solution literally by sight!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (RREF with <var class="math">r = 2</var>, <var class="math">j<sub>1</sub>=1, j<sub>2</sub>=3</var>)</h4>
+          <div class="math-scroll">
+            <div class="math-display" style="justify-content:flex-start;">
+              <table class="mat">
+                <tr><td class="pivot-cell">1</td><td>4</td><td>0</td><td>&minus;2</td></tr>
+                <tr><td>0</td><td>0</td><td class="pivot-cell">1</td><td>5</td></tr>
+                <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+              </table>
+              &nbsp;&rarr; in RREF!
+            </div>
+          </div>
+          Pivot columns 1 and 3 are <var class="math">(1,0,0)<sup>T</sup></var> and <var class="math">(0,1,0)<sup>T</sup></var>; non-pivot columns 2 and 4 can hold anything.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Pivot <var class="math">&ne; 1</var>:</strong> <var class="math"><table class="mat"><tr><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td></tr></table></var> is in REF, NOT RREF (fails <var class="math">a<sub>11</sub> = 1</var>).<br>
+        <strong>2. Nonzero entry above a pivot:</strong> <var class="math"><table class="mat"><tr><td>1</td><td>3</td></tr><tr><td>0</td><td>1</td></tr></table></var> is in REF, NOT RREF (fails <var class="math">a<sub>12</sub> = 0</var> above pivot <var class="math">a<sub>22</sub> = 1</var>).
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Is the matrix [[1, 0, 5], [0, 1, -2]] in Reduced Row Echelon Form (RREF)?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="no">Yes &mdash; pivots in cols 1 &amp; 2 equal 1 with zeros above/below</button>
+          <button type="button" class="sanity-choice" data-choice="yes">No &mdash; column 3 has nonzero entries 5 and &minus;2</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Wait — check the wording! It IS in RREF! Column 3 is NOT a pivot column (r = 2, j₁ = 1, j₂ = 2), and RREF places zero restrictions on non-pivot columns!" data-bad="Actually, YES it IS in RREF! Here r = 2 with pivot columns j₁ = 1 and j₂ = 2. Both pivots equal 1 and have 0s above and below them. Column 3 is a free-variable column and can have arbitrary entries!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 6: Corollary 4.6 (Transformation to RREF)        -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-cor-4-6" data-item-id="cor-4-6" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Corollary 4.6</b>
+          <h2 class="card-title">Every Matrix Can Be Transformed into Reduced Row Echelon Form</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 5)</div>
+        <p style="margin:0;">
+          Every <button type="button" class="cite-badge" data-ref="def-4-1">matrix</button> (over a field <var class="math">K</var>) can be transformed via <button type="button" class="cite-badge" data-ref="def-4-2">elementary row operations</button> into <button type="button" class="cite-badge" data-ref="def-4-5">reduced row echelon form</button>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: Bottom-Up Gauss-Jordan Phase (i = r down to 1)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "Starting from any REF produced by Theorem 4.4, scale each pivot row i by a<sub>ij<sub>i</sub></sub><sup>&minus;1</sup> via (E2), then clear entries above each pivot from bottom to top (i = r down to 1) via (E3)."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            An <strong>immediate corollary</strong> of <button type="button" class="cite-badge" data-ref="thm-4-4">Theorem 4.4</button> using operations (E2) and (E3).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Once Theorem 4.4 gets you to REF, divide each pivot row by its pivot (so every pivot becomes 1), then march upward from the lowest pivot <var class="math">i = r</var> to <var class="math">i = 1</var> using each pivot 1 to wipe out all numbers directly above it.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Why march upward (<var class="math">i = r, r&minus;1, &hellip;, 1</var>) instead of downward?</strong> Because row <var class="math">i</var> has <strong>all zeros to the left of column <var class="math">j<sub>i</sub></var></strong>! Therefore, adding <var class="math">(&minus;a<sub>kj<sub>i</sub></sub>)</var>&times;(row <var class="math">i</var>) to a higher row <var class="math">k &lt; i</var> NEVER disturbs any earlier pivots in columns <var class="math">j<sub>1</sub>, &hellip;, j<sub>i&minus;1</sub></var>!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of Theorem 4.4 as the "downward pass" (clearing below pivots) and Corollary 4.6 as the "upward pass" (normalizing pivots to 1 and clearing above pivots). Together, they form the complete Gauss-Jordan algorithm.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (REF &rarr; RREF)</h4>
+          Start from REF <var class="math"><table class="mat"><tr><td>2</td><td>6</td><td>4</td></tr><tr><td>0</td><td>0</td><td>3</td></tr></table></var>.<br>
+          1. Scale Row 1 by <var class="math">1/2</var> and Row 2 by <var class="math">1/3</var> (E2) &rarr; <var class="math"><table class="mat"><tr><td>1</td><td>3</td><td>2</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table></var>.<br>
+          2. Add <var class="math">(&minus;2)</var>&times;Row 2 to Row 1 (E3) &rarr; <var class="math"><table class="mat"><tr><td class="pivot-cell">1</td><td>3</td><td>0</td></tr><tr><td>0</td><td>0</td><td class="pivot-cell">1</td></tr></table></var> (RREF!).
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Trying to clear above pivot <var class="math">j<sub>2</sub></var> using a row that isn't zero to the left of <var class="math">j<sub>2</sub></var>:</strong> If you hadn't reached REF first, adding multiples of row 2 to row 1 would re-contaminate column <var class="math">j<sub>1</sub></var> with nonzero entries!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-4-6">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Direct Deduction from Theorem 4.4</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we go from Theorem 4.4's REF to Definition 4.5's RREF in two clean steps?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            First invoke <button type="button" class="cite-badge" data-ref="thm-4-4">Theorem 4.4</button> to reach REF. Second, normalize every pivot <var class="math">a<sub>ij<sub>i</sub></sub> &ne; 0</var> to <var class="math">1</var> using (E2) with <var class="math">&lambda; := a<sub>ij<sub>i</sub></sub><sup>&minus;1</sup></var>. Third, for <var class="math">i = r, r&minus;1, &hellip;, 2</var> in decreasing order, clear all entries above pivot <var class="math">(i, j<sub>i</sub>)</var> using (E3).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Reach REF &amp; Normalize Pivots to 1): Apply Theorem 4.4 and operation (E2) to each pivot row <var class="math">1 &le; i &le; r</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Since <var class="math">a<sub>ij<sub>i</sub></sub> &ne; 0</var>, <var class="math">&lambda;<sub>i</sub> := a<sub>ij<sub>i</sub></sub><sup>&minus;1</sup> &ne; 0</var> exists in <var class="math">K</var>. Multiplying row <var class="math">i</var> by <var class="math">&lambda;<sub>i</sub></var> preserves all leading zeros and turns the pivot into <var class="math">1</var>.</div>
+          <div class="step-body quiz-hidden">
+            By <button type="button" class="cite-badge" data-ref="thm-4-4">Theorem 4.4</button>, transform the matrix via elementary row operations into a matrix <var class="math">&Atilde; = (&atilde;<sub>ij</sub>)</var> in row echelon form with <var class="math">r</var> nonzero rows and pivot columns <var class="math">j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub></var>.<br>
+            For each <var class="math">i &isin; {1, &hellip;, r}</var>, since <var class="math">&atilde;<sub>ij<sub>i</sub></sub> &ne; 0</var>, apply <strong>(E2)</strong> by multiplying row <var class="math">i</var> by <var class="math">&atilde;<sub>ij<sub>i</sub></sub><sup>&minus;1</sup> &ne; 0</var>. This preserves the REF structure and sets every pivot entry to <var class="math">1</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Clear Entries Above Each Pivot): Process <var class="math">i = r, r&minus;1, &hellip;, 2</var> using (E3) and verify RREF conditions i) and ii).</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">For each <var class="math">i</var> from <var class="math">r</var> down to <var class="math">2</var> and each row <var class="math">k &isin; {1, &hellip;, i&minus;1}</var>, add <var class="math">(&minus;&atilde;<sub>kj<sub>i</sub></sub>)</var>&times;(row <var class="math">i</var>) to row <var class="math">k</var> via (E3). Check why earlier columns <var class="math">1, &hellip;, j<sub>i</sub> &minus; 1</var> in row <var class="math">k</var> are unaffected!</div>
+          <div class="step-body quiz-hidden">
+            Now iterate <var class="math">i = r, r &minus; 1, &hellip;, 2</var>: for every row <var class="math">k &isin; {1, &hellip;, i &minus; 1}</var> above row <var class="math">i</var>, apply <strong>(E3)</strong> by adding <var class="math">(&minus;&atilde;<sub>kj<sub>i</sub></sub>)</var>&times;(row <var class="math">i</var>) to row <var class="math">k</var>.<br>
+            &bull; The <var class="math">(k, j<sub>i</sub>)</var>-entry becomes <var class="math">&atilde;<sub>kj<sub>i</sub></sub> + (&minus;&atilde;<sub>kj<sub>i</sub></sub>) &middot; 1 = 0</var>.<br>
+            &bull; Because row <var class="math">i</var> has zeros in all columns <var class="math">1, &hellip;, j<sub>i</sub> &minus; 1</var>, adding a multiple of row <var class="math">i</var> to row <var class="math">k</var> does <strong>not</strong> alter any entry of row <var class="math">k</var> to the left of column <var class="math">j<sub>i</sub></var> (so all earlier pivots and previously cleared pivot columns remain untouched!).<br>
+            When <var class="math">i = 2</var> finishes, both conditions i) and ii) of <button type="button" class="cite-badge" data-ref="def-4-5">Definition 4.5</button> hold, so the matrix is in RREF. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: If a matrix in REF has r = 0 (all-zero matrix), how many (E2) or (E3) operations does Corollary 4.6 need to reach RREF?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Zero &mdash; when r = 0, condition ii) of Def. 4.5 holds vacuously</button>
+          <button type="button" class="sanity-choice" data-choice="no">At least one &mdash; you must create a 1 in entry (1,1)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! When r = 0, there are NO pivot indices 1 ≤ i ≤ r, so condition ii) of Def. 4.5 is vacuously satisfied — the zero matrix is already in RREF!" data-bad="Never create nonzero entries in a zero matrix! When r = 0, the range 1 ≤ i ≤ 0 is empty, so condition ii) holds automatically."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 7: Theorem 4.7 (Free-Variable Structure of S_B)  -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-4-7" data-item-id="thm-4-7" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 4.7</b>
+          <h2 class="card-title">Structure &amp; Free-Variable Parametrization of <var class="math">S<sub>B</sub></var></h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 5)</div>
+        <p style="margin:0 0 8px;">
+          The solution set <var class="math">S<sub>B</sub></var> of a <button type="button" class="cite-badge" data-ref="def-3-1">system of linear equations</button> <var class="math">(B)</var> is <strong>empty</strong>, or there is <var class="math">s &isin; {0, &hellip;, n}</var> and <var class="math">1 &le; k<sub>1</sub> &lt; &hellip; &lt; k<sub>s</sub> &le; n</var> such that for every <var class="math">s</var>-tuple
+          <table class="mat"><tr><td>t<sub>1</sub></td></tr><tr><td>&vellip;</td></tr><tr><td>t<sub>s</sub></td></tr></table>
+          <var class="math">&isin; K<sup>s</sup></var>
+          there is <strong>exactly one</strong> solution <var class="math">&xi; &isin; S<sub>B</sub></var> with <var class="math">&xi;<sub>k<sub>1</sub></sub> = t<sub>1</sub>, &hellip;, &xi;<sub>k<sub>s</sub></sub> = t<sub>s</sub></var>.
+        </p>
+        <div style="border-top:1px dashed var(--border); padding-top:8px; font-size:0.92rem; color:var(--text);">
+          <strong>Source Proof Outline (p. 5):</strong> <em>&ldquo;In the proof we transform the extended coefficient matrix <var class="math">(A &mid; b)</var> via the Gauss algorithm into row echelon form by which we can first decide solvability. Then we bring the matrix into reduced row echelon form. If <var class="math">j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub></var> denote the column indices of the echelons, then let <var class="math">{k<sub>1</sub>, &hellip;, k<sub>s</sub>} := {1, &hellip;, n} &setminus; {j<sub>1</sub>, &hellip;, j<sub>r</sub>}</var> and we consider <var class="math">x<sub>k<sub>1</sub></sub>, &hellip;, x<sub>k<sub>s</sub></sub></var> as &lsquo;free variables&rsquo;. In case <var class="math">s = 0</var> we have unique solvability.&rdquo;</em>
+        </div>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: {k<sub>1</sub>, &hellip;, k<sub>s</sub>} := {1, &hellip;, n} &setminus; {j<sub>1</sub>, &hellip;, j<sub>r</sub>}, s = n &minus; r, &xi;<sub>k<sub>&ell;</sub></sub> = t<sub>&ell;</sub></strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub></var>: "the <var class="math">r</var> pivot (echelon) column indices in <var class="math">A</var>."<br>
+            <var class="math">{k<sub>1</sub>, &hellip;, k<sub>s</sub>} := {1, &hellip;, n} &setminus; {j<sub>1</sub>, &hellip;, j<sub>r</sub>}</var>: "the <var class="math">s = n &minus; r</var> non-pivot (free variable) column indices, ordered <var class="math">k<sub>1</sub> &lt; &hellip; &lt; k<sub>s</sub></var>."<br>
+            <var class="math">&xi;<sub>k<sub>1</sub></sub> = t<sub>1</sub>, &hellip;, &xi;<sub>k<sub>s</sub></sub> = t<sub>s</sub></var>: "assigning arbitrary values <var class="math">t<sub>1</sub>, &hellip;, t<sub>s</sub> &isin; K</var> to the <var class="math">s</var> free coordinates uniquely determines the entire solution vector <var class="math">&xi;</var>."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">r</var> = number of pivots in <var class="math">A</var> (<var class="math">0 &le; r &le; n</var>).<br>
+            <var class="math">s = n &minus; r</var> = number of free variables (<var class="math">0 &le; s &le; n</var>).<br>
+            <var class="math">(t<sub>1</sub>, &hellip;, t<sub>s</sub>)<sup>T</sup> &isin; K<sup>s</sup></var> is a <strong>parameter tuple</strong>; the map <var class="math">K<sup>s</sup> &rarr; S<sub>B</sub></var> sending <var class="math">t &mapsto; &xi;(t)</var> is a <strong>bijection</strong>!
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Reduce <var class="math">(A &mid; b)</var> to RREF. If a pivot lands in the rightmost <var class="math">b</var>-column (row <var class="math">(0 &hellip; 0 &mid; 1)</var>), <var class="math">S<sub>B</sub> = &empty;</var>. Otherwise all <var class="math">r</var> pivots lie in columns <var class="math">j<sub>1</sub>, &hellip;, j<sub>r</sub> &le; n</var>; the remaining <var class="math">s = n &minus; r</var> variables <var class="math">x<sub>k<sub>1</sub></sub>, &hellip;, x<sub>k<sub>s</sub></sub></var> are completely free knobs, and each choice of those <var class="math">s</var> knobs locks in the <var class="math">r</var> pivot variables <var class="math">&xi;<sub>j<sub>i</sub></sub></var> by a single explicit formula!
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1. What does <var class="math">s = 0</var> mean?</strong> When <var class="math">r = n</var> (every variable column has a pivot and <var class="math">S<sub>B</sub> &ne; &empty;</var>), <var class="math">s = n &minus; n = 0</var>. Then <var class="math">K<sup>0</sup> = {()}</var> has <strong>1 element</strong> (the empty 0-tuple), giving <strong>1 unique solution</strong>!<br>
+            <strong>2. Forward link to Ch. 7:</strong> For a homogeneous system <var class="math">Ax = 0</var>, this exact theorem proves <var class="math">&dim; S<sub>H</sub> = s = n &minus; r = n &minus; \text{rank } A</var> (see p. 8, Def. 7.10)!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Theorem 4.7 turns <button type="button" class="cite-badge" data-ref="cor-3-6">Corollary 3.6</button>'s qualitative "0, 1, or &gt;1 solutions" into an <strong>exact degree-of-freedom count</strong>: <var class="math">s = n &minus; r</var> free parameters! Over a finite field <var class="math">K</var> with <var class="math">q</var> elements, a consistent system has <em>precisely</em> <var class="math">q<sup>s</sup></var> solutions!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (<var class="math">n = 3, r = 2 &rArr; s = 1</var>)</h4>
+          Suppose RREF of <var class="math">(A &mid; b)</var> is
+          <var class="math"><table class="mat"><tr><td class="pivot-cell">1</td><td>2</td><td>0</td><td class="aug-col">5</td></tr><tr><td>0</td><td>0</td><td class="pivot-cell">1</td><td class="aug-col">3</td></tr></table></var>.<br>
+          Pivots: <var class="math">j<sub>1</sub> = 1, j<sub>2</sub> = 3</var> (<var class="math">r = 2</var>). Free index: <var class="math">{k<sub>1</sub>} = {1,2,3} &setminus; {1,3} = {2}</var> (<var class="math">s = 1</var>).<br>
+          For each <var class="math">t<sub>1</sub> &isin; K</var> set <var class="math">&xi;<sub>2</sub> = t<sub>1</sub></var>; then <var class="math">&xi;<sub>1</sub> = 5 &minus; 2t<sub>1</sub></var> and <var class="math">&xi;<sub>3</sub> = 3</var> uniquely!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Inconsistency test (pivot in the <var class="math">(n+1)</var>-th column):</strong> If the REF/RREF of <var class="math">(A &mid; b)</var> has a row <var class="math">(0, &hellip;, 0 &mid; c)</var> with <var class="math">c &ne; 0</var> (so the <var class="math">r</var>-th pivot of <var class="math">(A &mid; b)</var> sits in column <var class="math">n + 1</var>), that row reads <var class="math">0 &middot; x<sub>1</sub> + &hellip; + 0 &middot; x<sub>n</sub> = c &ne; 0</var>, so <var class="math">S<sub>B</sub> = &empty;</var> immediately!<br>
+        <strong>2. Stopping at REF instead of RREF:</strong> In REF, pivot variables <var class="math">&xi;<sub>j<sub>i</sub></sub></var> still depend on later pivot variables <var class="math">&xi;<sub>j<sub>i+1</sub></sub>, &hellip;, &xi;<sub>j<sub>r</sub></sub></var>. Going all the way to RREF decouples the pivot variables completely!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-4-7">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Full Expansion of the Source Proof Outline</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Complete Algebraic Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we turn the source's RREF reduction into a rigorous Existence + Uniqueness proof for every <var class="math">(t<sub>1</sub>, &hellip;, t<sub>s</sub>)<sup>T</sup> &isin; K<sup>s</sup></var>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            1. Reduce <var class="math">(A &mid; b)</var> to RREF <var class="math">(&Atilde; &mid; &btilde;)</var> via <button type="button" class="cite-badge" data-ref="cor-4-6">Corollary 4.6</button>; by <button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button>, the solution set <var class="math">S<sub>B</sub></var> is unchanged.<br>
+            2. Check whether the rightmost pivot of <var class="math">(&Atilde; &mid; &btilde;)</var> sits in column <var class="math">n + 1</var> (which forces <var class="math">S<sub>B</sub> = &empty;</var>).<br>
+            3. Otherwise all <var class="math">r</var> pivots lie in <var class="math">{1, &hellip;, n}</var>, and for any <var class="math">t &isin; K<sup>s</sup></var>, the <var class="math">r</var> nonzero RREF equations explicitly solve for each <var class="math">&xi;<sub>j<sub>i</sub></sub></var> in terms of <var class="math">&btilde;<sub>i</sub></var> and the <var class="math">t<sub>&ell;</sub></var>'s — proving both existence and uniqueness!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Reduce <var class="math">(A &mid; b)</var> to RREF &amp; Decide Solvability): Transform <var class="math">(A &mid; b)</var> to RREF <var class="math">(&Atilde; &mid; &btilde;)</var> and separate the inconsistent case.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Invoke <button type="button" class="cite-badge" data-ref="cor-4-6">Corollary 4.6</button> on the <var class="math">m &times; (n+1)</var> matrix <var class="math">(A &mid; b)</var> and <button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button>. Check what happens if any row of <var class="math">(&Atilde; &mid; &btilde;)</var> has <var class="math">&atilde;<sub>i1</sub> = &hellip; = &atilde;<sub>in</sub> = 0</var> and <var class="math">&btilde;<sub>i</sub> &ne; 0</var>.</div>
+          <div class="step-body quiz-hidden">
+            By <button type="button" class="cite-badge" data-ref="cor-4-6">Corollary 4.6</button>, transform the <var class="math">m &times; (n + 1)</var> extended matrix <var class="math">(A &mid; b)</var> via elementary row operations into RREF <var class="math">(&Atilde; &mid; &btilde;)</var>. By <button type="button" class="cite-badge" data-ref="lem-3-7">Lemma 3.7</button>, the transformed system <var class="math">&Atilde;x = &btilde;</var> has the exact same solution set <var class="math">S<sub>B</sub></var>.<br>
+            Let <var class="math">r' &isin; {0, &hellip;, m}</var> be the number of nonzero rows of <var class="math">(&Atilde; &mid; &btilde;)</var> with pivot columns <var class="math">j<sub>1</sub> &lt; &hellip; &lt; j<sub>r'</sub> &le; n + 1</var>.<br>
+            &bull; <strong>Case 1 (<var class="math">r' &ge; 1</var> and <var class="math">j<sub>r'</sub> = n + 1</var>):</strong> Row <var class="math">r'</var> of <var class="math">(&Atilde; &mid; &btilde;)</var> is <var class="math">(0, &hellip;, 0 &mid; 1)</var>, representing the contradictory equation <var class="math">0 &middot; x<sub>1</sub> + &hellip; + 0 &middot; x<sub>n</sub> = 1</var> (with <var class="math">1 &ne; 0</var> in <var class="math">K</var>). No <var class="math">&xi; &isin; K<sup>n</sup></var> can satisfy it, so <var class="math">S<sub>B</sub> = &empty;</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Case 2 &mdash; Consistent System): Define pivot indices <var class="math">j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub></var> and free indices <var class="math">k<sub>1</sub> &lt; &hellip; &lt; k<sub>s</sub></var>, and write out the RREF equations.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">When all pivots lie in <var class="math">{1, &hellip;, n}</var>, <var class="math">r := r' &le; n</var>, so <var class="math">s := n &minus; r &isin; {0, &hellip;, n}</var>. Use <button type="button" class="cite-badge" data-ref="def-4-5">Def. 4.5 ii)</button> to see that in row <var class="math">i</var> (<var class="math">1 &le; i &le; r</var>), <var class="math">&atilde;<sub>ij<sub>i</sub></sub> = 1</var> and <var class="math">&atilde;<sub>ij<sub>&nu;</sub></sub> = 0</var> for all other pivot columns <var class="math">&nu; &ne; i</var>!</div>
+          <div class="step-body quiz-hidden">
+            <strong>Case 2 (<var class="math">r = 0</var> or <var class="math">j<sub>r'</sub> &le; n</var>):</strong> Set <var class="math">r := r' &isin; {0, &hellip;, n}</var> and define the complement set of free-variable indices
+            <div class="math-scroll"><div class="math-display">{k<sub>1</sub>, &hellip;, k<sub>s</sub>} := {1, &hellip;, n} &setminus; {j<sub>1</sub>, &hellip;, j<sub>r</sub>}, &nbsp; k<sub>1</sub> &lt; &hellip; &lt; k<sub>s</sub>, &nbsp; s := n &minus; r &isin; {0, &hellip;, n}.</div></div>
+            Rows <var class="math">i &gt; r</var> of <var class="math">(&Atilde; &mid; &btilde;)</var> are <var class="math">(0, &hellip;, 0 &mid; 0)</var>, which hold identically (<var class="math">0 = 0</var>). For each pivot row <var class="math">1 &le; i &le; r</var>, <button type="button" class="cite-badge" data-ref="def-4-5">Def. 4.5</button> guarantees <var class="math">&atilde;<sub>ij<sub>i</sub></sub> = 1</var> and <var class="math">&atilde;<sub>ij<sub>&nu;</sub></sub> = 0</var> for every <var class="math">&nu; &ne; i</var> (zero below by REF, zero above by RREF). Thus the <var class="math">i</var>-th equation of <var class="math">&Atilde;x = &btilde;</var> simplifies to:
+            <div class="math-scroll"><div class="math-display">x<sub>j<sub>i</sub></sub> + <var class="math">&sum;<sub>&ell;=1</sub><sup>s</sup></var> &atilde;<sub>i, k<sub>&ell;</sub></sub> x<sub>k<sub>&ell;</sub></sub> = &btilde;<sub>i</sub> &nbsp;&nbsp;(1 &le; i &le; r).</div></div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Existence &amp; Uniqueness for Every <var class="math">t = (t<sub>1</sub>, &hellip;, t<sub>s</sub>)<sup>T</sup> &isin; K<sup>s</sup></var>): Pin down <var class="math">&xi;</var> uniquely.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Fix <var class="math">t &isin; K<sup>s</sup></var> and require <var class="math">&xi;<sub>k<sub>&ell;</sub></sub> = t<sub>&ell;</sub></var> for <var class="math">1 &le; &ell; &le; s</var>. Show that <var class="math">&xi; &isin; S<sub>B</sub></var> holds <em>if and only if</em> <var class="math">&xi;<sub>j<sub>i</sub></sub> = &btilde;<sub>i</sub> &minus; &sum;<sub>&ell;=1</sub><sup>s</sup> &atilde;<sub>i, k<sub>&ell;</sub></sub> t<sub>&ell;</sub></var> for all <var class="math">1 &le; i &le; r</var>!</div>
+          <div class="step-body quiz-hidden">
+            Fix any <var class="math">t = (t<sub>1</sub>, &hellip;, t<sub>s</sub>)<sup>T</sup> &isin; K<sup>s</sup></var>. Any tuple <var class="math">&xi; &isin; K<sup>n</sup></var> satisfying <var class="math">&xi;<sub>k<sub>&ell;</sub></sub> = t<sub>&ell;</sub></var> (<var class="math">1 &le; &ell; &le; s</var>) solves <var class="math">&Atilde;x = &btilde;</var> (and hence solves <var class="math">(B)</var>) <strong>if and only if</strong> for every <var class="math">1 &le; i &le; r</var>:
+            <div class="math-scroll"><div class="math-display">&xi;<sub>j<sub>i</sub></sub> = &btilde;<sub>i</sub> &minus; <var class="math">&sum;<sub>&ell;=1</sub><sup>s</sup></var> &atilde;<sub>i, k<sub>&ell;</sub></sub> t<sub>&ell;</sub>.</div></div>
+            Since every coordinate of <var class="math">&xi;</var> is partitioned between <var class="math">{j<sub>1</sub>, &hellip;, j<sub>r</sub>}</var> and <var class="math">{k<sub>1</sub>, &hellip;, k<sub>s</sub>}</var>, this formula defines <strong>one and only one</strong> vector <var class="math">&xi; &isin; S<sub>B</sub></var> for each <var class="math">t &isin; K<sup>s</sup></var>. (When <var class="math">s = 0</var>, <var class="math">&xi;<sub>j<sub>i</sub></sub> = &btilde;<sub>i</sub></var> gives the unique solution.) <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Suppose (B) has n = 4 unknowns over the 3-element field &Fopf;<sub>3</sub> = {0, 1, 2}, and the RREF of (A &mid; b) has r = 2 pivots in columns j<sub>1</sub> = 1 and j<sub>2</sub> = 3 (none in column 5). How many solutions does (B) have?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">9 solutions (since s = 4 &minus; 2 = 2 free variables, so |K<sup>2</sup>| = 3<sup>2</sup> = 9)</button>
+          <button type="button" class="sanity-choice" data-choice="no">2 solutions (one for each pivot)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exact! By Theorem 4.7, there is a 1-to-1 correspondence between K^s and S_B. Here s = n − r = 4 − 2 = 2 and |𝔽₃| = 3, so |S_B| = |𝔽₃²| = 3² = 9 solutions!" data-bad="Count the free parameters! By Theorem 4.7, s = n − r = 4 − 2 = 2 free variables (x₂ and x₄), each taking 3 values in 𝔽₃ — giving 3² = 9 distinct solutions!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PURE MATH INTERACTIVE SANDBOXES (CH. 4)               -->
+    <!-- ===================================================== -->
+    <section class="sandbox-panel" aria-label="Interactive Gaussian Elimination Lab">
+      <h2>Chapter 4 Active-Learning Lab (Step-by-Step Gauss &amp; RREF Diagnostics)</h2>
+      <p style="margin:0 0 10px; font-size:0.9rem; color:var(--muted);">
+        Walk through a complete 4-stage elimination from raw <var class="math">(A &mid; b)</var> to REF (<button type="button" class="cite-badge" data-ref="thm-4-4">Thm. 4.4</button>) to RREF (<button type="button" class="cite-badge" data-ref="cor-4-6">Cor. 4.6</button>) to the free-variable bijection (<button type="button" class="cite-badge" data-ref="thm-4-7">Thm. 4.7</button>), then test edge-case diagnostics.
+      </p>
+
+      <!-- Sandbox 1: Interactive 4-Stage Gauss Stepper -->
+      <div class="drill-item">
+        <strong>Lab 1 &middot; Step-by-Step Gaussian Elimination Tracer (<var class="math">m = 3, n = 4</var> over <var class="math">&Qopf;</var>):</strong>
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="gauss-stage-btn btn-active" data-stage="0">Stage 0: Initial (A &mid; b)</button>
+          <button type="button" class="gauss-stage-btn" data-stage="1">Stage 1: Clear Col 1 (E1, E3)</button>
+          <button type="button" class="gauss-stage-btn" data-stage="2">Stage 2: REF Reached (Thm. 4.4)</button>
+          <button type="button" class="gauss-stage-btn" data-stage="3">Stage 3: RREF &amp; Thm. 4.7</button>
+        </div>
+        <div class="gauss-stage-box" id="gaussStageOutput"></div>
+      </div>
+
+      <!-- Sandbox 2: Inconsistency Detection Drill -->
+      <div class="drill-item">
+        <strong>Lab 2 &middot; Solvability Diagnostic (Theorem 4.7 Case 1 vs. Case 2):</strong>
+        After reducing a <var class="math">3 &times; 4</var> extended matrix <var class="math">(A &mid; b)</var> (where <var class="math">n = 3</var> unknowns) to REF, you obtain:
+        <div class="math-scroll">
+          <div class="math-display" style="justify-content:flex-start;">
+            (&Atilde; &mid; &btilde;) =
+            <table class="mat">
+              <tr><td class="pivot-cell">1</td><td>&minus;2</td><td>4</td><td class="aug-col">3</td></tr>
+              <tr><td>0</td><td>0</td><td class="pivot-cell">5</td><td class="aug-col">1</td></tr>
+              <tr><td>0</td><td>0</td><td>0</td><td class="aug-col pivot-cell">2</td></tr>
+            </table>
+          </div>
+        </div>
+        What is the solution set <var class="math">S<sub>B</sub></var>?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Correct! The 3rd pivot of (Ã | b̃) sits in column n + 1 = 4 (row 3 reads 0·x₁ + 0·x₂ + 0·x₃ = 2 ≠ 0), so Theorem 4.7 Case 1 gives S_B = ∅ immediately!">S<sub>B</sub> = &empty; (inconsistent &mdash; pivot in column n + 1 = 4)</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Look at row 3: 0·x₁ + 0·x₂ + 0·x₃ = 2 has NO solution for any choice of x₂! Always check column n + 1 before counting free variables.">Infinitely many solutions with 1 free variable x<sub>2</sub></button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="There are 3 pivots in (Ã | b̃), NOT 3 pivots in Ã! The 3rd pivot landed in the augmented column b̃, making the system inconsistent.">Unique solution (s = 0)</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+
+      <!-- Sandbox 3: Zero-Matrix Edge Case Drill -->
+      <div class="drill-item">
+        <strong>Lab 3 &middot; Edge-Case Drill (<var class="math">r = 0</var> in Theorem 4.7):</strong>
+        Suppose <var class="math">A = 0<sub>2&times;3</sub></var> (all entries 0) and <var class="math">b = (0, 0)<sup>T</sup></var> over <var class="math">&Ropf;</var>. In Theorem 4.7, what are <var class="math">r</var>, <var class="math">s</var>, and <var class="math">S<sub>B</sub></var>?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Nailed it! Here r = 0 (no pivots), so {k₁, k₂, k₃} = {1, 2, 3} \ ∅ = {1, 2, 3} gives s = 3 free variables: every (t₁, t₂, t₃)^T ∈ ℝ³ is a solution, so S_B = ℝ³!">r = 0, s = 3, and S<sub>B</sub> = &Ropf;<sup>3</sup></button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Why would S_B be empty when b = (0, 0)^T? Every tuple (t₁, t₂, t₃)^T satisfies 0 = 0!">r = 0, s = 0, and S<sub>B</sub> = &empty;</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="The zero matrix has ZERO nonzero rows, so r = 0 (not 2) and s = n − r = 3 − 0 = 3 free variables.">r = 2, s = 1, and S<sub>B</sub> is a line</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Bottom chapter navigation">
+      <div class="btn-row">
+        <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+        <a class="nav-btn" href="ch03-linear-systems.html">&larr; Ch. 3 Linear Systems</a>
+      </div>
+      <small style="color: var(--muted); font-weight: 600;">End of Chapter 4 &middot; Progress auto-saved</small>
+      <a class="nav-btn" href="ch05-vector-spaces.html">Next: Ch. 5 Vector Spaces &rarr;</a>
+    </nav>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- IN-PLACE CITATION MODAL (Zero Bare Citations)         -->
+  <!-- ===================================================== -->
+  <div class="overlay-backdrop" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 id="citeModalTitle" style="margin:0; font-size:1.08rem;">Reference</h3>
+        <button type="button" id="closeCiteModalBtn">Close (Esc)</button>
+      </div>
+      <div id="citeModalBody" style="font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- DUAL REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER (R)  -->
+  <!-- ===================================================== -->
+  <div class="drawer-backdrop" id="refDrawer" role="dialog" aria-modal="true" aria-label="Reference Handbook and Symbol Glossary">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0; font-size:1.12rem;">Reference &amp; Symbol Drawer</h2>
+        <button type="button" id="closeDrawerBtn">Close (Esc)</button>
+      </div>
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab-btn btn-active" data-tab="defs" style="flex:1;">Definitions &amp; Theorems</button>
+        <button type="button" class="drawer-tab-btn" data-tab="syms" style="flex:1;">Global Symbol Glossary</button>
+      </div>
+      <input type="search" id="drawerSearch" class="drawer-search" placeholder="Filter definitions, theorems, or symbols...">
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "compendium_linalg5172_ch04_state";
+      const THEME_KEY = "compendium_linalg5172_theme";
+      const TOTAL_ITEMS = 7;
+
+      const REFERENCES = {
+        "def-2-7": {
+          title: "Definition 2.7 &mdash; Field (Ch. 2, p. 2)",
+          body: "A <strong>field</strong> is a commutative ring <strong>(K, +, &middot;)</strong> with <strong>1 &ne; 0</strong> such that <strong>(R9)</strong> every 0 &ne; a &isin; K has a multiplicative inverse a<sup>&minus;1</sup> &isin; K with aa<sup>&minus;1</sup> = 1."
+        },
+        "def-3-1": {
+          title: "Definition 3.1 &mdash; System of Linear Equations &amp; Solution (Ch. 3, p. 3)",
+          body: "A linear system over K with m equations and n indeterminates x<sub>1</sub>, &hellip;, x<sub>n</sub> has equations a<sub>i1</sub>x<sub>1</sub> + &hellip; + a<sub>in</sub>x<sub>n</sub> = b<sub>i</sub> (1 &le; i &le; m). Homogeneous if all b<sub>i</sub> = 0."
+        },
+        "def-3-2": {
+          title: "Definition 3.2 &mdash; Coordinate Space K<sup>n</sup> (Ch. 3, p. 3)",
+          body: "K<sup>n</sup> := {(&xi;<sub>1</sub>, &hellip;, &xi;<sub>n</sub>)<sup>T</sup> &mid; &xi;<sub>i</sub> &isin; K for 1 &le; i &le; n} equipped with entrywise addition and scalar multiplication."
+        },
+        "lem-3-7": {
+          title: "Lemma 3.7 &mdash; Elementary Equation Operations (Ch. 3, pp. 3&ndash;4)",
+          body: "Swapping two equations (E1), multiplying an equation by 0 &ne; &lambda; &isin; K (E2), or adding &lambda;-times the j-th equation to the i-th with i &ne; j (E3) leaves the solution set S<sub>B</sub> unchanged."
+        },
+        "cor-3-6": {
+          title: "Corollary 3.6 &mdash; Solution Count Dichotomy (Ch. 3, p. 3)",
+          body: "<strong>a)</strong> If (H<sub>B</sub>) has only 0, then (B) has at most one solution. <strong>b)</strong> If (H<sub>B</sub>) has a non-trivial solution, then (B) has no or more than one solutions (infinitely many if K is infinite)."
+        },
+        "def-4-1": {
+          title: "Definition 4.1 &mdash; Matrix, Matrix-Vector Product &amp; Extended Matrix (Ch. 4, p. 4)",
+          body: "<strong>a)</strong> An m &times; n matrix A = (a<sub>ij</sub>) over K has m rows, n columns, and entries a<sub>ij</sub> &isin; K.<br><strong>b)</strong> For x &isin; K<sup>n</sup>, A &middot; x := (a<sub>11</sub>x<sub>1</sub> + &hellip; + a<sub>1n</sub>x<sub>n</sub>, &hellip;, a<sub>m1</sub>x<sub>1</sub> + &hellip; + a<sub>mn</sub>x<sub>n</sub>)<sup>T</sup> &isin; K<sup>m</sup>. A &middot; x = b writes a linear system compactly; A is the <strong>coefficient matrix</strong> and (A &mid; b) &isin; K<sup>m &times; (n+1)</sup> is the <strong>extended coefficient matrix</strong>."
+        },
+        "def-4-2": {
+          title: "Definition 4.2 &mdash; Elementary Row Operations (Ch. 4, p. 4)",
+          body: "<strong>(E1)</strong> swapping two rows; <strong>(E2)</strong> multiplication of a row by 0 &ne; &lambda; &isin; K; <strong>(E3)</strong> addition of &lambda;-times the j-th row to the i-th, i &ne; j."
+        },
+        "def-4-3": {
+          title: "Definition 4.3 &mdash; Row Echelon Form (Ch. 4, p. 4)",
+          body: "An m &times; n matrix A = (a<sub>ij</sub>) is in <strong>row echelon form (REF)</strong> if there exist 0 &le; r &le; m and j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub> with a<sub>i1</sub> = &hellip; = a<sub>i, j<sub>i</sub>&minus;1</sub> = 0, a<sub>ij<sub>i</sub></sub> &ne; 0 for 1 &le; i &le; r, and a<sub>i1</sub> = &hellip; = a<sub>in</sub> = 0 for i &gt; r."
+        },
+        "thm-4-4": {
+          title: "Theorem 4.4 &mdash; Transformation to REF (Ch. 4, p. 5)",
+          body: "Every matrix over a field can be transformed via elementary row operations into row echelon form."
+        },
+        "def-4-5": {
+          title: "Definition 4.5 &mdash; Reduced Row Echelon Form (Ch. 4, p. 5)",
+          body: "An m &times; n matrix A = (a<sub>ij</sub>) over K is in <strong>reduced row echelon form (RREF)</strong> if: <strong>i)</strong> A is in row echelon form (with r and j<sub>1</sub> &lt; &hellip; &lt; j<sub>r</sub>), and <strong>ii)</strong> a<sub>ij<sub>i</sub></sub> = 1 and a<sub>1j<sub>i</sub></sub> = &hellip; = a<sub>i&minus;1, j<sub>i</sub></sub> = 0 for 1 &le; i &le; r."
+        },
+        "cor-4-6": {
+          title: "Corollary 4.6 &mdash; Transformation to RREF (Ch. 4, p. 5)",
+          body: "Every matrix can be transformed via elementary row operations into reduced row echelon form."
+        },
+        "thm-4-7": {
+          title: "Theorem 4.7 &mdash; Solution Set Structure &amp; Free Variables (Ch. 4, p. 5)",
+          body: "The solution set S<sub>B</sub> of a linear system (B) is empty, or there is s &isin; {0, &hellip;, n} and 1 &le; k<sub>1</sub> &lt; &hellip; &lt; k<sub>s</sub> &le; n such that for every s-tuple (t<sub>1</sub>, &hellip;, t<sub>s</sub>)<sup>T</sup> &isin; K<sup>s</sup> there is <strong>exactly one</strong> solution &xi; &isin; S<sub>B</sub> with &xi;<sub>k<sub>1</sub></sub> = t<sub>1</sub>, &hellip;, &xi;<sub>k<sub>s</sub></sub> = t<sub>s</sub>."
+        }
+      };
+
+      const SYMBOLS = [
+        { sym: "A = (a_{ij})", name: "m &times; n matrix over K", type: "Rectangular array in K^{m &times; n}", desc: "m rows, n columns, entry a_{ij} ∈ K in row i and column j." },
+        { sym: "A &middot; x", name: "Matrix-vector product", type: "Column vector in K^m", desc: "Takes A ∈ K^{m × n} and x ∈ K^n to (∑_j a_{1j}x_j, …, ∑_j a_{mj}x_j)^T ∈ K^m." },
+        { sym: "(A &mid; b)", name: "Extended (augmented) coefficient matrix", type: "m &times; (n + 1) matrix", desc: "Appends right-hand side column b ∈ K^m to coefficient matrix A." },
+        { sym: "r", name: "Number of nonzero rows / pivots in REF", type: "Integer 0 &le; r &le; m", desc: "Counts the echelon steps; rows i > r are completely zero." },
+        { sym: "j_1 &lt; &hellip; &lt; j_r", name: "Pivot (echelon) column indices", type: "Strictly increasing indices in {1, &hellip;, n}", desc: "In row i (1 ≤ i ≤ r), j_i is the column of the first nonzero entry a_{ij_i}." },
+        { sym: "a_{ij_i}", name: "Pivot (echelon) entry", type: "Nonzero scalar in K", desc: "Leading nonzero entry of row i; equals 1 in RREF." },
+        { sym: "k_1 &lt; &hellip; &lt; k_s", name: "Free-variable column indices", type: "Complement {1, &hellip;, n} &setminus; {j_1, &hellip;, j_r}", desc: "The s = n − r non-pivot variable indices whose values t_1, …, t_s ∈ K can be chosen freely." },
+        { sym: "s", name: "Number of free variables", type: "Integer s = n &minus; r &isin; {0, &hellip;, n}", desc: "Dimension of the parameter space K^s; s = 0 gives unique solvability." },
+        { sym: "(t_1, &hellip;, t_s)^T", name: "Free-parameter tuple", type: "Element of K^s", desc: "Uniquely determines a solution ξ ∈ S_B via ξ_{k_ℓ} = t_ℓ." }
+      ];
+
+      // ---- Persistence (Mastery + Theme) ----
+      let chapterState = { mastery: {}, totalItems: TOTAL_ITEMS };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.mastery) chapterState = parsed;
+        }
+      } catch (e) {}
+
+      function saveState() {
+        chapterState.totalItems = TOTAL_ITEMS;
+        chapterState.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chapterState)); } catch (e) {}
+        updateMasterySummary();
+      }
+
+      function updateMasterySummary() {
+        let mastered = 0, fuzzy = 0, redrill = 0;
+        Object.values(chapterState.mastery).forEach(v => {
+          if (v === "mastered") mastered++;
+          else if (v === "fuzzy") fuzzy++;
+          else if (v === "redrill") redrill++;
+        });
+        document.getElementById("sumMastered").textContent = "Mastered: " + mastered + "/" + TOTAL_ITEMS;
+        document.getElementById("sumFuzzy").textContent = "Fuzzy: " + fuzzy;
+        document.getElementById("sumRedrill").textContent = "Re-drill: " + redrill;
+      }
+
+      const MASTERY_CYCLE = ["unrated", "mastered", "fuzzy", "redrill"];
+      const MASTERY_LABELS = { unrated: "Unrated", mastered: "Mastered", fuzzy: "Fuzzy", redrill: "Re-drill" };
+
+      document.querySelectorAll(".concept-card").forEach(card => {
+        const itemId = card.getAttribute("data-item-id");
+        const btn = card.querySelector(".mastery-btn");
+        const saved = chapterState.mastery[itemId] || "unrated";
+        btn.setAttribute("data-state", saved);
+        btn.textContent = MASTERY_LABELS[saved];
+
+        btn.addEventListener("click", () => {
+          const cur = btn.getAttribute("data-state");
+          const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
+          btn.setAttribute("data-state", next);
+          btn.textContent = MASTERY_LABELS[next];
+          if (next === "unrated") delete chapterState.mastery[itemId];
+          else chapterState.mastery[itemId] = next;
+          saveState();
+        });
+
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".concept-card").forEach(c => c.classList.remove("active-card"));
+          card.classList.add("active-card");
+        });
+      });
+      updateMasterySummary();
+
+      // ---- Theme ----
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("themeToggleBtn").textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+      let initTheme = "light";
+      try { initTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+      applyTheme(initTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // ---- Exam-Priority Filter ----
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          const f = btn.getAttribute("data-filter");
+          document.querySelectorAll(".concept-card").forEach(card => {
+            const tags = (card.getAttribute("data-tags") || "").split(/\s+/);
+            card.classList.toggle("dimmed", f !== "all" && !tags.includes(f));
+          });
+        });
+      });
+
+      // ---- Quiz Mode / Study Mode ----
+      const modeBtn = document.getElementById("modeToggleBtn");
+      function setQuizMode(isQuiz) {
+        document.body.classList.toggle("quiz-mode", isQuiz);
+        modeBtn.textContent = isQuiz ? "Mode: Quiz (ON)" : "Mode: Study (All Shown)";
+        modeBtn.classList.toggle("btn-accent", isQuiz);
+      }
+      setQuizMode(true);
+      modeBtn.addEventListener("click", () => setQuizMode(!document.body.classList.contains("quiz-mode")));
+
+      // ---- Proof Strategy & Step Controls ----
+      document.querySelectorAll(".reveal-strategy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ans = btn.closest(".strategy-box").querySelector(".strategy-answer");
+          const isOpen = ans.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Strategy" : "Reveal Strategy";
+        });
+      });
+
+      document.querySelectorAll(".hint-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          btn.closest(".step-item").querySelector(".step-hint").classList.toggle("open");
+        });
+      });
+
+      document.querySelectorAll(".reveal-step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const body = btn.closest(".step-item").querySelector(".step-body");
+          const isOpen = body.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Step" : "Reveal Step";
+        });
+      });
+
+      document.getElementById("revealAllBtn").addEventListener("click", () => {
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.add("revealed"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Hide Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Hide Step"; });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        setQuizMode(true);
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.remove("revealed"));
+        document.querySelectorAll(".step-hint").forEach(el => el.classList.remove("open"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Reveal Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Reveal Step"; });
+        document.querySelectorAll(".sanity-feedback").forEach(fb => { fb.className = "sanity-feedback"; fb.textContent = ""; });
+        document.querySelectorAll(".drill-result").forEach(r => { r.textContent = ""; });
+      });
+
+      // ---- Notation Decoders ----
+      let allDecodersOpen = false;
+      function setDecoder(btn, open) {
+        btn.nextElementSibling.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", String(open));
+        const sm = btn.querySelector("small");
+        if (sm) sm.textContent = open ? "Click to collapse" : "Click to expand";
+      }
+
+      document.querySelectorAll(".decoder-toggle").forEach(btn => {
+        btn.addEventListener("click", () => setDecoder(btn, !btn.nextElementSibling.classList.contains("open")));
+      });
+
+      function toggleAllDecoders() {
+        allDecodersOpen = !allDecodersOpen;
+        document.querySelectorAll(".decoder-toggle").forEach(btn => setDecoder(btn, allDecodersOpen));
+        document.getElementById("toggleAllDecodersBtn").textContent =
+          allDecodersOpen ? "Collapse All Decoders (N)" : "Expand All Decoders (N)";
+      }
+      document.getElementById("toggleAllDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+      // ---- 1-Minute Sanity Checks ----
+      document.querySelectorAll(".sanity-choice").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const box = btn.closest(".sanity-box");
+          const fb = box.querySelector(".sanity-feedback");
+          const isOk = btn.getAttribute("data-choice") === box.getAttribute("data-correct");
+          fb.className = "sanity-feedback " + (isOk ? "ok" : "bad");
+          fb.textContent = isOk ? fb.getAttribute("data-ok") : fb.getAttribute("data-bad");
+        });
+      });
+
+      // ---- Lab Drills ----
+      document.querySelectorAll(".drill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const res = btn.closest(".drill-item").querySelector(".drill-result");
+          res.style.color = btn.getAttribute("data-ok") === "true" ? "var(--ok)" : "var(--danger)";
+          res.textContent = btn.getAttribute("data-msg");
+        });
+      });
+
+      // ---- Interactive 4-Stage Gauss Elimination Tracer ----
+      const GAUSS_STAGES = [
+        {
+          title: "Stage 0: Initial Extended Coefficient Matrix (A | b) for m = 3 equations, n = 4 unknowns",
+          mat: [
+            ["0", "2", "4", "&minus;2", "6"],
+            ["1", "&minus;1", "3", "2", "4"],
+            ["2", "&minus;2", "8", "3", "11"]
+          ],
+          pivots: [],
+          explain: "Notice a<sub>11</sub> = 0 while column 1 has nonzero entries below it. By Theorem 4.4 Step 2, we first swap Row 1 and Row 2 using <strong>(E1)</strong> so a<sub>11</sub> = 1 &ne; 0."
+        },
+        {
+          title: "Stage 1: After (E1) Swap R<sub>1</sub> &harr; R<sub>2</sub> and (E3) R<sub>3</sub> &larr; R<sub>3</sub> &minus; 2R<sub>1</sub>",
+          mat: [
+            ["1", "&minus;1", "3", "2", "4"],
+            ["0", "2", "4", "&minus;2", "6"],
+            ["0", "0", "2", "&minus;1", "3"]
+          ],
+          pivots: ["0-0", "1-1", "2-2"],
+          explain: "Every entry below the staircase is now 0! Pivots sit at <var class='math'>j<sub>1</sub> = 1, j<sub>2</sub> = 2, j<sub>3</sub> = 3</var> (<var class='math'>r = 3</var>). Because no pivot landed in column <var class='math'>n + 1 = 5</var>, the system is <strong>consistent</strong> (Theorem 4.4 &rarr; REF!)."
+        },
+        {
+          title: "Stage 2: Normalize Pivots via (E2) (R<sub>2</sub> &larr; &frac12;R<sub>2</sub>, R<sub>3</sub> &larr; &frac12;R<sub>3</sub>)",
+          mat: [
+            ["1", "&minus;1", "3", "2", "4"],
+            ["0", "1", "2", "&minus;1", "3"],
+            ["0", "0", "1", "&minus;&frac12;", "&frac32;"]
+          ],
+          pivots: ["0-0", "1-1", "2-2"],
+          explain: "All three pivots now equal <var class='math'>1</var> (first half of Def. 4.5 ii). Next, we march <strong>upward</strong> from <var class='math'>i = 3</var> to <var class='math'>i = 2</var> using (E3) to clear entries above each pivot."
+        },
+        {
+          title: "Stage 3: Reduced Row Echelon Form (RREF) &amp; Theorem 4.7 Bijection",
+          mat: [
+            ["1", "0", "0", "&frac32;", "&frac52;"],
+            ["0", "1", "0", "0", "0"],
+            ["0", "0", "1", "&minus;&frac12;", "&frac32;"]
+          ],
+          pivots: ["0-0", "1-1", "2-2"],
+          explain: "<strong>RREF Reached (Corollary 4.6)!</strong> Pivot indices: <var class='math'>{j<sub>1</sub>, j<sub>2</sub>, j<sub>3</sub>} = {1, 2, 3}</var> (<var class='math'>r = 3</var>). Free index: <var class='math'>{k<sub>1</sub>} = {1,2,3,4} &setminus; {1,2,3} = {4}</var> (<var class='math'>s = 4 &minus; 3 = 1</var>). For every <var class='math'>t<sub>1</sub> &isin; &Qopf;</var>, setting <var class='math">&xi;<sub>4</sub> = t<sub>1</sub></var> uniquely fixes <var class='math">&xi; = (&frac52; &minus; &frac32;t<sub>1</sub>, 0, &frac32; + &frac12;t<sub>1</sub>, t<sub>1</sub>)<sup>T</sup></var>!"
+        }
+      ];
+
+      function renderGaussStage(idx) {
+        const st = GAUSS_STAGES[idx];
+        const out = document.getElementById("gaussStageOutput");
+        let tbl = '<table class="mat">';
+        st.mat.forEach((row, rIdx) => {
+          tbl += '<tr>';
+          row.forEach((val, cIdx) => {
+            const classes = [];
+            if (cIdx === 4) classes.push("aug-col");
+            if (st.pivots.includes(rIdx + "-" + cIdx)) classes.push("pivot-cell");
+            tbl += '<td' + (classes.length ? ' class="' + classes.join(" ") + '"' : '') + '>' + val + '</td>';
+          });
+          tbl += '</tr>';
+        });
+        tbl += '</table>';
+
+        out.innerHTML =
+          '<strong style="display:block; margin-bottom:6px; color:var(--accent);">' + st.title + '</strong>' +
+          '<div class="math-scroll"><div class="math-display" style="justify-content:flex-start;">' + tbl + '</div></div>' +
+          '<p style="margin:6px 0 0; font-size:0.9rem;">' + st.explain + '</p>';
+      }
+
+      document.querySelectorAll(".gauss-stage-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".gauss-stage-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          renderGaussStage(parseInt(btn.getAttribute("data-stage"), 10));
+        });
+      });
+      renderGaussStage(0);
+
+      // ---- Citation Modal ----
+      const citeModal = document.getElementById("citeModal");
+      function openCiteModal(refId) {
+        const ref = REFERENCES[refId];
+        if (!ref) return;
+        document.getElementById("citeModalTitle").innerHTML = ref.title;
+        document.getElementById("citeModalBody").innerHTML = ref.body;
+        citeModal.classList.add("open");
+      }
+      function closeCiteModal() { citeModal.classList.remove("open"); }
+
+      document.addEventListener("click", e => {
+        const badge = e.target.closest(".cite-badge");
+        if (badge) {
+          e.stopPropagation();
+          openCiteModal(badge.getAttribute("data-ref"));
+        }
+      });
+      document.getElementById("closeCiteModalBtn").addEventListener("click", closeCiteModal);
+      citeModal.addEventListener("click", e => { if (e.target === citeModal) closeCiteModal(); });
+
+      // ---- Dual Reference Drawer (R) ----
+      const refDrawer = document.getElementById("refDrawer");
+      const drawerSearch = document.getElementById("drawerSearch");
+      const drawerContent = document.getElementById("drawerContent");
+      let activeDrawerTab = "defs";
+
+      function renderDrawer() {
+        const q = (drawerSearch.value || "").trim().toLowerCase();
+        drawerContent.innerHTML = "";
+        if (activeDrawerTab === "defs") {
+          Object.values(REFERENCES).forEach(r => {
+            const plain = (r.title + " " + r.body).replace(/<[^>]+>/g, "").toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML = "<strong>" + r.title + "</strong><div>" + r.body + "</div>";
+            drawerContent.appendChild(div);
+          });
+        } else {
+          SYMBOLS.forEach(s => {
+            const plain = (s.sym + " " + s.name + " " + s.type + " " + s.desc).toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML =
+              "<strong><var class='math' style='font-size:1.15em;margin-right:6px;'>" + s.sym + "</var> " + s.name + "</strong>" +
+              "<small style='color:var(--muted);display:block;margin-bottom:3px;'>Type: " + s.type + "</small>" +
+              "<div>" + s.desc + "</div>";
+            drawerContent.appendChild(div);
+          });
+        }
+        if (!drawerContent.children.length) {
+          drawerContent.innerHTML = "<p style='color:var(--muted);font-size:0.9rem;'>No matching entries found.</p>";
+        }
+      }
+
+      function toggleDrawer(forceOpen) {
+        const willOpen = typeof forceOpen === "boolean" ? forceOpen : !refDrawer.classList.contains("open");
+        refDrawer.classList.toggle("open", willOpen);
+        if (willOpen) {
+          renderDrawer();
+          drawerSearch.focus();
+        }
+      }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", () => toggleDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+      refDrawer.addEventListener("click", e => { if (e.target === refDrawer) toggleDrawer(false); });
+      drawerSearch.addEventListener("input", renderDrawer);
+
+      document.querySelectorAll(".drawer-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".drawer-tab-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          activeDrawerTab = btn.getAttribute("data-tab");
+          renderDrawer();
+        });
+      });
+
+      // ---- Keyboard Shortcuts (Left/Right, H, R, N, Esc) ----
+      function getActiveProofSection() {
+        const activeCard = document.querySelector(".concept-card.active-card .proof-section");
+        if (activeCard) return activeCard;
+        return document.querySelector(".proof-section");
+      }
+
+      function stepActiveProof(direction) {
+        const proof = getActiveProofSection();
+        if (!proof) return;
+        const targets = Array.from(proof.querySelectorAll(".quiz-hidden"));
+        if (direction > 0) {
+          const next = targets.find(el => !el.classList.contains("revealed"));
+          if (next) {
+            next.classList.add("revealed");
+            const btn = next.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Hide Strategy" : "Hide Step";
+            next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        } else {
+          const revealed = targets.filter(el => el.classList.contains("revealed"));
+          const last = revealed[revealed.length - 1];
+          if (last) {
+            last.classList.remove("revealed");
+            const btn = last.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Reveal Strategy" : "Reveal Step";
+          }
+        }
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) {
+          if (e.key === "Escape") {
+            closeCiteModal();
+            toggleDrawer(false);
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          closeCiteModal();
+          toggleDrawer(false);
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          toggleDrawer();
+        } else if (e.key === "n" || e.key === "N") {
+          e.preventDefault();
+          toggleAllDecoders();
+        } else if (e.key === "h" || e.key === "H" || e.key === "ArrowRight") {
+          stepActiveProof(1);
+        } else if (e.key === "ArrowLeft") {
+          stepActiveProof(-1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
