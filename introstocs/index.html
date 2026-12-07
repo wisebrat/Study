@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Introduction to Stochastics — Active-Learning Compendium Hub</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --border: #dce2ee;
+      --text: #182030;
+      --muted: #556178;
+      --accent: #2557d6;
+      --accent-soft: #e8effe;
+      --core: #b42318;
+      --core-bg: #fef0ee;
+      --proof: #6938ef;
+      --proof-bg: #f3eeff;
+      --support: #067647;
+      --support-bg: #ecfdf3;
+      --warn: #b54708;
+      --warn-bg: #fffaeb;
+      --mastered: #0e9f6e;
+      --fuzzy: #d97706;
+      --redrill: #e02424;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f131c;
+      --surface: #171d2a;
+      --surface-alt: #1f2738;
+      --border: #2c364d;
+      --text: #e9eef8;
+      --muted: #9aa7c2;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2c4f;
+      --core: #fda29b;
+      --core-bg: #3b191a;
+      --proof: #c4b5fd;
+      --proof-bg: #291e47;
+      --support: #6ce9a6;
+      --support-bg: #133126;
+      --warn: #fec84b;
+      --warn-bg: #382812;
+      --mastered: #31c48d;
+      --fuzzy: #fbbf24;
+      --redrill: #f98080;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.58;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    /* Static (Non-Sticky) Top Bar */
+    .top-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .top-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .course-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0 0 4px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 13px;
+      min-height: 44px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      color: #ffffff;
+      filter: brightness(1.08);
+    }
+
+    .btn.active-filter {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .search-box {
+      flex: 1 1 220px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .search-box:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    /* Section Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h3 {
+      margin: 14px 0 8px;
+      font-size: 1.02rem;
+    }
+
+    .muted { color: var(--muted); }
+
+    .math {
+      font-family: var(--font-math);
+      font-style: italic;
+    }
+
+    .math-rm {
+      font-family: var(--font-math);
+      font-style: normal;
+    }
+
+    /* Mastery Overview */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+
+    .stat-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .stat-mastered { color: var(--mastered); }
+    .stat-fuzzy { color: var(--fuzzy); }
+    .stat-redrill { color: var(--redrill); }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .seg-mastered { background: var(--mastered); height: 100%; transition: width 0.25s; }
+    .seg-fuzzy { background: var(--fuzzy); height: 100%; transition: width 0.25s; }
+    .seg-redrill { background: var(--redrill); height: 100%; transition: width 0.25s; }
+
+    /* Priority Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+
+    .tag-core { background: var(--core-bg); color: var(--core); border-color: var(--core); }
+    .tag-proof { background: var(--proof-bg); color: var(--proof); border-color: var(--proof); }
+    .tag-support { background: var(--support-bg); color: var(--support); border-color: var(--support); }
+    .tag-info { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    /* Dependency SVG Wrapper */
+    .scroll-x {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+
+    /* Chapter Grid */
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .chapter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: opacity 0.18s, border-color 0.18s;
+    }
+
+    .chapter-card.dimmed {
+      opacity: 0.34;
+    }
+
+    .chapter-card.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .ch-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ch-num {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .ch-pages {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .ch-title {
+      margin: 8px 0 4px;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .ch-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ch-topics {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+    }
+
+    .ch-topics li { margin-bottom: 3px; }
+
+    .ch-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ch-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .ch-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Prerequisites & Reading Map */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .prereq-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prereq-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      cursor: pointer;
+    }
+
+    .prereq-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .prereq-item.checked strong {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .ref-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+    }
+
+    .ref-card p { margin: 4px 0 0; font-size: 0.88rem; }
+
+    /* Intro 4-Motivations Grid */
+    .motive-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .motive-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 0.9rem;
+    }
+
+    .callout-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+
+    /* Reference Drawer Modal */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 19, 28, 0.58);
+      z-index: 90;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .drawer-backdrop.open { display: flex; justify-content: center; align-items: flex-start; }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- STATIC (NON-STICKY) TOP BAR -->
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <div>
+          <p class="course-kicker">Active-Learning Lecture Compendium &bull; Modular Course Hub</p>
+          <h1>Introduction to Stochastics</h1>
+          <p class="subtitle">
+            Based on Daniel Rudolf (updated Nov 25, 2026) &amp; PD Dr. Ulf-Rainer Fiebig (University of G&ouml;ttingen); first notes by Kezia Rosenbauer &amp; Leon Lang &bull; Chapters I–II (Sections 1–5, pp. 1–96)
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="openDrawerBtn" aria-label="Open Reference Handbook and Symbol Glossary">
+            Reference &amp; Glossary <kbd>R</kbd>
+          </button>
+          <button type="button" class="btn" id="themeToggleBtn" aria-label="Toggle Light and Dark Theme">
+            Dark Mode <kbd>T</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="hubSearch" class="search-box" placeholder="Search sections, theorems, distributions, or symbols... (/)" aria-label="Search syllabus" />
+        <button type="button" class="btn active-filter" data-priority="all">All</button>
+        <button type="button" class="btn" data-priority="core">Core Exam</button>
+        <button type="button" class="btn" data-priority="proof">Proof-Heavy</button>
+        <button type="button" class="btn" data-priority="support">Supporting</button>
+        <button type="button" class="btn" id="resetProgressBtn">Reset Hub Progress</button>
+      </div>
+    </header>
+
+    <!-- COURSE MASTERY PROGRESS -->
+    <section class="card" aria-labelledby="mastery-heading">
+      <h2 id="mastery-heading">Overall Course Mastery <small class="tag tag-info">Shared localStorage Sync</small></h2>
+      <p class="muted" style="margin:0;">
+        Progress updates automatically as you mark concept cards (<strong>Mastered</strong>, <strong>Fuzzy</strong>, or <strong>Re-drill</strong>) inside each chapter file on the same origin.
+      </p>
+      <div class="stats-grid">
+        <div class="stat-tile">
+          <div class="stat-label">Tracked Concepts</div>
+          <output class="stat-value" id="statTotal">0</output>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Mastered</div>
+          <output class="stat-value stat-mastered" id="statMastered">0</output>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Fuzzy</div>
+          <output class="stat-value stat-fuzzy" id="statFuzzy">0</output>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Re-drill</div>
+          <output class="stat-value stat-redrill" id="statRedrill">0</output>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Prereqs Checked</div>
+          <output class="stat-value" id="statPrereqs">0 / 10</output>
+        </div>
+      </div>
+      <div class="progress-track" aria-label="Aggregate mastery progress bar">
+        <div class="seg-mastered" id="barMastered" style="width:0%"></div>
+        <div class="seg-fuzzy" id="barFuzzy" style="width:0%"></div>
+        <div class="seg-redrill" id="barRedrill" style="width:0%"></div>
+      </div>
+    </section>
+
+    <!-- COURSE DEPENDENCY MAP (INLINE SVG) -->
+    <section class="card" aria-labelledby="roadmap-heading">
+      <h2 id="roadmap-heading">Course Architecture &amp; Dependency Map</h2>
+      <div class="scroll-x">
+        <svg viewBox="0 0 980 215" width="980" height="215" role="img" aria-label="Dependency roadmap from Prerequisites through Chapter I Discrete Probability to Chapter II Measure Theory" style="display:block; max-width:none;">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+            </marker>
+          </defs>
+          <!-- Background chapter groupings -->
+          <rect x="165" y="10" width="490" height="195" rx="12" fill="none" stroke="var(--border)" stroke-dasharray="6 4" stroke-width="1.5" />
+          <text x="180" y="30" fill="var(--muted)" font-size="12" font-weight="700">CHAPTER I: DISCRETE PROBABILITY THEORY (pp. 4–63)</text>
+
+          <rect x="675" y="10" width="295" height="195" rx="12" fill="none" stroke="var(--border)" stroke-dasharray="6 4" stroke-width="1.5" />
+          <text x="690" y="30" fill="var(--muted)" font-size="12" font-weight="700">CHAPTER II: MEASURE THEORY (pp. 64–95)</text>
+
+          <!-- Connectors -->
+          <g stroke="var(--muted)" stroke-width="1.8" fill="none" color="var(--muted)">
+            <line x1="145" y1="115" x2="180" y2="115" marker-end="url(#arrow)" />
+            <line x1="295" y1="90" x2="335" y2="75" marker-end="url(#arrow)" />
+            <line x1="295" y1="140" x2="335" y2="155" marker-end="url(#arrow)" />
+            <line x1="465" y1="75" x2="505" y2="95" marker-end="url(#arrow)" />
+            <line x1="465" y1="155" x2="505" y2="135" marker-end="url(#arrow)" />
+            <line x1="635" y1="115" x2="690" y2="80" marker-end="url(#arrow)" />
+            <line x1="820" y1="110" x2="820" y2="133" marker-end="url(#arrow)" />
+          </g>
+
+          <!-- Ch 00 -->
+          <g>
+            <rect x="10" y="75" width="135" height="80" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.8" />
+            <text x="77" y="102" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="800">CH 00</text>
+            <text x="77" y="122" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">Prerequisites</text>
+            <text x="77" y="140" text-anchor="middle" fill="var(--muted)" font-size="10.5">Sets, Series, Choice</text>
+          </g>
+
+          <!-- Ch 01 -->
+          <g>
+            <rect x="182" y="75" width="115" height="80" rx="10" fill="var(--surface-alt)" stroke="var(--core)" stroke-width="1.8" />
+            <text x="239" y="102" text-anchor="middle" fill="var(--core)" font-size="12" font-weight="800">SEC 1</text>
+            <text x="239" y="122" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">Prob. Spaces</text>
+            <text x="239" y="140" text-anchor="middle" fill="var(--muted)" font-size="10.5">Laplace, PMF, Urns</text>
+          </g>
+
+          <!-- Ch 02 -->
+          <g>
+            <rect x="338" y="45" width="128" height="62" rx="10" fill="var(--surface-alt)" stroke="var(--core)" stroke-width="1.8" />
+            <text x="402" y="68" text-anchor="middle" fill="var(--core)" font-size="12" font-weight="800">SEC 2</text>
+            <text x="402" y="86" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">Indep. &amp; Bayes</text>
+            <text x="402" y="100" text-anchor="middle" fill="var(--muted)" font-size="10">Multi-Stage, Products</text>
+          </g>
+
+          <!-- Ch 03 -->
+          <g>
+            <rect x="338" y="125" width="128" height="62" rx="10" fill="var(--surface-alt)" stroke="var(--core)" stroke-width="1.8" />
+            <text x="402" y="148" text-anchor="middle" fill="var(--core)" font-size="12" font-weight="800">SEC 3</text>
+            <text x="402" y="166" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">Random Vars</text>
+            <text x="402" y="180" text-anchor="middle" fill="var(--muted)" font-size="10">Joint, Blocking, Poi</text>
+          </g>
+
+          <!-- Ch 04 -->
+          <g>
+            <rect x="508" y="75" width="128" height="80" rx="10" fill="var(--surface-alt)" stroke="var(--proof)" stroke-width="1.8" />
+            <text x="572" y="102" text-anchor="middle" fill="var(--proof)" font-size="12" font-weight="800">SEC 4</text>
+            <text x="572" y="122" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">E[X] &amp; Var(X)</text>
+            <text x="572" y="140" text-anchor="middle" fill="var(--muted)" font-size="10.5">LOTUS, Moments</text>
+          </g>
+
+          <!-- Ch 05a -->
+          <g>
+            <rect x="692" y="45" width="260" height="65" rx="10" fill="var(--surface-alt)" stroke="var(--proof)" stroke-width="1.8" />
+            <text x="822" y="68" text-anchor="middle" fill="var(--proof)" font-size="12" font-weight="800">SEC 5.1 – 5.3</text>
+            <text x="822" y="86" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">Set Systems, DST &amp; Uniqueness</text>
+            <text x="822" y="101" text-anchor="middle" fill="var(--muted)" font-size="10">Measure Problem, &sigma;-Algebras, Borel, Measures</text>
+          </g>
+
+          <!-- Ch 05b -->
+          <g>
+            <rect x="692" y="135" width="260" height="60" rx="10" fill="var(--surface-alt)" stroke="var(--proof)" stroke-width="1.8" />
+            <text x="822" y="157" text-anchor="middle" fill="var(--proof)" font-size="12" font-weight="800">SEC 5.4 – 5.6</text>
+            <text x="822" y="174" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">Carath&eacute;odory, Lebesgue &amp; Cantor</text>
+            <text x="822" y="188" text-anchor="middle" fill="var(--muted)" font-size="10">Outer Measure, DFs, Completion, Vitali Set</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SYLLABUS MAP & CHAPTER LAUNCHER -->
+    <section aria-labelledby="syllabus-heading" style="margin-bottom:18px;">
+      <h2 id="syllabus-heading" style="margin:0 0 12px; font-size:1.25rem;">Modular Syllabus Map (7 Standalone Files)</h2>
+      <div class="chapter-grid" id="chapterGrid"></div>
+    </section>
+
+    <!-- SCRIPT INTRODUCTION (PAGE 3 VERBATIM COVERAGE) -->
+    <section class="card" aria-labelledby="intro-heading">
+      <h2 id="intro-heading">Introduction &amp; Course Motivation <small class="tag tag-support">Supporting &bull; p. 3</small></h2>
+      <p style="margin-top:0;">
+        <strong>Stochastics</strong> derives from the Greek term <em>stochastikos</em>, meaning <em>&ldquo;skillful in guessing.&rdquo;</em> It develops the <strong>mathematical foundations of random events</strong> and encompasses both <strong>probability theory</strong> and <strong>statistics</strong>.
+      </p>
+      <div class="motive-grid">
+        <div class="motive-box"><strong>1. Gambling</strong><br />Historical origin of probability calculations and fair odds.</div>
+        <div class="motive-box"><strong>2. Stabilisation of Relative Frequencies</strong><br />Long-run averaging of repeated measurements.</div>
+        <div class="motive-box"><strong>3. Predictions</strong><br />Statistical learning, large language models, and forecasting.</div>
+        <div class="motive-box"><strong>4. Finance</strong><br />Pricing random payoffs (e.g., fair price of a call option).</div>
+      </div>
+      <h3>Full Lecture Roadmap &amp; Follow-Up Courses</h3>
+      <p style="margin:0;">
+        <strong>Parts of the Lecture:</strong> <strong>I.</strong> Discrete Probability Theory (Secs. 1–4, included) &rarr; <strong>II.</strong> Measure Theory (Sec. 5, included) &rarr; <strong>III.</strong> General Probability Theory (upcoming beyond p. 96).<br />
+        <strong>Follow-up Lectures:</strong> Probability Theory, Stochastic Processes, Monte Carlo Methods, Mathematics of Machine Learning, etc.
+      </p>
+    </section>
+
+    <!-- PREREQUISITES & READING MAP -->
+    <section class="card" aria-labelledby="prereq-heading">
+      <h2 id="prereq-heading">Prerequisites &amp; Reading Map</h2>
+      <div class="two-col">
+        <div>
+          <h3 style="margin-top:0;">Assumed Math Prerequisites (Interactive Self-Check)</h3>
+          <p class="muted" style="margin:0 0 10px; font-size:0.88rem;">
+            Check off tools you already recall fluently, or open <a href="ch00-prerequisites.html" style="color:var(--accent); font-weight:700;">Ch 00: Prerequisites Refresher</a> to drill any gaps before diving into Section 1 or Section 5.
+          </p>
+          <ul class="prereq-list" id="prereqList"></ul>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Official Textbook References (p. 96) &amp; Where Cited</h3>
+          <div class="ref-card">
+            <strong>[Billingsley (1995)]</strong> Patrick Billingsley. <em>Probability and Measure</em>, 3rd ed., Wiley Series in Probability and Mathematical Statistics, New York, 1995.
+            <p class="muted"><strong>Cited in Sec. 5.1 (p. 64–65):</strong> Argument for the impossibility theorem on <code class="math-rm">P([0,1))</code> (no &sigma;-additive uniform probability measure on all subsets with zero point masses, p. 46).</p>
+          </div>
+          <div class="ref-card">
+            <strong>[Dudley (2002)]</strong> Richard M. Dudley. <em>Real Analysis and Probability</em>, Vol. 74, Cambridge Studies in Advanced Mathematics, Cambridge University Press, 2002 (revised reprint of 1989 original).
+            <p class="muted"><strong>Cited in Sec. 5.6 (p. 91):</strong> Completion of an arbitrary measure space (Section 3.3, Theorem 5.40).</p>
+          </div>
+          <div class="ref-card">
+            <strong>[Elstrodt (2018)]</strong> J&uuml;rgen Elstrodt. <em>Ma&szlig;- und Integrationstheorie</em>, 8th ed., Springer Spektrum, Berlin, 2018 (in German).
+            <p class="muted"><strong>Cited in Sec. 5.6 (p. 95):</strong> Cardinality of the Borel &sigma;-algebra <code class="math-rm">card(B(R)) = card(R)</code> (p. 73), proving strict inclusion <code class="math-rm">B(R) &subset; L(R)</code>.</p>
+          </div>
+          <div class="ref-card">
+            <strong>[Klenke (2014)]</strong> Achim Klenke. <em>Probability Theory: A Comprehensive Course</em>, 2nd ed., Universitext, Springer, London, 2014.
+            <p class="muted"><strong>Cited in Sec. 5.4 (pp. 84–85):</strong> Proofs of Theorem 5.28 (&sigma;-algebra of &mu;*-measurable sets, Lemma 1.52) and Theorem 5.31 (Carath&eacute;odory&rsquo;s Extension Theorem, Theorem 1.53).</p>
+          </div>
+
+          <div class="callout-warn">
+            <strong>Script Errata &amp; OCR Verification Log:</strong> Each chapter flags minor typos in the source manuscript inline (for example, Ex. 1.17(c) &ldquo;10 times heads&rdquo; vs. tails; Ex. 1.17(f) <code>+ 1/10</code> vs. <code>- 1/10</code>; Ex. 2.2 tuple <code>(2,5)</code> vs. <code>(2,6)</code>; Def. 3.23 Poisson parameter <code>&lambda; &in; (0,1)</code> vs. <code>(0,&infin;)</code>; Ex. 4.4 prose &ldquo;1 or 2&rdquo; vs. formula <code>{1,6}</code>) so you never get tripped up during exam prep.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Zero-CDN Offline Compendium &bull; Shortcuts: <kbd>R</kbd> Reference Drawer &bull; <kbd>/</kbd> Search &bull; <kbd>T</kbd> Theme &bull; Built for GitHub Pages &amp; Obsidian Iframes
+    </p>
+  </div>
+
+  <!-- REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="drawerTitle" style="margin:0; font-size:1.15rem;">Course Reference &amp; Master Symbol Glossary</h2>
+        <button type="button" class="btn" id="closeDrawerBtn">Close <kbd>Esc</kbd></button>
+      </div>
+      <div class="tab-bar">
+        <button type="button" class="btn active-filter" data-tab="tabOverview">Exam-Priority Guide</button>
+        <button type="button" class="btn" data-tab="tabSymbols">Master Symbol Glossary</button>
+      </div>
+      <div id="tabOverview" class="tab-panel active">
+        <p style="margin-top:0;">Every concept card across all chapter modules carries one of three non-destructive priority tags so you can triage fast before exams while keeping 100% of the lecture script visible:</p>
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr><th>Tag</th><th>What It Covers</th><th>Recommended Study Mode</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong class="tag tag-core">Core Exam</strong></td>
+                <td>Flagship definitions (Kolmogorov axioms, independence, Bayes, RVs, expectation, variance, &sigma;-algebra, measure, DF), key distributions, and calculation rules.</td>
+                <td>Quiz Mode ON &rarr; drill until every card is <strong>Mastered</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong class="tag tag-proof">Proof-Heavy</strong></td>
+                <td>Examinable multi-step proofs (PMF bijection, Inclusion-Exclusion via indicators, Poisson Limit Theorem, Borel generators, Dynkin System Theorem, Uniqueness of Measures, Carath&eacute;odory, Correspondence Theorem, Vitali non-measurable set).</td>
+                <td>Step forward hypothesis-to-goal with <kbd>Right</kbd> / <kbd>H</kbd>; write down proof skeletons cold.</td>
+              </tr>
+              <tr>
+                <td><strong class="tag tag-support">Supporting</strong></td>
+                <td>Motivations, remarks, historical context, secondary corollaries, and illustrative counterexamples.</td>
+                <td>Read in Study Mode to build geometric and probabilistic intuition.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabSymbols" class="tab-panel">
+        <input type="search" id="glossaryFilter" class="search-box" placeholder="Filter symbols..." style="width:100%; margin-bottom:10px;" />
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr><th>Symbol</th><th>Pronunciation</th><th>Object Type</th><th>Course Meaning</th></tr>
+            </thead>
+            <tbody id="glossaryBody">
+              <tr><td class="math-rm">&Omega;</td><td>capital Omega</td><td>Non-empty set</td><td>Sample space (countable in Ch. I; arbitrary in Ch. II)</td></tr>
+              <tr><td class="math">&omega;</td><td>lowercase omega</td><td>Element of &Omega;</td><td>Single outcome / result of a random experiment</td></tr>
+              <tr><td class="math-rm">P(&Omega;)</td><td>script P of Omega</td><td>Set of sets</td><td>Power set of &Omega;: collection of all subsets of &Omega;</td></tr>
+              <tr><td class="math-rm">&#8473;(A)</td><td>P of A</td><td>Real number in [0,1]</td><td>Probability measure assigned to event A &sube; &Omega;</td></tr>
+              <tr><td class="math-rm">A<sup>c</sup>, A \ B, A &Delta; B</td><td>A complement; A minus B; A delta B</td><td>Subsets of &Omega;</td><td>Complement, set difference, symmetric difference</td></tr>
+              <tr><td class="math-rm">[n]</td><td>bracket n</td><td>Finite index set</td><td>Shorthand for {1, 2, &hellip;, n}</td></tr>
+              <tr><td class="math-rm">&otimes;<sub>i=1</sub><sup>n</sup> &#8473;<sub>i</sub></td><td>product measure of P-i</td><td>Probability measure</td><td>Product probability measure on &Omega;<sub>1</sub> &times; &hellip; &times; &Omega;<sub>n</sub></td></tr>
+              <tr><td class="math-rm">X<sup>&minus;1</sup>(A&prime;)</td><td>X preimage of A-prime</td><td>Subset of &Omega;</td><td>Pre-image {&omega; &in; &Omega; : X(&omega;) &in; A&prime;} (does not require X invertible)</td></tr>
+              <tr><td class="math-rm">&#8473;<sup>X</sup></td><td>P upper X</td><td>Probability measure on &Omega;&prime;</td><td>Pushforward / distribution of random variable X under &#8473;</td></tr>
+              <tr><td class="math-rm">&#120124;(X), V(X), &sigma;<sub>X</sub></td><td>expectation, variance, sigma-X</td><td>Real scalars</td><td>Expected value, variance, and standard deviation of X</td></tr>
+              <tr><td class="math-rm">1<sub>A</sub></td><td>indicator of A</td><td>Binary random variable</td><td>Indicator function: 1 if &omega; &in; A, else 0</td></tr>
+              <tr><td class="math-rm">A, D, S</td><td>script A, D, fraktur S</td><td>Set systems &sube; P(&Omega;)</td><td>&sigma;-algebra (or algebra), Dynkin system, semiring</td></tr>
+              <tr><td class="math-rm">&sigma;(E), &alpha;(E), &delta;(E)</td><td>sigma/alpha/delta of E</td><td>Generated set systems</td><td>Smallest &sigma;-algebra / algebra / Dynkin system containing generator E</td></tr>
+              <tr><td class="math-rm">B(&#8477;<sup>d</sup>), L(&#8477;)</td><td>Borel of R-d; Lebesgue of R</td><td>&sigma;-algebras</td><td>Borel &sigma;-algebra generated by open sets; Lebesgue completion</td></tr>
+              <tr><td class="math-rm">&mu;, &mu;*, &lambda;, &delta;<sub>&omega;</sub></td><td>mu, mu-star, lambda, delta-omega</td><td>Set functions to [0,&infin;]</td><td>Measure, outer measure, Lebesgue measure, Dirac measure</td></tr>
+              <tr><td class="math-rm">A<sub>n</sub> &uarr; A, A<sub>n</sub> &darr; A</td><td>A-n increases to A / decreases to A</td><td>Monotone set sequences</td><td>Nested increasing union / nested decreasing intersection</td></tr>
+              <tr><td class="math-rm">F<sub>&#8473;</sub>(x)</td><td>F sub P of x</td><td>Function &#8477; &rarr; [0,1]</td><td>Distribution function &#8473;((&minus;&infin;, x])</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CHAPTERS = [
+        {
+          id: "ch00",
+          num: "CH 00",
+          file: "ch00-prerequisites.html",
+          storageKey: "compendium_stochastics_ch00_state",
+          title: "Prerequisites Refresher",
+          pages: "Pre-Course",
+          expectedItems: 10,
+          priorities: ["support", "core"],
+          desc: "Active drill of the analysis, combinatorics, and set theory tools explicitly invoked inside the script's proofs.",
+          topics: [
+            "Countability, bijections, Cantor's theorem & triadic expansions",
+            "Set algebra, De Morgan's laws & preimage identities",
+            "Geometric, exponential & differentiated power series; non-negative rearrangement",
+            "Heine-Borel compactness, equivalence classes & Axiom of Choice"
+          ],
+          keywords: "prerequisites countability cardinality series rearrangement heine borel axiom choice cantor triadic binomial theorem induction"
+        },
+        {
+          id: "ch01",
+          num: "CH I &bull; SEC 1",
+          file: "ch01-basics-discrete-prob.html",
+          storageKey: "compendium_stochastics_ch01_state",
+          title: "Basics of Discrete Probability Theory",
+          pages: "pp. 4–26",
+          expectedItems: 18,
+          priorities: ["core", "proof", "support"],
+          desc: "Kolmogorov axioms on countable sample spaces, calculation rules, Laplace models, PMFs, Urn & Box Models I–IV, Binomial and Hypergeometric distributions.",
+          topics: [
+            "1.1 Discrete Probability Spaces (Def. 1.1–1.10, Thm. 1.11, Lemma 1.13, Thm. 1.14–1.15)",
+            "1.2 Laplace Spaces (Def. 1.16, Ex. 1.17 a–f)",
+            "1.3 Probability Mass Functions (Def. 1.18, Thm. 1.19 bijection)",
+            "1.4 Urn & Box Models I–IV (Def. 1.22, Thm. 1.23, derangements to 1/e, Lotto)",
+            "1.5 Binomial & Hypergeometric Distributions (Def. 1.25, Def. 1.28)"
+          ],
+          keywords: "kolmogorov axioms sigma additivity continuity below above inclusion exclusion sieve laplace uniform pmf urn box models derangements binomial hypergeometric"
+        },
+        {
+          id: "ch02",
+          num: "CH I &bull; SEC 2",
+          file: "ch02-independence-conditioning-products.html",
+          storageKey: "compendium_stochastics_ch02_state",
+          title: "Independence, Conditioning & Product Experiments",
+          pages: "pp. 26–42",
+          expectedItems: 16,
+          priorities: ["core", "proof", "support"],
+          desc: "Mutual vs. pairwise independence, conditional probability measures, Bayes' Rule, multi-stage trees, product spaces, and geometric waiting times.",
+          topics: [
+            "2.1 Independence of Events (Def. 2.1, 2.4, 2.7; Lemma 2.6; Ex. 2.8 counterexample)",
+            "2.2 Conditional Probabilities & Bayes' Theorem (Def. 2.9, Thm. 2.11–2.14, Ex. 2.15)",
+            "2.3 Multi-Stage Random Experiments (Def. 2.16, Thm. 2.17, 2.20, Pólya urn, Ex. 2.21)",
+            "2.4 Product Spaces & Derived Distributions (Def. 2.22, 2.24, 2.30; Thm. 2.25, 2.27)"
+          ],
+          keywords: "independence pairwise conditional probability multiplication rule total probability bayes theorem disease test multi stage polya product space bernoulli binomial geometric"
+        },
+        {
+          id: "ch03",
+          num: "CH I &bull; SEC 3",
+          file: "ch03-random-variables.html",
+          storageKey: "compendium_stochastics_ch03_state",
+          title: "Random Variables & Discrete Distributions",
+          pages: "pp. 42–55",
+          expectedItems: 15,
+          priorities: ["core", "proof", "support"],
+          desc: "Pushforward distributions, joint and marginal distributions, independent random variables, Blocking Lemma, and the Poisson Limit Theorem.",
+          topics: [
+            "3.1 RVs & Pushforward Distributions (Def. 3.2–3.3, 3.6; Thm. 3.4–3.5)",
+            "3.2 Joint, Marginal & Independent RVs (Def. 3.8, 3.10; Thm. 3.11; Ex. 3.9, 3.12)",
+            "3.3 Conditional Distribution (Def. 3.13, Rem. 3.14, Ex. 3.15)",
+            "3.4 Functions of RVs & Blocking Lemma (Def. 3.16, Thm. 3.18)",
+            "3.5 Uniform, Bernoulli, Binomial, Geometric, Poisson & Thm. 3.24 (Poisson Limit)"
+          ],
+          keywords: "random variable preimage pushforward joint marginal distribution independent blocking lemma uniform bernoulli binomial geometric memoryless poisson limit theorem"
+        },
+        {
+          id: "ch04",
+          num: "CH I &bull; SEC 4",
+          file: "ch04-expectation-variance.html",
+          storageKey: "compendium_stochastics_ch04_state",
+          title: "Expectation & Variance",
+          pages: "pp. 55–63",
+          expectedItems: 11,
+          priorities: ["core", "proof"],
+          desc: "Integrability, transformation formula (LOTUS), linearity/monotonicity/product rule, indicator proof of general Inclusion-Exclusion, moments, and variance rules.",
+          topics: [
+            "4.1 Integrability & Expectation (Def. 4.1, Thm. 4.2–4.3, Ex. 4.4–4.5)",
+            "Properties: Linearity, Monotonicity & Product Rule (Thm. 4.6, Ex. 4.7–4.8)",
+            "Full Inductive Proof of General Inclusion-Exclusion Thm. 1.15(ii) via Indicators",
+            "4.2 Higher Moments & Variance (Def. 4.9, 4.11; Cor. 4.10; Thm. 4.13; Ex. 4.14)"
+          ],
+          keywords: "expectation integrable transformation formula lotus linearity monotonicity product rule indicator inclusion exclusion moment variance standard deviation"
+        },
+        {
+          id: "ch05a",
+          num: "CH II &bull; SEC 5.1–5.3",
+          file: "ch05a-set-systems-measures.html",
+          storageKey: "compendium_stochastics_ch05a_state",
+          title: "Set Systems, Dynkin's Theorem & Measures",
+          pages: "pp. 64–81",
+          expectedItems: 19,
+          priorities: ["core", "proof", "support"],
+          desc: "Why P(R) breaks down (Measure Problem), σ-algebras, algebras, Dynkin systems, Borel σ-algebra generators, DST, extended reals, and Uniqueness of Measures.",
+          topics: [
+            "5.1 The Measure Problem (Q1–Q2, U1–U4, Billingsley impossibility theorem)",
+            "5.2 σ-Algebras, Algebras, Dynkin & π-Systems (Def. 5.1–5.7, Lem. 5.6–5.14, Thm. 5.11)",
+            "Borel σ-Algebra Generators (Def. 5.15, Thm. 5.16) & Dynkin System Theorem (Thm. 5.17)",
+            "5.3 Extended Reals, Measures & Uniqueness (Def. 5.18–5.20, Ex. 5.21, Thm. 5.22–5.23)"
+          ],
+          keywords: "measure problem billingsley sigma algebra dynkin pi system intersection stable generated borel dst extended real line dirac counting measure uniqueness"
+        },
+        {
+          id: "ch05b",
+          num: "CH II &bull; SEC 5.4–5.6",
+          file: "ch05b-caratheodory-lebesgue-cantor.html",
+          storageKey: "compendium_stochastics_ch05b_state",
+          title: "Carathéodory, Lebesgue Measure & Cantor Set",
+          pages: "pp. 81–96",
+          expectedItems: 16,
+          priorities: ["core", "proof", "support"],
+          desc: "Outer measures, semirings, Carathéodory's extension theorem, Stieltjes/distribution functions, Correspondence Theorem, completion, translation invariance, Vitali & Cantor sets.",
+          topics: [
+            "5.4 Outer Measures, Semirings & Carathéodory Extension (Def. 5.25, 5.29; Thm. 5.27–5.31)",
+            "5.5 Measure-Generating & Distribution Functions (Def. 5.32, 5.34; Thm. 5.33, 5.36; Lem. 5.37)",
+            "5.6 Completion & Lebesgue σ-Algebra (Def. 5.39, 5.41; Thm. 5.40, 5.42)",
+            "Vitali Non-Measurable Set (Thm. 5.43) & Cantor Set (Ex. 5.44, Rem. 5.45)"
+          ],
+          keywords: "outer measure caratheodory semiring measure generating distribution function heine borel lebesgue correspondence theorem completion translation invariance vitali axiom choice cantor set"
+        }
+      ];
+
+      const PREREQS = [
+        { id: "p1", title: "Countable vs. Uncountable Sets & Bijections", where: "Used in Def. 1.1, Thm. 1.19, Thm. 5.16, Ex. 5.44" },
+        { id: "p2", title: "Set Operations, De Morgan's Laws & Preimages", where: "Used in Sec. 1.1, Thm. 3.4, Sec. 5.2" },
+        { id: "p3", title: "Mathematical Induction (Weak & Recursive)", where: "Used in Thm. 2.17, Ex. 4.7(3), Thm. 5.33" },
+        { id: "p4", title: "Binomial Coefficients & Binomial Theorem", where: "Used in Sec. 1.4, Rem. 1.27, Thm. 3.24" },
+        { id: "p5", title: "Geometric, Exponential & Differentiated Power Series", where: "Used in Rem. 1.20, Def. 2.30, Ex. 4.5(4–5), Thm. 5.33" },
+        { id: "p6", title: "Rearrangement Theorem for Non-Negative Series", where: "Used in Thm. 1.19, Ex. 5.21(3), Thm. 5.27" },
+        { id: "p7", title: "Absolute Convergence & Order-Independence", where: "Used in Def. 4.1, Rem. after Thm. 4.3, Thm. 4.6" },
+        { id: "p8", title: "Limit (1 - c/n)^n = exp(-c) & Monotone Sequences", where: "Used in Ex. 1.24 (derangements), Thm. 3.24, Sec. 5.5" },
+        { id: "p9", title: "Open/Compact Sets in R^d & Heine-Borel Theorem", where: "Used in Def. 5.15, Thm. 5.16, Thm. 5.33 (Step 2)" },
+        { id: "p10", title: "Equivalence Relations, Axiom of Choice & Cantor's Theorem", where: "Used in Thm. 5.43 (Vitali set), Ex. 5.44, Rem. 5.45" }
+      ];
+
+      const PREREQ_KEY = "compendium_stochastics_hub_prereqs";
+      const THEME_KEY = "compendium_stochastics_theme";
+
+      let activePriority = "all";
+      let searchTerm = "";
+
+      function readJSON(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function writeJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function computeChapterStats(ch) {
+        const data = readJSON(ch.storageKey);
+        const states = data.mastery && typeof data.mastery === "object" ? data.mastery : data;
+        let mastered = 0, fuzzy = 0, redrill = 0;
+        Object.keys(states).forEach(function (k) {
+          const v = states[k];
+          if (v === "mastered") mastered++;
+          else if (v === "fuzzy") fuzzy++;
+          else if (v === "redrill") redrill++;
+        });
+        const total = Math.max(ch.expectedItems, mastered + fuzzy + redrill);
+        return { total: total, mastered: mastered, fuzzy: fuzzy, redrill: redrill };
+      }
+
+      function renderHub() {
+        const grid = document.getElementById("chapterGrid");
+        grid.innerHTML = "";
+
+        let sumTotal = 0, sumM = 0, sumF = 0, sumR = 0;
+
+        CHAPTERS.forEach(function (ch) {
+          const st = computeChapterStats(ch);
+          sumTotal += st.total;
+          sumM += st.mastered;
+          sumF += st.fuzzy;
+          sumR += st.redrill;
+
+          const hay = (ch.num + " " + ch.title + " " + ch.desc + " " + ch.topics.join(" ") + " " + ch.keywords).toLowerCase();
+          const matchesSearch = !searchTerm || hay.indexOf(searchTerm) !== -1;
+          const matchesPriority = activePriority === "all" || ch.priorities.indexOf(activePriority) !== -1;
+
+          const card = document.createElement("article");
+          card.className = "chapter-card";
+          if (!matchesSearch || !matchesPriority) card.classList.add("dimmed");
+          else if (searchTerm || activePriority !== "all") card.classList.add("highlight");
+
+          const pM = st.total ? (st.mastered / st.total) * 100 : 0;
+          const pF = st.total ? (st.fuzzy / st.total) * 100 : 0;
+          const pR = st.total ? (st.redrill / st.total) * 100 : 0;
+
+          const priorityTags = ch.priorities.map(function (p) {
+            if (p === "core") return '<b class="tag tag-core">Core Exam</b>';
+            if (p === "proof") return '<b class="tag tag-proof">Proof-Heavy</b>';
+            return '<b class="tag tag-support">Supporting</b>';
+          }).join("");
+
+          const topicsHtml = ch.topics.map(function (t) {
+            return "<li>" + t + "</li>";
+          }).join("");
+
+          card.innerHTML =
+            '<div>' +
+              '<div class="ch-head">' +
+                '<div class="ch-num">' + ch.num + '</div>' +
+                '<div class="ch-pages">' + ch.pages + '</div>' +
+              '</div>' +
+              '<h3 class="ch-title">' + ch.title + '</h3>' +
+              '<p class="ch-desc">' + ch.desc + '</p>' +
+              '<div class="tag-row">' + priorityTags + '</div>' +
+              '<ul class="ch-topics">' + topicsHtml + '</ul>' +
+            '</div>' +
+            '<div class="ch-footer">' +
+              '<div class="ch-progress-meta">' +
+                '<div>Mastered: ' + st.mastered + '/' + st.total + '</div>' +
+                '<div>Fuzzy: ' + st.fuzzy + ' &bull; Re-drill: ' + st.redrill + '</div>' +
+              '</div>' +
+              '<div class="progress-track">' +
+                '<div class="seg-mastered" style="width:' + pM.toFixed(1) + '%"></div>' +
+                '<div class="seg-fuzzy" style="width:' + pF.toFixed(1) + '%"></div>' +
+                '<div class="seg-redrill" style="width:' + pR.toFixed(1) + '%"></div>' +
+              '</div>' +
+              '<div class="ch-actions">' +
+                '<code>' + ch.file + '</code>' +
+                '<a class="btn btn-primary" href="' + ch.file + '">Open Chapter &rarr;</a>' +
+              '</div>' +
+            '</div>';
+
+          grid.appendChild(card);
+        });
+
+        document.getElementById("statTotal").textContent = String(sumTotal);
+        document.getElementById("statMastered").textContent = String(sumM);
+        document.getElementById("statFuzzy").textContent = String(sumF);
+        document.getElementById("statRedrill").textContent = String(sumR);
+
+        document.getElementById("barMastered").style.width = (sumTotal ? (sumM / sumTotal) * 100 : 0).toFixed(1) + "%";
+        document.getElementById("barFuzzy").style.width = (sumTotal ? (sumF / sumTotal) * 100 : 0).toFixed(1) + "%";
+        document.getElementById("barRedrill").style.width = (sumTotal ? (sumR / sumTotal) * 100 : 0).toFixed(1) + "%";
+      }
+
+      function renderPrereqs() {
+        const saved = readJSON(PREREQ_KEY);
+        const list = document.getElementById("prereqList");
+        list.innerHTML = "";
+        let checkedCount = 0;
+
+        PREREQS.forEach(function (p) {
+          const isChecked = !!saved[p.id];
+          if (isChecked) checkedCount++;
+
+          const li = document.createElement("li");
+          const label = document.createElement("label");
+          label.className = "prereq-item" + (isChecked ? " checked" : "");
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = isChecked;
+          cb.addEventListener("change", function () {
+            const cur = readJSON(PREREQ_KEY);
+            cur[p.id] = cb.checked;
+            writeJSON(PREREQ_KEY, cur);
+            renderPrereqs();
+          });
+
+          const box = document.createElement("div");
+          box.innerHTML = "<strong>" + p.title + "</strong><br /><small class='muted'>" + p.where + "</small>";
+
+          label.appendChild(cb);
+          label.appendChild(box);
+          li.appendChild(label);
+          list.appendChild(li);
+        });
+
+        document.getElementById("statPrereqs").textContent = checkedCount + " / " + PREREQS.length;
+      }
+
+      // Theme handling
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        const btn = document.getElementById("themeToggleBtn");
+        btn.innerHTML = (theme === "dark" ? "Light Mode" : "Dark Mode") + " <kbd>T</kbd>";
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+
+      const initTheme = (function () {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === "dark" || saved === "light") return saved;
+        } catch (e) {}
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      })();
+      applyTheme(initTheme);
+
+      document.getElementById("themeToggleBtn").addEventListener("click", function () {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+
+      // Filter buttons
+      document.querySelectorAll("[data-priority]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-priority]").forEach(function (b) {
+            b.classList.remove("active-filter");
+          });
+          btn.classList.add("active-filter");
+          activePriority = btn.getAttribute("data-priority");
+          renderHub();
+        });
+      });
+
+      // Search input
+      const searchInput = document.getElementById("hubSearch");
+      searchInput.addEventListener("input", function () {
+        searchTerm = searchInput.value.trim().toLowerCase();
+        renderHub();
+      });
+
+      // Reset progress
+      document.getElementById("resetProgressBtn").addEventListener("click", function () {
+        if (!window.confirm("Reset all saved mastery states and prerequisite checkboxes for Introduction to Stochastics?")) return;
+        try {
+          localStorage.removeItem(PREREQ_KEY);
+          CHAPTERS.forEach(function (ch) { localStorage.removeItem(ch.storageKey); });
+        } catch (e) {}
+        renderPrereqs();
+        renderHub();
+      });
+
+      // Drawer controls
+      const drawer = document.getElementById("drawerBackdrop");
+      function openDrawer() { drawer.classList.add("open"); }
+      function closeDrawer() { drawer.classList.remove("open"); }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+      document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+      drawer.addEventListener("click", function (e) {
+        if (e.target === drawer) closeDrawer();
+      });
+
+      document.querySelectorAll("[data-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-tab");
+          document.querySelectorAll("[data-tab]").forEach(function (b) { b.classList.remove("active-filter"); });
+          document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
+          btn.classList.add("active-filter");
+          document.getElementById(target).classList.add("active");
+        });
+      });
+
+      document.getElementById("glossaryFilter").addEventListener("input", function (e) {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll("#glossaryBody tr").forEach(function (tr) {
+          tr.style.display = !q || tr.textContent.toLowerCase().indexOf(q) !== -1 ? "" : "none";
+        });
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", function (e) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (e.key === "Escape") { closeDrawer(); return; }
+        if (tag === "input" || tag === "textarea") return;
+        if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          drawer.classList.contains("open") ? closeDrawer() : openDrawer();
+        } else if (e.key === "t" || e.key === "T") {
+          e.preventDefault();
+          const cur = document.documentElement.getAttribute("data-theme");
+          applyTheme(cur === "dark" ? "light" : "dark");
+        } else if (e.key === "/") {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      // Refresh if storage updates in another tab
+      window.addEventListener("storage", function () {
+        renderPrereqs();
+        renderHub();
+      });
+
+      renderPrereqs();
+      renderHub();
+    })();
+  </script>
+</body>
+</html>
