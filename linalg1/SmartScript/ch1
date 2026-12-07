@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ch. 1: Statements and Proofs — Lineare Algebra (5172 V/Ü)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f9;
+      --surface-code: #eef2fa;
+      --border: #d7dfec;
+      --text: #182030;
+      --muted: #51607a;
+      --accent: #2457d6;
+      --accent-soft: #e8efff;
+      --core: #b91c1c;
+      --core-bg: #fee2e2;
+      --proof: #7c3aed;
+      --proof-bg: #ede9fe;
+      --supp: #0f766e;
+      --supp-bg: #ccfbf1;
+      --bridge: #0369a1;
+      --bridge-bg: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(24, 32, 48, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f141e;
+      --surface: #171f2e;
+      --surface-alt: #1f293d;
+      --surface-code: #121a28;
+      --border: #2c3954;
+      --text: #e8eef9;
+      --muted: #9aa8c3;
+      --accent: #6ea0ff;
+      --accent-soft: #1c2d4f;
+      --core: #fca5a5;
+      --core-bg: #451a1a;
+      --proof: #d8b4fe;
+      --proof-bg: #2e1a47;
+      --supp: #5eead4;
+      --supp-bg: #133936;
+      --bridge: #7dd3fc;
+      --bridge-bg: #0c2e45;
+      --ok: #86efac;
+      --ok-bg: #143622;
+      --warn: #fcd34d;
+      --warn-bg: #3e2b0d;
+      --danger: #fca5a5;
+      --danger-bg: #451a1a;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.62;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page-wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 54px;
+    }
+
+    /* Strictly static (non-sticky) navigation and control bars */
+    .chapter-nav {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .top-header {
+      position: static;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.38rem, 3vw, 1.95rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .toolbar {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-row {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    button, .nav-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 39px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover, .nav-btn:hover { border-color: var(--accent); }
+    button:active, .nav-btn:active { transform: scale(0.98); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .nav-btn.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .mastery-summary {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-core { background: var(--core-bg); color: var(--core); }
+    .pill-proof { background: var(--proof-bg); color: var(--proof); }
+    .pill-supp { background: var(--supp-bg); color: var(--supp); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); }
+    .pill-bridge { background: var(--bridge-bg); color: var(--bridge); }
+
+    /* Concept Cards */
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+
+    .concept-card.dimmed {
+      opacity: 0.28;
+    }
+
+    .concept-card.active-card {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.14rem;
+      line-height: 1.3;
+    }
+
+    .mastery-btn {
+      min-width: 112px;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      min-height: 36px;
+    }
+
+    .mastery-btn[data-state="unrated"] { background: var(--surface-alt); color: var(--muted); }
+    .mastery-btn[data-state="mastered"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .mastery-btn[data-state="fuzzy"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .mastery-btn[data-state="redrill"] { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    .formal-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .formal-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .math-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
+    .math {
+      font-family: var(--font-serif);
+      font-size: 1.07em;
+    }
+
+    .math-display {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      text-align: center;
+      padding: 8px 4px;
+      white-space: nowrap;
+    }
+
+    /* Inline fractions and stacked sums without external CDNs */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+
+    .frac .num {
+      border-bottom: 1.4px solid currentColor;
+      padding: 0 4px 1px;
+    }
+
+    .frac .den {
+      padding: 1px 4px 0;
+    }
+
+    .sum-op {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      margin: 0 4px;
+    }
+
+    .sum-op .sum-top, .sum-op .sum-bot {
+      font-size: 0.68em;
+    }
+
+    .sum-op .sum-sym {
+      font-size: 1.45em;
+      line-height: 0.95;
+    }
+
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      min-height: 26px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    /* Bridged Step / Context Banner */
+    .bridge-box {
+      background: var(--bridge-bg);
+      border: 1px solid var(--bridge);
+      border-radius: 9px;
+      padding: 10px 13px;
+      margin: 10px 0 12px;
+      font-size: 0.89rem;
+    }
+
+    .bridge-label {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bridge);
+      margin-right: 6px;
+    }
+
+    /* Notation Decoder */
+    .decoder-toggle {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--surface-alt);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .decoder-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .decoder-panel.open {
+      display: block;
+    }
+
+    .decoder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .decoder-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .decoder-cell h4 {
+      margin: 0 0 5px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .decoder-cell.warn-cell h4 {
+      color: var(--warn);
+    }
+
+    /* Intuition, Example, What Breaks If */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .info-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .breaks-box {
+      border-left: 4px solid var(--warn);
+    }
+
+    .breaks-box h4 {
+      color: var(--warn);
+    }
+
+    /* Interactive Forward Proof */
+    .proof-section {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 15px;
+      background: var(--surface-alt);
+    }
+
+    .proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proof-top h4 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .strategy-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--proof);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    .strategy-answer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.91rem;
+    }
+
+    .step-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+    }
+
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-prompt {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-hint {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--text);
+      font-size: 0.87rem;
+    }
+
+    .step-hint.open { display: block; }
+
+    .step-body {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    body.quiz-mode .quiz-hidden {
+      display: none;
+    }
+
+    body.quiz-mode .quiz-hidden.revealed {
+      display: block;
+    }
+
+    /* Sanity Check */
+    .sanity-box {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .sanity-q {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0 0 9px;
+    }
+
+    .sanity-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sanity-feedback {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .sanity-feedback.ok { display: block; background: var(--ok-bg); color: var(--text); }
+    .sanity-feedback.bad { display: block; background: var(--danger-bg); color: var(--text); }
+
+    /* Interactive Pure-Math Sandboxes */
+    .sandbox-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sandbox-panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+    }
+
+    .drill-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .drill-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .drill-result {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { background: var(--surface-alt); }
+
+    /* Overlay Modals & Dual Reference Drawer (hidden until opened) */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.58);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 26, 0.55);
+      z-index: 1010;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      width: min(500px, 100%);
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .drawer-search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .ref-entry {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      font-size: 0.89rem;
+    }
+
+    .ref-entry strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="quiz-mode">
+  <div class="page-wrap">
+    <!-- Top Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Top chapter navigation">
+      <a class="nav-btn" href="index.html">&larr; Course Hub</a>
+      <small style="color: var(--muted); font-weight: 600;">Chapter 1 of 8 &middot; pp. 1&ndash;2</small>
+      <a class="nav-btn disabled" href="ch02-rings-and-fields.html" aria-disabled="true">Next: Ch. 2 Rings &amp; Fields &rarr;</a>
+    </nav>
+
+    <!-- Static Non-Sticky Header & Controls -->
+    <header class="top-header">
+      <div class="kicker">Lineare Algebra 5172 V/&Uuml; &middot; Chapter 1</div>
+      <h1>1. Statements and Proofs</h1>
+      <p class="lead">
+        Logical connectives, the anatomy of mathematical statements, parity of integers, and the four foundational proof methods: direct proof, case distinction, induction, and contradiction.
+      </p>
+
+      <div class="toolbar">
+        <button type="button" id="modeToggleBtn" class="btn-accent">Mode: Quiz (ON)</button>
+        <button type="button" id="revealAllBtn">Reveal All</button>
+        <button type="button" id="resetAllBtn">Reset All</button>
+        <button type="button" id="toggleAllDecodersBtn">Expand All Decoders (N)</button>
+        <button type="button" id="openDrawerBtn">Reference &amp; Glossary (R)</button>
+        <button type="button" id="themeToggleBtn">Dark Mode</button>
+      </div>
+
+      <div class="filter-row">
+        <strong style="font-size:0.84rem; color:var(--muted);">Exam Priority:</strong>
+        <button type="button" class="filter-btn btn-active" data-filter="all">All (8)</button>
+        <button type="button" class="filter-btn" data-filter="core">Core Exam</button>
+        <button type="button" class="filter-btn" data-filter="proof">Proof-Heavy</button>
+        <button type="button" class="filter-btn" data-filter="supporting">Supporting</button>
+        <div class="mastery-summary" id="masterySummary">
+          <b class="pill pill-ok" id="sumMastered">Mastered: 0/8</b>
+          <b class="pill pill-warn" id="sumFuzzy">Fuzzy: 0</b>
+          <b class="pill pill-danger" id="sumRedrill">Re-drill: 0</b>
+        </div>
+      </div>
+
+      <div class="shortcut-hint">
+        Shortcuts: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> step active proof &middot; <kbd>H</kbd> reveal next step &middot; <kbd>N</kbd> toggle all notation decoders &middot; <kbd>R</kbd> Reference &amp; Glossary &middot; <kbd>Esc</kbd> close overlays
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 1: Statements & Logical Connectives              -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-c1-0a" data-item-id="c1-0a" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Sec. 1 &middot; Foundation A</b>
+          <h2 class="card-title">Statements and Logical Connectives</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 1)</div>
+        <p style="margin:0;">
+          A <strong>statement</strong> is a sentence which can be assigned the value <em>true</em> or <em>false</em>. Using the logical symbols
+          <var class="math">&not;</var>, <var class="math">&or;</var>, <var class="math">&and;</var>, <var class="math">&rArr;</var>, and <var class="math">&hArr;</var>,
+          statements may be composed to form new statements.
+        </p>
+      </div>
+
+      <div class="bridge-box">
+        <b class="bridge-label">[Bridged Step / Context]</b>
+        In the OCR scan of <code>contents.pdf</code> (p. 1), the five logical symbols rendered garbled as <code>, V, A, and</code>. In Zumbr&auml;gel's standard script, these are the five propositional connectives: negation (<var class="math">&not;</var>), disjunction (<var class="math">&or;</var>), conjunction (<var class="math">&and;</var>), implication (<var class="math">&rArr;</var>), and equivalence (<var class="math">&hArr;</var>).
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: &not;, &or;, &and;, &rArr;, &hArr;</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">&not;P</var>: "not P".<br>
+            <var class="math">P &or; Q</var>: "P or Q" (inclusive or).<br>
+            <var class="math">P &and; Q</var>: "P and Q".<br>
+            <var class="math">P &rArr; Q</var>: "P implies Q" or "if P, then Q".<br>
+            <var class="math">P &hArr; Q</var>: "P if and only if Q" ("P is equivalent to Q").
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">P, Q</var> are <strong>Boolean statements</strong> (truth values <var class="math">T</var> or <var class="math">F</var>). The five symbols are <strong>logical operators</strong> mapping statement(s) to a new compound statement.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            <var class="math">&not;P</var> flips truth. <var class="math">P &and; Q</var> needs both true. <var class="math">P &or; Q</var> needs at least one true (both true counts!). <var class="math">P &rArr; Q</var> is only false when <var class="math">P</var> is true and <var class="math">Q</var> is false. <var class="math">P &hArr; Q</var> means both share the exact same truth value.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1.</strong> Mathematical "or" (<var class="math">&or;</var>) is <em>inclusive</em>, unlike everyday "tea or coffee".<br>
+            <strong>2.</strong> Do not confuse <var class="math">&rArr;</var> (logical implication between statements) with <var class="math">&rarr;</var> (function arrow <var class="math">f: X &rarr; Y</var>) or <var class="math">&mapsto;</var> (element mapping).<br>
+            <strong>3.</strong> <var class="math">&or;</var> looks like letter V; <var class="math">&and;</var> looks like capital A without a bar.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Mathematics only builds proofs out of claims that have a definite truth value (true or false — no opinions, no questions, no commands). Logical connectives are the "wiring" that lets you snap simple statements together into precise theorems.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Statement (True):</strong> "<var class="math">3 &gt; 2 &and; 4</var> is even."</li>
+            <li><strong>Statement (False):</strong> "<var class="math">2 + 2 = 5</var>." (Still a valid statement!)</li>
+            <li><strong>Vacuously True Implication:</strong> "<var class="math">1 = 2 &rArr; 7 = 99</var>" is <strong>True</strong> because a false premise implies anything.</li>
+            <li><strong>Not a statement:</strong> "Solve <var class="math">x + 1 = 0</var>" or "<var class="math">x &gt; 3</var>" (without specifying <var class="math">x</var>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Dropping the truth-value requirement:</strong> If you treat an unquantified expression like "<var class="math">n</var> is even" as a statement, you cannot assign it True or False until you bind <var class="math">n</var> (e.g., "<var class="math">&forall;n &isin; &Zopf;</var>" or "let <var class="math">n = 6</var>"). Likewise, forgetting that <var class="math">P &rArr; Q</var> is logically equivalent to its <strong>contrapositive</strong> <var class="math">&not;Q &rArr; &not;P</var> (NOT its converse <var class="math">Q &rArr; P</var>) causes classic exam errors.
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Is the implication "If 5 is even, then 5 = 100" a TRUE mathematical statement?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes — it is True</button>
+          <button type="button" class="sanity-choice" data-choice="no">No — it is False</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! Because the premise '5 is even' is False, the implication P ⇒ Q is automatically True (vacuous truth). An implication is only False when P is True and Q is False." data-bad="Not quite — it is actually True! In logic, P ⇒ Q is only False when P is True and Q is False. Here P ('5 is even') is False, so the implication holds vacuously."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 2: Definitions, Theorems, Proofs & 4 Methods     -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-c1-0b" data-item-id="c1-0b" data-tags="core supporting">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Sec. 1 &middot; Foundation B</b>
+          <h2 class="card-title">Definitions, Theorems, Proofs &amp; Proof Methods</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-supp">Supporting</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 1)</div>
+        <p style="margin:0 0 8px;">
+          A <strong>definition</strong> is a specification regarding the mathematical meaning of a notion.
+          A <strong>theorem</strong> (also called <em>proposition</em>, <em>lemma</em> or <em>corollary</em>) is a true mathematical <button type="button" class="cite-badge" data-ref="c1-0a">Statement</button>.
+          A <strong>proof</strong> is a convincing explanation that a statement is true.
+        </p>
+        <p style="margin:0;">
+          <strong>Methods of proof</strong> include <em>direct proof</em>, <em>case distinction</em>, <em>induction</em>, and <em>proof by contradiction</em>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: :=, &square; (Q.E.D.), Theorem Hierarchy</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">A := B</var>: "A is defined to be B" (colon sits on the side being defined).<br>
+            <var class="math">&square;</var> or Q.E.D.: "end of proof" (<em>quod erat demonstrandum</em>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <strong>Definition:</strong> naming convention (never "proved", only applied).<br>
+            <strong>Lemma:</strong> helper theorem.<br>
+            <strong>Proposition:</strong> standalone medium result.<br>
+            <strong>Theorem:</strong> major headline result.<br>
+            <strong>Corollary:</strong> immediate consequence of a theorem.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Definitions set the rules of the game. Theorems are true facts deduced from definitions and earlier theorems. Proofs are the airtight step-by-step chains showing why a theorem cannot fail.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>= vs. :=</strong>: <var class="math">x = y</var> asserts an equality that must be checked or proved; <var class="math">x := y</var> introduces a new symbol <var class="math">x</var> by definition. Also, in definitions, "if" always means "if and only if" (e.g., "m is even if m = 2k").
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Think of a math script like software engineering: <strong>Definitions</strong> are your types and interfaces, <strong>Lemmas</strong> are internal helper functions, <strong>Theorems</strong> are the public API guarantees, <strong>Corollaries</strong> are one-line wrappers, and <strong>Proofs</strong> are formal verification that the code can never crash for any valid input.
+        </div>
+        <div class="info-box">
+          <h4>When to Pick Each of the 4 Methods</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Direct Proof:</strong> Start at hypothesis <var class="math">P</var>, transform forward to <var class="math">Q</var> (Thm. 1.1, 1.2).</li>
+            <li><strong>Case Distinction:</strong> Split domain into exhaustive cases and prove each (Thm. 1.3).</li>
+            <li><strong>Induction:</strong> Prove a formula for all <var class="math">n &isin; &Nopf;</var> via Base Case + Step <var class="math">n &rarr; n+1</var> (Thm. 1.4).</li>
+            <li><strong>Contradiction:</strong> Assume <var class="math">&not;S</var> and derive an impossibility like "<var class="math">p, q</var> both even and coprime" (Thm. 1.5).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Checking 1,000 examples instead of proving:</strong> Testing <var class="math">n = 1, 2, &hellip;, 1000</var> is <em>never</em> a proof for <var class="math">&forall;n &isin; &Nopf;</var> (a single counterexample at <var class="math">n = 1001</var> kills the claim). Conversely, a <strong>single</strong> counterexample IS a complete proof that a <var class="math">&forall;</var>-statement is false!
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Can you prove a mathematical Definition to be true or false?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes — definitions need proofs</button>
+          <button type="button" class="sanity-choice" data-choice="no">No — definitions are specifications</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Spot on! Definitions stipulate what a word or symbol means. You cannot prove a definition; you only prove theorems/propositions/lemmas/corollaries built from them." data-bad="Careful: definitions are not proved! A definition simply fixes the meaning of a term (like defining 'even' to mean 2k). Only statements/theorems require proofs."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 3: Even and Odd Integers                         -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-c1-0c" data-item-id="c1-0c" data-tags="core">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Sec. 1 &middot; Definition (Parity)</b>
+          <h2 class="card-title">Even and Odd Integers</h2>
+          <b class="pill pill-core">Core Exam</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 1)</div>
+        <p style="margin:0;">
+          An integer <var class="math">m &isin; <button type="button" class="cite-badge" data-ref="num-sets">&Zopf;</button></var> is said to be <strong>even</strong> if <var class="math">m = 2k</var> for some <var class="math">k &isin; &Zopf;</var>; it is called <strong>odd</strong> if <var class="math">m = 2r + 1</var> for some <var class="math">r &isin; &Zopf;</var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: m &isin; &Zopf;, m = 2k, m = 2r + 1</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">m &isin; &Zopf;</var>: "m is in Z" (or "m is an element of the integers").<br>
+            <var class="math">m = 2k</var> for some <var class="math">k &isin; &Zopf;</var>: "m equals two k for some integer k" (quantified: <var class="math">&exist;k &isin; &Zopf;: m = 2k</var>).<br>
+            <var class="math">m = 2r + 1</var>: "m equals two r plus one".
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">&Zopf;</var> is the <strong>set</strong> of all integers <var class="math">{&hellip;, &minus;2, &minus;1, 0, 1, 2, &hellip;}</var>.<br>
+            <var class="math">m, k, r</var> are <strong>integer scalars</strong> (elements of <var class="math">&Zopf;</var>).
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Pick any whole number <var class="math">m</var> (positive, negative, or zero). If you can write it as twice another whole number, it's even. If you can write it as twice a whole number plus 1, it's odd.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1.</strong> Do NOT reuse the same witness letter (<var class="math">k</var>) for two different integers! If <var class="math">m</var> and <var class="math">n</var> are both even, write <var class="math">m = 2k</var> and <var class="math">n = 2&ell;</var>, NOT <var class="math">m = 2k</var> and <var class="math">n = 2k</var> (which secretly forces <var class="math">m = n</var>!).<br>
+            <strong>2.</strong> <var class="math">&isin;</var> (element of) vs. <var class="math">&sube;</var> (subset of).
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Words like "divisible by 2" are hard to plug into algebra. Writing <var class="math">m = 2k</var> or <var class="math">m = 2r + 1</var> turns a verbal property into an equation you can square, add, factor, and substitute immediately.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><var class="math">0</var> is <strong>even</strong> because <var class="math">0 = 2 &middot; 0</var> with <var class="math">k = 0 &isin; &Zopf;</var>.</li>
+            <li><var class="math">&minus;6</var> is <strong>even</strong> because <var class="math">&minus;6 = 2 &middot; (&minus;3)</var> with <var class="math">k = &minus;3 &isin; &Zopf;</var>.</li>
+            <li><var class="math">&minus;5</var> is <strong>odd</strong> because <var class="math">&minus;5 = 2 &middot; (&minus;3) + 1</var> with <var class="math">r = &minus;3 &isin; &Zopf;</var>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Forgetting the requirement <var class="math">k &isin; &Zopf;</var>:</strong> If you allowed <var class="math">k &isin; &Qopf;</var> instead of <var class="math">&Zopf;</var>, then <var class="math">3 = 2 &middot; (3/2)</var> would falsely count as "even"! Every parity proof MUST explicitly verify that the new factor inside <var class="math">2(&hellip;)</var> is still an <strong>integer</strong>.
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Is &minus;1 an odd integer according to the formal definition m = 2r + 1 (r &isin; &Zopf;)?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes — choose r = &minus;1</button>
+          <button type="button" class="sanity-choice" data-choice="no">No — odd numbers must be positive</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! Setting r = −1 ∈ ℤ gives 2(−1) + 1 = −2 + 1 = −1, so −1 satisfies the exact definition of an odd integer." data-bad="Check the set: r only needs to be in ℤ (all integers, including negatives). Choosing r = −1 ∈ ℤ yields 2(−1) + 1 = −1, so −1 is odd!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 4: Theorem 1.1 (Direct Proof)                    -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-1-1" data-item-id="thm-1-1" data-tags="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 1.1</b>
+          <h2 class="card-title">Square of an Odd Integer Is Odd</h2>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 1)</div>
+        <p style="margin:0;">
+          If the integer <var class="math">m</var> is <button type="button" class="cite-badge" data-ref="c1-0c">odd</button>, then <var class="math">m<sup>2</sup></var> is also <button type="button" class="cite-badge" data-ref="c1-0c">odd</button>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: m odd &rArr; m&sup2; odd</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "For every integer m, if m is odd, then m squared is odd." In symbols: <var class="math">&forall;m &isin; &Zopf;: (m \text{ odd} &rArr; m<sup>2</sup> \text{ odd})</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">m</var> is an arbitrary <strong>integer</strong> (<var class="math">m &isin; &Zopf;</var>). <var class="math">m<sup>2</sup> = m &middot; m</var> is also an <strong>integer</strong>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Hypothesis: <var class="math">m</var> can be written as <var class="math">2r + 1</var> for some integer <var class="math">r</var>. Conclusion: <var class="math">m<sup>2</sup></var> can also be written as <var class="math">2k + 1</var> for some (possibly different!) integer <var class="math">k</var>.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Hidden Contrapositive Power:</strong> Theorem 1.1 is logically equivalent to "If <var class="math">m<sup>2</sup></var> is even, then <var class="math">m</var> is even" — which is the exact engine used to prove <button type="button" class="cite-badge" data-ref="thm-1-5">Theorem 1.5</button> (<var class="math">&radic;2 &notin; &Qopf;</var>)!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Multiplying an odd number by itself never introduces a factor of 2 anywhere. When you expand <var class="math">(2r + 1)<sup>2</sup></var>, every term containing <var class="math">2r</var> stays divisible by 2, leaving the lone <var class="math">+ 1</var> untouched.
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          Take <var class="math">m = 7 = 2(3) + 1</var> (<var class="math">r = 3</var>).<br>
+          Then <var class="math">m<sup>2</sup> = 49 = 2(2(3<sup>2</sup>) + 2(3)) + 1 = 2(24) + 1</var>, which is odd with <var class="math">k = 24 &isin; &Zopf;</var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Changing "squared" to "doubled" or "sum of two odd numbers":</strong> If <var class="math">m</var> is odd, <var class="math">m + m = 2m</var> is <em>even</em>, not odd. And if you drop the integer assumption (<var class="math">m &isin; &Zopf;</var>), parity does not even exist for numbers like <var class="math">m = 1.5</var>.
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-1-1">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Direct Proof</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we attack "m odd &rArr; m&sup2; odd"?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Use a <strong>direct proof</strong>: unpack "odd" as <var class="math">m = 2r + 1</var>, compute <var class="math">m<sup>2</sup></var> directly, and factor out <var class="math">2</var> from all terms except the trailing <var class="math">+1</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1: Unpack the hypothesis "<var class="math">m &isin; &Zopf;</var> is odd" into an algebraic equation.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Apply the <button type="button" class="cite-badge" data-ref="c1-0c">Definition of Odd Integer</button> to introduce a witness <var class="math">r &isin; &Zopf;</var>.</div>
+          <div class="step-body quiz-hidden">
+            Assume <var class="math">m &isin; &Zopf;</var> is odd. By definition of odd integers, there exists <var class="math">r &isin; &Zopf;</var> such that
+            <div class="math-scroll"><div class="math-display">m = 2r + 1.</div></div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2: Square <var class="math">m</var> and expand using the binomial formula.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Substitute <var class="math">2r + 1</var> into <var class="math">m<sup>2</sup></var> and apply <var class="math">(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup></var>.</div>
+          <div class="step-body quiz-hidden">
+            Squaring both sides gives:
+            <div class="math-scroll"><div class="math-display">m<sup>2</sup> = (2r + 1)<sup>2</sup> = (2r)<sup>2</sup> + 2(2r)(1) + 1<sup>2</sup> = 4r<sup>2</sup> + 4r + 1.</div></div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3: Factor out <var class="math">2</var> to match the target template <var class="math">2(&hellip;) + 1</var> and verify integer closure.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Pull <var class="math">2</var> out of <var class="math">4r<sup>2</sup> + 4r</var>, name the inside expression <var class="math">k</var>, and justify why <var class="math">k &isin; &Zopf;</var>.</div>
+          <div class="step-body quiz-hidden">
+            Factor <var class="math">2</var> from the first two terms:
+            <div class="math-scroll"><div class="math-display">m<sup>2</sup> = 2(2r<sup>2</sup> + 2r) + 1.</div></div>
+            Set <var class="math">k := 2r<sup>2</sup> + 2r</var>. Because <var class="math">r &isin; &Zopf;</var> and integers are closed under multiplication and addition, <var class="math">k &isin; &Zopf;</var>. Hence <var class="math">m<sup>2</sup> = 2k + 1</var>, so <var class="math">m<sup>2</sup></var> is odd. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Does Theorem 1.1 immediately imply (without a brand-new algebraic proof) that if m&sup2; is even, then m is even?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes — that is its contrapositive</button>
+          <button type="button" class="sanity-choice" data-choice="no">No — that is its converse</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Exactly right! Every integer is either even or odd (not odd = even). Negating and reversing 'm odd ⇒ m² odd' gives 'm² even ⇒ m even', which is the logically equivalent contrapositive." data-bad="Actually, yes! Because 'not odd' means 'even' for integers, 'm² even ⇒ m even' is the contrapositive (¬Q ⇒ ¬P) of Theorem 1.1, so it is automatically true."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 5: Theorem 1.2 (Direct Proof with Inequalities)  -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-1-2" data-item-id="thm-1-2" data-tags="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 1.2</b>
+          <h2 class="card-title">Adding 1 to Numerator and Denominator of a Proper Positive Fraction</h2>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 1)</div>
+        <p style="margin:0 0 6px;">
+          For numbers <var class="math">a, b &isin; <button type="button" class="cite-badge" data-ref="num-sets">&Ropf;</button></var> with <var class="math">a &gt; b &gt; 0</var> there holds:
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            <var class="frac"><i class="num">b + 1</i><i class="den">a + 1</i></var>
+            &nbsp;&gt;&nbsp;
+            <var class="frac"><i class="num">b</i><i class="den">a</i></var>.
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: a, b &isin; &Ropf;, a &gt; b &gt; 0, (b+1)/(a+1) &gt; b/a</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "For all real numbers a and b with a strictly greater than b, and b strictly greater than zero, the fraction b plus one over a plus one is strictly greater than b over a."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">a, b</var> are strictly positive <strong>real numbers</strong> (<var class="math">&Ropf;</var>). Both fractions are <strong>real scalars</strong> lying in the open interval <var class="math">(0, 1)</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Start with a positive fraction <var class="math">b/a</var> that is strictly less than 1 (because <var class="math">b &lt; a</var>). If you add 1 to both top and bottom, the new fraction is strictly closer to 1 (strictly larger).
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Classic Proof Trap (Backwards Proof!):</strong> Never start a proof by writing <var class="math">(b+1)/(a+1) &gt; b/a &rArr; &hellip; &rArr; a &gt; b</var>! Going from the goal to a true statement proves NOTHING unless every arrow is justified as <var class="math">&hArr;</var> — better yet, derive strictly <strong>forward</strong> from <var class="math">a &gt; b &gt; 0</var> to the goal!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Imagine your free-throw shooting percentage is <var class="math">b/a &lt; 100%</var> (say <var class="math">2/3 = 66.7%</var>). If you take 1 more shot and make it, your record becomes <var class="math">(b+1)/(a+1)</var> (<var class="math">3/4 = 75%</var>). Making a shot ALWAYS raises any percentage that is below 100%!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          Let <var class="math">a = 4, b = 1</var> (so <var class="math">4 &gt; 1 &gt; 0</var>).<br>
+          Original fraction: <var class="math">b/a = 1/4 = 0.25</var>.<br>
+          Updated fraction: <var class="math">(b+1)/(a+1) = 2/5 = 0.40 &gt; 0.25</var>.
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Drop <var class="math">a &gt; b</var> (take <var class="math">a = 1, b = 2</var>):</strong> <var class="math">(2+1)/(1+1) = 3/2 = 1.5</var>, which is <em>smaller</em> than <var class="math">2/1 = 2</var>!<br>
+        <strong>2. Drop <var class="math">a &gt; 0</var> (take <var class="math">a = &minus;0.5, b = &minus;2</var>, still <var class="math">a &gt; b</var>):</strong> <var class="math">(b+1)/(a+1) = &minus;1 / 0.5 = &minus;2</var>, whereas <var class="math">b/a = &minus;2 / (&minus;0.5) = +4</var>. Because <var class="math">a(a+1) &lt; 0</var>, dividing reverses the inequality (<var class="math">&minus;2 &lt; 4</var>)!<br>
+        <strong>3. Allow <var class="math">a = &minus;1</var>:</strong> Division by zero in <var class="math">a + 1 = 0</var>.
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-1-2">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Strictly Forward from Hypothesis to Goal</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we go FORWARD from a &gt; b &gt; 0 to (b+1)/(a+1) &gt; b/a without working backwards?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Start from <var class="math">a &gt; b</var>, add <var class="math">ab</var> to both sides to build <var class="math">a(b+1) &gt; b(a+1)</var>, and divide both sides by the strictly positive product <var class="math">a(a+1)</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1: State what the hypothesis <var class="math">a &gt; b &gt; 0</var> immediately guarantees about signs.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Check the signs of <var class="math">a</var>, <var class="math">a + 1</var>, and their product <var class="math">a(a+1)</var>, alongside the strict inequality <var class="math">a &gt; b</var>.</div>
+          <div class="step-body quiz-hidden">
+            By hypothesis, <var class="math">a, b &isin; &Ropf;</var> satisfy <var class="math">a &gt; b</var> and <var class="math">a &gt; 0</var>. Since <var class="math">a &gt; 0</var>, we also have <var class="math">a + 1 &gt; 1 &gt; 0</var>, and therefore the product <var class="math">a(a + 1) &gt; 0</var> (strictly positive and nonzero).
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2: Starting from <var class="math">a &gt; b</var>, add <var class="math">ab</var> to both sides and factor.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Adding the same real number <var class="math">ab</var> to both sides preserves <var class="math">&gt;</var>. Then factor <var class="math">a</var> on the left and <var class="math">b</var> on the right.</div>
+          <div class="step-body quiz-hidden">
+            Adding <var class="math">ab</var> to both sides of <var class="math">a &gt; b</var> preserves the strict inequality:
+            <div class="math-scroll"><div class="math-display">ab + a &gt; ab + b &nbsp;&rArr;&nbsp; a(b + 1) &gt; b(a + 1).</div></div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3: Divide both sides by <var class="math">a(a + 1)</var> and simplify to reach the goal.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Because Step 1 proved <var class="math">a(a+1) &gt; 0</var>, dividing by it keeps the <var class="math">&gt;</var> direction intact. Cancel common factors.</div>
+          <div class="step-body quiz-hidden">
+            Since <var class="math">a(a + 1) &gt; 0</var>, dividing both sides by <var class="math">a(a + 1)</var> preserves the strict inequality:
+            <div class="math-scroll">
+              <div class="math-display">
+                <var class="frac"><i class="num">a(b + 1)</i><i class="den">a(a + 1)</i></var>
+                &nbsp;&gt;&nbsp;
+                <var class="frac"><i class="num">b(a + 1)</i><i class="den">a(a + 1)</i></var>
+                &nbsp;&rArr;&nbsp;
+                <var class="frac"><i class="num">b + 1</i><i class="den">a + 1</i></var>
+                &nbsp;&gt;&nbsp;
+                <var class="frac"><i class="num">b</i><i class="den">a</i></var>. &nbsp;&square;
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: Does the proof of Theorem 1.2 actually require b &gt; 0, or did we only use a &gt; b and a &gt; 0?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">It strictly requires b &gt; 0</button>
+          <button type="button" class="sanity-choice" data-choice="no">Only a &gt; b and a &gt; 0 were needed</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Sharp eye! Notice that in our forward proof we only used a > b and a(a+1) > 0 (which comes from a > 0). The theorem holds even for negative b as long as a > 0 and a > b — the script states a > b > 0 as a clean sufficient condition." data-bad="Re-read Steps 1–3! We never divided by b, only by a(a+1). So as long as a > 0 and a > b (even if b ≤ 0, e.g., a = 2, b = −1: 0/3 > −1/2), the inequality still holds!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 6: Theorem 1.3 (Case Distinction)                -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-1-3" data-item-id="thm-1-3" data-tags="proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 1.3</b>
+          <h2 class="card-title">Parity of n&sup2; + 3n + 7 for All Integers</h2>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0;">
+          The number <var class="math">n<sup>2</sup> + 3n + 7</var> is <button type="button" class="cite-badge" data-ref="c1-0c">odd</button> for every <var class="math">n &isin; <button type="button" class="cite-badge" data-ref="num-sets">&Zopf;</button></var>.
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: &forall;n &isin; &Zopf;: n&sup2; + 3n + 7 is odd</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "For every integer n, n squared plus three n plus seven is odd."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">n</var> is an arbitrary <strong>integer</strong> (<var class="math">&Zopf;</var>); <var class="math">n<sup>2</sup> + 3n + 7</var> is an integer-valued polynomial expression evaluated at <var class="math">n</var>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            No matter which integer <var class="math">n</var> you plug in (positive, negative, or zero), computing <var class="math">n<sup>2</sup> + 3n + 7</var> always leaves remainder 1 when divided by 2.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong><var class="math">&Zopf;</var> vs. <var class="math">&Nopf;</var>:</strong> Notice the domain is <var class="math">&Zopf;</var> (ALL integers, including negatives!), NOT just <var class="math">&Nopf;</var>. Standard induction starting at <var class="math">n = 1</var> would miss all negative integers, whereas <strong>case distinction</strong> on parity handles all of <var class="math">&Zopf;</var> in one shot!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Look at <var class="math">n<sup>2</sup> + 3n = n(n + 3)</var>. One of <var class="math">n</var> and <var class="math">n + 3</var> is always even, so their product is always even. Adding the odd constant <var class="math">7</var> to an even number always gives an odd number!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><var class="math">n = &minus;1</var>: <var class="math">(&minus;1)<sup>2</sup> + 3(&minus;1) + 7 = 1 &minus; 3 + 7 = 5</var> (odd).</li>
+            <li><var class="math">n = 0</var>: <var class="math">0 + 0 + 7 = 7</var> (odd).</li>
+            <li><var class="math">n = 2</var>: <var class="math">4 + 6 + 7 = 17</var> (odd).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Changing <var class="math">3n</var> to <var class="math">2n</var> (making <var class="math">n<sup>2</sup> + 2n + 7</var>):</strong> Now the parity flips with <var class="math">n</var>! Plugging in <var class="math">n = 1</var> gives <var class="math">1 + 2 + 7 = 10</var> (even), breaking the universal claim immediately.
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-1-3">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Case Distinction</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How should we split <var class="math">n &isin; &Zopf;</var> into exhaustive cases?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Use <strong>case distinction</strong>: every integer <var class="math">n &isin; &Zopf;</var> is either even (<var class="math">n = 2k</var>) or odd (<var class="math">n = 2k + 1</var>). Substitute each case directly and rewrite the result in the form <var class="math">2r + 1</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1: Handle Case 1 (<var class="math">n</var> is even, <var class="math">n = 2k</var> for some <var class="math">k &isin; &Zopf;</var>).</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Substitute <var class="math">n = 2k</var> into <var class="math">n<sup>2</sup> + 3n + 7</var>, split <var class="math">7 = 6 + 1</var>, and factor <var class="math">2</var> out of the even part.</div>
+          <div class="step-body quiz-hidden">
+            <strong>Case 1 (<var class="math">n</var> even):</strong> Write <var class="math">n = 2k</var> with <var class="math">k &isin; &Zopf;</var>. Then:
+            <div class="math-scroll"><div class="math-display">n<sup>2</sup> + 3n + 7 = (2k)<sup>2</sup> + 3(2k) + 7 = 4k<sup>2</sup> + 6k + 6 + 1 = 2(2k<sup>2</sup> + 3k + 3) + 1.</div></div>
+            Since <var class="math">r<sub>1</sub> := 2k<sup>2</sup> + 3k + 3 &isin; &Zopf;</var>, the number <var class="math">n<sup>2</sup> + 3n + 7</var> is odd in Case 1.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2: Handle Case 2 (<var class="math">n</var> is odd, <var class="math">n = 2k + 1</var> for some <var class="math">k &isin; &Zopf;</var>).</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Expand <var class="math">(2k+1)<sup>2</sup> + 3(2k+1) + 7</var>, collect like terms to get <var class="math">4k<sup>2</sup> + 10k + 11</var>, split <var class="math">11 = 10 + 1</var>, and factor out <var class="math">2</var>.</div>
+          <div class="step-body quiz-hidden">
+            <strong>Case 2 (<var class="math">n</var> odd):</strong> Write <var class="math">n = 2k + 1</var> with <var class="math">k &isin; &Zopf;</var>. Then:
+            <div class="math-scroll"><div class="math-display">n<sup>2</sup> + 3n + 7 = (4k<sup>2</sup> + 4k + 1) + (6k + 3) + 7 = 4k<sup>2</sup> + 10k + 11 = 2(2k<sup>2</sup> + 5k + 5) + 1.</div></div>
+            Since <var class="math">r<sub>2</sub> := 2k<sup>2</sup> + 5k + 5 &isin; &Zopf;</var>, the number <var class="math">n<sup>2</sup> + 3n + 7</var> is odd in Case 2 as well.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3: Combine both cases to finish the proof.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Explain why Cases 1 and 2 cover all possible <var class="math">n &isin; &Zopf;</var>.</div>
+          <div class="step-body quiz-hidden">
+            Because every integer <var class="math">n &isin; &Zopf;</var> is either even or odd, Cases 1 and 2 are exhaustive. Therefore, <var class="math">n<sup>2</sup> + 3n + 7</var> is odd for every <var class="math">n &isin; &Zopf;</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: Would a case distinction on "n &gt; 0" and "n &lt; 0" alone be valid for proving a statement about all n &isin; &Zopf;?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="no">Yes — that covers everything</button>
+          <button type="button" class="sanity-choice" data-choice="yes">No — it misses the case n = 0</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! A case distinction MUST be exhaustive. Splitting into n > 0 and n < 0 forgets n = 0, leaving a gap in the proof." data-bad="Watch out! Every case distinction must cover 100% of the domain. Splitting into n > 0 and n < 0 misses n = 0!"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 7: Theorem 1.4 (Mathematical Induction)          -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-1-4" data-item-id="thm-1-4" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 1.4</b>
+          <h2 class="card-title">Gaussian Sum Formula (Proof by Induction)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0 0 6px;">
+          For all <var class="math">n &isin; <button type="button" class="cite-badge" data-ref="num-sets">&Nopf;</button></var> there holds:
+        </p>
+        <div class="math-scroll">
+          <div class="math-display">
+            <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var>
+            i &nbsp;=&nbsp;
+            <var class="frac"><i class="num">1</i><i class="den">2</i></var>
+            n(n + 1).
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: &forall;n &isin; &Nopf;, &sum;<sub>i=1</sub><sup>n</sup> i = (1/2)n(n+1)</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            "For all n in the natural numbers, the sum from i equals one to n of i equals one-half times n times open-parenthesis n plus one close-parenthesis."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">n</var> is a <strong>natural number</strong> (<var class="math">n &isin; &Nopf;</var>). <var class="math">i</var> is a <strong>bound dummy summation index</strong> running from <var class="math">1</var> to <var class="math">n</var>. Both sides evaluate to a <strong>natural number</strong>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            Add up every whole number from <var class="math">1</var> up to <var class="math">n</var> (<var class="math">1 + 2 + &hellip; + n</var>). Instead of adding <var class="math">n</var> terms one by one, you get the exact same total in one multiplication: <var class="math">n(n+1)/2</var>.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>1.</strong> <var class="math">i</var> here is a real integer counter (<var class="math">1, 2, &hellip;, n</var>), NOT the imaginary unit <var class="math">&radic;&minus;1</var>!<br>
+            <strong>2.</strong> Does <var class="math">&Nopf;</var> include <var class="math">0</var>? Some German lecturers define <var class="math">&Nopf; = {1, 2, 3, &hellip;}</var> and <var class="math">&Nopf;<sub>0</sub> = {0, 1, 2, &hellip;}</var>. Here the formula holds for <var class="math">n = 1</var> AND (via the empty sum <var class="math">= 0</var>) for <var class="math">n = 0</var>.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Pair the numbers from the outside in: <var class="math">(1 + n) + (2 + (n&minus;1)) + &hellip;</var>. Or picture a staircase of blocks of heights <var class="math">1, 2, &hellip;, n</var>: put an upside-down copy on top to form an <var class="math">n &times; (n+1)</var> rectangle, then cut its area in half!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example</h4>
+          For <var class="math">n = 5</var>:<br>
+          LHS: <var class="math">1 + 2 + 3 + 4 + 5 = 15</var>.<br>
+          RHS: <var class="math">(1/2) &middot; 5 &middot; (5 + 1) = (1/2) &middot; 30 = 15</var>. Match!
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>Skipping the Base Case in Induction:</strong> Consider the FALSE claim "<var class="math">&sum;<sub>i=1</sub><sup>n</sup> i = (1/2)n(n+1) + 99</var>". The inductive step <var class="math">n &rarr; n+1</var> STILL WORKS algebraically (adding <var class="math">n+1</var> to both sides preserves the <var class="math">+ 99</var> offset)! Without checking the base case <var class="math">n = 1</var> (<var class="math">1 &ne; 100</var>), induction can "prove" complete nonsense!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-1-4">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Mathematical Induction</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: What are the three mandatory blocks of an induction proof over <var class="math">n &isin; &Nopf;</var>?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            1. <strong>Base Case</strong> (<var class="math">n = 1</var>): verify LHS = RHS directly. 2. <strong>Inductive Hypothesis (IH)</strong>: assume the formula holds for a fixed arbitrary <var class="math">n &isin; &Nopf;</var>. 3. <strong>Inductive Step (<var class="math">n &rarr; n+1</var>)</strong>: start strictly from the LHS for <var class="math">n+1</var>, apply the IH, and algebraically derive the RHS for <var class="math">n+1</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Base Case): Verify the identity for <var class="math">n = 1</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Evaluate the left sum <var class="math">&sum;<sub>i=1</sub><sup>1</sup> i</var> and the right formula <var class="math">(1/2) &middot; 1 &middot; (1+1)</var> separately.</div>
+          <div class="step-body quiz-hidden">
+            For <var class="math">n = 1</var>:<br>
+            LHS: <var class="math">&sum;<sub>i=1</sub><sup>1</sup> i = 1</var>.<br>
+            RHS: <var class="math"><var class="frac"><i class="num">1</i><i class="den">2</i></var> &middot; 1 &middot; (1 + 1) = 1</var>.<br>
+            Since LHS = RHS, the base case holds. (If <var class="math">0 &isin; &Nopf;</var>, the empty sum <var class="math">0 = (1/2)&middot;0&middot;1</var> also holds.)
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Inductive Hypothesis): State the assumption for an arbitrary <var class="math">n &isin; &Nopf;</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Fix one arbitrary <var class="math">n &isin; &Nopf;</var> (do NOT say "assume true for all <var class="math">n</var>" — that would assume what you want to prove!).</div>
+          <div class="step-body quiz-hidden">
+            <strong>Inductive Hypothesis (IH):</strong> Fix an arbitrary <var class="math">n &isin; &Nopf;</var> and assume that
+            <div class="math-scroll">
+              <div class="math-display">
+                <var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var>
+                i &nbsp;=&nbsp; <var class="frac"><i class="num">1</i><i class="den">2</i></var> n(n + 1).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Inductive Step — Peel &amp; Substitute): Start from <var class="math">&sum;<sub>i=1</sub><sup>n+1</sup> i</var>, peel off the last term, and apply the IH.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Split the sum into the first <var class="math">n</var> terms plus the <var class="math">(n+1)</var>-th term, then replace the first sum using the IH.</div>
+          <div class="step-body quiz-hidden">
+            Starting strictly from the LHS for <var class="math">n + 1</var>:
+            <div class="math-scroll">
+              <div class="math-display">
+                <var class="sum-op"><i class="sum-top">n+1</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> i
+                &nbsp;=&nbsp;
+                &Bigl(<var class="sum-op"><i class="sum-top">n</i><i class="sum-sym">&sum;</i><i class="sum-bot">i=1</i></var> i&Bigr) + (n + 1)
+                &nbsp;<sup style="font-size:0.65em;color:var(--accent);">IH</sup>=&nbsp;
+                <var class="frac"><i class="num">1</i><i class="den">2</i></var> n(n + 1) + (n + 1).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="4">
+          <div class="step-head">
+            <div class="step-prompt">Step 4 (Factor &amp; Conclude): Factor out <var class="math">(n + 1)</var> to obtain the RHS for <var class="math">n + 1</var>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Factor <var class="math">(n+1)</var> out of <var class="math">(1/2)n(n+1) + 1&middot;(n+1)</var>, combine <var class="math">(n/2 + 1) = (n + 2)/2</var>, and recognize <var class="math">n + 2 = (n+1) + 1</var>.</div>
+          <div class="step-body quiz-hidden">
+            Factoring out the common term <var class="math">(n + 1)</var>:
+            <div class="math-scroll">
+              <div class="math-display">
+                <var class="frac"><i class="num">1</i><i class="den">2</i></var> n(n + 1) + (n + 1)
+                &nbsp;=&nbsp;
+                (n + 1)&Bigl(<var class="frac"><i class="num">n</i><i class="den">2</i></var> + 1&Bigr)
+                &nbsp;=&nbsp;
+                (n + 1)<var class="frac"><i class="num">n + 2</i><i class="den">2</i></var>
+                &nbsp;=&nbsp;
+                <var class="frac"><i class="num">1</i><i class="den">2</i></var>(n + 1)((n + 1) + 1).
+              </div>
+            </div>
+            This matches the formula for <var class="math">n + 1</var>. By mathematical induction, the claim holds for all <var class="math">n &isin; &Nopf;</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="no">
+        <p class="sanity-q">1-Minute Sanity Check: In an induction proof, is it valid to write "Inductive Hypothesis: Assume the formula holds for ALL n &isin; &Nopf;"?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Yes — that's what IH means</button>
+          <button type="button" class="sanity-choice" data-choice="no">No — that assumes the conclusion (circular!)</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Right! You must assume the statement holds for ONE fixed (arbitrary) natural number n, and then prove the implication P(n) ⇒ P(n+1). Assuming it for ALL n is circular." data-bad="Careful! Assuming it for ALL n assumes the very theorem you are trying to prove. The IH assumes P(n) for one arbitrary fixed n, so you can prove P(n) ⇒ P(n+1)."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ITEM 8: Theorem 1.5 (Proof by Contradiction)          -->
+    <!-- ===================================================== -->
+    <section class="concept-card" id="card-thm-1-5" data-item-id="thm-1-5" data-tags="core proof">
+      <div class="card-header">
+        <div class="card-title-group">
+          <b class="card-label">Theorem 1.5</b>
+          <h2 class="card-title">Irrationality of &radic;2 (Proof by Contradiction)</h2>
+          <b class="pill pill-core">Core Exam</b>
+          <b class="pill pill-proof">Proof-Heavy</b>
+        </div>
+        <button type="button" class="mastery-btn" data-state="unrated">Unrated</button>
+      </div>
+
+      <div class="formal-box">
+        <div class="formal-kicker">Formal Statement (Source p. 2)</div>
+        <p style="margin:0;">
+          There is no <button type="button" class="cite-badge" data-ref="num-sets">rational number</button> whose square equals two.
+          <br>
+          <small style="color:var(--muted);">Equivalently: <var class="math">&not;&exist;x &isin; &Qopf;: x<sup>2</sup> = 2</var> (or <var class="math">&forall;x &isin; &Qopf;: x<sup>2</sup> &ne; 2</var>).</small>
+        </p>
+      </div>
+
+      <button type="button" class="decoder-toggle" aria-expanded="false">
+        <strong>Decode Notation: &not;&exist;x &isin; &Qopf;: x&sup2; = 2, Reduced Fraction p/q</strong>
+        <small>Click to expand</small>
+      </button>
+      <div class="decoder-panel">
+        <div class="decoder-grid">
+          <div class="decoder-cell">
+            <h4>How to Say It Out Loud</h4>
+            <var class="math">&not;&exist;x &isin; &Qopf;: x<sup>2</sup> = 2</var>: "There does not exist an x in Q such that x squared equals two."<br>
+            <var class="math">x = p/q</var> with <var class="math">&gcd;(p, q) = 1</var>: "x equals p over q where the greatest common divisor of p and q is one (coprime / reduced form)."
+          </div>
+          <div class="decoder-cell">
+            <h4>Object Type</h4>
+            <var class="math">&Qopf;</var> is the <strong>set</strong> of rational numbers <var class="math">{p/q | p, q &isin; &Zopf;, q &ne; 0}</var>. <var class="math">x</var> is a hypothetical <strong>rational scalar</strong>; <var class="math">p, q</var> are <strong>integers</strong>.
+          </div>
+          <div class="decoder-cell">
+            <h4>Clause-by-Clause Plain English</h4>
+            No matter what pair of whole numbers <var class="math">p</var> and <var class="math">q &ne; 0</var> you pick, the fraction <var class="math">(p/q)<sup>2</sup></var> will NEVER land exactly on <var class="math">2</var> — you can get arbitrarily close (like <var class="math">1414/1000</var>), never exact.
+          </div>
+          <div class="decoder-cell warn-cell">
+            <h4>Look-Alike / Overload Warning</h4>
+            <strong>Does this say "&radic;2 doesn't exist"?</strong> NO! It says no <em>rational</em> number squares to 2. In <var class="math">&Ropf;</var>, <var class="math">&radic;2 &asymp; 1.4142135&hellip;</var> exists — Theorem 1.5 proves that <var class="math">&Qopf;</var> has "holes" that force us to extend to <var class="math">&Ropf;</var>!
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h4>Plain-English Intuition</h4>
+          Why use contradiction here? Proving a negative ("no fraction in the entire infinite set <var class="math">&Qopf;</var> works") directly is tough because you have nothing concrete to grab. Assuming one exists gives you a concrete reduced fraction <var class="math">p/q</var> — and then parity forces both <var class="math">p</var> and <var class="math">q</var> to be even, blowing up the "reduced" condition!
+        </div>
+        <div class="info-box">
+          <h4>Concrete Example (Near Misses)</h4>
+          <ul style="margin:0; padding-left:18px;">
+            <li><var class="math">(7/5)<sup>2</sup> = 49/25 = 1.96 &ne; 2</var>.</li>
+            <li><var class="math">(99/70)<sup>2</sup> = 9801/4900 = 2.000204&hellip; &ne; 2</var>.</li>
+            <li>No matter how large <var class="math">p, q</var> get, <var class="math">p<sup>2</sup></var> has an <em>even</em> number of factors of 2, while <var class="math">2q<sup>2</sup></var> has an <em>odd</em> number!</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box breaks-box">
+        <h4>What Breaks If...?</h4>
+        <strong>1. Replace <var class="math">2</var> by <var class="math">4</var>:</strong> Try the same proof for <var class="math">x<sup>2</sup> = 4</var>: <var class="math">p<sup>2</sup> = 4q<sup>2</sup></var> makes <var class="math">p = 2k</var>, then <var class="math">4k<sup>2</sup> = 4q<sup>2</sup> &rArr; k<sup>2</sup> = q<sup>2</sup></var>, which does NOT force <var class="math">q</var> to be even! Indeed <var class="math">p/q = 2/1</var> works.<br>
+        <strong>2. Forget "reduced fraction":</strong> If you don't assume <var class="math">p, q</var> share no common factor (not both even), deducing "<var class="math">p</var> and <var class="math">q</var> are both even" produces NO contradiction!
+      </div>
+
+      <div class="proof-section" data-proof-id="proof-1-5">
+        <div class="proof-top">
+          <h4>Interactive Forward Proof &mdash; Proof by Contradiction</h4>
+          <b class="pill pill-bridge">[Bridged Step / Context: Reconstructed Proof]</b>
+        </div>
+
+        <div class="strategy-box">
+          <div class="step-head">
+            <strong class="step-prompt">High-Level Strategy Checkpoint: How do we set up the contradiction and which earlier theorem does the heavy lifting?</strong>
+            <button type="button" class="reveal-strategy-btn">Reveal Strategy</button>
+          </div>
+          <div class="strategy-answer quiz-hidden">
+            Assume for contradiction that <var class="math">x = p/q &isin; &Qopf;</var> satisfies <var class="math">x<sup>2</sup> = 2</var> in lowest terms (not both <var class="math">p, q</var> even). Use the contrapositive of <button type="button" class="cite-badge" data-ref="thm-1-1">Theorem 1.1</button> twice to prove both <var class="math">p</var> and <var class="math">q</var> are even — contradiction!
+          </div>
+        </div>
+
+        <div class="step-item" data-step="1">
+          <div class="step-head">
+            <div class="step-prompt">Step 1 (Negate &amp; Reduce): Assume such a rational exists and write it in lowest terms.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Cancel all common factors between numerator and denominator so that <var class="math">p</var> and <var class="math">q</var> are NOT both even.</div>
+          <div class="step-body quiz-hidden">
+            Suppose for the sake of contradiction that there exists <var class="math">x &isin; &Qopf;</var> with <var class="math">x<sup>2</sup> = 2</var>. Write <var class="math">x</var> as a fully reduced fraction:
+            <div class="math-scroll"><div class="math-display">x = <var class="frac"><i class="num">p</i><i class="den">q</i></var>, &nbsp; p, q &isin; &Zopf;, &nbsp; q &ne; 0, &nbsp; p and q have no common factor &gt; 1.</div></div>
+            In particular, <var class="math">p</var> and <var class="math">q</var> are <strong>not both even</strong>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="2">
+          <div class="step-head">
+            <div class="step-prompt">Step 2 (Clear Denominator): Substitute <var class="math">x = p/q</var> into <var class="math">x<sup>2</sup> = 2</var> to get an integer equation.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Square the fraction and multiply both sides by <var class="math">q<sup>2</sup> &ne; 0</var>.</div>
+          <div class="step-body quiz-hidden">
+            Substituting <var class="math">x = p/q</var> into <var class="math">x<sup>2</sup> = 2</var> yields:
+            <div class="math-scroll"><div class="math-display"><var class="frac"><i class="num">p<sup>2</sup></i><i class="den">q<sup>2</sup></i></var> = 2 &nbsp;&rArr;&nbsp; p<sup>2</sup> = 2q<sup>2</sup>.</div></div>
+          </div>
+        </div>
+
+        <div class="step-item" data-step="3">
+          <div class="step-head">
+            <div class="step-prompt">Step 3 (Parity of <var class="math">p</var>): Deduce that <var class="math">p</var> must be even using <button type="button" class="cite-badge" data-ref="thm-1-1">Theorem 1.1</button>.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">From <var class="math">p<sup>2</sup> = 2q<sup>2</sup></var>, <var class="math">p<sup>2</sup></var> is even. If <var class="math">p</var> were odd, Theorem 1.1 would force <var class="math">p<sup>2</sup></var> to be odd!</div>
+          <div class="step-body quiz-hidden">
+            Since <var class="math">q<sup>2</sup> &isin; &Zopf;</var>, the equation <var class="math">p<sup>2</sup> = 2q<sup>2</sup></var> shows that <var class="math">p<sup>2</sup></var> is even. By the contrapositive of <button type="button" class="cite-badge" data-ref="thm-1-1">Theorem 1.1</button> (if <var class="math">p</var> were odd, <var class="math">p<sup>2</sup></var> would be odd), <var class="math">p</var> cannot be odd. Therefore <var class="math">p</var> is even, so there exists <var class="math">k &isin; &Zopf;</var> with <var class="math">p = 2k</var>.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="4">
+          <div class="step-head">
+            <div class="step-prompt">Step 4 (Parity of <var class="math">q</var>): Substitute <var class="math">p = 2k</var> back into <var class="math">p<sup>2</sup> = 2q<sup>2</sup></var> and deduce that <var class="math">q</var> is also even.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Compute <var class="math">(2k)<sup>2</sup> = 4k<sup>2</sup> = 2q<sup>2</sup></var>, divide both sides by <var class="math">2</var>, and invoke the contrapositive of Theorem 1.1 a second time.</div>
+          <div class="step-body quiz-hidden">
+            Plugging <var class="math">p = 2k</var> into <var class="math">p<sup>2</sup> = 2q<sup>2</sup></var>:
+            <div class="math-scroll"><div class="math-display">(2k)<sup>2</sup> = 2q<sup>2</sup> &nbsp;&rArr;&nbsp; 4k<sup>2</sup> = 2q<sup>2</sup> &nbsp;&rArr;&nbsp; 2k<sup>2</sup> = q<sup>2</sup>.</div></div>
+            Since <var class="math">k<sup>2</sup> &isin; &Zopf;</var>, <var class="math">q<sup>2</sup></var> is even. Applying the contrapositive of <button type="button" class="cite-badge" data-ref="thm-1-1">Theorem 1.1</button> again, <var class="math">q</var> must also be even.
+          </div>
+        </div>
+
+        <div class="step-item" data-step="5">
+          <div class="step-head">
+            <div class="step-prompt">Step 5 (Contradiction &amp; Conclusion): State the contradiction and conclude.</div>
+            <div class="btn-row">
+              <button type="button" class="hint-btn">Hint</button>
+              <button type="button" class="reveal-step-btn">Reveal Step</button>
+            </div>
+          </div>
+          <div class="step-hint">Compare Steps 3 &amp; 4 against our lowest-terms assumption in Step 1.</div>
+          <div class="step-body quiz-hidden">
+            Steps 3 and 4 show that both <var class="math">p</var> and <var class="math">q</var> are even (divisible by <var class="math">2</var>), contradicting Step 1 where <var class="math">p/q</var> was chosen in lowest terms. Hence our assumption is false: there is no rational number <var class="math">x &isin; &Qopf;</var> with <var class="math">x<sup>2</sup> = 2</var>. <var class="math">&square;</var>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanity-box" data-correct="yes">
+        <p class="sanity-q">1-Minute Sanity Check: In Step 4, why did we know that dividing 4k&sup2; = 2q&sup2; by 2 gives an integer equation 2k&sup2; = q&sup2;?</p>
+        <div class="sanity-btns">
+          <button type="button" class="sanity-choice" data-choice="yes">Both sides had an explicit factor of 2 (and 2 &ne; 0)</button>
+          <button type="button" class="sanity-choice" data-choice="no">Only because k and q are positive</button>
+        </div>
+        <div class="sanity-feedback" data-ok="Correct! Because 2 ≠ 0 and both 4k² = 2(2k²) and 2q² carry a factor of 2, canceling 2 yields 2k² = q² regardless of sign." data-bad="Sign doesn't matter! Canceling 2 works for all integers (positive or negative) simply because 2 ≠ 0 and both sides are multiples of 2."></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PURE MATH INTERACTIVE SANDBOXES                       -->
+    <!-- ===================================================== -->
+    <section class="sandbox-panel" aria-label="Interactive Pure Math Sandboxes">
+      <h2>Chapter 1 Active-Learning Lab (Pure Math Drills)</h2>
+      <p style="margin:0 0 10px; font-size:0.9rem; color:var(--muted);">
+        Practice the three exact meta-skills tested on Linear Algebra I exams: choosing the right proof method, spotting valid quantifier negations, and assembling an induction skeleton without circularity.
+      </p>
+
+      <!-- Sandbox 1: Proof Method Matcher -->
+      <div class="drill-item" data-drill="method-1">
+        <strong>Lab 1 &middot; Proof Method Matcher:</strong> Which method is the cleanest first choice to prove:
+        <em>"For all <var class="math">n &isin; &Nopf;</var>, <var class="math">&sum;<sub>i=1</sub><sup>n</sup> (2i &minus; 1) = n<sup>2</sup></var>"</em>?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Direct proof works only if you already know ∑i = n(n+1)/2; on its own, a ∀n ∈ ℕ summation formula is the textbook trigger for Induction.">Direct Proof</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Splitting n into even/odd doesn't collapse an n-term sum of variable length.">Case Distinction</button>
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Correct! A formula quantified over all n ∈ ℕ with a recursive sum structure screams Mathematical Induction (Base n=1, IH for n, add 2(n+1)−1 = 2n+1 to n² to get (n+1)²).">Induction</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Contradiction adds unnecessary clutter when the recursive step n → n+1 is directly visible.">Contradiction</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+
+      <div class="drill-item" data-drill="method-2">
+        <strong>Lab 2 &middot; Proof Method Matcher:</strong> Which method is best to prove:
+        <em>"There is no largest prime number"</em>?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Hard to construct a direct algebraic chain for a non-existence claim without assuming a finite list first.">Direct Proof</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="There is no finite set of parity cases that gives non-existence of a largest prime.">Case Distinction</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Induction proves ∀n ∈ ℕ statements, not 'there does not exist a maximum element'.">Induction</button>
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Correct! Non-existence claims ('there is no X...') are classic Contradiction setups: assume a largest prime p_k exists, form N = p_1·p_2···p_k + 1, and derive a contradiction!">Contradiction</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+
+      <!-- Sandbox 2: Quantifier-Negation Drill -->
+      <div class="drill-item" data-drill="quant-1">
+        <strong>Lab 3 &middot; Quantifier-Negation Drill (For Contradiction Setup):</strong> What is the exact logical negation of
+        <em>"<var class="math">&forall;x &isin; &Qopf;: x<sup>2</sup> &ne; 2</var>"</em>?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Trap! Negating 'for all' does NOT stay 'for all' — you don't need EVERY rational to square to 2 to disprove the statement, just ONE!">∀x ∈ ℚ: x² = 2</button>
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Spot on! Negating ∀ flips it to ∃, and negating ≠ flips it to =. So ¬(∀x ∈ ℚ: x² ≠ 2) is ∃x ∈ ℚ: x² = 2 — the exact opening line of Theorem 1.5's contradiction proof!">∃x ∈ ℚ: x² = 2</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="You flipped the quantifier ∀ → ∃, but forgot to negate the inner predicate x² ≠ 2!">∃x ∈ ℚ: x² ≠ 2</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+
+      <!-- Sandbox 3: Induction Skeleton Checker -->
+      <div class="drill-item" data-drill="ind-1">
+        <strong>Lab 4 &middot; Induction Skeleton Checker:</strong> A student submits this proof of <var class="math">&sum;<sub>i=1</sub><sup>n</sup> i = n(n+1)/2</var>:
+        <blockquote style="margin:8px 0; padding:8px 12px; border-left:3px solid var(--warn); background:var(--surface); font-size:0.88rem;">
+          "Base case: <var class="math">1 = 1(2)/2</var>. Inductive step: Want <var class="math">&sum;<sub>i=1</sub><sup>n+1</sup> i = (n+1)(n+2)/2</var>. Subtract <var class="math">(n+1)</var> from both sides to get <var class="math">&sum;<sub>i=1</sub><sup>n</sup> i = n(n+1)/2</var>, which is true by IH. Q.E.D."
+        </blockquote>
+        What is the critical flaw in this proof?
+        <div class="drill-options">
+          <button type="button" class="drill-btn" data-ok="false" data-msg="The base case 1 = 1·2/2 = 1 is actually completely correct.">The base case arithmetic is wrong</button>
+          <button type="button" class="drill-btn" data-ok="true" data-msg="Nailed it! The student wrote a BACKWARDS proof: starting from the target (n+1) equation and deducing the IH proves Target ⇒ IH, NOT IH ⇒ Target! Always start from the LHS for n+1 and derive the RHS forward.">It argues backwards (Target &rArr; IH) instead of forward (IH &rArr; Target)</button>
+          <button type="button" class="drill-btn" data-ok="false" data-msg="Subtracting (n+1) from (n+1)(n+2)/2 does indeed equal n(n+1)/2; the error is logical direction, not algebra.">The algebra in the subtraction is wrong</button>
+        </div>
+        <div class="drill-result"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Static Chapter Nav -->
+    <nav class="chapter-nav" aria-label="Bottom chapter navigation">
+      <a class="nav-btn" href="index.html">&larr; Back to Course Hub</a>
+      <small style="color: var(--muted); font-weight: 600;">End of Chapter 1 &middot; Progress auto-saved</small>
+      <a class="nav-btn disabled" href="ch02-rings-and-fields.html" aria-disabled="true">Next: Ch. 2 Rings &amp; Fields &rarr;</a>
+    </nav>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- IN-PLACE CITATION MODAL (Zero Bare Citations)         -->
+  <!-- ===================================================== -->
+  <div class="overlay-backdrop" id="citeModal" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 id="citeModalTitle" style="margin:0; font-size:1.08rem;">Reference</h3>
+        <button type="button" id="closeCiteModalBtn">Close (Esc)</button>
+      </div>
+      <div id="citeModalBody" style="font-size:0.93rem;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- DUAL REFERENCE HANDBOOK & SYMBOL GLOSSARY DRAWER (R)  -->
+  <!-- ===================================================== -->
+  <div class="drawer-backdrop" id="refDrawer" role="dialog" aria-modal="true" aria-label="Reference Handbook and Symbol Glossary">
+    <div class="drawer-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h2 style="margin:0; font-size:1.12rem;">Reference &amp; Symbol Drawer</h2>
+        <button type="button" id="closeDrawerBtn">Close (Esc)</button>
+      </div>
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab-btn btn-active" data-tab="defs" style="flex:1;">Definitions &amp; Theorems</button>
+        <button type="button" class="drawer-tab-btn" data-tab="syms" style="flex:1;">Global Symbol Glossary</button>
+      </div>
+      <input type="search" id="drawerSearch" class="drawer-search" placeholder="Filter definitions, theorems, or symbols...">
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "compendium_linalg5172_ch01_state";
+      const THEME_KEY = "compendium_linalg5172_theme";
+      const TOTAL_ITEMS = 8;
+
+      // Full unabridged Reference Handbook data (Zero Bare Citations)
+      const REFERENCES = {
+        "num-sets": {
+          title: "Standard Number Sets (Prerequisite Reference)",
+          body: "<strong>&Nopf;</strong> = {1, 2, 3, &hellip;} (natural numbers; some conventions include 0, written &Nopf;<sub>0</sub> = {0, 1, 2, &hellip;}).<br><strong>&Zopf;</strong> = {&hellip;, &minus;2, &minus;1, 0, 1, 2, &hellip;} (integers — closed under +, &minus;, &middot;).<br><strong>&Qopf;</strong> = {p/q | p, q &isin; &Zopf;, q &ne; 0} (rational numbers — fractions in lowest terms satisfy gcd(p, q) = 1).<br><strong>&Ropf;</strong> = real numbers (complete ordered field filling irrational gaps like &radic;2)."
+        },
+        "c1-0a": {
+          title: "Statements & Logical Connectives (Sec. 1, p. 1)",
+          body: "A <strong>statement</strong> is a sentence which can be assigned the value <em>true</em> or <em>false</em>. Using the logical symbols <strong>&not;</strong> (not), <strong>&or;</strong> (inclusive or), <strong>&and;</strong> (and), <strong>&rArr;</strong> (implies), and <strong>&hArr;</strong> (if and only if), statements may be composed to form new statements.<br><br><strong>Key Equivalence (Contrapositive):</strong> (P &rArr; Q) &hArr; (&not;Q &rArr; &not;P)."
+        },
+        "c1-0b": {
+          title: "Definitions, Theorems, Proofs & Methods (Sec. 1, p. 1)",
+          body: "A <strong>definition</strong> is a specification regarding the mathematical meaning of a notion. A <strong>theorem</strong> (also called proposition, lemma, or corollary) is a true mathematical statement. A <strong>proof</strong> is a convincing explanation that a statement is true. Methods of proof include: <em>direct proof</em>, <em>case distinction</em>, <em>induction</em>, and <em>proof by contradiction</em>."
+        },
+        "c1-0c": {
+          title: "Even and Odd Integers (Sec. 1, p. 1)",
+          body: "An integer <strong>m &isin; &Zopf;</strong> is said to be <strong>even</strong> if <strong>m = 2k</strong> for some <strong>k &isin; &Zopf;</strong>; it is called <strong>odd</strong> if <strong>m = 2r + 1</strong> for some <strong>r &isin; &Zopf;</strong>.<br><br>Every integer is either even or odd (mutually exclusive and exhaustive)."
+        },
+        "thm-1-1": {
+          title: "Theorem 1.1 (Sec. 1, p. 1)",
+          body: "If the integer <strong>m</strong> is odd, then <strong>m<sup>2</sup></strong> is also odd.<br><br><em>Contrapositive form (used in Thm. 1.5):</em> If <strong>m<sup>2</sup></strong> is even, then <strong>m</strong> is even."
+        },
+        "thm-1-2": {
+          title: "Theorem 1.2 (Sec. 1, p. 1)",
+          body: "For numbers <strong>a, b &isin; &Ropf;</strong> with <strong>a &gt; b &gt; 0</strong> there holds <strong>(b + 1)/(a + 1) &gt; b/a</strong>."
+        },
+        "thm-1-3": {
+          title: "Theorem 1.3 (Sec. 1, p. 2)",
+          body: "The number <strong>n<sup>2</sup> + 3n + 7</strong> is odd for every <strong>n &isin; &Zopf;</strong>."
+        },
+        "thm-1-4": {
+          title: "Theorem 1.4 (Sec. 1, p. 2)",
+          body: "For all <strong>n &isin; &Nopf;</strong> there holds <strong>&sum;<sub>i=1</sub><sup>n</sup> i = (1/2)n(n + 1)</strong>."
+        },
+        "thm-1-5": {
+          title: "Theorem 1.5 (Sec. 1, p. 2)",
+          body: "There is no rational number whose square equals two (equivalently, <strong>&not;&exist;x &isin; &Qopf;: x<sup>2</sup> = 2</strong>)."
+        }
+      };
+
+      const SYMBOLS = [
+        { sym: "&not;", name: "Negation ('not')", type: "Logical operator", desc: "Flips truth value of a statement (True &harr; False)." },
+        { sym: "&or;", name: "Disjunction ('or')", type: "Logical operator", desc: "Inclusive OR: true when at least one operand is true." },
+        { sym: "&and;", name: "Conjunction ('and')", type: "Logical operator", desc: "True only when both operands are true." },
+        { sym: "&rArr;", name: "Implication ('implies')", type: "Logical operator", desc: "P &rArr; Q is false only when P is true and Q is false." },
+        { sym: "&hArr;", name: "Equivalence ('if and only if')", type: "Logical operator", desc: "Both sides have the exact same truth value." },
+        { sym: "&forall;", name: "Universal quantifier ('for all')", type: "Quantifier", desc: "Claim holds for every element in the domain." },
+        { sym: "&exist;", name: "Existential quantifier ('there exists')", type: "Quantifier", desc: "At least one element in the domain satisfies the claim." },
+        { sym: "&isin; / &notin;", name: "Element membership ('in' / 'not in')", type: "Set relation", desc: "Indicates whether an object belongs to a set." },
+        { sym: "&Nopf;", name: "Natural numbers ('N')", type: "Set", desc: "{1, 2, 3, &hellip;} (positive counting integers)." },
+        { sym: "&Zopf;", name: "Integers ('Z', German Zahlen)", type: "Set", desc: "{&hellip;, &minus;2, &minus;1, 0, 1, 2, &hellip;}." },
+        { sym: "&Qopf;", name: "Rational numbers ('Q', Quotients)", type: "Set", desc: "{p/q | p, q &isin; &Zopf;, q &ne; 0}." },
+        { sym: "&Ropf;", name: "Real numbers ('R')", type: "Set", desc: "All rational and irrational points on the number line." },
+        { sym: "&sum;<sub>i=1</sub><sup>n</sup>", name: "Capital Sigma ('sum from i=1 to n')", type: "Operator", desc: "Adds terms evaluated at dummy index i = 1, 2, &hellip;, n." },
+        { sym: ":=", name: "Definition equality ('defined as')", type: "Notation", desc: "Defines the symbol on the colon side." },
+        { sym: "&square;", name: "Halmos tombstone ('Q.E.D.')", type: "Proof marker", desc: "Marks the completion of a mathematical proof." }
+      ];
+
+      // ---- Persistence (Mastery + Theme) ----
+      let chapterState = { mastery: {}, totalItems: TOTAL_ITEMS };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.mastery) chapterState = parsed;
+        }
+      } catch (e) {}
+
+      function saveState() {
+        chapterState.totalItems = TOTAL_ITEMS;
+        chapterState.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chapterState)); } catch (e) {}
+        updateMasterySummary();
+      }
+
+      function updateMasterySummary() {
+        let mastered = 0, fuzzy = 0, redrill = 0;
+        Object.values(chapterState.mastery).forEach(v => {
+          if (v === "mastered") mastered++;
+          else if (v === "fuzzy") fuzzy++;
+          else if (v === "redrill") redrill++;
+        });
+        document.getElementById("sumMastered").textContent = "Mastered: " + mastered + "/" + TOTAL_ITEMS;
+        document.getElementById("sumFuzzy").textContent = "Fuzzy: " + fuzzy;
+        document.getElementById("sumRedrill").textContent = "Re-drill: " + redrill;
+      }
+
+      const MASTERY_CYCLE = ["unrated", "mastered", "fuzzy", "redrill"];
+      const MASTERY_LABELS = {
+        unrated: "Unrated",
+        mastered: "Mastered",
+        fuzzy: "Fuzzy",
+        redrill: "Re-drill"
+      };
+
+      document.querySelectorAll(".concept-card").forEach(card => {
+        const itemId = card.getAttribute("data-item-id");
+        const btn = card.querySelector(".mastery-btn");
+        const saved = chapterState.mastery[itemId] || "unrated";
+        btn.setAttribute("data-state", saved);
+        btn.textContent = MASTERY_LABELS[saved];
+
+        btn.addEventListener("click", () => {
+          const cur = btn.getAttribute("data-state");
+          const next = MASTERY_CYCLE[(MASTERY_CYCLE.indexOf(cur) + 1) % MASTERY_CYCLE.length];
+          btn.setAttribute("data-state", next);
+          btn.textContent = MASTERY_LABELS[next];
+          if (next === "unrated") delete chapterState.mastery[itemId];
+          else chapterState.mastery[itemId] = next;
+          saveState();
+        });
+
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".concept-card").forEach(c => c.classList.remove("active-card"));
+          card.classList.add("active-card");
+        });
+      });
+      updateMasterySummary();
+
+      // ---- Theme ----
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("themeToggleBtn").textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+      let initTheme = "light";
+      try { initTheme = localStorage.getItem(THEME_KEY) || "light"; } catch (e) {}
+      applyTheme(initTheme);
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      // ---- Exam-Priority Filter ----
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          const f = btn.getAttribute("data-filter");
+          document.querySelectorAll(".concept-card").forEach(card => {
+            const tags = (card.getAttribute("data-tags") || "").split(/\s+/);
+            card.classList.toggle("dimmed", f !== "all" && !tags.includes(f));
+          });
+        });
+      });
+
+      // ---- Quiz Mode / Study Mode ----
+      const modeBtn = document.getElementById("modeToggleBtn");
+      function setQuizMode(isQuiz) {
+        document.body.classList.toggle("quiz-mode", isQuiz);
+        modeBtn.textContent = isQuiz ? "Mode: Quiz (ON)" : "Mode: Study (All Shown)";
+        modeBtn.classList.toggle("btn-accent", isQuiz);
+      }
+      setQuizMode(true);
+      modeBtn.addEventListener("click", () => {
+        setQuizMode(!document.body.classList.contains("quiz-mode"));
+      });
+
+      // ---- Proof Strategy & Step Controls ----
+      document.querySelectorAll(".reveal-strategy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ans = btn.closest(".strategy-box").querySelector(".strategy-answer");
+          const isOpen = ans.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Strategy" : "Reveal Strategy";
+        });
+      });
+
+      document.querySelectorAll(".hint-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const hint = btn.closest(".step-item").querySelector(".step-hint");
+          hint.classList.toggle("open");
+        });
+      });
+
+      document.querySelectorAll(".reveal-step-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const body = btn.closest(".step-item").querySelector(".step-body");
+          const isOpen = body.classList.toggle("revealed");
+          btn.textContent = isOpen ? "Hide Step" : "Reveal Step";
+        });
+      });
+
+      document.getElementById("revealAllBtn").addEventListener("click", () => {
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.add("revealed"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Hide Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Hide Step"; });
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        setQuizMode(true);
+        document.querySelectorAll(".quiz-hidden").forEach(el => el.classList.remove("revealed"));
+        document.querySelectorAll(".step-hint").forEach(el => el.classList.remove("open"));
+        document.querySelectorAll(".reveal-strategy-btn").forEach(b => { b.textContent = "Reveal Strategy"; });
+        document.querySelectorAll(".reveal-step-btn").forEach(b => { b.textContent = "Reveal Step"; });
+        document.querySelectorAll(".sanity-feedback").forEach(fb => {
+          fb.className = "sanity-feedback";
+          fb.textContent = "";
+        });
+        document.querySelectorAll(".drill-result").forEach(r => { r.textContent = ""; });
+      });
+
+      // ---- Notation Decoders (Individual + Global N) ----
+      let allDecodersOpen = false;
+      function setDecoder(btn, open) {
+        const panel = btn.nextElementSibling;
+        panel.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", String(open));
+        const sm = btn.querySelector("small");
+        if (sm) sm.textContent = open ? "Click to collapse" : "Click to expand";
+      }
+
+      document.querySelectorAll(".decoder-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const isOpen = btn.nextElementSibling.classList.contains("open");
+          setDecoder(btn, !isOpen);
+        });
+      });
+
+      function toggleAllDecoders() {
+        allDecodersOpen = !allDecodersOpen;
+        document.querySelectorAll(".decoder-toggle").forEach(btn => setDecoder(btn, allDecodersOpen));
+        document.getElementById("toggleAllDecodersBtn").textContent =
+          allDecodersOpen ? "Collapse All Decoders (N)" : "Expand All Decoders (N)";
+      }
+      document.getElementById("toggleAllDecodersBtn").addEventListener("click", toggleAllDecoders);
+
+      // ---- 1-Minute Sanity Checks ----
+      document.querySelectorAll(".sanity-choice").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const box = btn.closest(".sanity-box");
+          const correct = box.getAttribute("data-correct");
+          const fb = box.querySelector(".sanity-feedback");
+          const isOk = btn.getAttribute("data-choice") === correct;
+          fb.className = "sanity-feedback " + (isOk ? "ok" : "bad");
+          fb.textContent = isOk ? fb.getAttribute("data-ok") : fb.getAttribute("data-bad");
+        });
+      });
+
+      // ---- Pure Math Lab Drills ----
+      document.querySelectorAll(".drill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = btn.closest(".drill-item");
+          const res = item.querySelector(".drill-result");
+          const ok = btn.getAttribute("data-ok") === "true";
+          res.style.color = ok ? "var(--ok)" : "var(--danger)";
+          res.textContent = btn.getAttribute("data-msg");
+        });
+      });
+
+      // ---- Citation Modal ----
+      const citeModal = document.getElementById("citeModal");
+      function openCiteModal(refId) {
+        const ref = REFERENCES[refId];
+        if (!ref) return;
+        document.getElementById("citeModalTitle").innerHTML = ref.title;
+        document.getElementById("citeModalBody").innerHTML = ref.body;
+        citeModal.classList.add("open");
+      }
+      function closeCiteModal() { citeModal.classList.remove("open"); }
+
+      document.addEventListener("click", e => {
+        const badge = e.target.closest(".cite-badge");
+        if (badge) {
+          e.stopPropagation();
+          openCiteModal(badge.getAttribute("data-ref"));
+        }
+      });
+      document.getElementById("closeCiteModalBtn").addEventListener("click", closeCiteModal);
+      citeModal.addEventListener("click", e => { if (e.target === citeModal) closeCiteModal(); });
+
+      // ---- Dual Reference Drawer (R) ----
+      const refDrawer = document.getElementById("refDrawer");
+      const drawerSearch = document.getElementById("drawerSearch");
+      const drawerContent = document.getElementById("drawerContent");
+      let activeDrawerTab = "defs";
+
+      function renderDrawer() {
+        const q = (drawerSearch.value || "").trim().toLowerCase();
+        drawerContent.innerHTML = "";
+        if (activeDrawerTab === "defs") {
+          Object.values(REFERENCES).forEach(r => {
+            const plain = (r.title + " " + r.body).replace(/<[^>]+>/g, "").toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML = "<strong>" + r.title + "</strong><div>" + r.body + "</div>";
+            drawerContent.appendChild(div);
+          });
+        } else {
+          SYMBOLS.forEach(s => {
+            const plain = (s.sym + " " + s.name + " " + s.type + " " + s.desc).toLowerCase();
+            if (q && !plain.includes(q)) return;
+            const div = document.createElement("div");
+            div.className = "ref-entry";
+            div.innerHTML =
+              "<strong><var class='math' style='font-size:1.15em;margin-right:6px;'>" + s.sym + "</var> " + s.name + "</strong>" +
+              "<small style='color:var(--muted);display:block;margin-bottom:3px;'>Type: " + s.type + "</small>" +
+              "<div>" + s.desc + "</div>";
+            drawerContent.appendChild(div);
+          });
+        }
+        if (!drawerContent.children.length) {
+          drawerContent.innerHTML = "<p style='color:var(--muted);font-size:0.9rem;'>No matching entries found.</p>";
+        }
+      }
+
+      function toggleDrawer(forceOpen) {
+        const willOpen = typeof forceOpen === "boolean" ? forceOpen : !refDrawer.classList.contains("open");
+        refDrawer.classList.toggle("open", willOpen);
+        if (willOpen) {
+          renderDrawer();
+          drawerSearch.focus();
+        }
+      }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", () => toggleDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => toggleDrawer(false));
+      refDrawer.addEventListener("click", e => { if (e.target === refDrawer) toggleDrawer(false); });
+      drawerSearch.addEventListener("input", renderDrawer);
+
+      document.querySelectorAll(".drawer-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".drawer-tab-btn").forEach(b => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          activeDrawerTab = btn.getAttribute("data-tab");
+          renderDrawer();
+        });
+      });
+
+      // ---- Keyboard Shortcuts (Left/Right, H, R, N, Esc) ----
+      function getActiveProofSection() {
+        const activeCard = document.querySelector(".concept-card.active-card .proof-section");
+        if (activeCard) return activeCard;
+        return document.querySelector(".proof-section");
+      }
+
+      function stepActiveProof(direction) {
+        const proof = getActiveProofSection();
+        if (!proof) return;
+        const targets = Array.from(proof.querySelectorAll(".quiz-hidden"));
+        if (direction > 0) {
+          const next = targets.find(el => !el.classList.contains("revealed"));
+          if (next) {
+            next.classList.add("revealed");
+            const btn = next.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Hide Strategy" : "Hide Step";
+            next.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        } else {
+          const revealed = targets.filter(el => el.classList.contains("revealed"));
+          const last = revealed[revealed.length - 1];
+          if (last) {
+            last.classList.remove("revealed");
+            const btn = last.parentElement.querySelector(".reveal-strategy-btn, .reveal-step-btn");
+            if (btn) btn.textContent = btn.classList.contains("reveal-strategy-btn") ? "Reveal Strategy" : "Reveal Step";
+          }
+        }
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+          if (e.key === "Escape") {
+            closeCiteModal();
+            toggleDrawer(false);
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          closeCiteModal();
+          toggleDrawer(false);
+        } else if (e.key === "r" || e.key === "R") {
+          e.preventDefault();
+          toggleDrawer();
+        } else if (e.key === "n" || e.key === "N") {
+          e.preventDefault();
+          toggleAllDecoders();
+        } else if (e.key === "h" || e.key === "H" || e.key === "ArrowRight") {
+          stepActiveProof(1);
+        } else if (e.key === "ArrowLeft") {
+          stepActiveProof(-1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
