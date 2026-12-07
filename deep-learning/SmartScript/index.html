@@ -1,1 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introduction to Deep Learning — Interactive Course Hub (WS26/27)</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-alt: #f0f4fa;
+    --border: #d8e1ee;
+    --text: #182230;
+    --muted: #536277;
+    --accent: #1d4ed8;
+    --accent-soft: #e0ebff;
+    --core: #b91c1c;
+    --core-bg: #fee2e2;
+    --proof: #6d28d9;
+    --proof-bg: #ede9fe;
+    --support: #0f766e;
+    --support-bg: #ccfbf1;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1520;
+    --surface: #172031;
+    --surface-alt: #1f2b40;
+    --border: #2c3b55;
+    --text: #e8eef7;
+    --muted: #9eb0c9;
+    --accent: #60a5fa;
+    --accent-soft: #1d3557;
+    --core: #fca5a5;
+    --core-bg: #451a1a;
+    --proof: #c4b5fd;
+    --proof-bg: #2e1d52;
+    --support: #5eead4;
+    --support-bg: #133835;
+    --ok: #86efac;
+    --ok-bg: #143622;
+    --warn: #fcd34d;
+    --warn-bg: #422c0c;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 18px 16px 64px;
+  }
+  /* Static non-sticky header for Obsidian iframe & iPad compatibility */
+  .top-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .course-kicker {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 1.65rem;
+    line-height: 1.25;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { opacity: 0.92; }
 
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .grid-2 .card { margin-bottom: 0; }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 1.18rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  h3 {
+    margin: 14px 0 6px;
+    font-size: 1rem;
+  }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+
+  .progress-wrap {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    height: 14px;
+    overflow: hidden;
+    display: flex;
+    margin: 10px 0 12px;
+  }
+  .seg-mastered { background: var(--ok); height: 100%; transition: width 0.25s; }
+  .seg-fuzzy { background: var(--warn); height: 100%; transition: width 0.25s; }
+  .seg-redrill { background: var(--core); height: 100%; transition: width 0.25s; }
+
+  .stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .stat-pill {
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+  .stat-pill.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+  .stat-pill.warn { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+  .stat-pill.red { color: var(--core); background: var(--core-bg); border-color: transparent; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-style: normal;
+    white-space: nowrap;
+  }
+  .tag-core { background: var(--core-bg); color: var(--core); }
+  .tag-proof { background: var(--proof-bg); color: var(--proof); }
+  .tag-support { background: var(--support-bg); color: var(--support); }
+  .tag-ready { background: var(--ok-bg); color: var(--ok); }
+  .tag-queued { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
+
+  .chapter-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .chapter-item {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .chapter-item.dimmed { opacity: 0.35; }
+  .chapter-meta { flex: 1 1 320px; }
+  .chapter-title {
+    font-weight: 700;
+    font-size: 1.02rem;
+    margin: 0 0 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .chapter-desc {
+    margin: 0 0 8px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .mini-bar {
+    height: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    max-width: 260px;
+  }
+  .chapter-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .filter-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .prereq-list {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+  }
+  .prereq-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.91rem;
+  }
+  .prereq-list li:last-child { border-bottom: none; }
+  .prereq-list input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--surface-alt);
+    font-weight: 700;
+  }
+  tr:last-child td { border-bottom: none; }
+  .exam-box {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.85em;
+    background: var(--surface-alt);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top-header">
+    <div class="header-row">
+      <div>
+        <div class="course-kicker">University of Passau &middot; WS 2026/27 &middot; Prof. Florian Lemmerich</div>
+        <h1>Introduction to Deep Learning &mdash; Smarter Script Hub</h1>
+        <p class="subtitle">Modular active-learning HTML compendium with 100% slide coverage, notation decoders, tensor shape trackers, and exam-priority filters.</p>
+      </div>
+      <div>
+        <em class="tag tag-core">90-min Written Exam</em>
+        <em class="tag tag-support">Obsidian &amp; iPad Ready</em>
+      </div>
+    </div>
+    <div class="toolbar">
+      <a class="btn btn-primary" href="ch01-introduction-to-dl.html">Start Lecture 1 &rarr;</a>
+      <button class="btn" id="themeToggle" type="button">Toggle Light / Dark</button>
+      <button class="btn" id="resetProgress" type="button">Reset Hub Checklists</button>
+    </div>
+  </header>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Overall Course Mastery <small class="muted" id="overallPct">0%</small></h2>
+      <p class="muted">Live progress aggregated automatically from shared-origin <code>localStorage</code> across all chapter files.</p>
+      <div class="progress-wrap" aria-label="Course mastery progress">
+        <div class="seg-mastered" id="barMastered" style="width:0%"></div>
+        <div class="seg-fuzzy" id="barFuzzy" style="width:0%"></div>
+        <div class="seg-redrill" id="barRedrill" style="width:0%"></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-pill ok">Mastered: <strong id="cntMastered">0</strong></div>
+        <div class="stat-pill warn">Fuzzy: <strong id="cntFuzzy">0</strong></div>
+        <div class="stat-pill red">Re-drill: <strong id="cntRedrill">0</strong></div>
+        <div class="stat-pill">Tracked Concepts: <strong id="cntTotal">0</strong></div>
+      </div>
+      <div class="exam-box">
+        <strong>Exam Rules (Slide 1.29):</strong> 90-minute written exam, no exercise-score prerequisite, no bonus. Covers <strong>all lectures &amp; exercises</strong> (including 1st &amp; last lecture, may include coding). <em>"The spoken word counts."</em>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Exam-Priority Tag Guide</h2>
+      <p class="muted">Every concept block across the compendium carries an explicit priority tag so rapid exam triage never drops source material.</p>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+        <div>
+          <em class="tag tag-core">Core Exam</em>
+          <div class="muted">Foundational definitions, flagship formulas, core architectures, loss functions, optimization rules, and high-frequency exam questions.</div>
+        </div>
+        <div>
+          <em class="tag tag-proof">Proof-Heavy</em>
+          <div class="muted">Formal derivations, convex-set impossibilities (XOR), universal approximation plausibility proofs, and chain-rule backpropagation derivations.</div>
+        </div>
+        <div>
+          <em class="tag tag-support">Supporting</em>
+          <div class="muted">Motivation, historical milestones, applications, course logistics, scaling charts, and societal/safety context.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Chapter Modules (Option B Split)</h2>
+    <p class="muted">Filter chapters by dominant exam focus without hiding any syllabus unit:</p>
+    <div class="filter-bar" id="chapterFilters">
+      <button class="filter-btn active" data-filter="all" type="button">All Modules (7)</button>
+      <button class="filter-btn" data-filter="core" type="button">Core Exam Focus</button>
+      <button class="filter-btn" data-filter="proof" type="button">Proof &amp; Derivation Heavy</button>
+      <button class="filter-btn" data-filter="support" type="button">Foundations &amp; Context</button>
+    </div>
+
+    <div class="chapter-list" id="chapterList">
+      <div class="chapter-item" data-tags="core support" data-key="compendium_dl_passau_ch00_state" data-expected="9">
+        <div class="chapter-meta">
+          <div class="chapter-title">
+            Ch. 00 &mdash; Mathematical Prerequisites Refresher
+            <em class="tag tag-queued">Queued</em>
+            <em class="tag tag-support">Supporting</em>
+          </div>
+          <p class="chapter-desc">Linear algebra (vectors, matrices as functions), probability &amp; likelihood, and multivariable calculus (partial derivatives, gradients, extrema) from Lecture 1 Slide 30.</p>
+          <div class="mini-bar"><div class="seg-mastered" style="width:0%"></div><div class="seg-fuzzy" style="width:0%"></div><div class="seg-redrill" style="width:0%"></div></div>
+        </div>
+        <div class="chapter-actions">
+          <small class="muted status-text">0 / 9 mastered</small>
+          <a class="btn" href="ch00-prerequisites.html">Open Ch. 00</a>
+        </div>
+      </div>
+
+      <div class="chapter-item" data-tags="core support" data-key="compendium_dl_passau_ch01_state" data-expected="12">
+        <div class="chapter-meta">
+          <div class="chapter-title">
+            Ch. 01 &mdash; Introduction &amp; Overview (Slides 1&ndash;79)
+            <em class="tag tag-ready">Ready</em>
+            <em class="tag tag-core">Core Exam</em>
+            <em class="tag tag-support">Supporting</em>
+          </div>
+          <p class="chapter-desc">AI/ML/RL/DL hierarchy, Representation Learning, MNIST CNN tensor tracker, Polar vs. Cartesian sandbox, McCulloch-Pitts &amp; Perceptron criterion, 1943&ndash;2026 history, RLHF, scaling laws &amp; challenges.</p>
+          <div class="mini-bar"><div class="seg-mastered" style="width:0%"></div><div class="seg-fuzzy" style="width:0%"></div><div class="seg-redrill" style="width:0%"></div></div>
+        </div>
+        <div class="chapter-actions">
+          <small class="muted status-text">0 / 12 mastered</small>
+          <a class="btn btn-primary" href="ch01-introduction-to-dl.html">Study Ch. 01 &rarr;</a>
+        </div>
+      </div>
+
+      <div class="chapter-item" data-tags="core" data-key="compendium_dl_passau_ch02_state" data-expected="12">
+        <div class="chapter-meta">
+          <div class="chapter-title">
+            Ch. 02 &mdash; Foundations of Machine Learning (Slides 1&ndash;44)
+            <em class="tag tag-queued">Queued</em>
+            <em class="tag tag-core">Core Exam</em>
+          </div>
+          <p class="chapter-desc">Learning paradigms, i.i.d. data, empirical risk, underfitting/overfitting &amp; double descent, k-NN, trees, SVMs, ensembles/GBDTs, CV, data leakage, LLM contamination, imbalance metrics.</p>
+          <div class="mini-bar"><div class="seg-mastered" style="width:0%"></div><div class="seg-fuzzy" style="width:0%"></div><div class="seg-redrill" style="width:0%"></div></div>
+        </div>
+        <div class="chapter-actions">
+          <small class="muted status-text">0 / 12 mastered</small>
+          <a class="btn" href="ch02-foundations-of-ml.html">Open Ch. 02</a>
+        </div>
+      </div>
+
+      <div class="chapter-item" data-tags="core proof" data-key="compendium_dl_passau_ch03_state" data-expected="14">
+        <div class="chapter-meta">
+          <div class="chapter-title">
+            Ch. 03 &mdash; Single-Layer Neural Networks (Slides 1&ndash;60)
+            <em class="tag tag-queued">Queued</em>
+            <em class="tag tag-core">Core Exam</em>
+            <em class="tag tag-proof">Proof-Heavy</em>
+          </div>
+          <p class="chapter-desc">Linear regression &amp; normal equation, gradient descent &amp; convexity, mini-batch SGD, Perceptron &amp; Novikoff limit, sigmoid &amp; logistic regression, MLE &harr; BCE derivation, computation graphs &amp; PyTorch Autograd.</p>
+          <div class="mini-bar"><div class="seg-mastered" style="width:0%"></div><div class="seg-fuzzy" style="width:0%"></div><div class="seg-redrill" style="width:0%"></div></div>
+        </div>
+        <div class="chapter-actions">
+          <small class="muted status-text">0 / 14 mastered</small>
+          <a class="btn" href="ch03-single-layer-nns.html">Open Ch. 03</a>
+        </div>
+      </div>
+
+      <div class="chapter-item" data-tags="core proof" data-key="compendium_dl_passau_ch04_state" data-expected="12">
+        <div class="chapter-meta">
+          <div class="chapter-title">
+            Ch. 04 &mdash; Multilayer Perceptrons I (Slides 1&ndash;60)
+            <em class="tag tag-queued">Queued</em>
+            <em class="tag tag-proof">Proof-Heavy</em>
+          </div>
+          <p class="chapter-desc">Convex-set impossibility proof of XOR, 2-layer XOR network, MLP architecture &amp; 3 perspectives, Universal Approximation Theorem, Boolean detector proof &amp; parity tree, full Backpropagation derivation &amp; 2-2-1 numerical trace.</p>
+          <div class="mini-bar"><div class="seg-mastered" style="width:0%"></div><div class="seg-fuzzy" style="width:0%"></div><div class="seg-redrill" style="width:0%"></div></div>
+        </div>
+        <div class="chapter-actions">
+          <small class="muted status-text">0 / 12 mastered</small>
+          <a class="btn" href="ch04-multi-layer-nns-1.html">Open Ch. 04</a>
+        </div>
+      </div>
+
+      <div class="chapter-item" data-tags="core proof" data-key="compendium_dl_passau_ch05a_state" data-expected="13">
+        <div class="chapter-meta">
+          <div class="chapter-title">
+            Ch. 05A &mdash; MLPs II: Losses, Activations, Init &amp; Optimizers (Slides 1&ndash;62)
+            <em class="tag tag-queued">Queued</em>
+            <em class="tag tag-core">Core Exam</em>
+          </div>
+          <p class="chapter-desc">Gaussian/L2 &amp; Laplace/L1 MLE losses, aleatoric uncertainty, MDNs, Softmax stability &amp; temperature, Sigmoid/tanh/ReLU/Leaky/PReLU/ELU, zero-centering/whitening, Xavier vs. He init, Momentum, Nesterov, RMSProp, Adam.</p>
+          <div class="mini-bar"><div class="seg-mastered" style="width:0%"></div><div class="seg-fuzzy" style="width:0%"></div><div class="seg-redrill" style="width:0%"></div></div>
+        </div>
+        <div class="chapter-actions">
+          <small class="muted status-text">0 / 13 mastered</small>
+          <a class="btn" href="ch05a-mlp-losses-opt.html">Open Ch. 05A</a>
+        </div>
+      </div>
+
+      <div class="chapter-item" data-tags="core" data-key="compendium_dl_passau_ch05b_state" data-expected="10">
+        <div class="chapter-meta">
+          <div class="chapter-title">
+            Ch. 05B &mdash; MLPs II: Regularization, Monitoring &amp; BatchNorm (Slides 63&ndash;101)
+            <em class="tag tag-queued">Queued</em>
+            <em class="tag tag-core">Core Exam</em>
+          </div>
+          <p class="chapter-desc">Capacity, bias-variance tradeoff &amp; deep double descent, L2 weight decay vs. L1 sparsity, Early Stopping, Ensembles, Dropout &amp; inverted dropout, Image/Text augmentation, learning-curve diagnosis, Batch Normalization.</p>
+          <div class="mini-bar"><div class="seg-mastered" style="width:0%"></div><div class="seg-fuzzy" style="width:0%"></div><div class="seg-redrill" style="width:0%"></div></div>
+        </div>
+        <div class="chapter-actions">
+          <small class="muted status-text">0 / 10 mastered</small>
+          <a class="btn" href="ch05b-mlp-reg-bn.html">Open Ch. 05B</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Prerequisites Readiness Checklist</h2>
+      <p class="muted">Assumed knowledge from Lecture 1 Slide 30 (saved locally in your browser):</p>
+      <ul class="prereq-list" id="prereqChecklist">
+        <li><input type="checkbox" data-pid="la-vec"><label><strong>Linear Algebra:</strong> Vectors, matrices, dot products, matrix multiplication, transpose rules.</label></li>
+        <li><input type="checkbox" data-pid="la-fn"><label><strong>Matrices as Functions:</strong> Linear/affine maps $x \mapsto Ax + b$ and dimension matching.</label></li>
+        <li><input type="checkbox" data-pid="stat-prob"><label><strong>Statistics &amp; Probability:</strong> Data types, joint &amp; conditional probability $P(y \mid x)$, likelihood, standard distributions (Bernoulli, Categorical, Gaussian, Laplace).</label></li>
+        <li><input type="checkbox" data-pid="calc-deriv"><label><strong>Single-Variable Calculus:</strong> Extrema (minima/maxima), derivatives, product/quotient/chain rules, $\exp$ &amp; $\log$.</label></li>
+        <li><input type="checkbox" data-pid="calc-grad"><label><strong>Multivariable Calculus:</strong> Partial derivatives $\partial f / \partial w_j$, gradient vectors $\nabla_w f$, multivariate chain rule.</label></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Course Readings &amp; Reference Map</h2>
+      <ul class="prereq-list">
+        <li><div><strong>Primary Video Reference:</strong> Prof. Andreas Geiger (University of T&uuml;bingen), <em>Deep Learning</em> lecture series (closest match to Passau slides).</div></li>
+        <li><div><strong>Math Refresher (Free PDF):</strong> Deisenroth, Faisal, Ong &mdash; <em>Mathematics for Machine Learning</em> (<code>mml-book.github.io</code>).</div></li>
+        <li><div><strong>Standard Textbook:</strong> Goodfellow, Bengio, Courville &mdash; <em>Deep Learning</em> (MIT Press, <code>deeplearningbook.org</code>).</div></li>
+        <li><div><strong>Applied &amp; Code Textbook:</strong> Zhang, Lipton, Li, Smola &mdash; <em>Dive into Deep Learning</em> (<code>d2l.ai</code>).</div></li>
+        <li><div><strong>Comprehensive Reference:</strong> Charu Aggarwal &mdash; <em>Neural Networks and Deep Learning</em> (<code>charuaggarwal.net/neural.htm</code>).</div></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Full Semester Syllabus Map (Tentative, WS26/27 &mdash; Slide 1.28)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Session</th><th>Date</th><th>Lecture Topic</th><th>Compendium File</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>16.10.2026</td><td>Introduction</td><td><a href="ch01-introduction-to-dl.html">ch01-introduction-to-dl.html</a></td></tr>
+          <tr><td>2&ndash;3</td><td>23.10 &amp; 30.10.2026</td><td>Foundations of Machine Learning</td><td>ch02-foundations-of-ml.html</td></tr>
+          <tr><td>4&ndash;5</td><td>06.11 &amp; 13.11.2026</td><td>Single-Layer Neural Networks</td><td>ch03-single-layer-nns.html</td></tr>
+          <tr><td>6</td><td>20.11.2026</td><td>Multi-Layer Neural Networks I</td><td>ch04-multi-layer-nns-1.html</td></tr>
+          <tr><td>7</td><td>27.11.2026</td><td>Multi-Layer Neural Networks II</td><td>ch05a-mlp-losses-opt.html</td></tr>
+          <tr><td>8</td><td>04.12.2026</td><td>Multi-Layer Neural Networks III &ndash; Regularization</td><td>ch05b-mlp-reg-bn.html</td></tr>
+          <tr><td>9&ndash;10</td><td>11.12 &amp; 18.12.2026</td><td>Convolutional Neural Networks</td><td>Future upload</td></tr>
+          <tr><td>11</td><td>08.01.2027</td><td>Recurrent Neural Networks</td><td>Future upload</td></tr>
+          <tr><td>12</td><td>15.01.2027</td><td>Language Models</td><td>Future upload</td></tr>
+          <tr><td>13</td><td>22.01.2027</td><td>Transformer Models</td><td>Future upload</td></tr>
+          <tr><td>14</td><td>29.01.2027</td><td>Generative Models</td><td>Future upload</td></tr>
+          <tr><td>15</td><td>05.02.2027</td><td>Explainability &amp; Wrap-up</td><td>Future upload</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const THEME_KEY = "compendium_dl_passau_theme";
+  const PREREQ_KEY = "compendium_dl_passau_hub_prereqs";
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch(e) {}
+  }
+  const savedTheme = (function() { try { return localStorage.getItem(THEME_KEY); } catch(e) { return null; } })();
+  applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+  document.getElementById("themeToggle").addEventListener("click", function() {
+    const curr = document.documentElement.getAttribute("data-theme");
+    applyTheme(curr === "dark" ? "light" : "dark");
+  });
+
+  function loadProgress() {
+    const items = document.querySelectorAll(".chapter-item");
+    let sumM = 0, sumF = 0, sumR = 0, sumT = 0;
+    items.forEach(function(item) {
+      const key = item.getAttribute("data-key");
+      const expected = parseInt(item.getAttribute("data-expected"), 10) || 1;
+      let state = null;
+      try { state = JSON.parse(localStorage.getItem(key) || "null"); } catch(e) {}
+      const total = (state && state.total) ? state.total : expected;
+      let m = 0, f = 0, r = 0;
+      if (state && state.mastery) {
+        Object.keys(state.mastery).forEach(function(k) {
+          if (state.mastery[k] === "mastered") m++;
+          else if (state.mastery[k] === "fuzzy") f++;
+          else if (state.mastery[k] === "redrill") r++;
+        });
+      }
+      sumM += m; sumF += f; sumR += r; sumT += total;
+      item.querySelector(".seg-mastered").style.width = ((m / total) * 100) + "%";
+      item.querySelector(".seg-fuzzy").style.width = ((f / total) * 100) + "%";
+      item.querySelector(".seg-redrill").style.width = ((r / total) * 100) + "%";
+      item.querySelector(".status-text").textContent = m + " / " + total + " mastered";
+    });
+    document.getElementById("cntMastered").textContent = sumM;
+    document.getElementById("cntFuzzy").textContent = sumF;
+    document.getElementById("cntRedrill").textContent = sumR;
+    document.getElementById("cntTotal").textContent = sumT;
+    const pct = sumT ? Math.round((sumM / sumT) * 100) : 0;
+    document.getElementById("overallPct").textContent = pct + "% mastered";
+    document.getElementById("barMastered").style.width = (sumT ? (sumM / sumT) * 100 : 0) + "%";
+    document.getElementById("barFuzzy").style.width = (sumT ? (sumF / sumT) * 100 : 0) + "%";
+    document.getElementById("barRedrill").style.width = (sumT ? (sumR / sumT) * 100 : 0) + "%";
+  }
+
+  function loadPrereqs() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(PREREQ_KEY) || "{}"); } catch(e) {}
+    document.querySelectorAll("#prereqChecklist input[type=checkbox]").forEach(function(cb) {
+      const id = cb.getAttribute("data-pid");
+      cb.checked = !!saved[id];
+      cb.addEventListener("change", function() {
+        saved[id] = cb.checked;
+        try { localStorage.setItem(PREREQ_KEY, JSON.stringify(saved)); } catch(e) {}
+      });
+    });
+  }
+
+  document.getElementById("resetProgress").addEventListener("click", function() {
+    try { localStorage.removeItem(PREREQ_KEY); } catch(e) {}
+    document.querySelectorAll("#prereqChecklist input[type=checkbox]").forEach(function(cb) { cb.checked = false; });
+  });
+
+  document.querySelectorAll("#chapterFilters .filter-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll("#chapterFilters .filter-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      const f = btn.getAttribute("data-filter");
+      document.querySelectorAll(".chapter-item").forEach(function(item) {
+        const tags = (item.getAttribute("data-tags") || "").split(" ");
+        item.classList.toggle("dimmed", f !== "all" && tags.indexOf(f) === -1);
+      });
+    });
+  });
+
+  loadProgress();
+  loadPrereqs();
+})();
+</script>
+</body>
+</html>
