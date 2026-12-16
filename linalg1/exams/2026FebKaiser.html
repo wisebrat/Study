@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Algebra I — Klausur 2 Exam Whiteboard</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --surface-3: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --accent-text: #1d4ed8;
+    --emerald: #059669;
+    --emerald-soft: #d1fae5;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.22);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #263347;
+    --surface-3: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --accent: #60a5fa;
+    --accent-soft: #1e3a5f;
+    --accent-text: #93c5fd;
+    --emerald: #34d399;
+    --emerald-soft: #064e3b;
+    --amber: #fbbf24;
+    --amber-soft: #451a03;
+    --rose: #fb7185;
+    --rose-soft: #4c0519;
+    --purple: #a78bfa;
+    --purple-soft: #2e1065;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 14px 64px;
+  }
+
+  /* STATIC (NON-STICKY) TOP BAR */
+  .top-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .top-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .brand-sub {
+    margin: 4px 0 0;
+    font-size: 0.87rem;
+    color: var(--text-muted);
+  }
+  .global-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  .btn:hover { background: var(--surface-3); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
+  .btn-soft { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
+  .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.82rem; }
+
+  .mode-pill {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+  .mode-pill button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 8px 14px;
+    min-height: 40px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  .mode-pill button.active { background: var(--accent); color: #fff; }
+
+  .kbd-bar {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  /* STATIC EXERCISE TAB BAR */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    box-shadow: var(--shadow);
+  }
+  .ex-tab {
+    flex: 1 1 auto;
+    min-width: 140px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.83rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-family: var(--sans);
+  }
+  .ex-tab:hover { background: var(--surface-3); }
+  .ex-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .conf-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+  }
+  .conf-dot.solo { background: #10b981; }
+  .conf-dot.hints { background: #f59e0b; }
+  .conf-dot.drill { background: #f43f5e; }
+
+  /* EXERCISE PANELS (STATIC HTML FIRST) */
+  .exercise-panel { display: none; }
+  .exercise-panel.active { display: block; }
+
+  .ex-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .tracker-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .tracker-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+  .track-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  .track-btn.active-solo { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+  .track-btn.active-hints { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .track-btn.active-drill { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+
+  /* Sections */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .section-title {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 0.84rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .set-badge {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    margin-bottom: 8px;
+  }
+
+  .problem-box {
+    background: var(--surface-2);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .problem-box p { margin: 0 0 8px; }
+  .problem-box p:last-child { margin-bottom: 0; }
+  .subpart-list { margin: 8px 0 0; padding-left: 22px; }
+  .subpart-list li { margin-bottom: 6px; }
+
+  .hint-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--purple-soft);
+    border-left: 3px solid var(--purple);
+    font-size: 0.9rem;
+  }
+  .ocr-alert {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--amber-soft);
+    border: 1px solid var(--amber);
+    font-size: 0.87rem;
+  }
+  .ocr-alert strong { color: var(--amber); }
+
+  /* Collapsible Decoder & Write-Up */
+  .collapsible-body {
+    display: none;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    padding: 14px 16px;
+    font-size: 0.92rem;
+  }
+  .collapsible-body.open { display: block; }
+  .collapsible-body h4 { margin: 12px 0 6px; font-size: 0.92rem; color: var(--accent-text); }
+  .collapsible-body h4:first-child { margin-top: 0; }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    background: var(--surface);
+  }
+  table.clean-table th, table.clean-table td {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  table.clean-table th { background: var(--surface-3); font-weight: 700; }
+
+  /* Deconstruction Grid */
+  .decon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 12px;
+  }
+  .decon-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .decon-box h4 {
+    margin: 0 0 6px;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-text);
+  }
+  .decon-box p, .decon-box ul { margin: 0; font-size: 0.9rem; }
+  .decon-box ul { padding-left: 18px; }
+
+  /* CSS-DRIVEN QUIZ MODE VS STUDY MODE */
+  .tool-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .tool-header {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 12px 14px;
+    min-height: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.91rem;
+    font-weight: 700;
+  }
+  .tool-header:hover { background: var(--surface-3); }
+  .tool-body {
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.9rem;
+  }
+  .tool-body p { margin: 0 0 8px; }
+  .tool-body p:last-child { margin-bottom: 0; }
+  .tool-body ul, .tool-body ol { margin: 4px 0 0; padding-left: 20px; }
+  .tool-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    white-space: nowrap;
+  }
+
+  body.mode-quiz .tool-card .tool-body { display: none; }
+  body.mode-quiz .tool-card.revealed .tool-body { display: block; }
+  body.mode-quiz .tool-card .tool-title-label { display: none; }
+  body.mode-quiz .tool-card.revealed .tool-title-label { display: inline; }
+  body.mode-quiz .tool-card .tool-prompt-label { display: inline; }
+  body.mode-quiz .tool-card.revealed .tool-prompt-label { display: none; }
+
+  body.mode-study .tool-card .tool-body { display: block !important; }
+  body.mode-study .tool-card .tool-title-label { display: inline !important; }
+  body.mode-study .tool-card .tool-prompt-label { display: none !important; }
+
+  /* Traps */
+  .trap-list { display: grid; gap: 10px; }
+  .trap-item {
+    background: var(--rose-soft);
+    border-left: 4px solid var(--rose);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+  .trap-item strong { color: var(--rose); }
+
+  /* Step Cards */
+  .step-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .step-card.focused {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .step-head {
+    background: var(--surface-2);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-title { font-weight: 800; font-size: 0.92rem; }
+  .step-checkpoint { padding: 14px; }
+  .checkpoint-q { font-weight: 700; color: var(--accent-text); margin: 0 0 6px; font-size: 0.92rem; }
+  .checkpoint-hint { font-size: 0.87rem; color: var(--text-muted); margin: 0 0 12px; }
+  .step-solution { padding: 14px; font-size: 0.93rem; }
+  .step-solution p { margin: 0 0 9px; }
+  .step-solution p:last-child { margin-bottom: 0; }
+
+  body.mode-quiz .step-card .step-solution { display: none; }
+  body.mode-quiz .step-card.revealed .step-solution { display: block; }
+  body.mode-quiz .step-card .step-checkpoint { display: block; }
+  body.mode-quiz .step-card.revealed .step-checkpoint { display: none; }
+
+  body.mode-study .step-card .step-solution { display: block !important; }
+  body.mode-study .step-card .step-checkpoint { display: none !important; }
+
+  /* Citation Chips */
+  .ref-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    margin: 0 2px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+
+  /* Math Typography, Scroll Wrappers & Matrices */
+  .math-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 8px 0;
+  }
+  .eq-block {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 100%;
+    font-family: var(--serif);
+    font-size: 1.01rem;
+    padding: 9px 13px;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .op-arrow {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.74rem;
+    font-family: var(--sans);
+    font-weight: 700;
+    color: var(--accent-text);
+    margin: 0 6px;
+    line-height: 1.15;
+  }
+  .op-arrow .arr { font-size: 1.05rem; line-height: 0.9; }
+
+  .mat {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    margin: 2px 4px;
+    padding: 2px 6px;
+    border-left: 2px solid var(--text);
+    border-right: 2px solid var(--text);
+    border-radius: 7px / 16px;
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .mat table { border-collapse: collapse; }
+  .mat td { padding: 3px 7px; text-align: center; white-space: nowrap; }
+  .mat td.aug-div { border-left: 1.5px solid var(--text-muted); padding-left: 10px; }
+  .mat tr.row-src td { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+  .mat tr.row-tgt td { background: var(--amber-soft); color: var(--amber); font-weight: 700; }
+  .pivot-cell {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    font-weight: 800;
+  }
+  .hl-pos { background: var(--emerald-soft) !important; color: var(--emerald) !important; font-weight: 800; border-radius: 4px; }
+  .hl-neg { background: var(--rose-soft) !important; color: var(--rose) !important; font-weight: 800; border-radius: 4px; }
+  .hl-key {
+    background: var(--amber-soft);
+    color: var(--amber);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .badge-ok { color: var(--emerald); font-weight: 800; }
+  .badge-no { color: var(--rose); font-weight: 800; }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    font-size: 0.86em;
+    margin: 0 2px;
+    line-height: 1.1;
+  }
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+
+  /* Sandboxes */
+  .sandbox-box {
+    margin-top: 16px;
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    padding: 16px;
+  }
+  .sandbox-title {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--accent-text);
+  }
+  .sb-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .sb-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    background: var(--surface);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+  .sb-field input[type="number"] {
+    width: 64px;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  .sb-field input[type="range"] { width: 110px; }
+  .sb-output {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-size: 0.9rem;
+    overflow-x: auto;
+  }
+  .sb-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .svg-plane {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  /* FIXED OVERLAYS (ONLY WHEN OPEN) */
+  .overlay-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay-backdrop.open { display: flex; }
+  .cite-modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    max-width: 660px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    padding: 20px;
+  }
+  .cite-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .cite-modal-head h3 { margin: 0; font-size: 1.03rem; color: var(--accent-text); }
+
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    z-index: 1100;
+    justify-content: flex-end;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer-panel {
+    background: var(--surface);
+    width: min(700px, 100vw);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    border-left: 1px solid var(--border);
+  }
+  .drawer-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .drawer-head h2 { margin: 0; font-size: 1.06rem; }
+  .drawer-search {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .drawer-search input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.92rem;
+    font-family: var(--sans);
+  }
+  .drawer-body { padding: 16px 20px 40px; overflow-y: auto; flex: 1; }
+  .ref-entry {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: var(--surface-2);
+  }
+  .ref-entry h4 { margin: 0 0 6px; font-size: 0.92rem; color: var(--accent-text); }
+  .ref-entry p, .ref-entry ul { margin: 0; font-size: 0.88rem; }
+  .ref-entry ul { padding-left: 18px; margin-top: 4px; }
+</style>
+</head>
+<body class="mode-quiz">
+<div class="app-shell">
+
+  <!-- STATIC TOP BAR -->
+  <header class="top-header">
+    <div class="top-header-row">
+      <div>
+        <h1 class="brand-title">Linear Algebra I — Klausur 2 Exam Whiteboard</h1>
+        <p class="brand-sub">Set A (Pages 1–2) &amp; Set B (Pages 3–4) · 8 Complete Tabs · 100% English Translation · Grounded in Prof. Dr. Tobias Kaiser's <code>ScriptLAIEnglish</code></p>
+      </div>
+      <div class="global-controls">
+        <div class="mode-pill" role="group" aria-label="Study Mode Toggle">
+          <button type="button" id="btn-mode-quiz" class="active" data-mode="quiz">Quiz Mode</button>
+          <button type="button" id="btn-mode-study" data-mode="study">Study Mode</button>
+        </div>
+        <button type="button" class="btn btn-soft" data-action="open-drawer">Definitions &amp; Axioms Drawer (R)</button>
+        <button type="button" class="btn" id="btn-theme" data-action="toggle-theme">Dark Mode</button>
+      </div>
+    </div>
+    <div class="kbd-bar">
+      <span><kbd>←</kbd> / <kbd>→</kbd> Step focus</span>
+      <span><kbd>H</kbd> Reveal focused/next step</span>
+      <span><kbd>R</kbd> Toggle Reference Drawer</span>
+      <span><kbd>Esc</kbd> Close popover / drawer</span>
+    </div>
+  </header>
+
+  <!-- STATIC 8-TAB BAR -->
+  <nav class="tab-bar" aria-label="Klausur 2 Exercises">
+    <button type="button" class="ex-tab active" data-tab="ex1"><span class="conf-dot" data-dot="ex1"></span><span>Ex 1 (A1/B1) · Induction</span></button>
+    <button type="button" class="ex-tab" data-tab="ex2"><span class="conf-dot" data-dot="ex2"></span><span>Ex 2 (A2/B2) · Complex</span></button>
+    <button type="button" class="ex-tab" data-tab="ex3"><span class="conf-dot" data-dot="ex3"></span><span>Ex 3 (A3) · Mod 5</span></button>
+    <button type="button" class="ex-tab" data-tab="ex4"><span class="conf-dot" data-dot="ex4"></span><span>Ex 4 (A4) · Subspaces</span></button>
+    <button type="button" class="ex-tab" data-tab="ex5"><span class="conf-dot" data-dot="ex5"></span><span>Ex 5 (A5) · Param Matrix</span></button>
+    <button type="button" class="ex-tab" data-tab="ex6"><span class="conf-dot" data-dot="ex6"></span><span>Ex 6 (B3) · Det &amp; Inv</span></button>
+    <button type="button" class="ex-tab" data-tab="ex7"><span class="conf-dot" data-dot="ex7"></span><span>Ex 7 (B4) · REF/Im/Ker</span></button>
+    <button type="button" class="ex-tab" data-tab="ex8"><span class="conf-dot" data-dot="ex8"></span><span>Ex 8 (B5) · Monomorphism</span></button>
+  </nav>
+
+  <!-- =========================================================================
+       TAB 1: EX 1 (A1/B1) — COMPLETE INDUCTION
+       ========================================================================= -->
+  <section id="panel-ex1" class="exercise-panel active" data-ex="ex1">
+    <div class="ex-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-action="reveal-all" data-ex="ex1">Reveal All</button>
+        <button type="button" class="btn btn-sm" data-action="reset-all" data-ex="ex1">Reset All</button>
+      </div>
+      <div class="tracker-group">
+        <span class="tracker-label">Confidence:</span>
+        <button type="button" class="track-btn" data-track="solo" data-ex="ex1">Solved Solo</button>
+        <button type="button" class="track-btn" data-track="hints" data-ex="ex1">Needed Hints</button>
+        <button type="button" class="track-btn" data-track="drill" data-ex="ex1">Re-drill Later</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">1</span> Full Translated Exercise Text</h2>
+      <span class="set-badge">Set A Ex. 1 &amp; Set B Ex. 1 — Complete Induction (No Summation Sign!)</span>
+      <div class="problem-box">
+        <p>Prove by complete induction that for all <em>n</em> ∈ ℕ:</p>
+        <div class="math-scroll"><div class="eq-block">1 − 2² + 3² − 4² + ⋯ + (−1)<sup><em>n</em>−1</sup><em>n</em>² = (−1)<sup><em>n</em>−1</sup> <span class="frac"><span class="num"><em>n</em>(<em>n</em> + 1)</span><span class="den">2</span></span>.</div></div>
+        <div class="hint-box"><strong>Hint (Set B):</strong> Do not use the summation sign (∑). <em>(Caution: Handle sign alternations carefully.)</em></div>
+        <div class="ocr-alert">
+          <strong>OCR &amp; Set A Comparison Callout:</strong> Page 1 (Set A) has garbled OCR: <code>=-1^{n-1}*n+(n+1)/2</code> and <code>1² - 2² + 3² - 4² + ... + (-1)^{n+1}n² = { n/2 if n even; (n+1)/2 if n odd }</code>.
+          <button type="button" class="btn btn-sm" style="margin-left:8px;" data-toggle-box="ocr-ex1-detail">Toggle Explanation</button>
+          <div id="ocr-ex1-detail" class="collapsible-body">
+            <ol style="margin:0;padding-left:18px;">
+              <li><code>1²</code> is identical to <code>1</code>, and (−1)<sup><em>n</em>+1</sup> = (−1)<sup><em>n</em>−1</sup> for all <em>n</em> ∈ ℕ.</li>
+              <li>The literal piecewise RHS <code>n/2</code> / <code>(n+1)/2</code> fails immediately at <em>n</em> = 2: LHS = 1 − 4 = −3 ≠ 1. OCR dropped the factor (<em>n</em>+1) and the minus sign (confusing it with the unsquared sum 1 − 2 + 3 − ⋯).</li>
+              <li>The mathematically consistent piecewise form is −<em>n</em>(<em>n</em>+1)/2 (<em>n</em> even) and +<em>n</em>(<em>n</em>+1)/2 (<em>n</em> odd), which is identical to Set B's compact formula (−1)<sup><em>n</em>−1</sup><em>n</em>(<em>n</em>+1)/2.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="dec-ex1">Decode the Notation</button>
+      <div id="dec-ex1" class="collapsible-body">
+        <h4>Symbol Table</h4>
+        <div class="table-wrap"><table class="clean-table">
+          <thead><tr><th>Symbol</th><th>Meaning</th><th>Key Detail</th></tr></thead>
+          <tbody>
+            <tr><td>ℕ</td><td>Natural numbers {1, 2, 3, …}</td><td>In Script I §2.1, <strong>0 ∉ ℕ</strong>, so base case is <em>n</em> = 1!</td></tr>
+            <tr><td>(−1)<sup><em>n</em>−1</sup></td><td>Alternating sign switch</td><td>+1 for odd <em>n</em>, −1 for even <em>n</em>. Crucial identity: (−1)<sup><em>n</em>−1</sup> = −(−1)<sup><em>n</em></sup>.</td></tr>
+            <tr><td>⋯</td><td>Ellipsis (no ∑)</td><td>Explicitly write first terms and last term without ∑.</td></tr>
+            <tr><td><em>n</em>(<em>n</em>+1)/2</td><td><em>n</em>-th triangular number</td><td>Always an integer since one of <em>n</em>, <em>n</em>+1 is even.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Concrete Checks</h4>
+        <ul><li><em>n</em> = 1: 1 = (+1)·1·2/2 = 1 ✓</li><li><em>n</em> = 2: 1 − 4 = −3 = (−1)·2·3/2 = −3 ✓</li><li><em>n</em> = 3: 1 − 4 + 9 = 6 = (+1)·3·4/2 = 6 ✓</li><li><em>n</em> = 4: 1 − 4 + 9 − 16 = −10 = (−1)·4·5/2 = −10 ✓</li></ul>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">2</span> Deconstruction</h2>
+      <div class="decon-grid">
+        <div class="decon-box"><h4>Given</h4><p><em>n</em> ∈ ℕ = {1, 2, 3, …} and statement <em>A</em>(<em>n</em>): 1 − 2² + ⋯ + (−1)<sup><em>n</em>−1</sup><em>n</em>² = (−1)<sup><em>n</em>−1</sup><em>n</em>(<em>n</em>+1)/2. Tool: <button type="button" class="ref-chip" data-ref="ind-4-2">Script I §4.2</button>.</p></div>
+        <div class="decon-box"><h4>Goal</h4><p>Prove <em>A</em>(1) and <em>A</em>(<em>n</em>) ⇒ <em>A</em>(<em>n</em>+1) for all <em>n</em> ∈ ℕ without using ∑.</p></div>
+        <div class="decon-box"><h4>Plain-English Intuition</h4><p>Adding the next square with opposite sign cancels cleanly with the previous triangular number once you factor out (−1)<sup><em>n</em></sup>(<em>n</em>+1).</p></div>
+        <div class="decon-box"><h4>Notation &amp; Type Map</h4><ul><li><em>A</em>(<em>n</em>): truth-valued statement.</li><li><em>S</em>(<em>n</em>): numeric sum value ∈ ℤ.</li><li>(−1)<sup><em>n</em>−1</sup> vs (−1)<sup><em>n</em></sup>: opposite signs!</li></ul></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">3</span> Tools at Your Disposal (ScriptLAIEnglish)</h2>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script I §4.2: State the Principle of Induction (and base value of ℕ).</span><span class="tool-title-label">Script I §4.2 — Principle of Induction</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p>Let ℕ = {1, 2, 3, …} (note: 0 ∉ ℕ in Script I §2.1). For <em>n</em> ∈ ℕ, let <em>A</em>(<em>n</em>) be a statement. Assume: (1) Base case: <em>A</em>(1) is true. (2) Induction step: Let <em>n</em> ∈ ℕ. If <em>A</em>(<em>n</em>) is true, then <em>A</em>(<em>n</em>+1) is also true. Then <em>A</em>(<em>n</em>) is true for every <em>n</em> ∈ ℕ.</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">4</span> Traps &amp; Edge Cases</h2>
+      <div class="trap-list">
+        <div class="trap-item"><strong>Trap 1 (Forbidden ∑):</strong> Set B explicitly forbids the summation sign ∑ — write out 1 − 2² + ⋯ + (−1)<sup><em>n</em>−1</sup><em>n</em>² every time.</div>
+        <div class="trap-item"><strong>Trap 2 (Sign Alignment):</strong> Writing (−1)<sup><em>n</em>−1</sup> + (−1)<sup><em>n</em></sup> = 2(−1)<sup><em>n</em></sup> is WRONG! Use <strong>(−1)<sup><em>n</em>−1</sup> = −(−1)<sup><em>n</em></sup></strong>.</div>
+        <div class="trap-item"><strong>Trap 3 (Base Case):</strong> Starting at <em>n</em> = 0 violates Script I §2.1 (ℕ = {1, 2, 3, …}).</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+      <div class="step-card focused">
+        <div class="step-head"><span class="step-title">Step 1 — Base Case (n = 1)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Evaluate LHS and RHS at n = 1.</p><p class="checkpoint-hint">Hint: (−1)⁰ = 1.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><p>For <em>n</em> = 1: LHS = 1² = 1, and RHS = (−1)<sup>1−1</sup> · <span class="frac"><span class="num">1(1+1)</span><span class="den">2</span></span> = 1 · 1 = 1. Thus <em>A</em>(1) holds.</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 2 — Induction Hypothesis (IH) &amp; Target A(n+1)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: State the IH for a fixed n ∈ ℕ and write down the target equation A(n+1).</p><p class="checkpoint-hint">Hint: Replace n by n+1 in A(n).</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <p><strong>IH:</strong> Assume for a fixed <em>n</em> ∈ ℕ that 1 − 2² + ⋯ + (−1)<sup><em>n</em>−1</sup><em>n</em>² = (−1)<sup><em>n</em>−1</sup> <span class="frac"><span class="num"><em>n</em>(<em>n</em>+1)</span><span class="den">2</span></span>.</p>
+          <p><strong>Target <em>A</em>(<em>n</em>+1):</strong> 1 − 2² + ⋯ + (−1)<sup><em>n</em>−1</sup><em>n</em>² + (−1)<sup><em>n</em></sup>(<em>n</em>+1)² = (−1)<sup><em>n</em></sup> <span class="frac"><span class="num">(<em>n</em>+1)(<em>n</em>+2)</span><span class="den">2</span></span>.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 3 — Add the (n+1)-th Term to Both Sides of IH</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Add (−1)^n (n+1)² to both sides of the IH.</p><p class="checkpoint-hint">Hint: Do not use ∑.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><div class="math-scroll"><div class="eq-block">1 − 2² + ⋯ + (−1)<sup><em>n</em>−1</sup><em>n</em>² + (−1)<sup><em>n</em></sup>(<em>n</em>+1)² = (−1)<sup><em>n</em>−1</sup> <span class="frac"><span class="num"><em>n</em>(<em>n</em>+1)</span><span class="den">2</span></span> + (−1)<sup><em>n</em></sup>(<em>n</em>+1)².</div></div></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 4 — Align Alternating Signs</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Rewrite (−1)^{n−1} in terms of (−1)^n.</p><p class="checkpoint-hint">Hint: (−1)^{n−1} = −(−1)^n.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><div class="math-scroll"><div class="eq-block">RHS = −(−1)<sup><em>n</em></sup> <span class="frac"><span class="num"><em>n</em>(<em>n</em>+1)</span><span class="den">2</span></span> + (−1)<sup><em>n</em></sup>(<em>n</em>+1)².</div></div></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 5 — Factor Out (−1)^n(n+1) &amp; Conclude</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Factor out (−1)^n(n+1) and simplify (−n/2 + n + 1).</p><p class="checkpoint-hint">Hint: −n/2 + (2n+2)/2 = (n+2)/2.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <div class="math-scroll"><div class="eq-block">RHS = (−1)<sup><em>n</em></sup>(<em>n</em>+1)<span style="font-size:1.15em;">(</span>−<span class="frac"><span class="num"><em>n</em></span><span class="den">2</span></span> + <em>n</em> + 1<span style="font-size:1.15em;">)</span> = (−1)<sup><em>n</em></sup>(<em>n</em>+1) <span class="frac"><span class="num"><em>n</em>+2</span><span class="den">2</span></span> = (−1)<sup><em>n</em></sup> <span class="frac"><span class="num">(<em>n</em>+1)(<em>n</em>+2)</span><span class="den">2</span></span>.</div></div>
+          <p>By <button type="button" class="ref-chip" data-ref="ind-4-2">Script I §4.2</button>, the formula holds for all <em>n</em> ∈ ℕ. ∎</p>
+        </div>
+      </div>
+
+      <!-- SANDBOX EX 1 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox — Alternating Squares &amp; Set A OCR Comparison</div>
+        <div class="sb-controls">
+          <label class="sb-field">n = <strong id="sb1-n-lbl">4</strong> <input type="range" id="sb1-n" min="1" max="12" value="4"></label>
+        </div>
+        <div class="sb-output" id="sb1-out"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">6</span> Exam-Ready Write-Up</h2>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="wu-ex1">Show Exam-Ready Write-Up</button>
+      <div id="wu-ex1" class="collapsible-body">
+        <p><strong>Base case (<em>n</em> = 1):</strong> LHS = 1² = 1 = (−1)<sup>0</sup> · 1(1+1)/2 = RHS.</p>
+        <p><strong>Induction step (<em>n</em> → <em>n</em>+1):</strong> Assume for a fixed <em>n</em> ∈ ℕ that 1 − 2² + 3² − 4² + ⋯ + (−1)<sup><em>n</em>−1</sup><em>n</em>² = (−1)<sup><em>n</em>−1</sup><em>n</em>(<em>n</em>+1)/2. Adding (−1)<sup><em>n</em></sup>(<em>n</em>+1)² to both sides yields:</p>
+        <p>1 − 2² + ⋯ + (−1)<sup><em>n</em>−1</sup><em>n</em>² + (−1)<sup><em>n</em></sup>(<em>n</em>+1)² = (−1)<sup><em>n</em>−1</sup><em>n</em>(<em>n</em>+1)/2 + (−1)<sup><em>n</em></sup>(<em>n</em>+1)² = −(−1)<sup><em>n</em></sup><em>n</em>(<em>n</em>+1)/2 + (−1)<sup><em>n</em></sup>(<em>n</em>+1)² = (−1)<sup><em>n</em></sup>(<em>n</em>+1)(−<em>n</em>/2 + <em>n</em> + 1) = (−1)<sup><em>n</em></sup>(<em>n</em>+1)(<em>n</em>+2)/2. By the Principle of Induction (Script I §4.2), the claim holds for all <em>n</em> ∈ ℕ. ∎</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 2: EX 2 (A2/B2) — COMPLEX NUMBERS
+       ========================================================================= -->
+  <section id="panel-ex2" class="exercise-panel" data-ex="ex2">
+    <div class="ex-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-action="reveal-all" data-ex="ex2">Reveal All</button>
+        <button type="button" class="btn btn-sm" data-action="reset-all" data-ex="ex2">Reset All</button>
+      </div>
+      <div class="tracker-group">
+        <span class="tracker-label">Confidence:</span>
+        <button type="button" class="track-btn" data-track="solo" data-ex="ex2">Solved Solo</button>
+        <button type="button" class="track-btn" data-track="hints" data-ex="ex2">Needed Hints</button>
+        <button type="button" class="track-btn" data-track="drill" data-ex="ex2">Re-drill Later</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">1</span> Full Translated Exercise Text</h2>
+      <span class="set-badge">Set A Ex. 2 (Parts 1–2) &amp; Set B Ex. 2 (Parts 1–3) — Complex Numbers</span>
+      <div class="problem-box">
+        <p>Given the mapping <em>f</em> : ℂ \ {0} → ℂ, &nbsp; <em>f</em>(<em>z</em>) = <span class="frac"><span class="num">1</span><span class="den"><span style="text-decoration:overline;"><em>z</em></span></span></span>.</p>
+        <ol class="subpart-list">
+          <li>Write <em>f</em>(<em>z</em>) in the form <em>x</em> + <em>iy</em>, where <em>z</em> = <em>x</em> + <em>iy</em>. <em>(i.e., standard Cartesian form a + ib with real/imaginary parts in terms of x, y)</em></li>
+          <li>Determine the image of the set <em>M</em> = {<em>z</em> ∈ ℂ | Im(<em>z</em>) &gt; 0}.</li>
+          <li><em>(Set B addition)</em> Describe geometrically what the mapping does.</li>
+        </ol>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="dec-ex2">Decode the Notation</button>
+      <div id="dec-ex2" class="collapsible-body">
+        <h4>Symbol Table</h4>
+        <div class="table-wrap"><table class="clean-table">
+          <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>ℂ \ {0}</td><td>Non-zero complex numbers (division by 0 excluded).</td></tr>
+            <tr><td><span style="text-decoration:overline;"><em>z</em></span> = <em>x</em> − <em>iy</em></td><td>Complex conjugate ("<em>z</em>-bar").</td></tr>
+            <tr><td><em>M</em> = {<em>z</em> ∈ ℂ | Im(<em>z</em>) &gt; 0}</td><td>Open upper half-plane (strictly above the real axis; 0 ∉ <em>M</em>).</td></tr>
+            <tr><td><em>f</em>(<em>M</em>)</td><td>Image set {<em>f</em>(<em>z</em>) | <em>z</em> ∈ <em>M</em>}.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Role-Switch Callout &amp; Concrete Examples</h4>
+        <p>In Part 1, "in the form <em>x</em> + <em>iy</em>" is standard exam shorthand for "in Cartesian form <em>a</em> + <em>ib</em>" (real part + <em>i</em>·imaginary part). Test points: <em>z</em> = 1+<em>i</em> ∈ <em>M</em> ⇒ <em>f</em>(1+<em>i</em>) = ½ + ½<em>i</em> ∈ <em>M</em>; <em>z</em> = 2−<em>i</em> ∉ <em>M</em>.</p>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">2</span> Deconstruction</h2>
+      <div class="decon-grid">
+        <div class="decon-box"><h4>Given</h4><p><em>f</em>(<em>z</em>) = 1/<span style="text-decoration:overline;"><em>z</em></span> on ℂ\{0}, open upper half-plane <em>M</em>. Tools: <button type="button" class="ref-chip" data-ref="cx-3-34">II §3.34</button> <button type="button" class="ref-chip" data-ref="cx-3-36">II §3.36</button> <button type="button" class="ref-chip" data-ref="set-3-22">I §3.22</button>.</p></div>
+        <div class="decon-box"><h4>Goal</h4><p>(1) Cartesian form; (2) Prove <em>f</em>(<em>M</em>) = <em>M</em> via double inclusion; (3) Geometric description.</p></div>
+        <div class="decon-box"><h4>Plain-English Intuition</h4><p><em>z</em> ↦ 1/<em>z</em> reflects across the real axis AND inverts radius; conjugating <span style="text-decoration:overline;"><em>z</em></span> undoes the reflection so every ray stays fixed while radius flips <em>r</em> ↦ 1/<em>r</em>!</p></div>
+        <div class="decon-box"><h4>Notation &amp; Type Map</h4><ul><li><em>z</em> ∈ ℂ vs <em>x</em>, <em>y</em> ∈ ℝ vs <em>f</em>(<em>M</em>) ⊂ ℂ.</li></ul></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">3</span> Tools at Your Disposal (ScriptLAIEnglish)</h2>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script II §3.28–§3.37: Complex numbers, conjugate, modulus &amp; division.</span><span class="tool-title-label">Script II §3.28–§3.37 — Complex Numbers, Conjugate &amp; Absolute Value</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p>Every <em>z</em> ∈ ℂ is uniquely <em>z</em> = <em>x</em> + <em>iy</em> (<em>x</em>,<em>y</em> ∈ ℝ, <em>i</em>² = −1). Re <em>z</em> := <em>x</em>, Im <em>z</em> := <em>y</em>, <span style="text-decoration:overline;"><em>z</em></span> := <em>x</em> − <em>iy</em>, |<em>z</em>| := √(<em>x</em>²+<em>y</em>²). Division: (<em>x</em>+<em>iy</em>)/(<em>x</em>'+<em>iy</em>') = (<em>x</em>+<em>iy</em>)(<em>x</em>'−<em>iy</em>')/((<em>x</em>')²+(<em>y</em>')²).</p></div>
+      </div>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script II §3.36 &amp; §3.40: Conjugation and modulus rules.</span><span class="tool-title-label">Script II §3.36 &amp; §3.40 — Conjugation &amp; Modulus Rules</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p>(1) <span style="text-decoration:overline;"><em>z</em>+<em>w</em></span> = <span style="text-decoration:overline;"><em>z</em></span>+<span style="text-decoration:overline;"><em>w</em></span>; (2) <span style="text-decoration:overline;"><em>zw</em></span> = <span style="text-decoration:overline;"><em>z</em></span><span style="text-decoration:overline;"><em>w</em></span>; (3) <span style="text-decoration:overline;">−<em>z</em></span> = −<span style="text-decoration:overline;"><em>z</em></span>; (4) <span style="text-decoration:overline;">1/<em>z</em></span> = 1/<span style="text-decoration:overline;"><em>z</em></span>; (5) <em>z</em>=<span style="text-decoration:overline;"><em>z</em></span> ⇔ <em>z</em>∈ℝ; (6) double bar = <em>z</em>; (7) <em>z</em>+<span style="text-decoration:overline;"><em>z</em></span> = 2Re <em>z</em>, <em>z</em>−<span style="text-decoration:overline;"><em>z</em></span> = 2<em>i</em>Im <em>z</em>; (8) <em>z</em><span style="text-decoration:overline;"><em>z</em></span> = |<em>z</em>|².</p></div>
+      </div>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script I §2.3 &amp; §3.22: Image of a set &amp; double inclusion.</span><span class="tool-title-label">Script I §2.3 &amp; §3.22 — Image Set &amp; Double Inclusion</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p><em>f</em>(<em>A</em>) := {<em>y</em> ∈ <em>Y</em> | ∃<em>x</em> ∈ <em>A</em> : <em>f</em>(<em>x</em>) = <em>y</em>}. Two sets are equal iff <em>X</em> = <em>Y</em> ⇔ (<em>X</em> ⊂ <em>Y</em> ∧ <em>Y</em> ⊂ <em>X</em>).</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">4</span> Traps &amp; Edge Cases</h2>
+      <div class="trap-list">
+        <div class="trap-item"><strong>Trap 1 (Half-proof of <em>f</em>(<em>M</em>) = <em>M</em>):</strong> Showing <em>f</em>(<em>M</em>) ⊂ <em>M</em> is only HALF the proof! You MUST also prove <em>M</em> ⊂ <em>f</em>(<em>M</em>) (e.g., via <em>f</em>(<em>f</em>(<em>w</em>)) = <em>w</em>).</div>
+        <div class="trap-item"><strong>Trap 2 (Domain check):</strong> State explicitly that 0 ∉ <em>M</em> (since Im(0) = 0), so <em>f</em> is well-defined on <em>M</em>.</div>
+        <div class="trap-item"><strong>Trap 3 (1/<span style="text-decoration:overline;"><em>z</em></span> vs 1/<em>z</em>):</strong> 1/<em>z</em> flips the upper half-plane to the LOWER half-plane, whereas 1/<span style="text-decoration:overline;"><em>z</em></span> preserves the upper half-plane!</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+      <div class="step-card focused">
+        <div class="step-head"><span class="step-title">Step 1 — Part 1: Cartesian Form of f(z)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Multiply numerator and denominator of 1/(x − iy) by x + iy.</p><p class="checkpoint-hint">Hint: (x − iy)(x + iy) = x² + y² = |z|².</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><div class="math-scroll"><div class="eq-block"><em>f</em>(<em>z</em>) = <span class="frac"><span class="num">1</span><span class="den"><em>x</em> − <em>iy</em></span></span> = <span class="frac"><span class="num"><em>x</em> + <em>iy</em></span><span class="den">(<em>x</em> − <em>iy</em>)(<em>x</em> + <em>iy</em>)</span></span> = <span class="frac"><span class="num"><em>x</em></span><span class="den"><em>x</em>² + <em>y</em>²</span></span> + <em>i</em> <span class="frac"><span class="num"><em>y</em></span><span class="den"><em>x</em>² + <em>y</em>²</span></span> = <span class="frac"><span class="num"><em>z</em></span><span class="den">|<em>z</em>|²</span></span>.</div></div></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 2 — Part 2 (Inclusion f(M) ⊂ M)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Check 0 ∉ M, then take w = f(z) with z ∈ M and check Im(w).</p><p class="checkpoint-hint">Hint: y &gt; 0 and x² + y² &gt; 0.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><p>Note 0 ∉ <em>M</em> since Im(0) = 0. For any <em>w</em> ∈ <em>f</em>(<em>M</em>), <em>w</em> = <em>f</em>(<em>z</em>) for some <em>z</em> = <em>x</em>+<em>iy</em> ∈ <em>M</em> (so <em>y</em> &gt; 0 and <em>x</em>²+<em>y</em>² &gt; 0). Thus Im(<em>w</em>) = <em>y</em>/(<em>x</em>²+<em>y</em>²) &gt; 0, so <em>w</em> ∈ <em>M</em>. Hence <em>f</em>(<em>M</em>) ⊂ <em>M</em>.</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 3 — Part 2 (Reverse Inclusion M ⊂ f(M) via Involution)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: For arbitrary w ∈ M, set z := f(w) and compute f(z).</p><p class="checkpoint-hint">Hint: Use Script II §3.36(4) and (6) to show f(f(w)) = w.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><p>Let <em>w</em> ∈ <em>M</em> (so <em>w</em> ≠ 0). Set <em>z</em> := <em>f</em>(<em>w</em>) = 1/<span style="text-decoration:overline;"><em>w</em></span>. By Step 2, <em>z</em> ∈ <em>M</em>. Using <button type="button" class="ref-chip" data-ref="cx-3-36">II §3.36(4),(6)</button>: <em>f</em>(<em>z</em>) = 1/<span style="text-decoration:overline;">(1/<span style="text-decoration:overline;"><em>w</em></span>)</span> = 1/(1/<em>w</em>) = <em>w</em>. Hence <em>w</em> ∈ <em>f</em>(<em>M</em>), proving <strong><em>f</em>(<em>M</em>) = <em>M</em></strong>.</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 4 — Part 3: Geometric Description (Unit-Circle Inversion)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: From f(z) = (1/|z|²)z, describe the direction and modulus of f(z).</p><p class="checkpoint-hint">Hint: 1/|z|² &gt; 0 preserves the ray; |f(z)| = 1/|z|.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><p>Since <em>f</em>(<em>z</em>) = (1/|<em>z</em>|²)·<em>z</em> with 1/|<em>z</em>|² &gt; 0, <em>f</em>(<em>z</em>) lies on the <strong>exact same ray from 0</strong> as <em>z</em>, and |<em>f</em>(<em>z</em>)| = |<em>z</em>|/|<em>z</em>|² = <strong>1/|<em>z</em>|</strong>. Geometrically, <em>f</em> is <strong>inversion in the unit circle {|<em>z</em>| = 1}</strong>: points on the unit circle are fixed, points inside (0 &lt; |<em>z</em>| &lt; 1) map outside (|<em>f</em>(<em>z</em>)| &gt; 1), and points outside map inside.</p></div>
+      </div>
+
+      <!-- SANDBOX EX 2: SVG GAUSS PLANE -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox — SVG Gauss Plane &amp; Unit-Circle Inversion f(z) = 1/z̄</div>
+        <div class="sb-controls">
+          <label class="sb-field">x = <strong id="sb2-x-lbl">1.0</strong> <input type="range" id="sb2-x" min="-2.5" max="2.5" step="0.1" value="1"></label>
+          <label class="sb-field">y = <strong id="sb2-y-lbl">1.0</strong> <input type="range" id="sb2-y" min="-2.5" max="2.5" step="0.1" value="1"></label>
+          <button type="button" class="btn btn-sm" data-sb2-p="1,1">z = 1+i</button>
+          <button type="button" class="btn btn-sm" data-sb2-p="0,0.5">z = 0.5i (inside)</button>
+          <button type="button" class="btn btn-sm" data-sb2-p="2,1">z = 2+i (outside)</button>
+          <button type="button" class="btn btn-sm" data-sb2-p="0.5,0.87">on |z|=1</button>
+          <button type="button" class="btn btn-sm" data-sb2-p="1,-1">z = 1−i (lower)</button>
+        </div>
+        <div class="sb-grid-2">
+          <svg id="sb2-svg" class="svg-plane" viewBox="0 0 300 300" aria-label="Gauss Plane">
+            <!-- Shaded open upper half-plane M (y > 0) -->
+            <rect x="0" y="0" width="300" height="150" fill="#dbeafe" fill-opacity="0.45"/>
+            <!-- Grid lines (-3 to +3, 50px per unit) -->
+            <g stroke="#cbd5e1" stroke-width="1">
+              <line x1="50" y1="0" x2="50" y2="300"/><line x1="100" y1="0" x2="100" y2="300"/>
+              <line x1="200" y1="0" x2="200" y2="300"/><line x1="250" y1="0" x2="250" y2="300"/>
+              <line x1="0" y1="50" x2="300" y2="50"/><line x1="0" y1="100" x2="300" y2="100"/>
+              <line x1="0" y1="200" x2="300" y2="200"/><line x1="0" y1="250" x2="300" y2="250"/>
+            </g>
+            <!-- Axes -->
+            <line x1="0" y1="150" x2="300" y2="150" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="150" y1="0" x2="150" y2="300" stroke="#64748b" stroke-width="1.5"/>
+            <!-- Unit circle |z| = 1 (r = 50) -->
+            <circle cx="150" cy="150" r="50" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="5,4"/>
+            <!-- Ray from origin -->
+            <line id="sb2-ray" x1="150" y1="150" x2="200" y2="100" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3"/>
+            <!-- Points z (blue) and f(z) (coral/rose) -->
+            <circle id="sb2-pt-z" cx="200" cy="100" r="6" fill="#2563eb"/>
+            <circle id="sb2-pt-fz" cx="175" cy="125" r="6" fill="#e11d48"/>
+            <text x="8" y="18" font-size="11" fill="#1d4ed8" font-weight="bold">M: Im(z) &gt; 0</text>
+            <text x="206" y="144" font-size="10" fill="#059669" font-weight="bold">|z|=1</text>
+          </svg>
+          <div class="sb-output" id="sb2-out"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">6</span> Exam-Ready Write-Up</h2>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="wu-ex2">Show Exam-Ready Write-Up</button>
+      <div id="wu-ex2" class="collapsible-body">
+        <p><strong>1.</strong> For <em>z</em> = <em>x</em>+<em>iy</em> ≠ 0, <em>f</em>(<em>z</em>) = 1/(<em>x</em>−<em>iy</em>) = (<em>x</em>+<em>iy</em>)/(<em>x</em>²+<em>y</em>²) = <em>x</em>/(<em>x</em>²+<em>y</em>²) + <em>i</em>·<em>y</em>/(<em>x</em>²+<em>y</em>²).</p>
+        <p><strong>2.</strong> Since 0 ∉ <em>M</em>, <em>f</em> is defined on <em>M</em>. For <em>z</em> ∈ <em>M</em>, <em>y</em> &gt; 0 ⇒ Im(<em>f</em>(<em>z</em>)) = <em>y</em>/(<em>x</em>²+<em>y</em>²) &gt; 0, so <em>f</em>(<em>M</em>) ⊂ <em>M</em>. Conversely, for any <em>w</em> ∈ <em>M</em>, <em>z</em> := <em>f</em>(<em>w</em>) ∈ <em>M</em> satisfies <em>f</em>(<em>z</em>) = 1/<span style="text-decoration:overline;">(1/<span style="text-decoration:overline;"><em>w</em></span>)</span> = <em>w</em>, so <em>M</em> ⊂ <em>f</em>(<em>M</em>). Hence <em>f</em>(<em>M</em>) = <em>M</em>.</p>
+        <p><strong>3.</strong> Since <em>f</em>(<em>z</em>) = (1/|<em>z</em>|²)<em>z</em>, <em>f</em> preserves every ray from 0 and sends radius |<em>z</em>| to 1/|<em>z</em>| (inversion in the unit circle {|<em>z</em>|=1}).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 3: EX 3 (A3) — MATRIX MODULO 5
+       ========================================================================= -->
+  <section id="panel-ex3" class="exercise-panel" data-ex="ex3">
+    <div class="ex-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-action="reveal-all" data-ex="ex3">Reveal All</button>
+        <button type="button" class="btn btn-sm" data-action="reset-all" data-ex="ex3">Reset All</button>
+      </div>
+      <div class="tracker-group">
+        <span class="tracker-label">Confidence:</span>
+        <button type="button" class="track-btn" data-track="solo" data-ex="ex3">Solved Solo</button>
+        <button type="button" class="track-btn" data-track="hints" data-ex="ex3">Needed Hints</button>
+        <button type="button" class="track-btn" data-track="drill" data-ex="ex3">Re-drill Later</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">1</span> Full Translated Exercise Text</h2>
+      <span class="set-badge">Set A Ex. 3 — Matrix Modulo 5</span>
+      <div class="problem-box">
+        <p>Let</p>
+        <div class="math-scroll"><div class="eq-block"><em>A</em> = <span class="mat"><table><tr><td>1</td><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td><td>3</td></tr><tr><td>4</td><td>0</td><td>1</td></tr><tr><td>2</td><td>1</td><td>4</td></tr></table></span> ∈ <em>M</em>(4 × 3, ℤ₅).</div></div>
+        <p>All calculations take place in ℤ₅.</p>
+        <ol class="subpart-list">
+          <li>Determine a basis of the solution space of the homogeneous linear system <em>Ax</em> = 0.</li>
+          <li>Determine the dimension of the subspace of all <em>b</em> ∈ ℤ₅⁴ for which the linear system <em>Ax</em> = <em>b</em> is solvable.</li>
+        </ol>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="dec-ex3">Decode the Notation</button>
+      <div id="dec-ex3" class="collapsible-body">
+        <ul>
+          <li><strong>ℤ₅</strong>: Field {0, 1, 2, 3, 4} mod 5. Quick checks: 4+1 = 0, 1−6 = 0, 4−6 = 3, 3⁻¹ = 2 (since 3·2 = 6 ≡ 1).</li>
+          <li><strong>∅</strong>: Empty set — the unique basis of the zero subspace {0} (Script III §4.8(1)).</li>
+          <li><strong>im(<em>f<sub>A</sub></em>)</strong>: Set of all <em>b</em> ∈ ℤ₅⁴ for which <em>Ax</em> = <em>b</em> is solvable.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">2</span> Deconstruction</h2>
+      <div class="decon-grid">
+        <div class="decon-box"><h4>Given</h4><p>4×3 matrix <em>A</em> over ℤ₅. Tools: <button type="button" class="ref-chip" data-ref="zmod-3-23">II §3.23</button> <button type="button" class="ref-chip" data-ref="gauss-1-10">III §1.12</button> <button type="button" class="ref-chip" data-ref="ref-1-13">III §1.13</button> <button type="button" class="ref-chip" data-ref="basis-4-1">III §4.8</button> <button type="button" class="ref-chip" data-ref="kerim-6-10">III §6.10</button>.</p></div>
+        <div class="decon-box"><h4>Goal</h4><p>(1) Basis of ker(<em>f<sub>A</sub></em>) = <em>L<sub>H</sub></em> ⊂ ℤ₅³; (2) dim(im(<em>f<sub>A</sub></em>)).</p></div>
+        <div class="decon-box"><h4>Plain-English Intuition</h4><p>Row-reduce mod 5: 3 pivots in 3 columns means zero free variables ⇒ <em>L<sub>H</sub></em> = {0} (basis ∅) and dim(im) = rk(<em>A</em>) = 3.</p></div>
+        <div class="decon-box"><h4>Notation &amp; Type Map</h4><ul><li><em>x</em> ∈ ℤ₅³ (domain, <em>n</em>=3) vs <em>b</em> ∈ ℤ₅⁴ (codomain, <em>m</em>=4).</li></ul></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">3</span> Tools at Your Disposal (ScriptLAIEnglish)</h2>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script II §3.23: When is ℤ/mℤ a field, and what are the inverses in ℤ₅?</span><span class="tool-title-label">Script II §3.23 — Finite Field ℤ₅</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p>ℤ/<em>m</em>ℤ is a field iff <em>m</em> is prime. In ℤ₅: −1=4, −2=3, −3=2, −4=1; multiplicative inverses: 1⁻¹=1, 2⁻¹=3, 3⁻¹=2, 4⁻¹=4.</p></div>
+      </div>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script III §4.8(1) &amp; §6.10–6.12: Basis of {0}, im(f_A) &amp; Rank-Nullity.</span><span class="tool-title-label">Script III §4.8(1) &amp; §6.10–6.12 — Empty Basis &amp; Image Rank</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p>The basis of {0} is <strong>∅</strong> (dim = 0). im(<em>f<sub>A</sub></em>) = {<em>b</em> | ∃<em>x</em>: <em>Ax</em>=<em>b</em>} has dim = rk(<em>A</em>) = <em>r</em>, and dim(<em>L<sub>H</sub></em>) = <em>n</em> − rk(<em>A</em>).</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">4</span> Traps &amp; Edge Cases</h2>
+      <div class="trap-list">
+        <div class="trap-item"><strong>Trap 1 (Basis of {0}):</strong> Writing <code>{(0,0,0)}</code> is WRONG! Any set containing 0 is linearly dependent; the basis of {0} is <strong>∅</strong>!</div>
+        <div class="trap-item"><strong>Trap 2 (Real vs Mod 5):</strong> In ℤ₅, 1 − 6 ≡ 0 and 4 − 6 ≡ 3 (NOT −5 and −2).</div>
+        <div class="trap-item"><strong>Trap 3 (Domain vs Codomain):</strong> rk(<em>A</em>) = 3 ≤ min(4,3); don't confuse <em>n</em> = 3 with <em>m</em> = 4.</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+      <div class="step-card focused">
+        <div class="step-head"><span class="step-title">Step 1 — Verify ℤ₅ is a Field &amp; Note Inverses</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Why is ℤ₅ a field? What are −2 and 3⁻¹ in ℤ₅?</p><p class="checkpoint-hint">Hint: 5 is prime; 2+3=5≡0, 3·2=6≡1.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><p>Since 5 is prime, ℤ₅ is a field (<button type="button" class="ref-chip" data-ref="zmod-3-23">II §3.23</button>). Additive inverses: −1=4, −2=3; multiplicative inverses: 2⁻¹=3, 3⁻¹=2, 4⁻¹=4.</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 2 — Eliminate Column 1 in ℤ₅</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Apply R₃ ← R₃ + R₁ and R₄ ← R₄ + 3R₁ (equiv. R₄ − 2R₁) mod 5.</p><p class="checkpoint-hint">Hint: 4+1=0, 2+6=8≡3... wait: R₄ + 3R₁ = (2+3, 1+6, 4+0) = (0, 2, 4).</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><p><em>R</em>₃ ← <em>R</em>₃ + <em>R</em>₁ = (0, 2, 1); &nbsp; <em>R</em>₄ ← <em>R</em>₄ + 3<em>R</em>₁ = (2+3, 1+6, 4+0) = (0, 2, 4).</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 3 — Eliminate Column 2 &amp; Swap R₃ ↔ R₄</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Apply R₃ ← R₃ + 3R₂ and R₄ ← R₄ + 3R₂ mod 5, then swap R₃ ↔ R₄.</p><p class="checkpoint-hint">Hint: 1+9=10≡0, 4+9=13≡3.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <p><em>R</em>₃ ← <em>R</em>₃ + 3<em>R</em>₂ = (0, 0, 1+9) = (0, 0, 0); &nbsp; <em>R</em>₄ ← <em>R</em>₄ + 3<em>R</em>₂ = (0, 0, 4+9) = (0, 0, 3). Swap <em>R</em>₃ ↔ <em>R</em>₄:</p>
+          <div class="math-scroll"><div class="eq-block">REF = <span class="mat"><table><tr><td><span class="pivot-cell">1</span></td><td>2</td><td>0</td></tr><tr><td>0</td><td><span class="pivot-cell">1</span></td><td>3</td></tr><tr><td>0</td><td>0</td><td><span class="pivot-cell">3</span></td></tr><tr><td>0</td><td>0</td><td>0</td></tr></table></span> &nbsp; (3 pivots, <em>r</em> = 3).</div></div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 4 — Part 1 (Basis of L_H) &amp; Part 2 (dim of solvable b's)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Solve Ax = 0 by back-substitution, state the basis of L_H, and state dim(im f_A).</p><p class="checkpoint-hint">Hint: 3x₃ = 0 ⇒ x₃ = 0. Remember the basis of {0}!</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <p><strong>Part 1:</strong> 3<em>x</em>₃ = 0 →(·2) <em>x</em>₃ = 0 ⇒ <em>x</em>₂ = 0 ⇒ <em>x</em>₁ = 0. Thus <em>L<sub>H</sub></em> = {0} ⊂ ℤ₅³, whose unique basis is <strong>∅</strong> (<button type="button" class="ref-chip" data-ref="basis-4-1">III §4.8(1)</button>).</p>
+          <p><strong>Part 2:</strong> By <button type="button" class="ref-chip" data-ref="kerim-6-10">III §6.10(2)</button>, {<em>b</em> ∈ ℤ₅⁴ | ∃<em>x</em>: <em>Ax</em>=<em>b</em>} = im(<em>f<sub>A</sub></em>), so its dimension is rk(<em>A</em>) = <strong>3</strong>.</p>
+        </div>
+      </div>
+
+      <!-- SANDBOX EX 3 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox — ℤ₅ Gauss Stepper &amp; Mod-5 Arithmetic Helper</div>
+        <div class="sb-controls">
+          <button type="button" class="btn btn-sm btn-primary" data-sb3-step="0">Step 0 (Original A)</button>
+          <button type="button" class="btn btn-sm" data-sb3-step="1">Step 1 (Col 1)</button>
+          <button type="button" class="btn btn-sm" data-sb3-step="2">Step 2 (Col 2)</button>
+          <button type="button" class="btn btn-sm" data-sb3-step="3">Step 3 (REF)</button>
+          <label class="sb-field">a <input type="number" id="sb3-a" value="3" min="0" max="4"></label>
+          <label class="sb-field">b <input type="number" id="sb3-b" value="4" min="0" max="4"></label>
+        </div>
+        <div class="sb-output" id="sb3-out"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">6</span> Exam-Ready Write-Up</h2>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="wu-ex3">Show Exam-Ready Write-Up</button>
+      <div id="wu-ex3" class="collapsible-body">
+        <p><strong>1.</strong> Over the field ℤ₅, applying <em>R</em>₃+<em>R</em>₁, <em>R</em>₄+3<em>R</em>₁, then <em>R</em>₃+3<em>R</em>₂, <em>R</em>₄+3<em>R</em>₂, and <em>R</em>₃↔<em>R</em>₄ gives REF with pivots (1, 1, 3) in cols 1, 2, 3. Back-substitution gives <em>x</em>₃ = <em>x</em>₂ = <em>x</em>₁ = 0, so <em>L<sub>H</sub></em> = {0} and its basis is ∅.</p>
+        <p><strong>2.</strong> The subspace of solvable <em>b</em> ∈ ℤ₅⁴ is im(<em>f<sub>A</sub></em>), which has dimension rk(<em>A</em>) = 3.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 4: EX 4 (A4) — SUBSPACES AND INTERSECTION
+       ========================================================================= -->
+  <section id="panel-ex4" class="exercise-panel" data-ex="ex4">
+    <div class="ex-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-action="reveal-all" data-ex="ex4">Reveal All</button>
+        <button type="button" class="btn btn-sm" data-action="reset-all" data-ex="ex4">Reset All</button>
+      </div>
+      <div class="tracker-group">
+        <span class="tracker-label">Confidence:</span>
+        <button type="button" class="track-btn" data-track="solo" data-ex="ex4">Solved Solo</button>
+        <button type="button" class="track-btn" data-track="hints" data-ex="ex4">Needed Hints</button>
+        <button type="button" class="track-btn" data-track="drill" data-ex="ex4">Re-drill Later</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">1</span> Full Translated Exercise Text</h2>
+      <span class="set-badge">Set A Ex. 4 — Subspaces and Intersection</span>
+      <div class="problem-box">
+        <p>Given the following vectors in ℝ⁴: <em>v</em>₁ = (1, 0, 1, 0), <em>v</em>₂ = (0, 1, 1, 1), <em>v</em>₃ = (1, 1, 2, 1).</p>
+        <p>Let <em>U</em> = span{<em>v</em>₁, <em>v</em>₂, <em>v</em>₃}. Furthermore, let <em>W</em> = {<em>x</em> ∈ ℝ⁴ | <em>x</em>₃ = <em>x</em>₄ = 0}.</p>
+        <ol class="subpart-list">
+          <li>Determine a basis of <em>U</em> as well as dim(<em>U</em>).</li>
+          <li>Determine a basis of <em>U</em> ∩ <em>W</em> as well as dim(<em>U</em> ∩ <em>W</em>).</li>
+        </ol>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="dec-ex4">Decode the Notation</button>
+      <div id="dec-ex4" class="collapsible-body">
+        <ul>
+          <li><strong>span{<em>v</em>₁, <em>v</em>₂, <em>v</em>₃}</strong> (Script III §3.6: [<em>v</em>₁, <em>v</em>₂, <em>v</em>₃] = Lin): all linear combinations α<em>v</em>₁ + β<em>v</em>₂ + γ<em>v</em>₃.</li>
+          <li><strong><em>U</em> ∩ <em>W</em></strong>: vectors belonging to BOTH <em>U</em> and <em>W</em>. Example: (5,−2,0,0) ∈ <em>W</em>; <em>v</em>₁ ∉ <em>W</em>; (0,0,0,0) ∈ <em>U</em> ∩ <em>W</em>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">2</span> Deconstruction</h2>
+      <div class="decon-grid">
+        <div class="decon-box"><h4>Given</h4><p><em>U</em> = span{<em>v</em>₁, <em>v</em>₂, <em>v</em>₃} and <em>W</em> = {<em>x</em>₃=<em>x</em>₄=0} in ℝ⁴. Tools: <button type="button" class="ref-chip" data-ref="sub-3-1">III §3.1</button> <button type="button" class="ref-chip" data-ref="basis-4-1">III §4.1</button> <button type="button" class="ref-chip" data-ref="rank-5-10">III §5.10</button>.</p></div>
+        <div class="decon-box"><h4>Goal</h4><p>(1) Basis &amp; dim of <em>U</em>; (2) Basis &amp; dim of <em>U</em> ∩ <em>W</em>.</p></div>
+        <div class="decon-box"><h4>Plain-English Intuition</h4><p><em>v</em>₃ = <em>v</em>₁ + <em>v</em>₂ is redundant, so <em>U</em> is a 2D plane. Forcing <em>x</em>₃ = <em>x</em>₄ = 0 collapses α = β = 0, so <em>U</em> ∩ <em>W</em> = {0}!</p></div>
+        <div class="decon-box"><h4>Notation &amp; Type Map</h4><ul><li><em>v<sub>i</sub></em> ∈ ℝ⁴ vs scalars α, β ∈ ℝ vs subspaces <em>U</em>, <em>W</em>.</li></ul></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">3</span> Tools at Your Disposal (ScriptLAIEnglish)</h2>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script III §3.1, §3.4 &amp; §5.10: Subspace, Intersection &amp; Row-Space Basis.</span><span class="tool-title-label">Script III §3.1, §3.4 &amp; §5.10 — Subspaces &amp; Row-Space Basis</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p>Intersection of subspaces is a subspace. Elementary row ops preserve the row space; non-zero rows of REF form a basis of the row space.</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">4</span> Traps &amp; Edge Cases</h2>
+      <div class="trap-list">
+        <div class="trap-item"><strong>Trap 1:</strong> Assuming 3 spanning vectors ⇒ dim(<em>U</em>) = 3! Always check independence (<em>v</em>₃ = <em>v</em>₁ + <em>v</em>₂).</div>
+        <div class="trap-item"><strong>Trap 2:</strong> Writing <code>{(0,0,0,0)}</code> as the basis of <em>U</em> ∩ <em>W</em> = {0} instead of <strong>∅</strong>!</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+      <div class="step-card focused">
+        <div class="step-head"><span class="step-title">Step 1 — Part 1: Row-Reduce [v₁; v₂; v₃] to Find Basis &amp; dim(U)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Reduce the 3×4 matrix of rows v₁, v₂, v₃.</p><p class="checkpoint-hint">Hint: R₃ − R₁ − R₂ = (0,0,0,0).</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <div class="math-scroll"><div class="eq-block"><span class="mat"><table><tr><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr class="row-tgt"><td>1</td><td>1</td><td>2</td><td>1</td></tr></table></span> <span class="op-arrow"><span>R₃−R₁−R₂</span><span class="arr">⟶</span></span> <span class="mat"><table><tr><td><span class="pivot-cell">1</span></td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td><span class="pivot-cell">1</span></td><td>1</td><td>1</td></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr></table></span></div></div>
+          <p>Basis of <em>U</em>: <strong>{(1, 0, 1, 0), (0, 1, 1, 1)}</strong>; <strong>dim(<em>U</em>) = 2</strong> (<button type="button" class="ref-chip" data-ref="rank-5-10">III §5.10</button>).</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 2 — Part 2: Intersect U with W = {x₃ = x₄ = 0}</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Write x = αv₁ + βv₂ ∈ U, impose x₃ = 0 and x₄ = 0, and solve.</p><p class="checkpoint-hint">Hint: x = (α, β, α+β, β).</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <p>For <em>x</em> ∈ <em>U</em> ∩ <em>W</em>, <em>x</em> = α<em>v</em>₁ + β<em>v</em>₂ = (α, β, α+β, β). Imposing <em>x</em>₃ = 0 and <em>x</em>₄ = 0 gives α + β = 0 and β = 0 ⇒ α = β = 0 ⇒ <em>x</em> = (0,0,0,0).</p>
+          <p>Hence <em>U</em> ∩ <em>W</em> = {0}, with basis <strong>∅</strong> and <strong>dim(<em>U</em> ∩ <em>W</em>) = 0</strong> (<button type="button" class="ref-chip" data-ref="basis-4-1">III §4.8(1)</button>).</p>
+        </div>
+      </div>
+
+      <!-- SANDBOX EX 4 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox — Explore x = αv₁ + βv₂ + γv₃ ∈ U and Test x ∈ W</div>
+        <div class="sb-controls">
+          <label class="sb-field">α = <strong id="sb4-a-lbl">1</strong> <input type="range" id="sb4-a" min="-3" max="3" value="1"></label>
+          <label class="sb-field">β = <strong id="sb4-b-lbl">1</strong> <input type="range" id="sb4-b" min="-3" max="3" value="1"></label>
+          <label class="sb-field">γ = <strong id="sb4-c-lbl">-1</strong> <input type="range" id="sb4-c" min="-3" max="3" value="-1"></label>
+        </div>
+        <div class="sb-output" id="sb4-out"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">6</span> Exam-Ready Write-Up</h2>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="wu-ex4">Show Exam-Ready Write-Up</button>
+      <div id="wu-ex4" class="collapsible-body">
+        <p><strong>1.</strong> Since <em>v</em>₃ = <em>v</em>₁ + <em>v</em>₂ and <em>v</em>₁, <em>v</em>₂ are linearly independent (α<em>v</em>₁+β<em>v</em>₂ = (α,β,α+β,β) = 0 ⇒ α=β=0), {<em>v</em>₁, <em>v</em>₂} is a basis of <em>U</em> and dim(<em>U</em>) = 2.</p>
+        <p><strong>2.</strong> <em>x</em> ∈ <em>U</em> ∩ <em>W</em> ⇔ <em>x</em> = (α,β,α+β,β) with α+β = 0 and β = 0 ⇔ α = β = 0. Thus <em>U</em> ∩ <em>W</em> = {0}, basis = ∅, dim(<em>U</em> ∩ <em>W</em>) = 0.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 5: EX 5 (A5) — MATRIX WITH PARAMETER
+       ========================================================================= -->
+  <section id="panel-ex5" class="exercise-panel" data-ex="ex5">
+    <div class="ex-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-action="reveal-all" data-ex="ex5">Reveal All</button>
+        <button type="button" class="btn btn-sm" data-action="reset-all" data-ex="ex5">Reset All</button>
+      </div>
+      <div class="tracker-group">
+        <span class="tracker-label">Confidence:</span>
+        <button type="button" class="track-btn" data-track="solo" data-ex="ex5">Solved Solo</button>
+        <button type="button" class="track-btn" data-track="hints" data-ex="ex5">Needed Hints</button>
+        <button type="button" class="track-btn" data-track="drill" data-ex="ex5">Re-drill Later</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">1</span> Full Translated Exercise Text</h2>
+      <span class="set-badge">Set A Ex. 5 — Matrix with Parameter</span>
+      <div class="problem-box">
+        <p>Given the matrix</p>
+        <div class="math-scroll"><div class="eq-block"><em>A</em><sub>λ</sub> = <span class="mat"><table><tr><td>1</td><td>λ</td><td>0</td></tr><tr><td>λ</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr></table></span> ∈ <em>M</em>(3 × 3, ℝ).</div></div>
+        <ol class="subpart-list">
+          <li>Determine all λ ∈ ℝ for which <em>A</em><sub>λ</sub> is invertible.</li>
+          <li>Compute the inverse <em>A</em><sub>λ</sub>⁻¹ for these values.</li>
+        </ol>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="dec-ex5">Decode the Notation</button>
+      <div id="dec-ex5" class="collapsible-body">
+        <ul><li><strong>λ ∈ ℝ</strong>: free scalar parameter. Quick checks: λ = 0 ⇒ det = 1 (invertible); λ = 1 ⇒ <em>R</em>₁ = <em>R</em>₂ (singular).</li></ul>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">2</span> Deconstruction</h2>
+      <div class="decon-grid">
+        <div class="decon-box"><h4>Given</h4><p>Block lower-triangular <em>A</em><sub>λ</sub>. Tools: <button type="button" class="ref-chip" data-ref="det-8-7">III §8.7 &amp; §8.20</button> <button type="button" class="ref-chip" data-ref="inv-7-25">III §7.25</button>.</p></div>
+        <div class="decon-box"><h4>Goal</h4><p>(1) All λ with det(<em>A</em><sub>λ</sub>) ≠ 0; (2) Explicit <em>A</em><sub>λ</sub>⁻¹.</p></div>
+        <div class="decon-box"><h4>Plain-English Intuition</h4><p>Top-left 2×2 block has det = 1 − λ² and bottom-right 1×1 block is 1, so invertibility is purely λ ≠ ±1.</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">3</span> Tools at Your Disposal (ScriptLAIEnglish)</h2>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script III §8.7, §8.15, §8.20 &amp; §7.25: Determinant invertibility &amp; Gauss-Jordan.</span><span class="tool-title-label">Script III §8.7, §8.15, §8.20 &amp; §7.25 — Determinant &amp; Gauss-Jordan</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p>det(<em>A</em>) ≠ 0 ⇔ <em>A</em> ∈ GL(<em>n</em>,<em>K</em>). Block triangular det = product of diagonal block dets. Gauss-Jordan: (<em>A</em> | <em>E<sub>n</sub></em>) → (<em>E<sub>n</sub></em> | <em>A</em>⁻¹).</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">4</span> Traps &amp; Edge Cases</h2>
+      <div class="trap-list">
+        <div class="trap-item"><strong>Trap 1:</strong> Dividing by 1 − λ² before restricting to λ ≠ ±1 (and forgetting λ = −1!).</div>
+        <div class="trap-item"><strong>Trap 2:</strong> Sign error in entry (3,1) of <em>A</em><sub>λ</sub>⁻¹: it is <strong>+λ/(1−λ²)</strong>! Always check <em>A</em><sub>λ</sub><em>A</em><sub>λ</sub>⁻¹ = <em>E</em>₃.</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+      <div class="step-card focused">
+        <div class="step-head"><span class="step-title">Step 1 — Part 1: Determinant &amp; Invertibility Condition</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Expand along Col 3 (or use Block Rule) to find det(A_λ).</p><p class="checkpoint-hint">Hint: det([[1,λ],[λ,1]]) = 1 − λ².</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><p>det(<em>A</em><sub>λ</sub>) = 1 · (1 − λ²) = (1−λ)(1+λ). By <button type="button" class="ref-chip" data-ref="det-8-7">III §8.7</button>, <em>A</em><sub>λ</sub> is invertible ⇔ <strong>λ ∈ ℝ \ {−1, 1}</strong>.</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 2 — Part 2: Gauss-Jordan Inversion (A_λ | E₃) → (E₃ | A_λ⁻¹)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Apply R₂ − λR₁, scale R₂ by 1/(1−λ²), then R₁ − λR₂ and R₃ − R₂.</p><p class="checkpoint-hint">Hint: 1 + λ²/(1−λ²) = 1/(1−λ²).</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <div class="math-scroll"><div class="eq-block"><em>A</em><sub>λ</sub>⁻¹ = <span class="frac"><span class="num">1</span><span class="den">1 − λ²</span></span> <span class="mat"><table><tr><td>1</td><td>−λ</td><td>0</td></tr><tr><td>−λ</td><td>1</td><td>0</td></tr><tr><td>λ</td><td>−1</td><td>1 − λ²</td></tr></table></span>.</div></div>
+        </div>
+      </div>
+
+      <!-- SANDBOX EX 5 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox — Live Parameter Tester for A_λ</div>
+        <div class="sb-controls">
+          <label class="sb-field">λ = <strong id="sb5-l-lbl">2.0</strong> <input type="range" id="sb5-l" min="-3" max="3" step="0.5" value="2"></label>
+          <button type="button" class="btn btn-sm" data-sb5-p="-1">λ = −1</button>
+          <button type="button" class="btn btn-sm" data-sb5-p="0">λ = 0</button>
+          <button type="button" class="btn btn-sm" data-sb5-p="1">λ = 1</button>
+          <button type="button" class="btn btn-sm" data-sb5-p="2">λ = 2</button>
+        </div>
+        <div class="sb-output" id="sb5-out"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">6</span> Exam-Ready Write-Up</h2>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="wu-ex5">Show Exam-Ready Write-Up</button>
+      <div id="wu-ex5" class="collapsible-body">
+        <p><strong>1.</strong> det(<em>A</em><sub>λ</sub>) = 1 − λ² ≠ 0 ⇔ λ ∈ ℝ \ {−1, 1}.</p>
+        <p><strong>2.</strong> For λ ≠ ±1, Gauss-Jordan yields <em>A</em><sub>λ</sub>⁻¹ = <span class="frac"><span class="num">1</span><span class="den">1−λ²</span></span> <span class="mat"><table><tr><td>1</td><td>−λ</td><td>0</td></tr><tr><td>−λ</td><td>1</td><td>0</td></tr><tr><td>λ</td><td>−1</td><td>1−λ²</td></tr></table></span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 6: EX 6 (B3) — MATRIX I (DET & INVERSE)
+       ========================================================================= -->
+  <section id="panel-ex6" class="exercise-panel" data-ex="ex6">
+    <div class="ex-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-action="reveal-all" data-ex="ex6">Reveal All</button>
+        <button type="button" class="btn btn-sm" data-action="reset-all" data-ex="ex6">Reset All</button>
+      </div>
+      <div class="tracker-group">
+        <span class="tracker-label">Confidence:</span>
+        <button type="button" class="track-btn" data-track="solo" data-ex="ex6">Solved Solo</button>
+        <button type="button" class="track-btn" data-track="hints" data-ex="ex6">Needed Hints</button>
+        <button type="button" class="track-btn" data-track="drill" data-ex="ex6">Re-drill Later</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">1</span> Full Translated Exercise Text</h2>
+      <span class="set-badge">Set B Ex. 3 — Matrix Computation I (Determinant &amp; Invertibility)</span>
+      <div class="problem-box">
+        <p>Given</p>
+        <div class="math-scroll"><div class="eq-block"><em>A</em> = <span class="mat"><table><tr><td>1</td><td>2</td><td>1</td></tr><tr><td>0</td><td>1</td><td>3</td></tr><tr><td>2</td><td>1</td><td>1</td></tr></table></span> ∈ <em>M</em>(3 × 3, ℝ).</div></div>
+        <ol class="subpart-list">
+          <li>Compute det(<em>A</em>) (e.g., using Sarrus' rule).</li>
+          <li>For which values is the matrix invertible?</li>
+          <li>Determine <em>A</em>⁻¹.</li>
+        </ol>
+        <div class="ocr-alert"><strong>Exam-Phrasing Note (Part 2):</strong> Although Part 2 asks "For which values is the matrix invertible?", <em>A</em> has no free parameter. State clearly: a matrix is invertible iff det(<em>A</em>) ≠ 0; since det(<em>A</em>) = 8 ≠ 0 over ℝ, <em>A</em> is unconditionally invertible. (Bonus: over ℤ<sub><em>p</em></sub>, 8 ≡ 0 ⇔ <em>p</em> = 2.)</div>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="dec-ex6">Decode the Notation</button>
+      <div id="dec-ex6" class="collapsible-body">
+        <ul><li><strong>Sarrus' Rule</strong> (Script III §8.9): Copy columns 1 and 2 to the right of a 3×3 matrix; add the 3 downward diagonals, subtract the 3 upward diagonals.</li></ul>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">2</span> Deconstruction</h2>
+      <div class="decon-grid">
+        <div class="decon-box"><h4>Given</h4><p>Concrete 3×3 real matrix <em>A</em>. Tools: <button type="button" class="ref-chip" data-ref="det-8-7">III §8.7 &amp; §8.9</button> <button type="button" class="ref-chip" data-ref="inv-7-25">III §7.25</button>.</p></div>
+        <div class="decon-box"><h4>Goal</h4><p>(1) det(<em>A</em>) = 8; (2) Invertibility; (3) Explicit <em>A</em>⁻¹.</p></div>
+        <div class="decon-box"><h4>Plain-English Intuition</h4><p>Keep common denominator 8 during Gauss-Jordan back-elimination to avoid fraction slips!</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">3</span> Tools at Your Disposal (ScriptLAIEnglish)</h2>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script III §8.9 &amp; §7.25: Sarrus' Rule &amp; Gauss-Jordan Inversion.</span><span class="tool-title-label">Script III §8.9 &amp; §7.25 — Sarrus' Rule &amp; Gauss-Jordan</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p>det(<em>A</em>) = <em>a</em>₁₁<em>a</em>₂₂<em>a</em>₃₃ + <em>a</em>₁₂<em>a</em>₂₃<em>a</em>₃₁ + <em>a</em>₁₃<em>a</em>₂₁<em>a</em>₃₂ − <em>a</em>₃₁<em>a</em>₂₂<em>a</em>₁₃ − <em>a</em>₃₂<em>a</em>₂₃<em>a</em>₁₁ − <em>a</em>₃₃<em>a</em>₂₁<em>a</em>₁₂. Reduce (<em>A</em> | <em>E</em>₃) → (<em>E</em>₃ | <em>A</em>⁻¹).</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">4</span> Traps &amp; Edge Cases</h2>
+      <div class="trap-list">
+        <div class="trap-item"><strong>Trap 1:</strong> Sarrus' rule ONLY works for 3×3 matrices (never 4×4!).</div>
+        <div class="trap-item"><strong>Trap 2:</strong> Fraction slips with 1/8 during back-substitution — keep /8 until the very end.</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+      <div class="step-card focused">
+        <div class="step-head"><span class="step-title">Step 1 — Part 1 &amp; 2: Sarrus' Rule &amp; Invertibility</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Compute the 3 positive and 3 negative diagonals.</p><p class="checkpoint-hint">Hint: (+): 1 + 12 + 0 = 13; (−): 2 + 3 + 0 = 5.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><p>det(<em>A</em>) = (1·1·1 + 2·3·2 + 1·0·1) − (2·1·1 + 1·3·1 + 1·0·2) = 13 − 5 = <strong>8</strong> ≠ 0 ⇒ <em>A</em> is invertible over ℝ.</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 2 — Part 3: Gauss-Jordan Inversion</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Forward: R₃−2R₁, R₃+3R₂, R₃/8. Back: R₂−3R₃, R₁−R₃, R₁−2R₂.</p><p class="checkpoint-hint">Hint: Factor out 1/8 at the end.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <div class="math-scroll"><div class="eq-block"><em>A</em>⁻¹ = <span class="frac"><span class="num">1</span><span class="den">8</span></span> <span class="mat"><table><tr><td>−2</td><td>−1</td><td>5</td></tr><tr><td>6</td><td>−1</td><td>−3</td></tr><tr><td>−2</td><td>3</td><td>1</td></tr></table></span> = <span class="mat"><table><tr><td>−1/4</td><td>−1/8</td><td>5/8</td></tr><tr><td>3/4</td><td>−1/8</td><td>−3/8</td></tr><tr><td>−1/4</td><td>3/8</td><td>1/8</td></tr></table></span>.</div></div>
+        </div>
+      </div>
+
+      <!-- SANDBOX EX 6 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox — Sarrus Diagonal Highlighter &amp; Gauss-Jordan Stepper</div>
+        <div class="sb-controls">
+          <button type="button" class="btn btn-sm btn-primary" data-sb6-mode="pos">Highlight (+) Diagonals</button>
+          <button type="button" class="btn btn-sm" data-sb6-mode="neg">Highlight (−) Diagonals</button>
+          <button type="button" class="btn btn-sm" data-sb6-mode="gj1">GJ Step 1 (Forward)</button>
+          <button type="button" class="btn btn-sm" data-sb6-mode="gj2">GJ Step 2 (Final A⁻¹)</button>
+        </div>
+        <div class="sb-output" id="sb6-out"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">6</span> Exam-Ready Write-Up</h2>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="wu-ex6">Show Exam-Ready Write-Up</button>
+      <div id="wu-ex6" class="collapsible-body">
+        <p><strong>1.</strong> By Sarrus' rule, det(<em>A</em>) = (1+12+0) − (2+3+0) = 8.</p>
+        <p><strong>2.</strong> Since det(<em>A</em>) = 8 ≠ 0 (and <em>A</em> has no parameter), <em>A</em> is invertible over ℝ.</p>
+        <p><strong>3.</strong> Gauss-Jordan yields <em>A</em>⁻¹ = (1/8) <span class="mat"><table><tr><td>−2</td><td>−1</td><td>5</td></tr><tr><td>6</td><td>−1</td><td>−3</td></tr><tr><td>−2</td><td>3</td><td>1</td></tr></table></span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 7: EX 7 (B4) — MATRIX II (REF, IMAGE, KERNEL)
+       ========================================================================= -->
+  <section id="panel-ex7" class="exercise-panel" data-ex="ex7">
+    <div class="ex-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-action="reveal-all" data-ex="ex7">Reveal All</button>
+        <button type="button" class="btn btn-sm" data-action="reset-all" data-ex="ex7">Reset All</button>
+      </div>
+      <div class="tracker-group">
+        <span class="tracker-label">Confidence:</span>
+        <button type="button" class="track-btn" data-track="solo" data-ex="ex7">Solved Solo</button>
+        <button type="button" class="track-btn" data-track="hints" data-ex="ex7">Needed Hints</button>
+        <button type="button" class="track-btn" data-track="drill" data-ex="ex7">Re-drill Later</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">1</span> Full Translated Exercise Text</h2>
+      <span class="set-badge">Set B Ex. 4 — Matrix Computation II (Echelon Form, Image, Kernel)</span>
+      <div class="problem-box">
+        <p>Given</p>
+        <div class="math-scroll"><div class="eq-block"><em>B</em> = <span class="mat"><table><tr><td>1</td><td>1</td><td>0</td></tr><tr><td>2</td><td>2</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table></span> ∈ <em>M</em>(4 × 3, ℝ).</div></div>
+        <ol class="subpart-list">
+          <li>Bring <em>B</em> into row echelon form.</li>
+          <li>Determine a basis of the image of <em>B</em>.</li>
+          <li>Determine a basis of the homogeneous solution space <em>Bx</em> = 0.</li>
+          <li>State the solution set of <em>Bx</em> = <em>b</em> depending on <em>b</em>.</li>
+        </ol>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="dec-ex7">Decode the Notation</button>
+      <div id="dec-ex7" class="collapsible-body">
+        <ul><li><strong>im(<em>B</em>)</strong> = {<em>Bx</em> | <em>x</em> ∈ ℝ³} ⊂ ℝ⁴ (column space of <em>B</em>).</li><li><strong>ker(<em>B</em>) = <em>L<sub>H</sub></em></strong> = {<em>x</em> ∈ ℝ³ | <em>Bx</em> = 0} ⊂ ℝ³.</li></ul>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">2</span> Deconstruction</h2>
+      <div class="decon-grid">
+        <div class="decon-box"><h4>Given</h4><p>4×3 matrix <em>B</em>. Tools: <button type="button" class="ref-chip" data-ref="gauss-1-10">III §1.12</button> <button type="button" class="ref-chip" data-ref="ref-1-13">III §1.19 &amp; §1.28</button> <button type="button" class="ref-chip" data-ref="rank-5-10">III §5.15</button> <button type="button" class="ref-chip" data-ref="kerim-6-10">III §6.10</button>.</p></div>
+        <div class="decon-box"><h4>Goal</h4><p>(1) REF <em>B</em>'; (2) Basis of im(<em>B</em>); (3) Basis of ker(<em>B</em>); (4) Solvability &amp; solution set of <em>Bx</em> = <em>b</em>.</p></div>
+        <div class="decon-box"><h4>Plain-English Intuition</h4><p>Col 1 = Col 2, so <em>x</em>₁+<em>x</em>₂ acts as one variable: 1D kernel in ℝ³, 2D image in ℝ⁴ cut out by 2 equations on <em>b</em>.</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">3</span> Tools at Your Disposal (ScriptLAIEnglish)</h2>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script III §5.15 (CRITICAL) &amp; §1.19: Column space vs Row Ops &amp; Solvability.</span><span class="tool-title-label">Script III §5.15 &amp; §1.19 — Pivot Columns &amp; Solvability</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p>Elementary row ops DO NOT preserve the column space! Take the pivot columns from the <strong>ORIGINAL</strong> matrix <em>B</em>. Solvability: <em>b</em><sub><em>r</em>+1</sub> = ⋯ = <em>b<sub>m</sub></em> = 0 in the reduced augmented matrix.</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">4</span> Traps &amp; Edge Cases</h2>
+      <div class="trap-list">
+        <div class="trap-item"><strong>Trap 1 (#1 Exam Killer):</strong> Taking columns of REF <em>B</em>' as a basis of im(<em>B</em>) is WRONG! Always take pivot columns 1 and 3 from ORIGINAL <em>B</em>!</div>
+        <div class="trap-item"><strong>Trap 2:</strong> Forgetting to state both Case 1 (<em>L</em> = ∅) and Case 2 (solvable affine set) in Part 4.</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+      <div class="step-card focused">
+        <div class="step-head"><span class="step-title">Step 1 — Part 1: Row Echelon Form of B</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Apply R₂−2R₁, R₃−R₁, then R₃−R₂, R₄−R₂.</p><p class="checkpoint-hint">Hint: Pivots in columns 1 and 3; rk(B) = 2.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><div class="math-scroll"><div class="eq-block"><em>B</em>' = <span class="mat"><table><tr><td><span class="pivot-cell">1</span></td><td>1</td><td>0</td></tr><tr><td>0</td><td>0</td><td><span class="pivot-cell">1</span></td></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>0</td></tr></table></span> &nbsp; (Pivot cols: 1, 3; rk(<em>B</em>) = 2).</div></div></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 2 — Part 2 &amp; 3: Basis of im(B) &amp; Basis of ker(B)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Pick pivot columns of ORIGINAL B for im(B), and solve B'x = 0 for ker(B).</p><p class="checkpoint-hint">Hint: Free variable x₂ = t gives x₁ = −t, x₃ = 0.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <p><strong>Basis of im(<em>B</em>):</strong> <strong>{(1, 2, 1, 0)ᵀ, (0, 1, 1, 1)ᵀ}</strong> (pivot cols 1, 3 of original <em>B</em>; <button type="button" class="ref-chip" data-ref="rank-5-10">III §5.15</button>).</p>
+          <p><strong>Basis of ker(<em>B</em>):</strong> <em>x</em>₁+<em>x</em>₂ = 0, <em>x</em>₃ = 0 ⇒ <em>x</em> = <em>t</em>(−1, 1, 0)ᵀ ⇒ Basis: <strong>{(−1, 1, 0)ᵀ}</strong>.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 3 — Part 4: Solution Set of Bx = b</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Track b = (b₁, b₂, b₃, b₄)ᵀ through the same row ops and state both cases.</p><p class="checkpoint-hint">Hint: Zero rows give b₁−b₂+b₃ = 0 and 2b₁−b₂+b₄ = 0.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <p>Reduced RHS: (<em>b</em>₁, <em>b</em>₂−2<em>b</em>₁, <em>b</em>₁−<em>b</em>₂+<em>b</em>₃, 2<em>b</em>₁−<em>b</em>₂+<em>b</em>₄)ᵀ. By <button type="button" class="ref-chip" data-ref="ref-1-13">III §1.19 &amp; §1.28</button>:</p>
+          <ul>
+            <li><strong>Case 1 (Unsolvable):</strong> If <em>b</em>₁−<em>b</em>₂+<em>b</em>₃ ≠ 0 or 2<em>b</em>₁−<em>b</em>₂+<em>b</em>₄ ≠ 0, then <strong><em>L</em> = ∅</strong>.</li>
+            <li><strong>Case 2 (Solvable):</strong> If both equal 0, then <strong><em>L</em> = (<em>b</em>₁, 0, <em>b</em>₂−2<em>b</em>₁)ᵀ + span{(−1, 1, 0)ᵀ}</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- SANDBOX EX 7 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox — Solvability Tester for Bx = b</div>
+        <div class="sb-controls">
+          <label class="sb-field">b₁ <input type="number" id="sb7-1" value="1"></label>
+          <label class="sb-field">b₂ <input type="number" id="sb7-2" value="3"></label>
+          <label class="sb-field">b₃ <input type="number" id="sb7-3" value="2"></label>
+          <label class="sb-field">b₄ <input type="number" id="sb7-4" value="1"></label>
+          <button type="button" class="btn btn-sm" data-sb7-p="1,3,2,1">Solvable (1,3,2,1)</button>
+          <button type="button" class="btn btn-sm" data-sb7-p="2,4,2,0">Solvable (2,4,2,0)</button>
+          <button type="button" class="btn btn-sm" data-sb7-p="1,0,0,0">Unsolvable (1,0,0,0)</button>
+        </div>
+        <div class="sb-output" id="sb7-out"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">6</span> Exam-Ready Write-Up</h2>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="wu-ex7">Show Exam-Ready Write-Up</button>
+      <div id="wu-ex7" class="collapsible-body">
+        <p><strong>1.</strong> <em>B</em>' = [[1,1,0],[0,0,1],[0,0,0],[0,0,0]]. <strong>2.</strong> Basis of im(<em>B</em>): {(1,2,1,0)ᵀ, (0,1,1,1)ᵀ}. <strong>3.</strong> Basis of ker(<em>B</em>): {(−1,1,0)ᵀ}. <strong>4.</strong> If <em>b</em>₁−<em>b</em>₂+<em>b</em>₃ = 0 and 2<em>b</em>₁−<em>b</em>₂+<em>b</em>₄ = 0, then <em>L</em> = {(<em>b</em>₁−<em>t</em>, <em>t</em>, <em>b</em>₂−2<em>b</em>₁)ᵀ | <em>t</em> ∈ ℝ}; otherwise <em>L</em> = ∅.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 8: EX 8 (B5) — LINEAR MAPS (MONOMORPHISM)
+       ========================================================================= -->
+  <section id="panel-ex8" class="exercise-panel" data-ex="ex8">
+    <div class="ex-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-action="reveal-all" data-ex="ex8">Reveal All</button>
+        <button type="button" class="btn btn-sm" data-action="reset-all" data-ex="ex8">Reset All</button>
+      </div>
+      <div class="tracker-group">
+        <span class="tracker-label">Confidence:</span>
+        <button type="button" class="track-btn" data-track="solo" data-ex="ex8">Solved Solo</button>
+        <button type="button" class="track-btn" data-track="hints" data-ex="ex8">Needed Hints</button>
+        <button type="button" class="track-btn" data-track="drill" data-ex="ex8">Re-drill Later</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">1</span> Full Translated Exercise Text</h2>
+      <span class="set-badge">Set B Ex. 5 — Linear Mappings (Monomorphism)</span>
+      <div class="problem-box">
+        <p>Let <em>V</em>, <em>W</em> be vector spaces over a field <em>K</em> and let <em>f</em> : <em>V</em> → <em>W</em> be linear. Show that the following statements are equivalent:</p>
+        <ol class="subpart-list">
+          <li><em>f</em> is a monomorphism (i.e., injective).</li>
+          <li>There exists a linear mapping <em>g</em> : <em>W</em> → <em>V</em> such that <em>g</em> ∘ <em>f</em> = id<sub><em>V</em></sub>.</li>
+        </ol>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="dec-ex8">Decode the Notation</button>
+      <div id="dec-ex8" class="collapsible-body">
+        <ul><li><strong>Arbitrary dimension!</strong> <em>V</em>, <em>W</em> are NOT assumed finite-dimensional.</li><li><strong><em>g</em> ∘ <em>f</em> = id<sub><em>V</em></sub></strong>: <em>g</em>(<em>f</em>(<em>v</em>)) = <em>v</em> for all <em>v</em> ∈ <em>V</em> (a left inverse).</li></ul>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">2</span> Deconstruction</h2>
+      <div class="decon-grid">
+        <div class="decon-box"><h4>Given</h4><p>Arbitrary <em>K</em>-vector spaces <em>V</em>, <em>W</em> and linear <em>f</em> : <em>V</em> → <em>W</em>. Tools: <button type="button" class="ref-chip" data-ref="lmap-6-1">III §6.5 &amp; §6.9</button> <button type="button" class="ref-chip" data-ref="ext-4-12">III §4.12–4.13</button>.</p></div>
+        <div class="decon-box"><h4>Goal</h4><p>Prove (2) ⇒ (1) and (1) ⇒ (2).</p></div>
+        <div class="decon-box"><h4>Plain-English Intuition</h4><p>(2)⇒(1) is pure cancellation; (1)⇒(2) sends each basis vector <em>f</em>(<em>b</em>) back to <em>b</em> and all extended basis vectors in <em>C</em> \ <em>f</em>(<em>B</em>) to 0<sub><em>V</em></sub>, then extends linearly.</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">3</span> Tools at Your Disposal (ScriptLAIEnglish)</h2>
+      <div class="tool-card">
+        <button type="button" class="tool-header" data-toggle-tool><span class="tool-prompt-label">Recall Script III §4.12–4.13 &amp; §6.5, §6.9: Base Extension &amp; Universal Property of a Basis.</span><span class="tool-title-label">Script III §4.12–4.13 &amp; §6.5, §6.9 — Base Extension &amp; Linear Extension</span><span class="tool-badge">Toggle</span></button>
+        <div class="tool-body"><p>Every vector space has a basis (Cor. 4.13); any linearly independent set extends to a basis (Cor. 4.12). Any map <em>h</em> : <em>C</em> → <em>V</em> on a basis extends uniquely to a linear map <em>g</em> : <em>W</em> → <em>V</em> (Thm. 6.5).</p></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">4</span> Traps &amp; Edge Cases</h2>
+      <div class="trap-list">
+        <div class="trap-item"><strong>Trap 1 (Naive "0 outside im(f)" breaks linearity!):</strong> Setting <em>g</em>(<em>w</em>) = 0 for all <em>w</em> ∉ im(<em>f</em>) is NOT linear! You MUST define <em>g</em> on a <strong>basis</strong> <em>C</em> ⊃ <em>f</em>(<em>B</em>) and extend linearly.</div>
+        <div class="trap-item"><strong>Trap 2:</strong> Assuming dim <em>V</em>, dim <em>W</em> &lt; ∞ — Cor. 4.12 &amp; 4.13 work for ALL vector spaces!</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">5</span> Step-by-Step Interactive Resolution</h2>
+      <div class="step-card focused">
+        <div class="step-head"><span class="step-title">Step 1 — Direction (2) ⇒ (1)</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Assume g ∘ f = id_V and f(v₁) = f(v₂). Apply g to both sides.</p><p class="checkpoint-hint">Hint: g(f(v₁)) = v₁.</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution"><p>Let <em>v</em>₁, <em>v</em>₂ ∈ <em>V</em> with <em>f</em>(<em>v</em>₁) = <em>f</em>(<em>v</em>₂). Applying <em>g</em>: <em>v</em>₁ = id<sub><em>V</em></sub>(<em>v</em>₁) = <em>g</em>(<em>f</em>(<em>v</em>₁)) = <em>g</em>(<em>f</em>(<em>v</em>₂)) = id<sub><em>V</em></sub>(<em>v</em>₂) = <em>v</em>₂. Thus <em>f</em> is injective.</p></div>
+      </div>
+      <div class="step-card">
+        <div class="step-head"><span class="step-title">Step 2 — Direction (1) ⇒ (2): Basis B → Extend f(B) to C → Linear Extension g</span><button type="button" class="btn btn-sm btn-primary" data-toggle-step>Reveal / Hide</button></div>
+        <div class="step-checkpoint"><p class="checkpoint-q">Checkpoint: Pick a basis B of V, extend f(B) to a basis C of W, define h: C → V, and verify g ∘ f = id_V.</p><p class="checkpoint-hint">Hint: h(f(b)) = b for b ∈ B, and h(c) = 0_V for c ∈ C \ f(B).</p><button type="button" class="btn btn-soft btn-sm" data-toggle-step>Check &amp; Reveal</button></div>
+        <div class="step-solution">
+          <p>Pick a basis <em>B</em> of <em>V</em> (<button type="button" class="ref-chip" data-ref="ext-4-12">III §4.13</button>). Since <em>f</em> is injective, <em>f</em>|<sub><em>B</em></sub> : <em>B</em> → <em>f</em>(<em>B</em>) is bijective and <em>f</em>(<em>B</em>) is linearly independent (<button type="button" class="ref-chip" data-ref="lmap-6-1">III §6.9</button>). Extend <em>f</em>(<em>B</em>) to a basis <em>C</em> of <em>W</em> (Cor. 4.12). Define <em>h</em> : <em>C</em> → <em>V</em> by <em>h</em>(<em>f</em>(<em>b</em>)) := <em>b</em> (well-defined by bijectivity of <em>f</em>|<sub><em>B</em></sub>) and <em>h</em>(<em>c</em>) := 0<sub><em>V</em></sub> for <em>c</em> ∈ <em>C</em> \ <em>f</em>(<em>B</em>). By Thm. 6.5, <em>h</em> extends uniquely to linear <em>g</em> : <em>W</em> → <em>V</em>. For any <em>v</em> = ∑ λ<sub><em>i</em></sub><em>b<sub>i</sub></em> ∈ <em>V</em>: <em>g</em>(<em>f</em>(<em>v</em>)) = ∑ λ<sub><em>i</em></sub><em>g</em>(<em>f</em>(<em>b<sub>i</sub></em>)) = ∑ λ<sub><em>i</em></sub><em>b<sub>i</sub></em> = <em>v</em>. Hence <em>g</em> ∘ <em>f</em> = id<sub><em>V</em></sub>. ∎</p>
+        </div>
+      </div>
+
+      <!-- SANDBOX EX 8 -->
+      <div class="sandbox-box">
+        <div class="sandbox-title">Interactive Sandbox — Left-Inverse Builder for f(x, y) = (x, y, 0)</div>
+        <div class="sb-controls">
+          <label class="sb-field">c₁ = <strong id="sb8-c1-lbl">2</strong> <input type="range" id="sb8-c1" min="-3" max="3" value="2"></label>
+          <label class="sb-field">c₂ = <strong id="sb8-c2-lbl">-1</strong> <input type="range" id="sb8-c2" min="-3" max="3" value="-1"></label>
+          <label class="sb-field">x <input type="number" id="sb8-x" value="3"></label>
+          <label class="sb-field">y <input type="number" id="sb8-y" value="4"></label>
+          <button type="button" class="btn btn-sm" id="sb8-naive-btn">Toggle Why Naive "0 outside im(f)" Fails</button>
+        </div>
+        <div class="sb-output" id="sb8-out"></div>
+        <div id="sb8-naive" class="collapsible-body">
+          <strong style="color:var(--rose);">Counterexample to Naive Map:</strong> If <em>g</em><sub>naive</sub>(<em>w</em>) = (<em>w</em>₁,<em>w</em>₂) on im(<em>f</em>) and (0,0) outside im(<em>f</em>), then for <em>u</em> = (1,0,0) ∈ im(<em>f</em>) and <em>v</em> = (0,0,1) ∉ im(<em>f</em>): <em>u</em>+<em>v</em> = (1,0,1) ∉ im(<em>f</em>), so <em>g</em><sub>naive</sub>(<em>u</em>+<em>v</em>) = (0,0) ≠ (1,0) + (0,0) = <em>g</em><sub>naive</sub>(<em>u</em>) + <em>g</em><sub>naive</sub>(<em>v</em>)! Additivity fails!
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title"><span class="sec-num">6</span> Exam-Ready Write-Up</h2>
+      <button type="button" class="btn btn-soft btn-sm" data-toggle-box="wu-ex8">Show Exam-Ready Write-Up</button>
+      <div id="wu-ex8" class="collapsible-body">
+        <p><strong>(2) ⇒ (1):</strong> If <em>g</em>∘<em>f</em> = id<sub><em>V</em></sub> and <em>f</em>(<em>v</em>₁) = <em>f</em>(<em>v</em>₂), then <em>v</em>₁ = <em>g</em>(<em>f</em>(<em>v</em>₁)) = <em>g</em>(<em>f</em>(<em>v</em>₂)) = <em>v</em>₂, so <em>f</em> is injective.</p>
+        <p><strong>(1) ⇒ (2):</strong> Let <em>B</em> be a basis of <em>V</em> (Cor. III §4.13). Since <em>f</em> is injective, <em>f</em>|<sub><em>B</em></sub> : <em>B</em> → <em>f</em>(<em>B</em>) is bijective and <em>f</em>(<em>B</em>) is linearly independent (Thm. III §6.9). Extend <em>f</em>(<em>B</em>) to a basis <em>C</em> of <em>W</em> (Cor. III §4.12). Define <em>h</em> : <em>C</em> → <em>V</em> by <em>h</em>(<em>f</em>(<em>b</em>)) = <em>b</em> and <em>h</em>(<em>c</em>) = 0<sub><em>V</em></sub> for <em>c</em> ∈ <em>C</em>\<em>f</em>(<em>B</em>). By Thm. III §6.5, <em>h</em> extends uniquely to a linear map <em>g</em> : <em>W</em> → <em>V</em>. By linearity, <em>g</em>(<em>f</em>(<em>v</em>)) = <em>v</em> for all <em>v</em> ∈ <em>V</em>, so <em>g</em>∘<em>f</em> = id<sub><em>V</em></sub>. ∎</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- CITATION MODAL -->
+<div class="overlay-backdrop" id="cite-backdrop" role="dialog" aria-modal="true">
+  <div class="cite-modal">
+    <div class="cite-modal-head">
+      <h3 id="cite-modal-title">Reference</h3>
+      <button type="button" class="btn btn-sm" data-action="close-cite">Close (Esc)</button>
+    </div>
+    <div id="cite-modal-body"></div>
+  </div>
+</div>
+
+<!-- REFERENCE DRAWER -->
+<div class="drawer-backdrop" id="drawer-backdrop" role="dialog" aria-modal="true">
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <h2>Definitions, Axioms &amp; Theorems (ScriptLAIEnglish)</h2>
+      <button type="button" class="btn btn-sm" data-action="close-drawer">Close (Esc)</button>
+    </div>
+    <div class="drawer-search">
+      <input type="text" id="drawer-search-input" placeholder="Search definitions, axioms, or theorems...">
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  /* 1. SAFE STORAGE WRAPPER */
+  var SafeStore = (function() {
+    var mem = {};
+    return {
+      get: function(k) { try { return window.localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+      set: function(k, v) { mem[k] = v; try { window.localStorage.setItem(k, v); } catch (e) {} }
+    };
+  })();
+
+  var TRACKER_KEY = 'linalg1_klausur2_tracker';
+  var THEME_KEY = 'linalg1_klausur2_theme';
+  var tracker = {};
+  try { var raw = SafeStore.get(TRACKER_KEY); if (raw) tracker = JSON.parse(raw); } catch (e) { tracker = {}; }
+
+  if (SafeStore.get(THEME_KEY) === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('btn-theme').textContent = 'Light Mode';
+  }
+
+  /* 2. COMPLETE UNABRIDGED REFERENCE HANDBOOK */
+  var REFS = {
+    'ind-4-2': {
+      title: 'Principle of Induction (Script I §4.2)',
+      body: '<p>Let ℕ = {1, 2, 3, …} (note: 0 ∉ ℕ in Script I §2.1). For <em>n</em> ∈ ℕ, let <em>A</em>(<em>n</em>) be a statement. Assume: (1) Base case: <em>A</em>(1) is true. (2) Induction step: Let <em>n</em> ∈ ℕ. If <em>A</em>(<em>n</em>) is true, then <em>A</em>(<em>n</em>+1) is also true. Then <em>A</em>(<em>n</em>) is true for every <em>n</em> ∈ ℕ.</p>'
+    },
+    'field-2-3-26': {
+      title: 'Field Axioms (Script II §3.17 & §3.26 II)',
+      body: '<p>Let <em>K</em> be a non-empty set with at least two elements (1 ≠ 0) and operations +, ·. (<em>K</em>, +, ·) is a field iff: <strong>(A) Addition:</strong> (a) (<em>a</em>+<em>b</em>)+<em>c</em> = <em>a</em>+(<em>b</em>+<em>c</em>); (b) <em>a</em>+<em>b</em> = <em>b</em>+<em>a</em>; (c) unique 0 ∈ <em>K</em> with 0+<em>a</em> = <em>a</em>+0 = <em>a</em>; (d) ∀<em>a</em> ∈ <em>K</em>, unique −<em>a</em> with (−<em>a</em>)+<em>a</em> = <em>a</em>+(−<em>a</em>) = 0. <strong>(B) Multiplication:</strong> (a) (<em>ab</em>)<em>c</em> = <em>a</em>(<em>bc</em>); (b) <em>ab</em> = <em>ba</em>; (c) unique 1 ∈ <em>K</em> (1 ≠ 0) with 1<em>a</em> = <em>a</em>1 = <em>a</em>; (d) ∀<em>a</em> ≠ 0, unique <em>a</em>⁻¹ with <em>a</em>⁻¹<em>a</em> = <em>aa</em>⁻¹ = 1. <strong>(C) Distributive law:</strong> <em>a</em>(<em>b</em>+<em>c</em>) = <em>ab</em> + <em>ac</em>.</p>'
+    },
+    'zmod-3-23': {
+      title: 'Finite Fields ℤ/mℤ (Script II §3.8, §3.9, §3.23)',
+      body: '<p>On ℤ/<em>m</em>ℤ = {[0], [1], …, [<em>m</em>−1]}, [<em>a</em>]+[<em>b</em>] = [<em>a</em>+<em>b</em>] and [<em>a</em>]·[<em>b</em>] = [<em>a</em>·<em>b</em>]. <strong>Theorem II §3.23:</strong> (ℤ/<em>m</em>ℤ, +, ·) is a field iff <em>m</em> is prime. For ℤ₅: −1=4, −2=3, −3=2, −4=1; 1⁻¹=1, 2⁻¹=3, 3⁻¹=2, 4⁻¹=4.</p>'
+    },
+    'cx-3-34': {
+      title: 'Complex Numbers, Conjugate & Absolute Value (Script II §3.28–§3.37)',
+      body: '<p>Every <em>z</em> ∈ ℂ is uniquely <em>z</em> = <em>x</em> + <em>iy</em> (<em>x</em>,<em>y</em> ∈ ℝ, <em>i</em>² = −1). Re <em>z</em> := <em>x</em>, Im <em>z</em> := <em>y</em>, conjugate <em>z̄</em> := <em>x</em> − <em>iy</em>, |<em>z</em>| := √(<em>x</em>²+<em>y</em>²). Division: (<em>x</em>+<em>iy</em>)/(<em>x</em>\'+<em>iy</em>\') = (<em>x</em>+<em>iy</em>)(<em>x</em>\'−<em>iy</em>\')/((<em>x</em>\')²+(<em>y</em>\')²).</p>'
+    },
+    'cx-3-36': {
+      title: 'Conjugation & Modulus Rules (Script II §3.36 & §3.40)',
+      body: '<p>(1) conj(<em>z</em>+<em>w</em>) = conj(<em>z</em>)+conj(<em>w</em>); (2) conj(<em>zw</em>) = conj(<em>z</em>)conj(<em>w</em>); (3) conj(−<em>z</em>) = −conj(<em>z</em>); (4) conj(1/<em>z</em>) = 1/conj(<em>z</em>); (5) <em>z</em> = conj(<em>z</em>) ⇔ <em>z</em> ∈ ℝ; (6) conj(conj(<em>z</em>)) = <em>z</em>; (7) <em>z</em>+conj(<em>z</em>) = 2Re <em>z</em>, <em>z</em>−conj(<em>z</em>) = 2<em>i</em>Im <em>z</em>; (8) <em>z</em>·conj(<em>z</em>) = |<em>z</em>|². Thm. 3.40: |<em>z</em>| ≥ 0, |<em>z</em>|=0 ⇔ <em>z</em>=0, |−<em>z</em>|=|<em>z</em>|, |<em>zw</em>|=|<em>z</em>||<em>w</em>|.</p>'
+    },
+    'set-3-22': {
+      title: 'Image of a Set & Double Inclusion (Script I §2.3 & §3.22)',
+      body: '<p><em>f</em>(<em>A</em>) := {<em>y</em> ∈ <em>Y</em> | ∃<em>x</em> ∈ <em>A</em> : <em>f</em>(<em>x</em>) = <em>y</em>}. Two sets are equal iff <em>X</em> = <em>Y</em> ⇔ (<em>X</em> ⊂ <em>Y</em> ∧ <em>Y</em> ⊂ <em>X</em>).</p>'
+    },
+    'gauss-1-10': {
+      title: 'Elementary Row Operations & Solution Invariance (Script III §1.10 & §1.12)',
+      body: '<p>(Type 1) Swap two rows; (Type 2) Scale a row by λ ∈ <em>K</em>\{0}; (Type 3) Add λ·row <em>i</em> to row <em>j</em> (<em>i</em>≠<em>j</em>). <strong>Thm. 1.12:</strong> Elementary row operations do not change the solution set of <em>Ax</em> = <em>b</em>.</p>'
+    },
+    'ref-1-13': {
+      title: 'Row Echelon Form & Solvability Theorem (Script III §1.13, §1.19, §1.28)',
+      body: '<p><strong>Def. 1.13:</strong> REF has <em>r</em> non-zero rows with strictly increasing pivot cols <em>q</em>(1) &lt; ⋯ &lt; <em>q</em>(<em>r</em>) and zero rows below. <strong>Thm. 1.19:</strong> <em>Ax</em>=<em>b</em> is solvable iff <em>b</em><sub><em>r</em>+1</sub> = ⋯ = <em>b<sub>m</sub></em> = 0. <strong>Thm. 1.28:</strong> Solvable <em>L</em> = <em>c</em> + <em>L<sub>H</sub></em>.</p>'
+    },
+    'vs-2-1': {
+      title: 'Vector Space Axioms (Script III §2.1)',
+      body: '<p>(<em>V</em>, +) is an abelian group: (G1) Assoc, (G2) Comm, (G3) Zero 0 ∈ <em>V</em>, (G4) Inverse −<em>v</em>; and scalar mult satisfies (a) (λμ)<em>v</em> = λ(μ<em>v</em>), (b) 1·<em>v</em> = <em>v</em>, (c) (λ+μ)<em>v</em> = λ<em>v</em>+μ<em>v</em>, (d) λ(<em>v</em>+<em>w</em>) = λ<em>v</em>+λ<em>w</em>.</p>'
+    },
+    'sub-3-1': {
+      title: 'Subspace, Intersection & Span (Script III §3.1, §3.4, §3.6, §3.9)',
+      body: '<p><em>U</em> ⊂ <em>V</em> is a subspace iff (a) 0 ∈ <em>U</em>, (b) closed under +, (c) closed under scalar mult. Any intersection of subspaces is a subspace. span(<em>M</em>) = Lin(<em>M</em>) = finite linear combinations (Lin(∅) = {0}).</p>'
+    },
+    'basis-4-1': {
+      title: 'Linear Independence, Basis, Empty Basis & Dimension (Script III §4.1, §4.6, §4.8, §4.17, §4.22)',
+      body: '<p>Linear independence: ∑λ<sub><em>i</em></sub><em>v<sub>i</sub></em> = 0 ⇒ all λ<sub><em>i</em></sub> = 0. Basis: linearly independent generating system. <strong>Ex. 4.8(1):</strong> For {0}, ∅ is a basis and dim({0}) = 0. <strong>Thm. 4.22:</strong> dim(<em>U</em>) + dim(<em>W</em>) = dim(<em>U</em>+<em>W</em>) + dim(<em>U</em>∩<em>W</em>).</p>'
+    },
+    'ext-4-12': {
+      title: 'Existence of Bases & Base Extension Theorem (Script III §4.12 & §4.13)',
+      body: '<p><strong>Cor. 4.13:</strong> Every <em>K</em>-vector space (finite- or infinite-dimensional) has a basis. <strong>Cor. 4.12:</strong> Any linearly independent subset <em>L</em> ⊂ <em>V</em> can be extended to a basis <em>B</em> of <em>V</em> with <em>L</em> ⊂ <em>B</em>.</p>'
+    },
+    'rank-5-10': {
+      title: 'Row Space, Column Space & Rank (Script III §5.8–§5.24)',
+      body: '<p>Elementary row ops preserve row space &amp; row rank (non-zero rows of REF form a basis). <strong>Rem. 5.15 (CRITICAL):</strong> Row ops DO NOT preserve column space; take pivot columns from the ORIGINAL matrix! Row rank = column rank = rk(<em>A</em>) = <em>r</em>.</p>'
+    },
+    'lmap-6-1': {
+      title: 'Linear Mapping, Monomorphism & Linear Extension (Script III §6.1, §6.4, §6.5, §6.9)',
+      body: '<p>Linear: additive &amp; homogeneous. Monomorphism = injective linear map. <strong>Thm. 6.5:</strong> Any map <em>h</em>: <em>B</em> → <em>W</em> on a basis extends uniquely to linear <em>h̄</em>: <em>V</em> → <em>W</em>. <strong>Thm. 6.9:</strong> <em>f</em> injective ⇔ ker(<em>f</em>)={0} ⇔ <em>f</em>|<sub><em>B</em></sub> injective and <em>f</em>(<em>B</em>) linearly independent.</p>'
+    },
+    'kerim-6-10': {
+      title: 'Kernel, Image & Rank-Nullity for Matrices (Script III §6.7, §6.10–§6.12)',
+      body: '<p>ker(<em>f<sub>A</sub></em>) = <em>L<sub>H</sub></em>; im(<em>f<sub>A</sub></em>) = {<em>b</em> ∈ <em>K<sup>m</sup></em> | ∃<em>x</em>: <em>Ax</em>=<em>b</em>} = col space of <em>A</em>; rk(<em>f<sub>A</sub></em>) = rk(<em>A</em>). dim(<em>V</em>) = dim(ker <em>f</em>) + dim(im <em>f</em>); dim(<em>L<sub>H</sub></em>) = <em>n</em> − rk(<em>A</em>).</p>'
+    },
+    'inv-7-25': {
+      title: 'Invertible Matrices & Gauss-Jordan Inversion (Script III §7.18, §7.21, §7.25)',
+      body: '<p><em>A</em> ∈ GL(<em>n</em>,<em>K</em>) ⇔ rk(<em>A</em>) = <em>n</em> ⇔ (<em>A</em> | <em>E<sub>n</sub></em>) → (<em>E<sub>n</sub></em> | <em>A</em>⁻¹) via elementary row operations.</p>'
+    },
+    'det-8-7': {
+      title: 'Determinant, Sarrus\' Rule, Laplace & Block Rule (Script III §8.7, §8.9, §8.15, §8.20)',
+      body: '<p>det(<em>A</em>) ≠ 0 ⇔ <em>A</em> ∈ GL(<em>n</em>,<em>K</em>). Sarrus\' rule for 3×3; Laplace expansion along col <em>k</em>; Block triangular det = product of diagonal block determinants.</p>'
+    }
+  };
+
+  function syncTrackerUI() {
+    ['ex1','ex2','ex3','ex4','ex5','ex6','ex7','ex8'].forEach(function(id) {
+      var val = tracker[id] || '';
+      var dot = document.querySelector('[data-dot="' + id + '"]');
+      if (dot) dot.className = 'conf-dot' + (val ? ' ' + val : '');
+      document.querySelectorAll('[data-track][data-ex="' + id + '"]').forEach(function(b) {
+        b.classList.remove('active-solo', 'active-hints', 'active-drill');
+        if (b.getAttribute('data-track') === val) b.classList.add('active-' + val);
+      });
+    });
+  }
+
+  function renderDrawer(q) {
+    var s = (q || '').trim().toLowerCase();
+    var html = '';
+    Object.keys(REFS).forEach(function(k) {
+      var r = REFS[k];
+      if (!s || r.title.toLowerCase().indexOf(s) >= 0 || r.body.toLowerCase().indexOf(s) >= 0) {
+        html += '<div class="ref-entry"><h4>' + r.title + '</h4>' + r.body + '</div>';
+      }
+    });
+    document.getElementById('drawer-body').innerHTML = html || '<p style="color:var(--text-muted)">No matching entries.</p>';
+  }
+
+  /* 3. SANDBOX RENDERERS */
+  function updateSb1() {
+    var n = +document.getElementById('sb1-n').value;
+    document.getElementById('sb1-n-lbl').textContent = n;
+    var terms = [], sum = 0;
+    for (var k = 1; k <= n; k++) {
+      var sgn = (k % 2 === 1) ? 1 : -1;
+      sum += sgn * k * k;
+      terms.push((k === 1 ? '1' : (sgn > 0 ? ' + ' + k + '²' : ' − ' + k + '²')));
+    }
+    var formula = ((n % 2 === 1) ? 1 : -1) * (n * (n + 1) / 2);
+    var ocrVal = (n % 2 === 0) ? (n / 2) : ((n + 1) / 2);
+    var ocrBadge = (ocrVal === sum)
+      ? '<span class="badge-ok">Happens to match only at n = 1</span>'
+      : '<span class="badge-no">MISMATCH: Page 1 garbled OCR gives ' + ocrVal + ' ≠ ' + sum + '!</span>';
+    document.getElementById('sb1-out').innerHTML =
+      '<div><strong>Expanded (no ∑):</strong> ' + terms.join('') + ' = <strong>' + sum + '</strong></div>' +
+      '<div><strong>Formula (−1)<sup>n−1</sup>n(n+1)/2:</strong> ' + formula + ' <span class="badge-ok">Exact Match ✓</span> (' + (n%2===0 ? 'n even ⇒ −n(n+1)/2' : 'n odd ⇒ +n(n+1)/2') + ')</div>' +
+      '<div>' + ocrBadge + '</div>';
+  }
+
+  function updateSb2() {
+    var x = parseFloat(document.getElementById('sb2-x').value);
+    var y = parseFloat(document.getElementById('sb2-y').value);
+    document.getElementById('sb2-x-lbl').textContent = x.toFixed(1);
+    document.getElementById('sb2-y-lbl').textContent = y.toFixed(1);
+    var r2 = x*x + y*y;
+    var r = Math.sqrt(r2);
+    if (r2 < 0.001) {
+      document.getElementById('sb2-out').innerHTML = '<span class="badge-no">z = 0 is excluded from domain ℂ \\ {0}!</span>';
+      return;
+    }
+    var fx = x / r2, fy = y / r2, fr = 1 / r;
+    var zx = 150 + x*50, zy = 150 - y*50;
+    var fzx = Math.max(8, Math.min(292, 150 + fx*50));
+    var fzy = Math.max(8, Math.min(292, 150 - fy*50));
+    document.getElementById('sb2-pt-z').setAttribute('cx', zx);
+    document.getElementById('sb2-pt-z').setAttribute('cy', zy);
+    document.getElementById('sb2-pt-fz').setAttribute('cx', fzx);
+    document.getElementById('sb2-pt-fz').setAttribute('cy', fzy);
+    var maxR = Math.max(r, fr);
+    document.getElementById('sb2-ray').setAttribute('x2', 150 + (x/r)*Math.min(maxR, 3)*50);
+    document.getElementById('sb2-ray').setAttribute('y2', 150 - (y/r)*Math.min(maxR, 3)*50);
+    var inM = y > 0;
+    document.getElementById('sb2-out').innerHTML =
+      '<div><strong style="color:#2563eb;">z</strong> = ' + x.toFixed(2) + (y>=0?' + ':' − ') + Math.abs(y).toFixed(2) + 'i &nbsp;(|z| = ' + r.toFixed(2) + ')</div>' +
+      '<div><strong>z̄</strong> = ' + x.toFixed(2) + (y>=0?' − ':' + ') + Math.abs(y).toFixed(2) + 'i</div>' +
+      '<div><strong style="color:#e11d48;">f(z)</strong> = ' + fx.toFixed(2) + (fy>=0?' + ':' − ') + Math.abs(fy).toFixed(2) + 'i &nbsp;(|f(z)| = 1/|z| = ' + fr.toFixed(2) + ')</div>' +
+      '<div>Membership in M (Im &gt; 0): ' + (inM ? '<span class="badge-ok">z ∈ M ⇒ f(z) ∈ M ✓</span>' : '<span class="badge-no">z ∉ M ⇒ f(z) ∉ M</span>') + '</div>';
+  }
+
+  var sb3Step = 0;
+  function updateSb3() {
+    var a = ((+document.getElementById('sb3-a').value || 0) % 5 + 5) % 5;
+    var b = ((+document.getElementById('sb3-b').value || 0) % 5 + 5) % 5;
+    var invs = {0:'none', 1:1, 2:3, 3:2, 4:4};
+    var mats = [
+      '<strong>Original A:</strong> <span class="mat"><table><tr><td>1</td><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td><td>3</td></tr><tr><td>4</td><td>0</td><td>1</td></tr><tr><td>2</td><td>1</td><td>4</td></tr></table></span>',
+      '<strong>After R₃+R₁, R₄+3R₁ (mod 5):</strong> <span class="mat"><table><tr class="row-src"><td>1</td><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td><td>3</td></tr><tr class="row-tgt"><td>0</td><td>2</td><td>1</td></tr><tr class="row-tgt"><td>0</td><td>2</td><td>4</td></tr></table></span>',
+      '<strong>After R₃+3R₂, R₄+3R₂ (mod 5):</strong> <span class="mat"><table><tr><td>1</td><td>2</td><td>0</td></tr><tr class="row-src"><td>0</td><td>1</td><td>3</td></tr><tr class="row-tgt"><td>0</td><td>0</td><td>0</td></tr><tr class="row-tgt"><td>0</td><td>0</td><td>3</td></tr></table></span>',
+      '<strong>REF (after R₃↔R₄):</strong> <span class="mat"><table><tr><td><span class="pivot-cell">1</span></td><td>2</td><td>0</td></tr><tr><td>0</td><td><span class="pivot-cell">1</span></td><td>3</td></tr><tr><td>0</td><td>0</td><td><span class="pivot-cell">3</span></td></tr><tr><td>0</td><td>0</td><td>0</td></tr></table></span> (rk = 3, Basis of L_H = ∅)'
+    ];
+    document.getElementById('sb3-out').innerHTML =
+      '<div style="margin-bottom:8px;">' + mats[sb3Step] + '</div>' +
+      '<div><strong>ℤ₅ Calc:</strong> ' + a + ' + ' + b + ' = <strong>' + ((a+b)%5) + '</strong> · ' + a + ' · ' + b + ' = <strong>' + ((a*b)%5) + '</strong> · −' + a + ' = <strong>' + ((5-a)%5) + '</strong> · ' + a + '⁻¹ = <strong>' + invs[a] + '</strong></div>';
+  }
+
+  function updateSb4() {
+    var a = +document.getElementById('sb4-a').value;
+    var b = +document.getElementById('sb4-b').value;
+    var c = +document.getElementById('sb4-c').value;
+    document.getElementById('sb4-a-lbl').textContent = a;
+    document.getElementById('sb4-b-lbl').textContent = b;
+    document.getElementById('sb4-c-lbl').textContent = c;
+    var x1 = a + c, x2 = b + c, x3 = a + b + 2*c, x4 = b + c;
+    var inW = (x3 === 0 && x4 === 0);
+    document.getElementById('sb4-out').innerHTML =
+      'x = (' + x1 + ', ' + x2 + ', <span class="hl-key">' + x3 + '</span>, <span class="hl-key">' + x4 + '</span>) ∈ U &nbsp;→&nbsp; ' +
+      (inW ? '<span class="badge-ok">x ∈ W! Notice x = (0, 0, 0, 0) — the ONLY vector in U ∩ W!</span>' : '<span class="badge-no">x ∉ W (need x₃ = 0 and x₄ = 0)</span>');
+  }
+
+  function updateSb5() {
+    var l = parseFloat(document.getElementById('sb5-l').value);
+    document.getElementById('sb5-l-lbl').textContent = l.toFixed(1);
+    var det = 1 - l*l;
+    if (Math.abs(det) < 1e-9) {
+      document.getElementById('sb5-out').innerHTML = 'For λ = ' + l + ': det(A_λ) = 1 − λ² = <strong>0</strong> ⇒ <span class="badge-no">SINGULAR (Not Invertible! Row 1 &amp; Row 2 are linearly dependent!)</span>';
+    } else {
+      var f = function(v) { return (v / det).toFixed(2); };
+      document.getElementById('sb5-out').innerHTML =
+        '<div>For λ = ' + l + ': det(A_λ) = <strong>' + det.toFixed(2) + ' ≠ 0</strong> <span class="badge-ok">(Invertible ✓)</span></div>' +
+        '<div style="margin-top:6px;">A_λ⁻¹ = <span class="mat"><table><tr><td>' + f(1) + '</td><td>' + f(-l) + '</td><td>0</td></tr><tr><td>' + f(-l) + '</td><td>' + f(1) + '</td><td>0</td></tr><tr><td>' + f(l) + '</td><td>' + f(-1) + '</td><td>1</td></tr></table></span> &nbsp;(A_λ · A_λ⁻¹ = E₃ ✓)</div>';
+    }
+  }
+
+  function updateSb6(mode) {
+    var out = document.getElementById('sb6-out');
+    if (mode === 'pos') {
+      out.innerHTML = '<strong>Sarrus (+) Diagonals:</strong> 1·1·1 + 2·3·2 + 1·0·1 = 1 + 12 + 0 = <strong class="badge-ok">+13</strong><br><span class="mat"><table><tr><td class="hl-pos">1</td><td class="hl-pos">2</td><td class="hl-pos">1</td><td>1</td><td>2</td></tr><tr><td>0</td><td class="hl-pos">1</td><td class="hl-pos">3</td><td class="hl-pos">0</td><td>1</td></tr><tr><td>2</td><td>1</td><td class="hl-pos">1</td><td class="hl-pos">2</td><td class="hl-pos">1</td></tr></table></span>';
+    } else if (mode === 'neg') {
+      out.innerHTML = '<strong>Sarrus (−) Diagonals:</strong> 2·1·1 + 1·3·1 + 1·0·2 = 2 + 3 + 0 = <strong class="badge-no">−5</strong> (det = 13 − 5 = 8)<br><span class="mat"><table><tr><td>1</td><td>2</td><td class="hl-neg">1</td><td class="hl-neg">1</td><td class="hl-neg">2</td></tr><tr><td>0</td><td class="hl-neg">1</td><td class="hl-neg">3</td><td class="hl-neg">0</td><td>1</td></tr><tr><td class="hl-neg">2</td><td class="hl-neg">1</td><td class="hl-neg">1</td><td>2</td><td>1</td></tr></table></span>';
+    } else if (mode === 'gj1') {
+      out.innerHTML = '<strong>After R₃−2R₁, R₃+3R₂, R₃/8:</strong> <span class="mat"><table><tr><td>1</td><td>2</td><td>1</td><td class="aug-div">1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>3</td><td class="aug-div">0</td><td>1</td><td>0</td></tr><tr class="row-tgt"><td>0</td><td>0</td><td>1</td><td class="aug-div">−2/8</td><td>3/8</td><td>1/8</td></tr></table></span>';
+    } else {
+      out.innerHTML = '<strong>Final (E₃ | A⁻¹):</strong> <span class="mat"><table><tr><td>1</td><td>0</td><td>0</td><td class="aug-div">−2/8</td><td>−1/8</td><td>5/8</td></tr><tr><td>0</td><td>1</td><td>0</td><td class="aug-div">6/8</td><td>−1/8</td><td>−3/8</td></tr><tr><td>0</td><td>0</td><td>1</td><td class="aug-div">−2/8</td><td>3/8</td><td>1/8</td></tr></table></span> <span class="badge-ok">A·A⁻¹ = E₃ ✓</span>';
+    }
+  }
+
+  function updateSb7() {
+    var b1 = +document.getElementById('sb7-1').value || 0;
+    var b2 = +document.getElementById('sb7-2').value || 0;
+    var b3 = +document.getElementById('sb7-3').value || 0;
+    var b4 = +document.getElementById('sb7-4').value || 0;
+    var c1 = b1 - b2 + b3, c2 = 2*b1 - b2 + b4;
+    if (c1 === 0 && c2 === 0) {
+      document.getElementById('sb7-out').innerHTML =
+        'b₁−b₂+b₃ = <strong>0</strong>, &nbsp; 2b₁−b₂+b₄ = <strong>0</strong> ⇒ <span class="badge-ok">SOLVABLE ✓</span><br>Solution set: <strong>L = (' + b1 + ', 0, ' + (b2-2*b1) + ')ᵀ + t(−1, 1, 0)ᵀ</strong> (t ∈ ℝ).';
+    } else {
+      document.getElementById('sb7-out').innerHTML =
+        'b₁−b₂+b₃ = <strong>' + c1 + '</strong>, &nbsp; 2b₁−b₂+b₄ = <strong>' + c2 + '</strong> ⇒ <span class="badge-no">UNSOLVABLE: L = ∅</span>';
+    }
+  }
+
+  function updateSb8() {
+    var c1 = +document.getElementById('sb8-c1').value;
+    var c2 = +document.getElementById('sb8-c2').value;
+    var x = +document.getElementById('sb8-x').value || 0;
+    var y = +document.getElementById('sb8-y').value || 0;
+    document.getElementById('sb8-c1-lbl').textContent = c1;
+    document.getElementById('sb8-c2-lbl').textContent = c2;
+    document.getElementById('sb8-out').innerHTML =
+      '<div><strong>Linear left inverse:</strong> g(w₁, w₂, w₃) = (w₁ + (' + c1 + ')w₃, w₂ + (' + c2 + ')w₃)</div>' +
+      '<div><strong>Test:</strong> f(' + x + ', ' + y + ') = (' + x + ', ' + y + ', 0) → g(' + x + ', ' + y + ', 0) = <strong>(' + x + ', ' + y + ')</strong> <span class="badge-ok">g ∘ f = id ✓ (non-unique!)</span></div>';
+  }
+
+  /* 4. GLOBAL CLICK DELEGATION */
+  document.addEventListener('click', function(e) {
+    var t = e.target;
+
+    var tabBtn = t.closest('[data-tab]');
+    if (tabBtn) {
+      var id = tabBtn.getAttribute('data-tab');
+      document.querySelectorAll('.ex-tab').forEach(function(b) { b.classList.remove('active'); });
+      tabBtn.classList.add('active');
+      document.querySelectorAll('.exercise-panel').forEach(function(p) { p.classList.remove('active'); });
+      var panel = document.getElementById('panel-' + id);
+      if (panel) panel.classList.add('active');
+      return;
+    }
+
+    var modeBtn = t.closest('[data-mode]');
+    if (modeBtn) {
+      var m = modeBtn.getAttribute('data-mode');
+      document.body.classList.toggle('mode-quiz', m === 'quiz');
+      document.body.classList.toggle('mode-study', m === 'study');
+      document.getElementById('btn-mode-quiz').classList.toggle('active', m === 'quiz');
+      document.getElementById('btn-mode-study').classList.toggle('active', m === 'study');
+      return;
+    }
+
+    var actBtn = t.closest('[data-action]');
+    if (actBtn) {
+      var act = actBtn.getAttribute('data-action');
+      if (act === 'toggle-theme') {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var next = dark ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        SafeStore.set(THEME_KEY, next);
+        actBtn.textContent = dark ? 'Dark Mode' : 'Light Mode';
+      } else if (act === 'open-drawer') {
+        renderDrawer(document.getElementById('drawer-search-input').value);
+        document.getElementById('drawer-backdrop').classList.add('open');
+      } else if (act === 'close-drawer') {
+        document.getElementById('drawer-backdrop').classList.remove('open');
+      } else if (act === 'close-cite') {
+        document.getElementById('cite-backdrop').classList.remove('open');
+      } else if (act === 'reveal-all') {
+        var p = document.getElementById('panel-' + actBtn.getAttribute('data-ex'));
+        if (p) p.querySelectorAll('.step-card, .tool-card').forEach(function(c) { c.classList.add('revealed'); });
+      } else if (act === 'reset-all') {
+        var p2 = document.getElementById('panel-' + actBtn.getAttribute('data-ex'));
+        if (p2) p2.querySelectorAll('.step-card, .tool-card').forEach(function(c) { c.classList.remove('revealed'); });
+      }
+      return;
+    }
+
+    var trBtn = t.closest('[data-track]');
+    if (trBtn) {
+      var exId = trBtn.getAttribute('data-ex'), val = trBtn.getAttribute('data-track');
+      tracker[exId] = (tracker[exId] === val) ? '' : val;
+      SafeStore.set(TRACKER_KEY, JSON.stringify(tracker));
+      syncTrackerUI();
+      return;
+    }
+
+    var toolBtn = t.closest('[data-toggle-tool]');
+    if (toolBtn) { var tc = toolBtn.closest('.tool-card'); if (tc) tc.classList.toggle('revealed'); return; }
+
+    var stepBtn = t.closest('[data-toggle-step]');
+    if (stepBtn) { var sc = stepBtn.closest('.step-card'); if (sc) sc.classList.toggle('revealed'); return; }
+
+    var boxBtn = t.closest('[data-toggle-box]');
+    if (boxBtn) { var box = document.getElementById(boxBtn.getAttribute('data-toggle-box')); if (box) box.classList.toggle('open'); return; }
+
+    var citeBtn = t.closest('[data-ref]');
+    if (citeBtn) {
+      var ref = REFS[citeBtn.getAttribute('data-ref')];
+      if (ref) {
+        document.getElementById('cite-modal-title').textContent = ref.title;
+        document.getElementById('cite-modal-body').innerHTML = ref.body;
+        document.getElementById('cite-backdrop').classList.add('open');
+      }
+      return;
+    }
+
+    if (t.id === 'cite-backdrop' || t.id === 'drawer-backdrop') t.classList.remove('open');
+
+    // Sandbox button handlers
+    var p2 = t.closest('[data-sb2-p]');
+    if (p2) {
+      var arr2 = p2.getAttribute('data-sb2-p').split(',');
+      document.getElementById('sb2-x').value = arr2[0];
+      document.getElementById('sb2-y').value = arr2[1];
+      updateSb2();
+    }
+    var s3 = t.closest('[data-sb3-step]');
+    if (s3) {
+      sb3Step = +s3.getAttribute('data-sb3-step');
+      document.querySelectorAll('[data-sb3-step]').forEach(function(b) { b.classList.remove('btn-primary'); });
+      s3.classList.add('btn-primary');
+      updateSb3();
+    }
+    var p5 = t.closest('[data-sb5-p]');
+    if (p5) { document.getElementById('sb5-l').value = p5.getAttribute('data-sb5-p'); updateSb5(); }
+    var m6 = t.closest('[data-sb6-mode]');
+    if (m6) {
+      document.querySelectorAll('[data-sb6-mode]').forEach(function(b) { b.classList.remove('btn-primary'); });
+      m6.classList.add('btn-primary');
+      updateSb6(m6.getAttribute('data-sb6-mode'));
+    }
+    var p7 = t.closest('[data-sb7-p]');
+    if (p7) {
+      var arr7 = p7.getAttribute('data-sb7-p').split(',');
+      ['sb7-1','sb7-2','sb7-3','sb7-4'].forEach(function(id, idx) { document.getElementById(id).value = arr7[idx]; });
+      updateSb7();
+    }
+    if (t.id === 'sb8-naive-btn') { document.getElementById('sb8-naive').classList.toggle('open'); }
+  });
+
+  /* 5. INPUT HANDLERS */
+  document.addEventListener('input', function(e) {
+    var id = e.target.id;
+    if (id === 'drawer-search-input') renderDrawer(e.target.value);
+    else if (id === 'sb1-n') updateSb1();
+    else if (id === 'sb2-x' || id === 'sb2-y') updateSb2();
+    else if (id === 'sb3-a' || id === 'sb3-b') updateSb3();
+    else if (id.indexOf('sb4-') === 0) updateSb4();
+    else if (id === 'sb5-l') updateSb5();
+    else if (id.indexOf('sb7-') === 0) updateSb7();
+    else if (id.indexOf('sb8-') === 0) updateSb8();
+  });
+
+  /* 6. KEYBOARD SHORTCUTS */
+  document.addEventListener('keydown', function(e) {
+    if (['INPUT','TEXTAREA','SELECT'].indexOf(document.activeElement.tagName) >= 0) {
+      if (e.key === 'Escape') {
+        document.activeElement.blur();
+        document.getElementById('drawer-backdrop').classList.remove('open');
+        document.getElementById('cite-backdrop').classList.remove('open');
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.getElementById('cite-backdrop').classList.remove('open');
+    } else if (e.key.toLowerCase() === 'r') {
+      e.preventDefault();
+      var dr = document.getElementById('drawer-backdrop');
+      if (!dr.classList.contains('open')) renderDrawer(document.getElementById('drawer-search-input').value);
+      dr.classList.toggle('open');
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      var panel = document.querySelector('.exercise-panel.active');
+      if (!panel) return;
+      var steps = Array.prototype.slice.call(panel.querySelectorAll('.step-card'));
+      if (!steps.length) return;
+      var idx = steps.findIndex(function(s) { return s.classList.contains('focused'); });
+      if (idx < 0) idx = 0;
+      steps[idx].classList.remove('focused');
+      idx = (e.key === 'ArrowRight') ? (idx + 1) % steps.length : (idx - 1 + steps.length) % steps.length;
+      steps[idx].classList.add('focused');
+      steps[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else if (e.key.toLowerCase() === 'h') {
+      var p = document.querySelector('.exercise-panel.active');
+      if (!p) return;
+      var foc = p.querySelector('.step-card.focused:not(.revealed)') || p.querySelector('.step-card:not(.revealed)');
+      if (foc) foc.classList.add('revealed');
+    }
+  });
+
+  /* 7. INITIALIZE */
+  syncTrackerUI();
+  updateSb1(); updateSb2(); updateSb3(); updateSb4(); updateSb5(); updateSb6('pos'); updateSb7(); updateSb8();
+})();
+</script>
+</body>
+</html>
